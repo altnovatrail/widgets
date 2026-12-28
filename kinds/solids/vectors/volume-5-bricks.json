@@ -1,0 +1,136 @@
+{
+  "description": "Bricks of 3 by 2 by 2 that fill a box of 6 by 4 by 4, a layer at a time: 8.",
+  "scene": {
+    "pair": {
+      "first": {
+        "size": [3, 2, 2],
+        "label": "A brick"
+      },
+      "second": {
+        "size": [6, 4, 4],
+        "label": "The box"
+      },
+      "brick": true
+    },
+    "box": [
+      {
+        "number": 4
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 8
+      },
+      {
+        "number": 12
+      }
+    ],
+    "goal": {
+      "fits": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "laid": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": 1
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "laid": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "laid": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": 3
+        },
+        "refused": "no-layer"
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null,
+          "laid": 2
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": 2
+        },
+        "refused": "not-next"
+      },
+      {
+        "move": {
+          "lay": 1
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "laid": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": 0
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "laid": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "apart": "first"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "along": 2,
+      "across": 2,
+      "up": 2
+    }
+  }
+}

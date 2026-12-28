@@ -377,14 +377,14 @@ describe("the goal of a side", () => {
       {
         path: "/goal",
         message:
-          "one member: view, side, building, count, plan, complete, opposite, seen, hidden, left, missing, lifted, most, net, cube, folded, painted, sawn, lands, prints, square, lying",
+          "one member: view, side, building, count, plan, complete, opposite, seen, hidden, left, missing, lifted, most, net, cube, folded, painted, sawn, lands, prints, square, lying, edge, wrapped, fewest, built, layer, water, stone, sunk, out, cubes, fits, apart, laid",
       },
     ]);
     expect(errorsOf({ ...hana, goal: { side: "hana", view: "left" } })).toEqual([
       {
         path: "/goal",
         message:
-          "one member: view, side, building, count, plan, complete, opposite, seen, hidden, left, missing, lifted, most, net, cube, folded, painted, sawn, lands, prints, square, lying",
+          "one member: view, side, building, count, plan, complete, opposite, seen, hidden, left, missing, lifted, most, net, cube, folded, painted, sawn, lands, prints, square, lying, edge, wrapped, fewest, built, layer, water, stone, sunk, out, cubes, fits, apart, laid",
       },
     ]);
     expect(errorsOf({ ...without(hana, "building"), goal: { building: 1 } })).toContainEqual({
@@ -1508,7 +1508,7 @@ describe("the schema", () => {
     ["a ground of no form", { ...riddle, ground: "rows" }, false, false],
     ["a ground of no square", { ...riddle, ground: ["back-6"] }, false, false],
     ["a ground with no building", { ...without(leila, "views"), ground: "row" }, false, false],
-    ["a card of 97", { ...riddle, box: [{ number: 97 }] }, false, false],
+    ["a card of 10 001", { ...riddle, box: [{ number: 10_001 }] }, false, false],
     ["a card with an ID", { ...riddle, box: [{ id: "six", number: 6 }] }, false, false],
     ["a card of no count", { ...riddle, box: [{ number: 7 }] }, true, false],
     [

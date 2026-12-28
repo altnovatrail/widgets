@@ -1,0 +1,101 @@
+{
+  "description": "The two cubes taken apart into their layers, whatever is chosen.",
+  "scene": {
+    "pair": {
+      "first": {
+        "size": [2, 2, 2],
+        "label": "Edge 2"
+      },
+      "second": {
+        "size": [4, 4, 4],
+        "label": "Edge 4"
+      }
+    },
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 64
+      }
+    ],
+    "goal": {
+      "apart": ["first", "second"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "apart": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "apart": "second"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "apart": ["second"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "apart": "first"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "apart": ["first", "second"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "apart": "first"
+        },
+        {
+          "apart": "second"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "apart": ["first", "second"]
+      }
+    ]
+  }
+}

@@ -1,9 +1,11 @@
 // The handles of solids beside the shell's, all of the class solve: the taps of the panel — a
 // square of a grid painted or emptied, a thing among the options chosen, a card's number written on
 // a square of the plan, a cube put on a tower of a wall, a cut taken out of a block, a layer
-// lifted, a square of a net folded, a painted block sawn apart, a die rolled — as the learner makes
-// them; the eye put at a side and what a fork's option supposes — dots on a flat face, cubes by
-// their paint, the die on the next square —, which a lesson's fork plays by its options and no tap
+// lifted, a square of a net folded, a painted block sawn apart, a die rolled, the layer of paint
+// laid round the cubes without it, a cube put on a place of the floor or taken off it, a tank's
+// stone let down and a layer of its water lifted out, one of two blocks taken apart and bricks laid
+// by layers — as the learner makes them; the eye put at a side and what a fork's option supposes — dots on a flat face, cubes by
+// their paint or along the edges, the die on the next square, another building, copies of a block —, which a lesson's fork plays by its options and no tap
 // makes; and the solver's showings read off the scene: the answer, what makes a view, the cubes
 // hidden and every cube counted. The kind has no handle of the class show of its own: the shell's
 // highlight shows a part. A tap's handle that names a thing among the options a lesson's step
@@ -18,10 +20,13 @@ import {
   squareOf,
 } from "../../kinds/solids/kind.js";
 import { sawPart } from "../../kinds/solids/paint.js";
+import { layOffPart, layPart } from "../../kinds/solids/pair.js";
 import { boxPart, type Side } from "../../kinds/solids/scene.js";
 import file from "../../kinds/solids/solids.handles.json" with { type: "json" };
+import { layerButton, sinkPart } from "../../kinds/solids/tank.js";
 import { rollBackPart, rollPart } from "../../kinds/solids/track.js";
 import type { From } from "../../kinds/solids/views.js";
+import { wrapPart } from "../../kinds/solids/wrap.js";
 import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, makersShown, type Showing, type Showings } from "./answer.js";
@@ -108,7 +113,7 @@ export const solidsHandles: readonly SolidsHandle[] = [
     move: { fill: { at: args.at as string, number: args.number as number } },
   })),
   moveHandle(spec("add"), (args) => ({ add: args.tower as string })),
-  // The schema holds the arguments to one of the three forms, so they are the supposition as given.
+  // The schema holds the arguments to one of the six forms, so they are the supposition as given.
   moveHandle(spec("suppose"), (args) => ({ suppose: { ...args } as AnySupposed })),
   moveHandle(spec("take"), (args) => ({ take: args.cut as string })),
   moveHandle(spec("lift"), (args) => ({ lift: args.layer as number })),
@@ -120,6 +125,17 @@ export const solidsHandles: readonly SolidsHandle[] = [
       button: square < squareOf(state) ? rollBackPart : rollPart,
       move: { roll: square },
     };
+  }),
+  buttonHandle("wrap", () => ({ button: wrapPart, move: { wrap: true } })),
+  moveHandle(spec("put"), (args) => ({ put: args.at as string })),
+  // Its button turns a tap's meaning and plays nothing, so a step that hides it refuses no cube.
+  moveHandle(spec("remove"), (args) => ({ remove: args.at as string })),
+  buttonHandle("sink", () => ({ button: sinkPart, move: { sink: true } })),
+  buttonHandle("layer", () => ({ button: layerButton, move: { layer: true } })),
+  moveHandle(spec("apart"), (args) => ({ apart: args.block as string })),
+  buttonHandle("lay", (args, state) => {
+    const layers = args.layers as number;
+    return { button: layers < (state.laid ?? 0) ? layOffPart : layPart, move: { lay: layers } };
   }),
   showing("show_answer", answerShown),
   showing("show_makers", (scene, args) => makersShown(scene, args.from as From | undefined)),

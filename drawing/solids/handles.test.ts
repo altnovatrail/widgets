@@ -1,5 +1,5 @@
 // The handles of solids through the shell, in Node with a panel that lays nothing: the file keeps
-// the schema of handles and leads with the shell's own; the nine moves play every scene vector's
+// the schema of handles and leads with the shell's own; the moves play every scene vector's
 // moves as the rules do; show_answer, show_makers, show_hidden and show_count give the panel what
 // they read off the scene, or are refused; and on a task's scene in child mode the shell's handles
 // pass while the kind's, of the class solve, are refused.
@@ -58,6 +58,11 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("fold" in m) return { name: "fold", args: { square: m.fold as Json } };
   if ("saw" in m) return { name: "saw", args: {} };
   if ("roll" in m) return { name: "roll", args: { square: m.roll as Json } };
+  for (const name of ["wrap", "sink", "layer"]) if (name in m) return { name, args: {} };
+  if ("put" in m) return { name: "put", args: { at: m.put as Json } };
+  if ("remove" in m) return { name: "remove", args: { at: m.remove as Json } };
+  if ("apart" in m) return { name: "apart", args: { block: m.apart as Json } };
+  if ("lay" in m) return { name: "lay", args: { layers: m.lay as Json } };
   return { name: "", args: {} };
 }
 
@@ -83,8 +88,10 @@ describe("the arguments of the handles of solids", () => {
       maxLength: paint.maxLength,
     });
     const thing = new RegExp(props("choose").thing?.pattern as string);
-    for (const id of ["a", "back", "ben-2", "0", "6", "20"]) expect(thing.test(id), id).toBe(true);
-    for (const id of ["A", "-a", "06", "100", "box-"]) expect(thing.test(id), id).toBe(false);
+    for (const id of ["a", "back", "ben-2", "0", "6", "20", "500", "10000"])
+      expect(thing.test(id), id).toBe(true);
+    for (const id of ["A", "-a", "06", "010", "10001", "box-"])
+      expect(thing.test(id), id).toBe(false);
     expect(props("look").from).toMatchObject({ enum: (ofMove("look") as Node).enum });
     expect(props("show_makers").from).toMatchObject({
       enum: ["front", "back", "left", "right", "top"],
@@ -134,6 +141,25 @@ describe("the arguments of the handles of solids", () => {
     expect((props("suppose").painted as { items: Node }).items).toMatchObject({ minimum, maximum });
     const roll = ofMove("roll") as Node;
     expect(props("roll").square).toMatchObject({ minimum: roll.minimum, maximum: roll.maximum });
+    const more = Object.assign({}, ...(supposed?.oneOf ?? []).map((f) => f.properties));
+    const { stands, copies } = more as { stands: Node; copies: Node };
+    expect(props("suppose").stands).toMatchObject({
+      minItems: stands.minItems,
+      maxItems: stands.maxItems,
+    });
+    expect(props("suppose").copies).toMatchObject({
+      minimum: copies.minimum,
+      maximum: copies.maximum,
+    });
+  });
+
+  test("name a place, one of two blocks and the layers of bricks as the kind's moves do", () => {
+    for (const name of ["put", "remove"]) {
+      expect(props(name).at).toMatchObject({ pattern: (ofMove(name) as Node).pattern });
+    }
+    expect(props("apart").block).toMatchObject({ enum: (ofMove("apart") as Node).enum });
+    const lay = ofMove("lay") as Node;
+    expect(props("lay").layers).toMatchObject({ minimum: lay.minimum, maximum: lay.maximum });
   });
 
   test("name a cut, a layer and a square of a net as the kind's moves do", () => {
@@ -154,7 +180,7 @@ describe("the arguments of the handles of solids", () => {
     });
   });
 
-  test("are eleven moves and four showings, all of the class solve", () => {
+  test("are eighteen moves and four showings, all of the class solve", () => {
     expect(solidsHandles.map((h) => [h.name, h.class])).toEqual([
       ["paint", "solve"],
       ["choose", "solve"],
@@ -167,6 +193,13 @@ describe("the arguments of the handles of solids", () => {
       ["fold", "solve"],
       ["saw", "solve"],
       ["roll", "solve"],
+      ["wrap", "solve"],
+      ["put", "solve"],
+      ["remove", "solve"],
+      ["sink", "solve"],
+      ["layer", "solve"],
+      ["apart", "solve"],
+      ["lay", "solve"],
       ["show_answer", "solve"],
       ["show_makers", "solve"],
       ["show_hidden", "solve"],
@@ -197,6 +230,10 @@ describe("the handles of solids through the shell", () => {
       fold: { square: "star" },
       saw: {},
       roll: { square: 2 },
+      put: { at: "place-1-1" },
+      remove: { at: "place-1-1" },
+      apart: { block: "first" },
+      lay: { layers: 1 },
       show_makers: { from: "front" },
     };
     for (const handle of solidsHandles) {

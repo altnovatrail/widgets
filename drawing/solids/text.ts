@@ -9,17 +9,22 @@
 // of its squares by what it shows, and the cube they fold into by the squares on its faces; a shape
 // by the places of its squares, and a cube by its three colours; a cube of a painted block sawn
 // apart by its painted faces; the squares of a track by the die or the print on them; a tower by
-// its dice. The captions on the panel are the scene's words, since the widget knows no language;
+// its dice; a tank by its lengths and its water, and the layer lifted out of it by its cubes; two
+// blocks by their sizes; the floor a learner builds on by its places. The captions on the panel are the scene's words, since the widget knows no language;
 // these are the interface's, and so are the words of a button and the names of the layers sawn
 // apart. A language it lacks falls back to English.
 
+import { offPart } from "../../kinds/solids/build.js";
 import type { InSight } from "../../kinds/solids/dice.js";
 import type { CubeFace, Painted, Shape, SquareLook } from "../../kinds/solids/net.js";
 import type { BlockFace } from "../../kinds/solids/paint.js";
 import { sawPart } from "../../kinds/solids/paint.js";
+import { layOffPart, layPart, type PairName, type Solid } from "../../kinds/solids/pair.js";
 import { planTower } from "../../kinds/solids/scene.js";
+import { layerButton, sinkPart, type Tank } from "../../kinds/solids/tank.js";
 import { rollPart, type Standing } from "../../kinds/solids/track.js";
 import { type RowName, type Rows, rowName, rowNames } from "../../kinds/solids/views.js";
+import { wrapPart } from "../../kinds/solids/wrap.js";
 import { colourName, gearColour, type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -97,6 +102,38 @@ const words = {
     here: "the die stands here",
     print: (dots: string) => `print of ${dots}`,
     tower: "Tower of dice",
+    panelBuild: "A floor to build on by the views.",
+    panelTank: "A tank of water.",
+    panelPair: "Two blocks of cubes.",
+    wrap: "Put a layer round",
+    unwrap: "Take the layer off",
+    sink: "Let the stone down",
+    raise: "Take the stone out",
+    lift: "Lift one layer",
+    lower: "Lay it back",
+    lay: "Lay a layer",
+    layOff: "Take a layer off",
+    off: "Take a cube off",
+    stands: "The building that stands",
+    frontWord: "front",
+    right: "right",
+    stood: "a cube stands there",
+    tank: "Tank",
+    bottomOf: "bottom",
+    heightOf: "height",
+    water: "water",
+    by: "by",
+    inWater: "in the water",
+    stone: "Stone",
+    cm: "cm",
+    oneLayer: "one layer",
+    block: "Block",
+    layerCount: (n: number) => (n === 1 ? "1 layer" : `${n} layers`),
+    apart: "apart",
+    inside: "inside",
+    offFirst: "Tap a place to take a cube off it.",
+    tooHigh: "The views show no taller tower.",
+    noCube: "No cube stands there.",
     keys: "Arrows move among the squares, the places, the layers, the buttons and the things among the options; Enter or Space taps there, Escape lets a square of the plan go.",
     picked: "tap a card among the options to write its number there.",
     height: (most: number) => `No tower is over ${most} cubes: pick a smaller card.`,
@@ -174,6 +211,38 @@ const words = {
     here: "кубик стоит здесь",
     print: (dots: string) => `отпечаток: ${dots}`,
     tower: "Башня из кубиков",
+    panelBuild: "Место, где строят по видам.",
+    panelTank: "Аквариум с водой.",
+    panelPair: "Два блока из кубиков.",
+    wrap: "Обложить слоем",
+    unwrap: "Снять слой",
+    sink: "Опустить камень",
+    raise: "Достать камень",
+    lift: "Вынуть один слой",
+    lower: "Вернуть слой",
+    lay: "Положить слой",
+    layOff: "Снять слой",
+    off: "Снять кубик",
+    stands: "Что построено",
+    frontWord: "перед",
+    right: "совпадает",
+    stood: "кубик стоит",
+    tank: "Аквариум",
+    bottomOf: "дно",
+    heightOf: "высота",
+    water: "вода",
+    by: "на",
+    inWater: "в воде",
+    stone: "Камень",
+    cm: "см",
+    oneLayer: "один слой",
+    block: "Блок",
+    layerCount: (n: number) => `${n} ${russian(n, ["слой", "слоя", "слоёв"])}`,
+    apart: "по слоям",
+    inside: "внутри",
+    offFirst: "Нажми на место, чтобы снять с него кубик.",
+    tooHigh: "Башни выше на видах нет.",
+    noCube: "Там нет кубика.",
     keys: "Стрелки ведут по клеткам, местам, слоям, кнопкам и вариантам; Enter или пробел нажимает там, Escape снимает выбор клетки плана.",
     picked: "нажми на карточку среди вариантов, чтобы написать её число здесь.",
     height: (most: number) => `Башен выше ${most} кубиков нет: выбери меньше.`,
@@ -214,26 +283,37 @@ export const cubesWords = (n: number, lang: Language): string => words[lang].cub
 export const supposedWords = (dots: number, lang: Language): string =>
   `${words[lang].supposed} ${words[lang].dots(dots)}`;
 
+/** What a tap that plays nothing has the panel say. */
+export type Said = "picked" | "height" | "card" | "first" | "off";
+
 /**
  * What the panel says after a tap: the square of the plan it chose and that a card tapped writes
  * there, that no tower is as high as the card, that the thing is no card of a tower's height, that
  * a square comes first, that the tower is as high as the wall, that the square of a net lies on the
- * table or that the one before it lies flat yet, that the rules refused its move, or
- * nothing.
+ * table or that the one before it lies flat yet, that a tap on a place takes a cube off, that no
+ * tower the views tell is higher or no cube stands on the place, that the rules refused its move,
+ * or nothing.
  */
 export function tapSaid(
-  tap: { readonly said?: "picked" | "height" | "card" | "first"; readonly most?: number },
+  tap: { readonly said?: Said; readonly most?: number },
   label: string,
   refused: string | null,
   lang: Language,
 ): string {
   const w = words[lang];
   if (refused !== null) {
-    const why = { full: w.full, bottom: w.bottom, "not-joined": w.joins };
+    const why = {
+      full: w.full,
+      bottom: w.bottom,
+      "not-joined": w.joins,
+      "too-high": w.tooHigh,
+      empty: w.noCube,
+    };
     return why[refused as keyof typeof why] ?? w.refused;
   }
   if (tap.said === "picked") return `${label}: ${w.picked}`;
   if (tap.said === "height" || tap.said === "card") return w[tap.said](tap.most ?? planTower);
+  if (tap.said === "off") return w.offFirst;
   if (tap.said === "first") return w.first;
   return "";
 }
@@ -264,7 +344,8 @@ export function cubeLabel(
 }
 
 /**
- * What the panel lays, for a screen reader: a building, a block, a net, a track or a tower of dice.
+ * What the panel lays, for a screen reader: a building, a block, a net, a track, a tower of dice, a
+ * floor to build on, a tank or two blocks.
  */
 export function panelLabel(
   scene: {
@@ -272,10 +353,16 @@ export function panelLabel(
     readonly net: unknown;
     readonly track: unknown;
     readonly tower: unknown;
+    readonly build?: unknown;
+    readonly tank?: unknown;
+    readonly pair?: unknown;
   },
   lang: Language,
 ): string {
   const w = words[lang];
+  if ((scene.build ?? null) !== null) return w.panelBuild;
+  if ((scene.tank ?? null) !== null) return w.panelTank;
+  if ((scene.pair ?? null) !== null) return w.panelPair;
   if (scene.track !== null) return w.panelTrack;
   if (scene.tower !== null) return w.panelTower;
   return scene.block !== null ? w.panelBlock : scene.net !== null ? w.panelNet : w.panel;
@@ -311,11 +398,90 @@ export const paintWords = (faces: readonly BlockFace[], lang: Language): string 
 /** That a cube is one a supposition counts. */
 export const supposedSaid = (lang: Language): string => words[lang].supposed;
 
-/** A button by its part: a block sawn apart is put together by the button that saws it. */
-export function buttonLabel(id: string, sawn: boolean, lang: Language): string {
+/** What a button's words read of a state. */
+export interface ButtonState {
+  readonly sawn?: boolean;
+  readonly wrapped?: boolean;
+  readonly sunk?: boolean;
+  readonly out?: boolean;
+}
+
+/** A button by its part: what it did is undone by it, and it says so. */
+export function buttonLabel(
+  id: string,
+  { sawn = false, wrapped = false, sunk = false, out = false }: ButtonState,
+  lang: Language,
+): string {
   const w = words[lang];
-  if (id === sawPart) return sawn ? w.join : w.saw;
-  return id === rollPart ? w.roll : w.back;
+  const said: Readonly<Record<string, string>> = {
+    [sawPart]: sawn ? w.join : w.saw,
+    [wrapPart]: wrapped ? w.unwrap : w.wrap,
+    [sinkPart]: sunk ? w.raise : w.sink,
+    [layerButton]: out ? w.lower : w.lift,
+    [layPart]: w.lay,
+    [layOffPart]: w.layOff,
+    [offPart]: w.off,
+    [rollPart]: w.roll,
+  };
+  return said[id] ?? w.back;
+}
+
+/** A place of the floor a learner builds on, from the left and from the back. */
+export const placeLabel = (place: number, row: number, lang: Language): string =>
+  `${upper(words[lang].place)} ${place}, ${words[lang].behind} ${row}`;
+
+/** A length in centimetres: "25 cm". */
+export const lengthWords = (length: number, lang: Language): string =>
+  `${length} ${words[lang].cm}`;
+
+/** A tank by its caption, or the kind's own word, the two lengths of its bottom and its height. */
+export function tankLabel({ long, wide, high, label }: Tank, lang: Language): string {
+  const w = words[lang];
+  const [a, b, c] = [long, wide, high].map((length) => lengthWords(length, lang));
+  return `${label ?? w.tank}: ${w.bottomOf} ${a} ${w.by} ${b}, ${w.heightOf} ${c}`;
+}
+
+/** How high the water stands in a tank. */
+export const waterWords = (water: number, lang: Language): string =>
+  `${words[lang].water} ${lengthWords(water, lang)}`;
+
+/**
+ * The words under a layer lifted out: how many small cubes it holds, or its two lengths alone where
+ * the question asks that number.
+ */
+export const layerWords = (
+  { long, wide }: Pick<Tank, "long" | "wide">,
+  asked: boolean,
+  lang: Language,
+): readonly [string, string] => [
+  words[lang].oneLayer,
+  asked ? `${long} × ${wide}` : cubesWords(long * wide, lang),
+];
+
+/** A layer lifted out, by the words under it. */
+export const waterLayerLabel = (lines: readonly [string, string]): string =>
+  `${upper(lines[0])}: ${lines[1]}`;
+
+/** One of two blocks, by the scene's words for it or its place, and its three lengths. */
+export function solidLabel(
+  { long, wide, high, label }: Solid,
+  name: PairName,
+  lang: Language,
+): string {
+  const w = words[lang];
+  const own = label ?? `${w.block} ${name === "first" ? 1 : 2}`;
+  return `${upper(own)}: ${long} ${w.by} ${wide} ${w.by} ${high}`;
+}
+
+/** What a state shows of one of two blocks: its layers apart, or how many of the first lie in it. */
+export function solidLook(
+  { high }: Pick<Solid, "high">,
+  { apart, copies }: { readonly apart: boolean; readonly copies: number | null },
+  lang: Language,
+): string {
+  const w = words[lang];
+  if (apart) return `${w.apart}: ${w.layerCount(high)}`;
+  return copies === null || copies === 0 ? "" : `${w.inside}: ${copies}`;
 }
 
 /** A square of a track by its number. */

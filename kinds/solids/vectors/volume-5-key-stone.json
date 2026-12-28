@@ -1,0 +1,100 @@
+{
+  "description": "The last step of the same Key: the stone is worth the 5 layers the water rose by, 2500; 6500 is all that stands under the new line.",
+  "scene": {
+    "tank": {
+      "size": [25, 20, 16],
+      "water": 8,
+      "after": 13
+    },
+    "box": [
+      {
+        "number": 500
+      },
+      {
+        "number": 2500
+      },
+      {
+        "number": 6500
+      }
+    ],
+    "goal": {
+      "stone": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sunk": false,
+      "out": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6500"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6500",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2500"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "2500",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2500,
+    "asks": "value",
+    "witness": {
+      "layer": 500,
+      "water": 8,
+      "rises": 5
+    }
+  }
+}

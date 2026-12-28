@@ -59,7 +59,7 @@ export function groundOf(rows: Rows, ground: Scene["ground"]): Set<string> {
  * there and the mark of the square chosen, and the answer's number over it.
  */
 export function planAnswer(
-  laid: LaidPlan,
+  laid: Pick<LaidPlan, "squares">,
   answer: Readonly<Record<string, number>>,
   s: Pick<Sizes, "planSquare" | "planNumber">,
 ): Drawn[] {
@@ -79,6 +79,49 @@ export function planAnswer(
       ),
     ];
   });
+}
+
+/** The squares of a plan, the ground's framed, the one chosen marked, and the numbers on them. */
+export function planFigures(
+  squares: readonly LaidPlanSquare[],
+  chosen: string | null,
+  s: Pick<Sizes, "planSquare" | "planNumber">,
+): Drawn[] {
+  const side = s.planSquare;
+  const inset = side / 10;
+  return [
+    ...squares
+      .filter((q) => !q.ground)
+      .map((q) => rect("plan-square", q.box.x, q.box.y, side, side)),
+    ...squares
+      .filter((q) => q.ground)
+      .map((q) => rect("plan-square framed", q.box.x, q.box.y, side, side)),
+    ...squares
+      .filter((q) => q.ground && q.square === chosen)
+      .map((q) =>
+        rect(
+          "plan-chosen",
+          q.box.x + inset,
+          q.box.y + inset,
+          side - 2 * inset,
+          side - 2 * inset,
+          inset,
+        ),
+      ),
+    ...squares.flatMap((q) =>
+      q.number === null
+        ? []
+        : [
+            words(
+              "plan-number",
+              q.box.x + side / 2,
+              q.box.y + side / 2,
+              s.planNumber,
+              String(q.number),
+            ),
+          ],
+    ),
+  ];
 }
 
 /**
@@ -114,46 +157,12 @@ export function layPlan(
       label: planSquareLabel(rowOf(square), place + 1, number, isGround, lang),
     };
   });
-  const inset = side / 10;
-  const figures: Drawn[] = [
-    ...squares
-      .filter((q) => !q.ground)
-      .map((q) => rect("plan-square", q.box.x, q.box.y, side, side)),
-    ...squares
-      .filter((q) => q.ground)
-      .map((q) => rect("plan-square framed", q.box.x, q.box.y, side, side)),
-    ...squares
-      .filter((q) => q.ground && q.square === chosen)
-      .map((q) =>
-        rect(
-          "plan-chosen",
-          q.box.x + inset,
-          q.box.y + inset,
-          side - 2 * inset,
-          side - 2 * inset,
-          inset,
-        ),
-      ),
-    ...squares.flatMap((q) =>
-      q.number === null
-        ? []
-        : [
-            words(
-              "plan-number",
-              q.box.x + side / 2,
-              q.box.y + side / 2,
-              s.planNumber,
-              String(q.number),
-            ),
-          ],
-    ),
-  ];
   return {
     id: "plan",
     label: planLabel(lang),
     box: { x: at.x, y: at.y, width: places * side, height: rows.length * side },
     squares,
-    figures,
+    figures: planFigures(squares, chosen, s),
   };
 }
 

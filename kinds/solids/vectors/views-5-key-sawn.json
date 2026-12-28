@@ -1,0 +1,186 @@
+{
+  "description": "The last step of the same Key: 24 cubes with exactly two painted faces, told on the cube sawn apart. A supposition tints the edges with their corners once for each, 48, the edges and the corners, 32, or the 24.",
+  "scene": {
+    "block": {
+      "bare": 8,
+      "saw": true
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 24
+      },
+      {
+        "number": 32
+      },
+      {
+        "number": 48
+      }
+    ],
+    "goal": {
+      "painted": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "sawn": false,
+      "wrapped": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wrap": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "sawn": false,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [2, 3]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [2, 3]
+          },
+          "sawn": false,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "sawn": true,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "edges": true
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "edges": true
+          },
+          "sawn": true,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [2, 3]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [2, 3]
+          },
+          "sawn": true,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [2]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [2]
+          },
+          "sawn": true,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null,
+          "supposed": null,
+          "sawn": true,
+          "wrapped": true
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "edges": true
+          }
+        },
+        "refused": "not-wrapped"
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [2]
+          }
+        },
+        "refused": "not-wrapped"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "whole": 64,
+      "painted": [8, 24, 24, 8],
+      "places": {
+        "corners": [0, 0, 0, 8],
+        "edges": [0, 0, 24, 0],
+        "middles": [0, 24, 0, 0],
+        "inside": [8, 0, 0, 0]
+      }
+    }
+  }
+}

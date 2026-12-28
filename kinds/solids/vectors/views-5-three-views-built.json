@@ -1,0 +1,183 @@
+{
+  "description": "Three views, one from above, to build by: any building that gives them all, the fewest moves to one its cubes.",
+  "scene": {
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [2, 3, 1]
+      },
+      {
+        "id": "right",
+        "from": "right",
+        "shows": [3, 2]
+      },
+      {
+        "id": "top",
+        "top": [[1, 0, 1], [0, 1, 1]]
+      }
+    ],
+    "build": true,
+    "words": {
+      "front": "Front",
+      "right": "Right",
+      "top": "From above"
+    },
+    "box": [
+      {
+        "number": 7
+      }
+    ],
+    "goal": {
+      "built": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "stands": [[0, 0, 0], [0, 0, 0]]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": "place-1-1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[1, 0, 0], [0, 0, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": "place-1-1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[2, 0, 0], [0, 0, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": "place-3-1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[2, 0, 1], [0, 0, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": "place-2-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[2, 0, 1], [0, 1, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": "place-2-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[2, 0, 1], [0, 2, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": "place-2-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[2, 0, 1], [0, 3, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": "place-3-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[2, 0, 1], [0, 3, 1]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "put": "place-2-1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[0, 1, 0], [0, 0, 0]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "put": "place-1-1"
+        },
+        {
+          "put": "place-1-1"
+        },
+        {
+          "put": "place-3-1"
+        },
+        {
+          "put": "place-2-2"
+        },
+        {
+          "put": "place-2-2"
+        },
+        {
+          "put": "place-2-2"
+        },
+        {
+          "put": "place-3-2"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "stands": [[2, 0, 1], [0, 3, 1]]
+      }
+    ]
+  }
+}

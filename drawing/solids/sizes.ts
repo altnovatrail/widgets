@@ -95,6 +95,21 @@ export interface Sizes {
   readonly netSquare: number;
   readonly foldEdge: number;
   readonly foldGap: number;
+  /**
+   * A tank in depth: the most it takes across and up, the least a side of it is drawn, the width of
+   * the column right of it, the stone's side and the room between the two.
+   */
+  readonly tank: {
+    readonly width: number;
+    readonly height: number;
+    readonly least: number;
+    readonly column: number;
+    readonly stone: number;
+    readonly gap: number;
+  };
+  /** The most a cube of two blocks is drawn at, and the room between the two. */
+  readonly pairCube: number;
+  readonly pairGap: number;
   /** How far a cube a showing brings out stands off its building's left. */
   readonly outGap: number;
   /** The disc of a number a showing counts a cube as: its radius, and the type of its number. */
@@ -152,6 +167,9 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     netSquare: 28,
     foldEdge: 36,
     foldGap: 6,
+    tank: { width: 155, height: 118, least: 12, column: 78, stone: 46, gap: 10 },
+    pairCube: 26,
+    pairGap: 16,
     outGap: 6,
     countDisc: 6.5,
     countNumber: 11,
@@ -193,6 +211,9 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     netSquare: 56,
     foldEdge: 72,
     foldGap: 12,
+    tank: { width: 350, height: 194, least: 20, column: 150, stone: 84, gap: 18 },
+    pairCube: 40,
+    pairGap: 32,
     outGap: 10,
     countDisc: 11,
     countNumber: 17,
@@ -230,3 +251,33 @@ export const COMPACT_LOOK: Sizes = {
   outGap: 4,
   arrow: { ...COMPACT.arrow, size: 11 },
 };
+
+/**
+ * The sizes of a scene whose building a learner builds: the views told, which take no tap, at
+ * smaller squares, so that they stand abreast over the building, its cubes small too, and its
+ * floor from above, whose squares are the targets; a caption in more lines rather than wider.
+ */
+export const BUILD: Readonly<Record<Device, Sizes>> = {
+  phone: {
+    ...SIZES.phone,
+    cube: 14,
+    square: 16,
+    captionLeast: 80,
+    planSquare: 28,
+    planNumber: 16,
+  },
+  ipad: {
+    ...SIZES.ipad,
+    cube: 28,
+    square: 24,
+    captionLeast: 96,
+    planSquare: 40,
+    planNumber: 22,
+  },
+};
+
+/** An iPad's for a floor or views that pass its line at the sizes above. */
+export const BUILD_LARGE: Sizes = { ...BUILD.ipad, cube: 24, planSquare: 36, planNumber: 20 };
+
+/** The sizes of two blocks: a caption in more lines rather than wider than its block. */
+export const pairSizes = (on: Device): Sizes => ({ ...SIZES[on], captionLeast: 60 });

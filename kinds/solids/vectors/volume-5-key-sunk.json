@@ -1,0 +1,114 @@
+{
+  "description": "Grade 5's Key of volume: the stone let down, the water from 8 to 13.",
+  "scene": {
+    "tank": {
+      "size": [25, 20, 16],
+      "water": 8,
+      "after": 13
+    },
+    "box": [
+      {
+        "number": 500
+      },
+      {
+        "number": 2500
+      },
+      {
+        "number": 6500
+      }
+    ],
+    "goal": {
+      "sunk": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sunk": false,
+      "out": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": false,
+          "out": false
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": false,
+          "out": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "sink": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "sunk": true,
+        "out": false
+      }
+    ]
+  }
+}

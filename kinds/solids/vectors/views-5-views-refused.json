@@ -1,0 +1,33 @@
+{
+  "description": "Two views to build by that no one building gives.",
+  "scene": {
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [3, 1]
+      },
+      {
+        "id": "left",
+        "from": "left",
+        "shows": [2, 1]
+      }
+    ],
+    "build": true,
+    "words": {
+      "front": "Front",
+      "left": "Left"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/views",
+        "message": "views that one building gives, all of them"
+      }
+    ]
+  }
+}

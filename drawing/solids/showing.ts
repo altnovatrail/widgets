@@ -3,7 +3,9 @@
 // squares painted, the eye's view with its ring beside the view a look is laid beside, the numbers
 // written on the plan and the square chosen there, a supposition's dots and its rings on the dice,
 // the cuts taken out of a block and its layers lifted, a painted one sawn apart, the die where it
-// has rolled on its track, the squares of a net folded and the cube they make so far, and over them
+// has rolled on its track, the squares of a net folded and the cube they make so far, the layer of
+// paint laid round the cubes without it, the building a learner builds with what it shows of each
+// view told, a tank with its stone and its layer, and two blocks whole, apart or filled, and over them
 // what a showing of the solver's lays; every part with its label, what it shows of the state and,
 // for a part drawn in depth, its faces in sight as its outline; and the marks on parts — the thing
 // chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —, each
@@ -12,20 +14,26 @@
 // up with it, the cubes of a block sawn apart and a die that rolls.
 
 import { type Block, cutPart, layerPart } from "../../kinds/solids/block.js";
+import { offPart } from "../../kinds/solids/build.js";
+import { cubesOf } from "../../kinds/solids/count.js";
 import { facePart } from "../../kinds/solids/dice.js";
 import { eyeView, type Move, type State, squareOf, supposition } from "../../kinds/solids/kind.js";
 import { netPart } from "../../kinds/solids/net.js";
-import { type PaintSupposed, sawPart, supposesCube } from "../../kinds/solids/paint.js";
+import { sawPart, supposesCube, type Tint } from "../../kinds/solids/paint.js";
+import { layOffPart, layPart, type PairName, pairPart } from "../../kinds/solids/pair.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
 import type { Cube } from "../../kinds/solids/sight.js";
+import { layerButton, sinkPart } from "../../kinds/solids/tank.js";
 import { dieOn, rollBackPart, rollPart, turnedTo } from "../../kinds/solids/track.js";
 import { type Rows, rowName } from "../../kinds/solids/views.js";
+import { wrapPart } from "../../kinds/solids/wrap.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import { allMarks, type Mark } from "../solver.js";
 import type { Showing } from "./answer.js";
 import { layBlock } from "./block.js";
+import { laySite, layStood, standing } from "./build.js";
 import { type LaidBuilding, type LaidTower, layBuilding, polygon } from "./building.js";
 import { buttonFigures, layButtons } from "./buttons.js";
 import { countFigures } from "./counting.js";
@@ -33,8 +41,10 @@ import { type LaidDie, type LaidFlat, layDice, layFlat, outset, ringOff } from "
 import { captionUnder, layEye, layView, rings } from "./grid.js";
 import { type Layout, PANEL } from "./layout.js";
 import { type Figure, layFold, layNet } from "./net.js";
+import { layPair } from "./pair.js";
 import { type LaidPlan, layPlan, planAnswer, planMakers, planPart } from "./plan.js";
 import { laySawn } from "./sawn.js";
+import { layTank } from "./tank.js";
 import {
   arrowLabel,
   blockCubeLabel,
@@ -132,7 +142,8 @@ function shownBlock(
   if (frame === null) return { figures: [], parts: [] };
   const w = said(lang);
   const { supposed: laidDown = null } = state;
-  const supposed = laidDown !== null && "painted" in laidDown ? laidDown : null;
+  const tints = laidDown !== null && ("painted" in laidDown || "edges" in laidDown);
+  const supposed = tints ? laidDown : null;
   const caption = captionUnder(frame.room, frame.caption, l.sizes).figures;
   const buttons = shownButtons(scene, state, l, lang, outlined);
   if (frame.sawn !== null && state.sawn === true) {
@@ -142,7 +153,10 @@ function shownBlock(
       parts: [...own.parts, ...buttons.parts],
     };
   }
-  const now = { taken: state.taken ?? [], lifted: state.lifted ?? [], supposed };
+  const wrapped = state.wrapped === true;
+  const now = { taken: state.taken ?? [], lifted: state.lifted ?? [], supposed, wrapped };
+  // The cubes without paint alone are counted among themselves, as the whole round them is not told.
+  const from = frame.block.bare !== null && !wrapped ? 0 : 1;
   const laid = layBlock(frame.block, now, frame.options, frame.at);
   const counted = (cube: Cube) =>
     supposed !== null && supposesCube(frame.block, frame.block.paint, supposed, cube);
@@ -156,7 +170,7 @@ function shownBlock(
     })),
     ...laid.cubes.map(({ id, box, faces, cube }) => ({
       id,
-      label: blockCubeLabel(cube.x + 1, cube.y + 1, cube.z + 1, lang),
+      label: blockCubeLabel(cube.x + from, cube.y + from, cube.z + from, lang),
       box,
       outline: faces,
       look: counted(cube) ? supposedSaid(lang) : "",
@@ -181,7 +195,7 @@ function shownBlock(
  */
 function shownSawn(
   block: Block,
-  supposed: PaintSupposed | null,
+  supposed: Tint | null,
   { at, width }: { readonly at: Point; readonly width: number },
   l: Layout,
   lang: Language,
@@ -218,8 +232,9 @@ function shownButtons(
   l: Layout,
   lang: Language,
   outlined: readonly string[],
+  pressed: string | null = null,
 ): Shown {
-  const laid = layButtons(scene, state, l.buttons, lang);
+  const laid = layButtons(scene, state, l.buttons, lang, pressed);
   return {
     figures: laid.flatMap((button) => {
       const { x, y, width, height } = button.box;
@@ -228,9 +243,102 @@ function shownButtons(
         ? [...own, rect("maker", x, y, width, height, height / 2)]
         : own;
     }),
-    parts: laid.map(({ id, box, label }) => ({ id, box, label, look: "" })),
+    parts: laid.map((button) => ({
+      id: button.id,
+      box: button.box,
+      label: button.label,
+      look: button.pressed ? said(lang).chosen : "",
+    })),
   };
 }
+
+/**
+ * The building a learner builds, the one supposed in its place, and its floor from above, each place
+ * with how many cubes stand on it, or as many as a showing's answer has there.
+ */
+function shownSite(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+  pressed: string | null,
+  showing: Showing | undefined,
+): Shown {
+  const { build } = scene;
+  if (build === null || l.site === null) return { figures: [], parts: [] };
+  const w = said(lang);
+  const now = standing(scene, state);
+  const laid = laySite(build, now, l.sizes, PANEL[l.device].gap, l.site.at, lang);
+  const buttons = shownButtons(scene, state, l, lang, [], pressed);
+  const cubes = cubesWords(cubesOf(now.stands), lang);
+  return {
+    figures: [
+      ...laid.figures,
+      ...planAnswer({ squares: laid.places }, showing?.plan ?? {}, l.sizes),
+      ...buttons.figures,
+    ],
+    parts: [
+      {
+        ...laid.stands,
+        label: w.stands,
+        look: now.supposed ? `${supposedSaid(lang)}: ${cubes}` : cubes,
+      },
+      ...laid.places.map(({ id, box, label, number }) => ({
+        id,
+        box,
+        label,
+        look: cubesWords(number ?? 0, lang),
+      })),
+      ...buttons.parts,
+    ],
+  };
+}
+
+/** The tank with its stone and the layer lifted out of it, and the buttons that move them. */
+function shownTank(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+  outlined: readonly string[],
+): Shown {
+  if (scene.tank === null || l.tank === null) return { figures: [], parts: [] };
+  const laid = layTank(scene.tank, scene.goal, state, l.sizes, l.tank.at, lang);
+  const buttons = shownButtons(scene, state, l, lang, outlined);
+  return {
+    figures: [...laid.figures, ...framed(laid.parts, outlined), ...buttons.figures],
+    parts: [...laid.parts, ...buttons.parts],
+  };
+}
+
+/** The two blocks and the buttons that lay a layer of bricks and take it off. */
+function shownPair(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+  outlined: readonly string[],
+): Shown {
+  if (scene.pair === null || l.pair === null) return { figures: [], parts: [] };
+  const laid = layPair(scene.pair, state, l.sizes, l.pair.width, l.pair.at, lang);
+  const buttons = shownButtons(scene, state, l, lang, outlined);
+  return {
+    figures: [...laid.figures, ...framed(laid.solids, outlined), ...buttons.figures],
+    parts: [
+      ...laid.solids.map(({ id, box, label, look }) => ({ id, box, label, look })),
+      ...buttons.parts,
+    ],
+  };
+}
+
+/** The frame round the box of each part a showing outlines. */
+const framed = (
+  among: readonly { readonly id: string; readonly box: Box }[],
+  outlined: readonly string[],
+): Drawn[] =>
+  among
+    .filter(({ id }) => outlined.includes(id))
+    .map(({ box }) => rect("maker", box.x, box.y, box.width, box.height));
 
 /** A die's parts: itself and its faces in sight, those that break a supposition said. */
 function dieParts(die: LaidDie, label: string, breaks: readonly string[], lang: Language) {
@@ -414,7 +522,9 @@ const arrowPart = (
  * the figures where the layout lays them, and every part in order — the building's towers each with
  * its cubes in sight, its arrow, a building beside, or the plan given, its squares and its arrow; a
  * block's layers, cubes and cuts and the button that saws it, or a net, its squares and the cube
- * beside it, a tower of dice, or a track, its squares, its buttons and its die; each view and its
+ * beside it, a tower of dice, or a track, its squares, its buttons and its die; or the building a
+ * learner builds, the places of its floor and its button, a tank, its stone, the layer lifted out
+ * and its buttons, or two blocks and their buttons; each view and its
  * squares, the eye's view; the plan and its squares; each die and its faces in sight, the flat
  * faces; the row of options and its things. A showing of the solver's, where one is laid, fades the
  * towers a view does not show, outlines the towers that make it over the building, or their squares
@@ -439,6 +549,9 @@ export function shown(
     shownNet(state, l, lang, showing?.makers ?? []),
     shownDiceTower(l, lang),
     shownTrack(scene, state, l, lang, showing),
+    shownSite(scene, state, l, lang, square, showing),
+    shownTank(scene, state, l, lang, showing?.makers ?? []),
+    shownPair(scene, state, l, lang, showing?.makers ?? []),
   ]) {
     figures.push(...own.figures);
     parts.push(...own.parts);
@@ -509,9 +622,23 @@ export function shown(
     );
     figures.push(...laid.figures);
     figures.push(...answerSquares(laid.grid, showing?.squares[v.view.id] ?? [], s.square));
-    parts.push({ id: laid.id, label: laid.label, box: laid.box, look: "" });
+    const now = scene.build === null ? null : standing(scene, state).stands;
+    const stood = now === null ? null : layStood(laid, v.view, now, s);
+    if (stood !== null) figures.push(...stood.figures);
+    parts.push({
+      id: laid.id,
+      label: laid.label,
+      box: laid.box,
+      look: stood?.right ? w.right : "",
+    });
     for (const q of laid.squares) {
-      parts.push({ id: q.id, label: q.label, box: q.box, look: q.filled ? w.filled : "" });
+      const look = [q.filled ? w.filled : "", stood?.squares.has(q.id) ? w.stood : ""];
+      parts.push({
+        id: q.id,
+        label: q.label,
+        box: q.box,
+        look: look.filter((x) => x !== "").join(", "),
+      });
     }
   }
   const eye = eyeView(scene, state);
@@ -612,17 +739,19 @@ function answerSquares(grid: Box, squares: readonly string[], side: number): Dra
 /**
  * The parts a move acts on, as a tap makes it: the square it paints, the thing it chooses, the
  * square of the plan it writes on and the card it writes, the tower a cube goes on, the cut it
- * takes, the layer it lifts, the square of a net it folds and the button that saws or rolls. A look
- * and a supposition are a fork's options, no tap's, and mark no part. The die stands on a square,
- * the first where none is given, from which a roll goes on or back.
+ * takes, the layer it lifts, the square of a net it folds, the button that saws, wraps, rolls,
+ * sinks or lifts, the place a cube is put on or, with its button, taken off, the block it takes
+ * apart and the button that lays bricks. A look and a supposition are a fork's options, no tap's,
+ * and mark no part. The die stands on a square, the first where none is given, from which a roll
+ * goes on or back, and so many layers of bricks lie, none where none are given.
  */
-export function tapped(stage: { readonly move: Move }, square = 1): readonly string[] {
+export function tapped(stage: { readonly move: Move }, square = 1, laid = 0): readonly string[] {
   const move = stage.move as Readonly<Record<string, unknown>>;
   const fill = move.fill as { readonly at?: unknown; readonly number?: unknown } | undefined;
   if (typeof fill?.at === "string" && typeof fill.number === "number") {
     return [planPart(fill.at), boxPart(String(fill.number))];
   }
-  for (const name of ["paint", "add"]) {
+  for (const name of ["paint", "add", "put"]) {
     if (typeof move[name] === "string") return [move[name] as string];
   }
   if (typeof move.choose === "string") return [boxPart(move.choose)];
@@ -630,6 +759,12 @@ export function tapped(stage: { readonly move: Move }, square = 1): readonly str
   if (typeof move.lift === "number") return [layerPart(move.lift)];
   if (typeof move.fold === "string") return [netPart(move.fold)];
   if (move.saw === true) return [sawPart];
+  if (move.wrap === true) return [wrapPart];
+  if (move.sink === true) return [sinkPart];
+  if (move.layer === true) return [layerButton];
+  if (typeof move.remove === "string") return [offPart, move.remove];
+  if (typeof move.apart === "string") return [pairPart(move.apart as PairName)];
+  if (typeof move.lay === "number") return [move.lay > laid ? layPart : layOffPart];
   if (typeof move.roll === "number") return [move.roll > square ? rollPart : rollBackPart];
   return [];
 }
@@ -647,6 +782,12 @@ export function panelMarks(
 ): readonly Mark[] {
   return [
     ...(state.chosen === null ? [] : [{ id: boxPart(state.chosen), kind: "chosen" }]),
-    ...allMarks((stage) => tapped(stage, squareOf(state)), lesson, undefined, highlights, cursor),
+    ...allMarks(
+      (stage) => tapped(stage, squareOf(state), state.laid),
+      lesson,
+      undefined,
+      highlights,
+      cursor,
+    ),
   ];
 }

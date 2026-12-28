@@ -5,7 +5,7 @@
 // tower is as high as, a cube put on a wall by a tap on its tower's faces and on an empty place,
 // the towers and cubes with their faces in sight as their outline and no part for a cube hidden, a
 // painted block sawn and a die rolled by their buttons, which a host with no moves of the learner's
-// leaves out, the fork's look and the dice's supposition on a widget resumed at them, the keys, the
+// leaves out, cubes taken off while their button stays pressed, the fork's look and the dice's supposition on a widget resumed at them, the keys, the
 // tutor's camera and highlights, the brief's sizes at a phone's width, and the settings. The scene
 // vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
 // play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
@@ -30,6 +30,7 @@ import {
   leavesButtons,
   playedIn,
   type Tab,
+  undoKeys,
 } from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
@@ -372,6 +373,46 @@ bundleInEngines("solids", (on) => {
         await width(wide);
         await settled(tab);
       }
+    },
+  );
+
+  test(
+    "takes cubes off a place while its button is pressed, and says why a tap there plays nothing",
+    slow,
+    async () => {
+      await open(named("views-5-three-views-built.json").scene);
+      const bar = (await widgetFrame(tab)).locator("p.bar-said");
+      await tapOn("place-1-1");
+      await tapOn("place-1-1");
+      await tapOn("take-off");
+      await tapOn("place-1-1");
+      // The button stays pressed past the state each tap makes.
+      await tapOn("place-1-1");
+      await settled(tab);
+      expect(await stateAt(4)).toMatchObject({
+        stands: [
+          [0, 0, 0],
+          [0, 0, 0],
+        ],
+      });
+      await tapOn("place-1-1");
+      await settled(tab);
+      expect(await bar.textContent()).toBe("No cube stands there.");
+      // An undo between two taps lets nothing go: the next tap still takes a cube off.
+      await undoKeys(tab);
+      await settled(tab);
+      await tapOn("place-1-1");
+      await settled(tab);
+      expect(await stateAt(6)).toMatchObject({
+        stands: [
+          [0, 0, 0],
+          [0, 0, 0],
+        ],
+      });
+      await tapOn("take-off");
+      for (let cubes = 0; cubes < 4; cubes++) await tapOn("place-1-1");
+      await settled(tab);
+      expect(await bar.textContent()).toBe("The views show no taller tower.");
     },
   );
 

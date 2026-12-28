@@ -4,17 +4,29 @@
 // the plan, each square's number, and where it asks the dots across from a face, the dots on the
 // flat face asked, or the squares of a net asked and across from it, or those to fold, outlined,
 // and so are the cubes of a painted block it counts, the button that saws it and the square of a
-// track it names; and what makes a view, each column's tower outlined and the towers the view does
+// track it names, the height of each tower of a building of the fewest cubes, or of the most, on the
+// places of its floor, the stone, the layer or the water a tank is asked by, the block whose cubes
+// are asked, and the button that makes a step's move; and what makes a view, each column's tower outlined and the towers the view does
 // not show faded. What the showings of the count lay is counting.ts's. A showing is the scene's, so
 // it shows whatever the state; it lies over what the learner painted, wrote or chose, so the
 // drawing lets it go once it lays another version.
 import { blockCube, layerPart } from "../../kinds/solids/block.js";
+import { type Build, placePart } from "../../kinds/solids/build.js";
 import { towersOf } from "../../kinds/solids/count.js";
 import { netPart } from "../../kinds/solids/net.js";
 import { paintedOf, sawPart } from "../../kinds/solids/paint.js";
+import { layPart, pairPart } from "../../kinds/solids/pair.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
+import {
+  layerButton,
+  sinkPart,
+  stonePart,
+  tankPart,
+  waterLayerPart,
+} from "../../kinds/solids/tank.js";
 import { trackSquare } from "../../kinds/solids/track.js";
-import { type From, makersOf, squaresOf } from "../../kinds/solids/views.js";
+import { type From, makersOf, type Rows, squaresOf } from "../../kinds/solids/views.js";
+import { wrapPart } from "../../kinds/solids/wrap.js";
 import type { Box } from "../frame.js";
 import type { Mark } from "../solver.js";
 import { markBox as panelMarkBox } from "./showing.js";
@@ -65,9 +77,10 @@ export const none: Showing = {
  * the view painted in each grid of its side to paint or asked with "?"; on a goal of the dots
  * across from a face, those dots on the flat face asked, or, on a net, that square and the one
  * across from it outlined; and on the goals no thing answers, each tower's height on its square of
- * the plan, or the layers to lift, the squares to fold, the button to saw by or the square to roll
- * to outlined; the cubes counted by their paint and the square a face of the die is asked on are
- * outlined beside the card. Refused where the scene has no goal.
+ * the plan, or on its place of the floor a learner builds on, or the layers to lift, the squares to
+ * fold, the blocks to take apart, the square to roll to or the button to make the move by outlined;
+ * the cubes counted by their paint and the square a face of the die is asked on are outlined beside
+ * the card. Refused where the scene has no goal.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" {
   const { goal, rows, answer } = scene;
@@ -76,6 +89,13 @@ export function answerShown(scene: Scene): Showing | "no-goal" {
   if ("folded" in goal) return { ...none, makers: goal.folded.map(netPart) };
   if ("sawn" in goal) return { ...none, makers: [sawPart] };
   if ("square" in goal) return { ...none, makers: [trackSquare(goal.square)] };
+  if ("wrapped" in goal) return { ...none, makers: [wrapPart] };
+  if ("sunk" in goal) return { ...none, makers: [sinkPart] };
+  if ("out" in goal) return { ...none, makers: [layerButton] };
+  if ("apart" in goal) return { ...none, makers: goal.apart.map(pairPart) };
+  if ("laid" in goal) return { ...none, makers: [layPart] };
+  if ("built" in goal && scene.build !== null)
+    return { ...none, plan: heightsOf(scene.build, true) };
   // The goal of the plan has no thing that answers it either: its answer is its squares written.
   if (answer === null) return { ...none, plan: rows === null ? {} : towersOf(rows) };
   const squares: Record<string, readonly string[]> = {};
@@ -88,7 +108,20 @@ export function answerShown(scene: Scene): Showing | "no-goal" {
   }
   const dots = "opposite" in goal && answer.value !== null ? { [goal.opposite]: answer.value } : {};
   const makers = outlinedBy(scene, goal, answer.thing);
-  return { ...none, things: [boxPart(answer.thing)], squares, dots, makers };
+  const { build } = scene;
+  const plan =
+    build !== null && ("fewest" in goal || "most" in goal)
+      ? { plan: heightsOf(build, "fewest" in goal) }
+      : {};
+  return { ...none, things: [boxPart(answer.thing)], squares, dots, makers, ...plan };
+}
+
+/** How high each tower of a building of the fewest cubes, or of the most, stands, by its place. */
+function heightsOf({ fewest, most }: Build, few: boolean): Record<string, number> {
+  const rows = few ? (fewest[0] as Rows) : most;
+  return Object.fromEntries(
+    rows.flatMap((row, r) => row.map((n, p) => [placePart(p, r), n] as const)),
+  );
 }
 
 /** What the answer outlines on the figure beside its thing among the options. */
@@ -96,6 +129,11 @@ function outlinedBy(scene: Scene, goal: NonNullable<Scene["goal"]>, thing: strin
   const { block, net } = scene;
   if ("opposite" in goal && net !== null) return [netPart(goal.opposite), netPart(thing)];
   if ("lands" in goal) return [trackSquare(goal.lands.square)];
+  if ("stone" in goal) return [stonePart];
+  if ("water" in goal) return [tankPart];
+  if ("layer" in goal) return [waterLayerPart];
+  if ("cubes" in goal) return [pairPart(goal.cubes)];
+  if ("fits" in goal) return [pairPart("second")];
   if (!("painted" in goal) || block === null) return [];
   return block.cubes
     .filter((c) => paintedOf(block, block.paint, c).length === goal.painted)

@@ -1,0 +1,83 @@
+{
+  "description": "The largest floor and the tallest towers, seen from behind and from the right: 4, 3, 2, 1 each, one tower for each height.",
+  "scene": {
+    "views": [
+      {
+        "id": "back",
+        "from": "back",
+        "shows": [1, 2, 3, 4]
+      },
+      {
+        "id": "right",
+        "from": "right",
+        "shows": [4, 3, 2, 1]
+      }
+    ],
+    "build": true,
+    "words": {
+      "back": "From behind",
+      "right": "From the right"
+    },
+    "box": [
+      {
+        "number": 10
+      },
+      {
+        "number": 20
+      },
+      {
+        "number": 30
+      }
+    ],
+    "goal": {
+      "fewest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "stands": [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "10",
+          "eye": null,
+          "stands": [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "put": "place-1-1"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "stands": [[1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "fewest": [[0, 0, 0, 1], [0, 0, 2, 0], [0, 3, 0, 0], [4, 0, 0, 0]]
+    }
+  }
+}

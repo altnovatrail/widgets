@@ -1295,3 +1295,26 @@ The showings:
 - A tint and a die supposed add no state: with them listed as moves `views-4-fork` had 310 states and 1.6 million units of work.
 - The largest is under a tenth of the states and of the work the limits allow.
 - The times are of a loaded machine, and scatter more than the scenes differ; the key, the fork, the tower and the foam die of `nets` were measured at a load average of 65.
+
+### 16.4. A cube by its bare cubes, a building by its views, a tank and two blocks
+
+**The measurement.** As 16.3, on 2026-12-28, the load average 83, but by a temporary Vitest file. The scenes are the vectors of the topics `views` and `volume` of grade 5; and every pair of a front view and a view from the left of four columns each, up to four cubes high with a tower of four in both, 361 pairs up to the order of the columns, whose views allow more than sixty buildings of the fewest cubes, beside six cards.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `views-5-key`, wrapped and sawn or not, four cards | 15 | 12,432 | 1.9 |
+| `views-5-fork`, the fewest, three cards | 28 | 16,605 | 10.8 |
+| `views-5-fork-most`, three cards | 60 | 32,509 | 8.1 |
+| `views-5-three-views-built`, a step's goal | 16 | 3,885 | 3.7 |
+| `views-5-floor-of-four`, three cards | 44 | 26,488 | 22.0 |
+| `views-5-block-of-64-sawn`, three cards | 8 | 4,192 | 11.3 |
+| `volume-5-key-layer`, four cards | 20 | 15,360 | 30.0 |
+| `volume-5-key-stone`, three cards | 16 | 10,260 | 1.5 |
+| `volume-5-fork-fits`, two blocks, three cards | 16 | 10,960 | 3.6 |
+| `volume-5-bricks`, two layers, four cards | 15 | 8,912 | 4.2 |
+| the floors of four by four, the fewest, the largest | 175 | 186,702 | 179.8 |
+| a floor of four by four four high, the most, six cards | 455 | 487,142 | 585.9 |
+
+- The most buildings of the fewest cubes that two views allow on that floor is 224, and reading them takes 8 ms at most; the graph follows one, so its states are the cubes of that building and one more, times the options and none.
+- The largest is the most cubes of a full floor, 64 put one at a time: under a tenth of the states and a twentieth of the work the limits allow.
+- The times are of a loaded machine.

@@ -1,0 +1,79 @@
+{
+  "description": "Grade 5's Key of views: 8 cubes without paint, which are 2 along an edge.",
+  "scene": {
+    "block": {
+      "bare": 8,
+      "saw": true
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 1
+      },
+      {
+        "number": 2
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 8
+      }
+    ],
+    "goal": {
+      "edge": "inside"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "sawn": false,
+      "wrapped": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null,
+          "supposed": null,
+          "sawn": false,
+          "wrapped": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "2",
+          "eye": null,
+          "supposed": null,
+          "sawn": false,
+          "wrapped": false
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "inside": 2,
+      "whole": 4
+    }
+  }
+}

@@ -90,11 +90,12 @@ describe("the reading of the paint", () => {
     ]);
   });
 
-  test("takes a block of any size drawn only whole, and one to saw or lift of 36 cubes at most", () => {
+  test("takes a block of any size drawn only whole, and one to saw of 64 cubes, one to lift of 36 at most", () => {
     const large = (more: object) =>
       errorsOf({ block: { size: [6, 3, 3], paint: blockFaces, ...more } });
     expect(large({})).toEqual([]);
-    expect(large({ saw: true })).toEqual(["/block/size: 36 cubes at most"]);
+    expect(large({ saw: true })).toEqual([]);
+    expect(large({ size: [6, 4, 3], saw: true })).toEqual(["/block/size: 64 cubes at most"]);
     expect(large({ lift: true })).toEqual(["/block/size: 36 cubes at most"]);
     expect(errorsOf({ block: { size: [6, 3, 3] } })).toEqual(["/block/size: 36 cubes at most"]);
   });

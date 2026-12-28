@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R311.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R312.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6646,7 +6646,7 @@
 - **One button for all, not a cut at a time.** The lesson asks what the saw leaves, and the block is whole or sawn: two states.
 - **A face out of sight with no paint is said in the label**, or the scene is refused: nothing in the drawing tells it.
 - **The paint's colour is the scene's.** A statement says yellow, and a blue picture under it reads as another block. A tint beside yellow or orange paint is refused, as its amber would be read as paint, and green is no paint: the solver outlines the cubes it counts in green.
-- **A painted block only to look at has up to 96 cubes**, the three sizes' most: it is drawn by its outside, its cubes no smaller than those of a long block, and no layer needs room. Sawn or lifted, 36 stay the most that fit a phone. A card goes to 96 with it.
+- **A painted block only to look at has up to 96 cubes**, the three sizes' most: it is drawn by its outside, its cubes no smaller than those of a long block, and no layer needs room. Sawn, 64 are the most, four layers of 4 by 4 two by two on a phone; lifted, 36 stay the most that fit it. A card goes to 96 with it.
 - **A step hides a button and its room stays**: the lesson of views names the kinds of cubes before the saw appears, and the marks of the pen made then must stay on their parts.
 - **A mark on a cube follows its faces**, on a line of the sheet's colour: a box round a cube in depth takes in half of its neighbours, and a hint about one cube would show three. A face of a die in depth and a square of a track take their marks so too, on every scene with dice: the box of the square ahead crosses the die's right face, the very face its hint must not point at. A square the die covers keeps the ring round its box, or the mark would run over the dots.
 - **One roll a tap, and back.** The learner sees which four faces turn and which two stay; the square, not the way, names the move, so one form does for both buttons.
@@ -7133,3 +7133,32 @@
 - a scene of its own for a field covered with copies of one piece — `polyomino` with one shape and `polyomino_cover` does it.
 
 — *Consequence:* `kinds/cells/factors.ts`; `kinds/cells/lines.ts`; `kinds/cells/squares.ts`; `kinds/cells/sieve.ts`; `kinds/cells/cut.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `drawing/cells/flatFactors.ts`; `drawing/cells/flatLines.ts`; `drawing/cells/flat.ts`, `flatDrawing.ts`, `flatGesture.ts`, `flatPieces.ts`, `flatShowing.ts`, `handles.ts`, `text.ts`, `style.css`; their tests and vectors; `docs/architecture.md`; `run/DEBT.md`.
+
+## A cube by its bare cubes, a building by its views, a tank and two blocks of `solids`
+
+**R311. `solids` takes four more ways to play in place of the building, schema 1.7. `block.bare` gives the 1, 8 or 27 cubes without paint alone, and `{"wrap": true}` lays the painted layer round them; a painted block to saw goes to 64 cubes. `"build": true` beside two or three `views` has the learner put cubes on a floor and take them off, with the goals `fewest` and `most`. `tank` is water with a stone to let down and a layer to lift out, with the goals `layer`, `water` and `stone`. `pair` is two blocks that come apart into layers, or a brick laid in a box, with the goals `cubes` and `fits`. Each has a goal of a step for each thing it moves.**
+
+- **The painted cube is told by its bare cubes alone.** The size is what the lesson asks, so the scene gives none, the panel draws no floor under the bare cubes, which would show it, and the layer comes on by the learner's tap.
+- **125 cubes are wrapped and never sawn.** Five layers of 25 do not fit a phone; the 27 bare cubes serve the question of the edge and of the counts without the saw.
+- **The fewest is worked out a height at a time.** A tower serves one column of each view, and only one of its own height, so the least sets of places for each height, together, are every building of the fewest cubes. No search over the towers is needed, and none would end within the kind's limits.
+- **The graph of a building is one way to the nearest answer.** The heights of a floor of four by four are 5^16. A learner's own building lies outside the graph and is judged against the views, as the largest grids to paint are.
+- **What stands is laid over the view told, not beside it.** A square told is pale, what stands a dot in it, a cube too many a ring, and the frame ticks where they agree: three views in pairs do not fit a phone's panel beside the floor, and a child would compare across it.
+- **Taking a cube off is a button that stays pressed, not a second tap.** A tap already puts one on, and a place takes up to four; the button is the panel's own and leaves no trace in the state.
+- **The layer of water does not say its count where the goal asks it.** It is drawn with its two sides, 25 and 20, and the learner multiplies.
+- **Lengths have no unit in the scene.** The tank says cm, as every task of the topic does.
+- **A brick stands in its box as it is drawn.** A box a brick fills only when turned is refused: the count would differ from what is seen laid.
+
+— *Why:* spec's map of the lessons of grade 5 gives the lesson of views the reverse of grade 4's painted cube and the fewest cubes that views allow, and the lesson of volume a layer of water and a cube of twice the edge. Each asks for something the figure at rest does not show, and each move shows one step of the way: the layer comes back, the view lights up, the water rises, the cube falls into its layers. Every scene of the lessons stays under a hundred states and the largest of all under five hundred (measurements 16.4), so every state on the lesson's way has its best path.
+
+— *Rejected:*
+- a kind of its own for the tank — the cubes, the row of options, the buttons and the panel would be written twice, and the layer of water is the layer of a block;
+- the bare cubes shown through a clear whole from the start — the edge asked would stand on the panel;
+- the whole's size written beside `bare` — two members to disagree;
+- a cube put on by a drag from a heap — a finger covers the places of a floor of four on a phone;
+- the learner's views drawn beside the told ones — they do not fit a phone's panel, and the eye goes between two grids;
+- every building of a floor as a state — far past any limit; a floor of three by three alone, three high, has 262 144;
+- the tank's cubes drawn one by one — 500 in a layer are a grey mesh on a phone;
+- a brick turned as it is laid — a second question, how to turn it, that no lesson of the topic asks;
+- a hole through a painted cube beside these — its walls hold no paint, so the count is of places a lesson has not taught; it stays in the debt.
+
+— *Consequence:* `kinds/solids/mode.ts`; `kinds/solids/wrap.ts`; `kinds/solids/build.ts`; `kinds/solids/tank.ts`; `kinds/solids/pair.ts`; `kinds/solids/block.ts`; `kinds/solids/paint.ts`; `kinds/solids/scene.ts`; `kinds/solids/kind.ts`; `kinds/solids/parts.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/solids.handles.json`; `kinds/solids/*.test.ts`; `kinds/solids/play.fixture.ts`; `kinds/solids/vectors/*.json`; `drawing/solids/`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.

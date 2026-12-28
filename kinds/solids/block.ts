@@ -11,18 +11,28 @@
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { type Card, cardOf } from "./count.js";
-import { type BlockFace, type PaintColor, plainPaint, readPaint, readPaintColor } from "./paint.js";
+import {
+  type BlockFace,
+  blockFaces,
+  type PaintColor,
+  plainPaint,
+  readPaint,
+  readPaintColor,
+} from "./paint.js";
 import { readId, readWords } from "./read.js";
 import { type Cube, sight } from "./sight.js";
+import { isBare, readBare } from "./wrap.js";
 
 /**
- * The most cubes along a block, across it and up, and the most in all; a painted block neither to
- * saw nor to lift, drawn only whole, takes every size.
+ * The most cubes along a block, across it and up, and the most in all; a painted block takes more:
+ * one to saw, each cube of which is then in sight, and one neither to saw nor to lift, drawn only
+ * whole, every size.
  */
 export const maxLong = 6;
 export const maxWide = 4;
 export const maxHigh = 4;
 export const maxBlock = 36;
+export const maxSawn = 64;
 export const maxWhole = maxLong * maxWide * maxHigh;
 
 /** The most cuts a scene names, the most kinds of cubes gone from the start, and the most cubes named one by one in one. */
@@ -63,6 +73,11 @@ export interface Block {
   readonly color: PaintColor;
   /** Whether a learner saws the block apart by the move, and puts it together again. */
   readonly saw: boolean;
+  /**
+   * The edge of the cube of small cubes without paint, where the scene gives them alone and a
+   * learner lays the painted layer round them; null where it gives the block's size.
+   */
+  readonly bare: number | null;
 }
 
 /** The part of a cube of a block, "cube-<place>-<row>-<level>", each from 1. */
@@ -318,15 +333,49 @@ function untold(cubes: readonly Cube[], size: Size, lifts: readonly number[]): s
     : null;
 }
 
+/** The size of the whole with the layer round so many cubes along an edge. */
+const around = (bare: number): Size => ({ long: bare + 2, wide: bare + 2, high: bare + 2 });
+
+/** The painted block round the cubes without paint a scene gives, or undefined with its errors. */
+function readInside(value: unknown, errors: SceneError[]): Block | undefined {
+  const path = "/block";
+  const before = errors.length;
+  const o = object(value, path, errors, ["bare"], ["label", "color", "saw"]);
+  if (o === undefined) return undefined;
+  const bare = readBare(o.bare, pointer(path, "bare"), errors);
+  const label =
+    o.label === undefined ? null : (readWords(o.label, pointer(path, "label"), errors) ?? null);
+  const color = readPaintColor(o.color, errors) ?? plainPaint;
+  if (o.saw !== undefined && o.saw !== true) {
+    errors.push({ path: pointer(path, "saw"), message: "true" });
+  }
+  if (bare !== undefined && o.saw === true && whole(around(bare)).length > maxSawn) {
+    const message = `none: the whole is ${maxSawn} cubes at most to saw`;
+    errors.push({ path: pointer(path, "saw"), message });
+  }
+  if (bare === undefined || errors.length > before) return undefined;
+  const size = around(bare);
+  const none = { cuts: [], lifts: [], glass: false, given: false };
+  const own = { paint: blockFaces, color, saw: o.saw === true, bare };
+  return { ...size, label, cubes: whole(size), ...none, ...own };
+}
+
+/** The cubes a learner sees of a block as it starts: those without paint where it gives them alone. */
+export const cubesAtStart = (block: Block): readonly Cube[] => {
+  const { bare } = block;
+  return bare === null ? block.cubes : block.cubes.filter((c) => isBare(bare, c));
+};
+
 /** A block of cubes, or undefined with every error it names. */
 export function readBlock(value: unknown, errors: SceneError[]): Block | undefined {
+  if (isObject(value) && Object.hasOwn(value, "bare")) return readInside(value, errors);
   const path = "/block";
   const members = ["label", "out", "cuts", "lift", "holds", "glass", "paint", "color", "saw"];
   const o = object(value, path, errors, ["size"], members);
   if (o === undefined) return undefined;
   const before = errors.length;
-  const onlyWhole = o.paint !== undefined && o.saw === undefined && o.lift === undefined;
-  const most = onlyWhole ? maxWhole : maxBlock;
+  const painted = o.paint !== undefined && o.lift === undefined;
+  const most = !painted ? maxBlock : o.saw === undefined ? maxWhole : maxSawn;
   const size = readSize(o.size, pointer(path, "size"), errors, most);
   const label =
     o.label === undefined ? null : (readWords(o.label, pointer(path, "label"), errors) ?? null);
@@ -382,7 +431,7 @@ export function readBlock(value: unknown, errors: SceneError[]): Block | undefin
   }
   if (cubes === undefined || paint === undefined || errors.length > before) return undefined;
   const own = { label, cubes, cuts, lifts, glass: o.glass === true, given };
-  const block = { ...size, ...own, paint, color, saw: o.saw === true };
+  const block = { ...size, ...own, paint, color, saw: o.saw === true, bare: null };
   const left = standing(
     block,
     cuts.map((cut) => cut.id),
