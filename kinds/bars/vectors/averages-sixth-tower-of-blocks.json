@@ -1,0 +1,93 @@
+{
+  "description": "The task averages-sixth-tower-of-blocks, difficulty 2, in the lesson averages of grade 5: five towers of a mean of 8 blocks and all six, which have the 20 of the new tower more; one of six equal parts is asked, 10.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "5 towers",
+          "units": 5
+        },
+        {
+          "id": "after",
+          "label": "All 6 towers",
+          "into": [
+            {
+              "parts": 6
+            }
+          ]
+        }
+      ],
+      "unit": 8,
+      "braces": [
+        {
+          "more": "after",
+          "than": "before",
+          "number": 20
+        },
+        {
+          "one": "after",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "after": [0]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [1]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": -1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [0]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "unit": 8,
+      "bars": {
+        "before": 40,
+        "after": 60
+      }
+    }
+  }
+}

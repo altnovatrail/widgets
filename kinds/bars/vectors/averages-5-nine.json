@@ -1,0 +1,66 @@
+{
+  "description": "Step 2 of the fork of the lesson averages, grade 5: the same nine hives with their mean, 10, told in every part: nearer to 8 than to 14, for there are more small hives.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "small",
+          "label": "6 small hives",
+          "by": 8
+        },
+        {
+          "id": "large",
+          "label": "3 large hives",
+          "by": 14
+        },
+        {
+          "id": "nine",
+          "label": "All nine, shared evenly",
+          "units": 9
+        }
+      ],
+      "unit": 10,
+      "braces": [
+        {
+          "over": "nine",
+          "from": 1,
+          "to": 1,
+          "number": 10
+        },
+        {
+          "over": "nine",
+          "number": 90
+        },
+        {
+          "more": "nine",
+          "than": "small",
+          "number": 42
+        },
+        {
+          "over": "large",
+          "number": 42
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 10
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

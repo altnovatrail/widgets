@@ -1205,6 +1205,11 @@ describe("the tasks of the topic", () => {
     "compare-groups-lemons-in-three-baskets": "15",
     "compare-groups-lanterns-for-a-garden-party": "130",
     "compare-groups-shells-that-change-hands": "22",
+    // Grade 5, on strips, the sum a mean knows before and after a thing joins, leaves or is changed.
+    "averages-singers-and-their-conductor": "35",
+    "averages-heaviest-pumpkin-on-the-cart": "21",
+    "averages-sixth-tower-of-blocks": "10",
+    "averages-thinner-book-on-the-shelf": "32",
     // Grade 4, on strips of which none is one part.
     "ratio-sharing-paper-cranes-of-two": "270",
     "ratio-sharing-canoes-on-a-lake": "24",
@@ -1228,9 +1233,11 @@ describe("the tasks of the topic", () => {
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => /^(legs-and-ears|compare-groups|ratio-sharing)-/.test(file))
+      .filter((file) => /^(legs-and-ears|compare-groups|ratio-sharing|averages)-/.test(file))
       // The lessons of grades 2 to 5 name their own vectors by the topic and the grade.
-      .filter((file) => !/^(legs-and-ears|compare-groups|ratio-sharing)-[2345]-/.test(file))
+      .filter(
+        (file) => !/^(legs-and-ears|compare-groups|ratio-sharing|averages)-[2345]-/.test(file),
+      )
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

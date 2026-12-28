@@ -1,0 +1,93 @@
+{
+  "description": "The task averages-singers-and-their-conductor, difficulty 2, in the lesson averages of grade 5: seven singers of a mean of 11 years, 77 together, and all eight people of a mean of 14, 112; what the eight have more is the conductor's age, 35.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "7 singers",
+          "units": 7
+        },
+        {
+          "id": "after",
+          "label": "All 8 people",
+          "into": [
+            {
+              "parts": 8
+            }
+          ]
+        }
+      ],
+      "unit": 11,
+      "braces": [
+        {
+          "one": "after",
+          "number": 14
+        },
+        {
+          "more": "after",
+          "than": "before",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "after": [0]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [1]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": -1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [0]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 35,
+    "asks": "value",
+    "witness": {
+      "unit": 11,
+      "bars": {
+        "before": 77,
+        "after": 112
+      }
+    }
+  }
+}

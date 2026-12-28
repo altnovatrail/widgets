@@ -1,0 +1,50 @@
+{
+  "description": "Steps 1 to 3 of the key of the lesson averages, grade 5: four hives with a mean of 15, drawn as 15 each, for the sum is the same, and the fifth, whose number no one tells. The braces of the 60 of the four and of the 85 of all five are what the steps ask, so a view hides them; nothing is asked of the panel, so the scene has no goal.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "hives",
+          "label": "4 hives, then the fifth",
+          "units": 4,
+          "more": "same"
+        }
+      ],
+      "unit": 15,
+      "braces": [
+        {
+          "over": "hives",
+          "from": 1,
+          "to": 4,
+          "number": 60
+        },
+        {
+          "same": "hives",
+          "number": "?"
+        },
+        {
+          "over": "hives",
+          "number": 85
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 15
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "description": "The task averages-heaviest-pumpkin-on-the-cart, difficulty 2, in the lesson averages of grade 5: six pumpkins of a mean of 11 kilograms, 66 together, and the five left of a mean of 9, 45; what the six have more is the pumpkin sold, 21.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "6 pumpkins",
+          "units": 6
+        },
+        {
+          "id": "after",
+          "label": "The 5 pumpkins left",
+          "into": [
+            {
+              "parts": 5
+            }
+          ]
+        }
+      ],
+      "unit": 11,
+      "braces": [
+        {
+          "one": "after",
+          "number": 9
+        },
+        {
+          "more": "before",
+          "than": "after",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "after": [0]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [1]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": -1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [0]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "unit": 11,
+      "bars": {
+        "before": 66,
+        "after": 45
+      }
+    }
+  }
+}
