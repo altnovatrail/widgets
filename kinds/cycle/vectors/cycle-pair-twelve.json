@@ -1,0 +1,143 @@
+{
+  "description": "Twelve hours gone, read off the two faces: the right clock would stand at 9:00 again, and the two are 72 minutes apart.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "9:00",
+      "clocks": [
+        {
+          "gains": 4
+        },
+        {
+          "loses": 2
+        }
+      ],
+      "within": 12
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "hours-gone": {
+        "times": ["9:48", "8:36"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 12
+          }
+        },
+        "state": {
+          "hops": 12
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "start": [9, 0],
+      "each": -6,
+      "hours": 12,
+      "table": [
+        {
+          "hours": 1,
+          "right": [10, 0],
+          "first": [10, 4],
+          "second": [9, 58],
+          "apart": 6
+        },
+        {
+          "hours": 2,
+          "right": [11, 0],
+          "first": [11, 8],
+          "second": [10, 56],
+          "apart": 12
+        },
+        {
+          "hours": 3,
+          "right": [12, 0],
+          "first": [12, 12],
+          "second": [11, 54],
+          "apart": 18
+        },
+        {
+          "hours": 4,
+          "right": [1, 0],
+          "first": [1, 16],
+          "second": [12, 52],
+          "apart": 24
+        },
+        {
+          "hours": 5,
+          "right": [2, 0],
+          "first": [2, 20],
+          "second": [1, 50],
+          "apart": 30
+        },
+        {
+          "hours": 6,
+          "right": [3, 0],
+          "first": [3, 24],
+          "second": [2, 48],
+          "apart": 36
+        },
+        {
+          "hours": 7,
+          "right": [4, 0],
+          "first": [4, 28],
+          "second": [3, 46],
+          "apart": 42
+        },
+        {
+          "hours": 8,
+          "right": [5, 0],
+          "first": [5, 32],
+          "second": [4, 44],
+          "apart": 48
+        },
+        {
+          "hours": 9,
+          "right": [6, 0],
+          "first": [6, 36],
+          "second": [5, 42],
+          "apart": 54
+        },
+        {
+          "hours": 10,
+          "right": [7, 0],
+          "first": [7, 40],
+          "second": [6, 40],
+          "apart": 60
+        },
+        {
+          "hours": 11,
+          "right": [8, 0],
+          "first": [8, 44],
+          "second": [7, 38],
+          "apart": 66
+        },
+        {
+          "hours": 12,
+          "right": [9, 0],
+          "first": [9, 48],
+          "second": [8, 36],
+          "apart": 72
+        }
+      ]
+    }
+  }
+}

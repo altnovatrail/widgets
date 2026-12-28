@@ -1,0 +1,37 @@
+{
+  "description": "Times two wrong clocks never show at one hour: the second's is of an hour before.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "9:00",
+      "clocks": [
+        {
+          "gains": 4
+        },
+        {
+          "loses": 2
+        }
+      ],
+      "within": 7
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "hours-gone": {
+        "times": ["4:28", "2:48"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/hours-gone/times",
+        "message": "times the two clocks show at one whole hour after the start, and no more"
+      }
+    ]
+  }
+}

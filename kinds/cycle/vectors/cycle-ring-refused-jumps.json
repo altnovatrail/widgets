@@ -1,0 +1,36 @@
+{
+  "description": "A goal of a ring whose jump the scene does not offer.",
+  "scene": {
+    "ring": {
+      "places": 8
+    },
+    "operations": {
+      "jump": {
+        "by": [6, 5]
+      }
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 6
+          },
+          {
+            "by": 4
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rest/jumps/1/by",
+        "message": "a jump the scene offers"
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "description": "Both clocks lose, 20 and 1 minutes, the most a clock goes wrong and the least, over all twelve hours: 228 minutes apart.",
+  "scene": {
+    "drift": {
+      "face": "ticks",
+      "start": "12:00",
+      "clocks": [
+        {
+          "loses": 20
+        },
+        {
+          "loses": 1
+        }
+      ],
+      "told": true,
+      "within": 12
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "gap": {
+        "hours": 12
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 12
+          }
+        },
+        "state": {
+          "hops": 12
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 228,
+    "asks": "value",
+    "witness": {
+      "start": [12, 0],
+      "each": 19,
+      "hours": 12,
+      "table": [
+        {
+          "hours": 1,
+          "right": [1, 0],
+          "first": [12, 40],
+          "second": [12, 59],
+          "apart": 19
+        },
+        {
+          "hours": 2,
+          "right": [2, 0],
+          "first": [1, 20],
+          "second": [1, 58],
+          "apart": 38
+        },
+        {
+          "hours": 3,
+          "right": [3, 0],
+          "first": [2, 0],
+          "second": [2, 57],
+          "apart": 57
+        },
+        {
+          "hours": 4,
+          "right": [4, 0],
+          "first": [2, 40],
+          "second": [3, 56],
+          "apart": 76
+        },
+        {
+          "hours": 5,
+          "right": [5, 0],
+          "first": [3, 20],
+          "second": [4, 55],
+          "apart": 95
+        },
+        {
+          "hours": 6,
+          "right": [6, 0],
+          "first": [4, 0],
+          "second": [5, 54],
+          "apart": 114
+        },
+        {
+          "hours": 7,
+          "right": [7, 0],
+          "first": [4, 40],
+          "second": [6, 53],
+          "apart": 133
+        },
+        {
+          "hours": 8,
+          "right": [8, 0],
+          "first": [5, 20],
+          "second": [7, 52],
+          "apart": 152
+        },
+        {
+          "hours": 9,
+          "right": [9, 0],
+          "first": [6, 0],
+          "second": [8, 51],
+          "apart": 171
+        },
+        {
+          "hours": 10,
+          "right": [10, 0],
+          "first": [6, 40],
+          "second": [9, 50],
+          "apart": 190
+        },
+        {
+          "hours": 11,
+          "right": [11, 0],
+          "first": [7, 20],
+          "second": [10, 49],
+          "apart": 209
+        },
+        {
+          "hours": 12,
+          "right": [12, 0],
+          "first": [8, 0],
+          "second": [11, 48],
+          "apart": 228
+        }
+      ]
+    }
+  }
+}

@@ -1,24 +1,29 @@
 // The handles of cycle through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own, its arguments the kind's schema's, a
-// dial's form and the peg's or a day's; the four moves play every scene vector of a dial, a wheel,
-// a page, a strip and two clocks that part as the rules do; the way and the answer give the panel
-// what they read off the scene, or are refused; a hint is a highlight of a part the panel lays, the
-// lessons of clock times and of the days of the week alike; and on a task's scene in child mode the
-// shell's handles pass while the kind's, of the class solve, are refused.
+// dial's form and the peg's or a day's; the six moves play every scene vector of a dial, a wheel,
+// a page, a strip, two clocks that part and a ring of places as the rules do; the way and the
+// answer give the panel what they read off the scene, or are refused; a hint is a highlight of a
+// part the panel lays, the lessons of clock times and of the days of the week alike; and on a
+// task's scene in child mode the shell's handles pass while the kind's, of the class solve, are
+// refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
 import schema from "../../kinds/cycle/cycle.schema.json" with { type: "json" };
 import { maxDriftHours, minDriftHours } from "../../kinds/cycle/drift.ts";
+import { maxApart } from "../../kinds/cycle/driftScene.ts";
 import {
   type Move,
   onDrift,
   onPage,
+  onRing,
   onWheel,
   type Scene,
   type State,
 } from "../../kinds/cycle/kind.ts";
 import { minLength } from "../../kinds/cycle/page.ts";
+import { maxCounted, maxDigits } from "../../kinds/cycle/ring.ts";
+import { maxClaim } from "../../kinds/cycle/ringScene.ts";
 import { maxDate } from "../../kinds/cycle/wheel.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
@@ -36,9 +41,11 @@ import { cycleHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { pageAt, pageLayout } from "./page.ts";
 import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
+import { ringLayout } from "./ring.ts";
+import { ringHeldOf, ringShownParts } from "./ringShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
 import { answerShown, NOTHING, type Showing, wayShown } from "./shown.ts";
-import { drifts, named, pages, vectors, wheels } from "./vectors.fixture.ts";
+import { drifts, named, pages, rings, vectors, wheels } from "./vectors.fixture.ts";
 import { wheelLayout } from "./wheel.ts";
 import { wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 import { cycleWidget } from "./widget.ts";
@@ -58,6 +65,7 @@ const partsOf = (scene: Scene, state: State, hidden: readonly string[] = []) => 
   }
   if (onDrift(scene))
     return driftShownParts(driftLayout(scene, 640), driftHeldOf(scene, state), "en");
+  if (onRing(scene)) return ringShownParts(ringLayout(scene, 640), ringHeldOf(scene, state), "en");
   return shownParts(layout(scene, 640, hidden), heldOf(scene, state), "en");
 };
 const stand = () =>
@@ -94,6 +102,8 @@ function handleOf(move: Move, scene: Json): { readonly name: string; readonly ar
   }
   if (supposed !== undefined) return { name: "suppose", args: supposed as unknown as Json };
   if ("begin" in move) return { name: "begin", args: { day: move.begin } };
+  if ("jump" in move) return { name: "jump", args: move.jump as unknown as Json };
+  if ("times" in move) return { name: "times", args: { digits: move.times } };
   return { name: "", args: {} };
 }
 
@@ -133,7 +143,7 @@ describe("the arguments of the handles of cycle", () => {
       not: { enum: schema.$defs.day.not.enum },
     });
     const { by } = schema.$defs.supposed.properties;
-    const [kept, wrong, month] = forms("suppose");
+    const [kept, wrong, month, pair, ring] = forms("suppose");
     expect(kept?.by).toMatchObject({
       minimum: by.minimum,
       maximum: by.maximum,
@@ -143,6 +153,13 @@ describe("the arguments of the handles of cycle", () => {
     expect(wrong?.by).toMatchObject({ minimum: minDriftHours, maximum: maxDriftHours });
     expect(wrong?.time).toMatchObject({ pattern: schema.$defs.time.pattern });
     expect(month?.length).toMatchObject({ minimum: minLength, maximum: maxDate });
+    expect(pair?.by).toMatchObject({ minimum: minDriftHours, maximum: maxDriftHours });
+    expect(pair?.apart).toMatchObject({ minimum: 0, maximum: maxApart });
+    expect(ring?.answer).toMatchObject({ minimum: 0, maximum: maxClaim });
+    const [places, rounds] = forms("jump");
+    expect(places?.by).toMatchObject({ minimum: 1, maximum: maxCounted });
+    expect(rounds?.rounds).toMatchObject({ minimum: 1, maximum: maxCounted });
+    expect(props("times").digits).toMatchObject({ minimum: 1, maximum: maxDigits + 1 });
     expect(props("begin").day).toMatchObject({ pattern: schema.$defs.day.pattern });
     expect(props("show_best_path")).toBeUndefined();
   });
@@ -178,6 +195,8 @@ describe("the arguments of the handles of cycle", () => {
       { length: 31 },
     ])
       expect(handles.fits("suppose", args), JSON.stringify(args)).toBe(true);
+    for (const args of [{ by: 7 }, { rounds: 32 }]) expect(handles.fits("jump", args)).toBe(true);
+    for (const digits of [1, 5]) expect(handles.fits("times", { digits })).toBe(true);
     for (const by of [-365, -31, -20, -7, 1, 7, 20, 31, 365])
       expect(handles.fits("hop", { by })).toBe(true);
     const past: [string, unknown][] = [
@@ -203,6 +222,17 @@ describe("the arguments of the handles of cycle", () => {
       ["suppose", { clock: "T", by: 4, time: "12:20" }],
       ["suppose", { length: 27 }],
       ["suppose", { time: "12:20" }],
+      ["suppose", { by: 7, apart: 481 }],
+      ["suppose", { by: 7, apart: 42, time: "4:28" }],
+      ["suppose", { apart: 42 }],
+      ["suppose", { answer: 1000 }],
+      ["suppose", { answer: 3, by: 7 }],
+      ["jump", { by: 0 }],
+      ["jump", { by: 7, rounds: 1 }],
+      ["jump", { rounds: 0 }],
+      ["jump", {}],
+      ["times", { digits: 6 }],
+      ["times", {}],
       ["begin", { day: "peg" }],
       ["begin", {}],
       ["suppose", { clock: "T", by: -6, hour: "kept" }],
@@ -219,11 +249,13 @@ describe("the arguments of the handles of cycle", () => {
     }
   });
 
-  test("are four moves and two showings, all of the class solve", () => {
+  test("are six moves and two showings, all of the class solve", () => {
     expect(cycleHandles.map((h) => [h.name, h.class])).toEqual([
       ["hop", "solve"],
       ["choose", "solve"],
       ["begin", "solve"],
+      ["jump", "solve"],
+      ["times", "solve"],
       ["suppose", "solve"],
       ["show_best_path", "solve"],
       ["show_answer", "solve"],
@@ -232,13 +264,13 @@ describe("the arguments of the handles of cycle", () => {
 });
 
 describe("the handles of cycle through the shell", () => {
-  test("play every scene vector of a dial, a wheel, a page, a strip and two clocks that part as the rules do, in grown-up mode", async () => {
+  test("play every scene vector of a dial, a wheel, a page, a strip, two clocks that part and a ring as the rules do, in grown-up mode", async () => {
     const all = vectorsWithStart<Scene, State, Move>(folder);
     const read = (list: readonly { readonly file: string }[]) =>
       all.filter(({ name }) => list.some((v) => v.file === name || `${v.file}.json` === name));
     expect(read(vectors).length).toBe(vectors.length);
     expect(read(wheels).length + read(pages).length).toBe(wheels.length + pages.length);
-    expect(read(drifts).length).toBe(drifts.length);
+    expect(read(drifts).length + read(rings).length).toBe(drifts.length + rings.length);
     expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(300);
   }, 60_000);
 
@@ -411,6 +443,8 @@ describe("the handles of cycle through the shell", () => {
         choose,
         begin: { day: "mon" },
         suppose: { clock: "A", by: 1 },
+        jump: { by: 1 },
+        times: { digits: 1 },
       };
       for (const handle of cycleHandles) {
         expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject(

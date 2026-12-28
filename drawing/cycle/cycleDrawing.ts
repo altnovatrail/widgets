@@ -8,24 +8,28 @@
 // state over them — the peg on its date, its start faded and the trail of its hops numbered —, or,
 // on a page whose 1st a learner lays or whose month may be supposed longer or shorter, the dates as
 // the state lays them. Two clocks that part: their faces, the buttons and the table; the state over
-// them — both clocks' hands and the lines written —. Over each the marks — a lesson's parts and its
-// next tap, the tutor's highlights and the keys' cursor —; the solver's showings the tutor asks,
-// the way and the answer, in every mode; the learner's taps and keys as moves; and, under the
-// panel, the line that says why the rules refused a tap. A hop moves the hands an hour or five
-// minutes at a time, both clocks' at once where they part, or the peg a day, or a week once round a
-// wheel or a row down a page. What lies where, what a touch means, how a hop runs and what a
-// showing lays are worked out in layout.ts, showing.ts, shown.ts, daysShown.ts, wheel.ts,
-// wheelShowing.ts, page.ts, pageShowing.ts, drift.ts, driftShowing.ts, gesture.ts and marks.ts; the
-// document, its touch, keys, camera, frames and the showings kept by their version are the panel's
-// every kind shares, panelDrawing.ts; this module lays what is the kind's own.
+// them — both clocks' hands and the lines written —. A ring of places: its places, the buttons and
+// the strip of the jumps; the state over them — the arcs, the digits written, the place the count
+// stands at — under the learner's undo, since a jump has no way back of its own. Over each the
+// marks — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
+// solver's showings the tutor asks, the way and the answer, in every mode; the learner's taps and
+// keys as moves; and, under the panel, the line that says why the rules refused a tap. A hop moves
+// the hands an hour or five minutes at a time, both clocks' at once where they part, or the peg a
+// day, or a week once round a wheel or a row down a page. What lies where, what a touch means, how
+// a hop runs and what a showing lays are worked out in layout.ts, showing.ts, shown.ts,
+// daysShown.ts, wheel.ts, wheelShowing.ts, page.ts, pageShowing.ts, drift.ts, driftShowing.ts,
+// ring.ts, ringShowing.ts, gesture.ts and marks.ts; the document, its touch, keys, camera, frames
+// and the showings kept by their version are the panel's every kind shares, panelDrawing.ts; this
+// module lays what is the kind's own.
 import { handPart } from "../../kinds/cycle/dial.js";
-import { driftClocks } from "../../kinds/cycle/drift.js";
+import { isPair, linePart } from "../../kinds/cycle/drift.js";
 import type { DriftScene } from "../../kinds/cycle/driftScene.js";
 import {
   type Move,
   onDial,
   onDrift,
   onPage,
+  onRing,
   onWheel,
   type Scene,
   type State,
@@ -33,6 +37,8 @@ import {
 import { pageStart } from "../../kinds/cycle/pagePlay.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
 import { parts } from "../../kinds/cycle/parts.js";
+import { placePart } from "../../kinds/cycle/ring.js";
+import type { RingScene } from "../../kinds/cycle/ringScene.js";
 import { pegPart } from "../../kinds/cycle/wheel.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import type { Change, Settings, Surface, View } from "../../shell/widget.js";
@@ -57,13 +63,20 @@ import {
   driftTargets,
   pageTargets,
   reachIn,
+  ringTargets,
   type Target,
   tapSaid,
   targets,
   wheelTargets,
 } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
-import { markFigures, pageMarkFigures, panelMarks, wheelMarkFigures } from "./marks.js";
+import {
+  markFigures,
+  pageMarkFigures,
+  panelMarks,
+  ringMarkFigures,
+  wheelMarkFigures,
+} from "./marks.js";
 import { laysPage, type PageLayout, pageAt, pageLayout } from "./page.js";
 import {
   type PageHeld,
@@ -73,9 +86,21 @@ import {
   pageMovingAt,
   pageShownParts,
 } from "./pageShowing.js";
+import { laysRing, type RingLayout, ringLayout } from "./ring.js";
+import {
+  type RingHeld,
+  ringHeldOf,
+  ringLaid,
+  ringMotionOf,
+  ringMovingAt,
+  ringShownLaid,
+  ringShownParts,
+  ringUnder,
+  standing,
+} from "./ringShowing.js";
 import { type Held, heldOf, motionOf, movingAt, shownParts, stateLaid } from "./showing.js";
 import { joined, type Showing, shownLaid, shownSaid } from "./shown.js";
-import { driftSaid, pageSaid, said, wheelPanel } from "./text.js";
+import { driftSaid, pageSaid, ringRefusals, ringSaid, said, wheelPanel } from "./text.js";
 import { laysWheel, type WheelLayout, wheelLayout } from "./wheel.js";
 import {
   type WheelHeld,
@@ -88,11 +113,12 @@ import {
 
 type Seen = View<Scene, State, Move>;
 
-/** The panel laid for a scene of cycle: a dial's, a wheel's, a page's or of two clocks that part. */
-type PanelLayout = Layout | WheelLayout | PageLayout | DriftLayout;
+/** The panel laid for a scene of cycle: a dial's, a wheel's, a page's, of two clocks that part or a ring's. */
+type PanelLayout = Layout | WheelLayout | PageLayout | DriftLayout | RingLayout;
 
 /** A dial's panel, which none of the other modes' is. */
-const laysDial = (l: PanelLayout): l is Layout => !laysWheel(l) && !laysPage(l) && !laysDrift(l);
+const laysDial = (l: PanelLayout): l is Layout =>
+  !laysWheel(l) && !laysPage(l) && !laysDrift(l) && !laysRing(l);
 
 /** What a view holds of a dial's state; nothing on a scene the dial does not lay. */
 const heldIn = (view: Seen): Held | undefined =>
@@ -113,6 +139,12 @@ type OnDrift = { readonly scene: DriftScene; readonly l: DriftLayout };
 const driftIn = (view: Seen, l: PanelLayout): OnDrift | undefined =>
   onDrift(view.scene) && laysDrift(l) ? { scene: view.scene, l } : undefined;
 
+/** A ring with the panel laid for it; none on a scene of another mode. */
+type OnRing = { readonly scene: RingScene; readonly l: RingLayout };
+
+const ringIn = (view: Seen, l: PanelLayout): OnRing | undefined =>
+  onRing(view.scene) && laysRing(l) ? { scene: view.scene, l } : undefined;
+
 export class CycleDrawing extends ShowingPanelDrawing<
   Scene,
   State,
@@ -127,6 +159,7 @@ export class CycleDrawing extends ShowingPanelDrawing<
   #fromWheel?: WheelHeld;
   #fromPage?: PageHeld;
   #fromDrift?: DriftHeld;
+  #fromRing?: RingHeld;
 
   /**
    * Whether the learner makes moves. A heading that lays the 1st is a button by its tap and a part
@@ -153,7 +186,13 @@ export class CycleDrawing extends ShowingPanelDrawing<
     if (onWheel(scene)) return wheelLayout(scene, width, hosted, hidden);
     if (onPage(scene)) return pageLayout(scene, width, hosted);
     if (onDrift(scene)) return driftLayout(scene, width, hosted);
+    if (onRing(scene)) return ringLayout(scene, width, hosted);
     return layout(scene, width, hidden, hosted);
+  }
+
+  // A jump of a ring and a digit written have no button that takes them back.
+  protected override undoes(scene: Scene): boolean {
+    return onRing(scene) && parts(scene).some((part) => part.of === "button");
   }
 
   protected override buttons(scene: Scene): readonly string[] {
@@ -187,8 +226,15 @@ export class CycleDrawing extends ShowingPanelDrawing<
     }
     const two = driftIn(view, l);
     if (two !== undefined) {
-      const held = heldUnder(driftHeldOf(two.scene, view.state), this.showing(view));
-      return driftShownParts(two.l, held, this.lang);
+      const showing = this.showing(view);
+      const held = heldUnder(driftHeldOf(two.scene, view.state), showing);
+      return driftShownParts(two.l, held, this.lang, showing);
+    }
+    const ring = ringIn(view, l);
+    if (ring !== undefined) {
+      const showing = this.showing(view);
+      const held = ringUnder(ringHeldOf(ring.scene, view.state), showing);
+      return ringShownParts(ring.l, held, this.lang, showing);
     }
     const held = heldIn(view);
     if (held === undefined || !laysDial(l)) return [];
@@ -201,16 +247,23 @@ export class CycleDrawing extends ShowingPanelDrawing<
     const p = this.#pageIn(view, l);
     if (p !== undefined) return [...(this.#taps ? beginTargets(p.l) : []), ...pageTargets(p.l)];
     if (laysDrift(l)) return driftTargets(l);
+    if (laysRing(l)) return ringTargets(l);
     return laysDial(l) ? targets(l) : [];
   }
 
   // A clock that turns refuses a hop further from its start than its scene lets it, a whole turn by
   // hours and two hours or as many as the scene says by minutes; the peg one past the days its
   // count needs, or off the dates of a page or a strip; two clocks that part an hour before their
-  // start or past the table's last.
+  // start or past the table's last; a ring's token past its jumps or its count.
   protected override refuses(scene: Scene): boolean {
     if (onWheel(scene) || onPage(scene)) return scene.hop !== null;
+    if (onRing(scene)) return this.undoes(scene);
     return onDrift(scene) ? scene.hops : scene.turning !== null;
+  }
+
+  // A ring's refusals wrap on a phone's panel, each of its own scene's.
+  protected override barWords(scene: Scene): readonly string[] {
+    return onRing(scene) ? ringRefusals(scene, this.lang) : [];
   }
 
   // A hop of each number a clock's hand passed, or of each leg the peg runs, from where the view
@@ -231,6 +284,11 @@ export class CycleDrawing extends ShowingPanelDrawing<
       const from = driftHeldOf(scene, before.state);
       this.#fromDrift = from;
       return driftMotionOf(from, driftHeldOf(scene, view.state));
+    }
+    if (onRing(scene)) {
+      const from = ringHeldOf(scene, before.state);
+      this.#fromRing = from;
+      return ringMotionOf(scene, from, ringHeldOf(scene, view.state));
     }
     const from = heldIn(before);
     const to = heldIn(view);
@@ -271,10 +329,25 @@ export class CycleDrawing extends ShowingPanelDrawing<
     const view = this.view;
     const l = this.layout;
     const parts = view === undefined || l === undefined ? [] : this.shown(view, l);
-    const words = tapSaid(target, parts, refused, this.lang, reachIn(seen.scene, target.move));
+    const acted = { ...target, acts: this.#acted(view, target) };
+    const words = tapSaid(acted, parts, refused, this.lang, reachIn(seen.scene, target.move));
     if (refused === undefined) this.say(words);
     else this.refuse(words);
     this.lay();
+  }
+
+  // The part a tap acted on where it goes with the state: on a ring the place the count stands at,
+  // or the last digit written; of two wrong clocks the line of the table, which says all it shows.
+  #acted(view: Seen | undefined, target: Target): string {
+    const scene = view?.scene;
+    if (view === undefined || scene === undefined) return target.acts;
+    if (onRing(scene)) {
+      const held = ringHeldOf(scene, view.state);
+      const last = scene.mode === "digits" ? Math.min(held.written, scene.ring.digits.length) : 0;
+      return placePart(standing(scene, held) ?? last);
+    }
+    if (!onDrift(scene) || !isPair(scene.drift)) return target.acts;
+    return linePart(driftHeldOf(scene, view.state).hours);
   }
 
   protected draw(view: Seen, l: PanelLayout, cursor: string | undefined): Laid {
@@ -300,6 +373,8 @@ export class CycleDrawing extends ShowingPanelDrawing<
     if (p !== undefined) return this.#page(view, p, marks);
     const two = driftIn(view, l);
     if (two !== undefined) return this.#drift(view, two, marks);
+    const ring = ringIn(view, l);
+    if (ring !== undefined) return this.#ring(view, ring, marks);
     const dial = l as Layout;
     const held = heldIn(view);
     const laid = held === undefined ? [] : this.#laid(dial, held);
@@ -366,6 +441,29 @@ export class CycleDrawing extends ShowingPanelDrawing<
     };
   }
 
+  // A ring: its line, the strip's rooms and the buttons; the arcs, the places and the token; the
+  // solver's showing and the marks over all.
+  #ring(view: Seen, { scene, l }: OnRing, marks: readonly Mark[]): Laid {
+    const showing = this.showing(view);
+    const held = ringUnder(ringHeldOf(scene, view.state), showing);
+    const shown = showing === undefined ? undefined : ringShownLaid(l, held, showing);
+    const share = this.moving;
+    const from = this.#fromRing;
+    const now =
+      share === undefined || from === undefined ? { held } : ringMovingAt(l, from, held, share);
+    const words = ringSaid(this.lang);
+    return {
+      label: scene.mode === "rests" ? words.rests : words.digits,
+      keys: said(this.lang).keys,
+      figures: [
+        ...l.figures,
+        ...ringLaid(l, now.held, this.lang, "token" in now ? now.token : undefined),
+        ...(shown?.figures ?? []),
+        ...ringMarkFigures([...(shown?.marks ?? []), ...marks], this.shown(view, l), l),
+      ].map((drawn) => this.figure(drawn)),
+    };
+  }
+
   // The parts a mark is laid on: while the peg flies, a mark on it waits for it to land.
   #landed(view: Seen, l: PanelLayout, flying: unknown): readonly StagePart[] {
     const parts = this.shown(view, l);
@@ -377,7 +475,7 @@ export class CycleDrawing extends ShowingPanelDrawing<
   #stilled(view: Seen, l: Layout | DriftLayout): readonly StagePart[] {
     const parts = this.shown(view, l);
     if (this.moving === undefined) return parts;
-    const clocks = laysDrift(l) ? driftClocks : l.clocks.map((c) => c.clock.id);
+    const clocks = l.clocks.map((c) => c.clock.id);
     const hands = new Set(
       clocks.flatMap((clock) => [handPart(clock, "short"), handPart(clock, "long")]),
     );

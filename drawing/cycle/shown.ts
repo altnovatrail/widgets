@@ -1,17 +1,17 @@
 // The solver's showings on the panel of a dial of cycle, worked out with no DOM from the scene's
 // goal as the kind reads it, with no search: the way — on the clock the goal counts from, each
-// number a hand lands on from the time it shows at its start, the short hand's an hour a hop, or the
-// long hand's five minutes a hop round its first whole turn, ringed and numbered out from the rim
-// beside it by the hours or the minutes so far, as a finger hops from number to number —; and the
-// answer — the time asked laid as faded hands in the solver's green on the "?" that closes a row,
-// or on the clock the goal counts from where it turns or no clock to choose answers, and the clock
-// to choose that shows it, or the clock a goal reads, ringed; of how long, the hands of the time
-// counted to on the clock counted from and, of whole hours, the hour its last hop lands on ringed
-// with the count. On a clock that turns by both hops the way's whole hours are a count beside its
-// round, and its rings the fives past them.
-// A wheel's, a page's and a strip's showings are daysShown.ts's, and those of two clocks that part
-// driftShowing.ts's, held here beside a dial's. The
-// parts under a showing say it. No showing moves a part or asks a height.
+// number a hand lands on from the time it shows at its start, the short hand's an hour a hop, or
+// the long hand's five minutes a hop round its first whole turn, ringed and numbered out from the
+// rim beside it by the hours or the minutes so far, as a finger hops from number to number —; and
+// the answer — the time asked laid as faded hands in the solver's green on the "?" that closes a
+// row, or on the clock the goal counts from where it turns or no clock to choose answers, and the
+// clock to choose that shows it, or the clock a goal reads, ringed; of how long, the hands of the
+// time counted to on the clock counted from and, of whole hours, the hour its last hop lands on
+// ringed with the count. On a clock that turns by both hops the way's whole hours are a count
+// beside its round, and its rings the fives past them. A wheel's, a page's and a strip's showings
+// are daysShown.ts's, and those of two clocks that part driftShowing.ts's, and a ring's
+// ringShowing.ts's, held here beside a dial's. The parts under a showing say it. No showing moves a
+// part or asks a height.
 
 import {
   clockPart,
@@ -24,7 +24,14 @@ import {
   timeShown,
   turned,
 } from "../../kinds/cycle/dial.js";
-import { type DialScene, onDrift, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
+import {
+  type DialScene,
+  onDrift,
+  onPage,
+  onRing,
+  onWheel,
+  type Scene,
+} from "../../kinds/cycle/kind.js";
 import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
@@ -38,6 +45,7 @@ import {
 } from "./daysShown.js";
 import { driftAnswer, driftWay } from "./driftShowing.js";
 import { counted, handFigures, hoursFigure, type Layout, wayFigure } from "./layout.js";
+import { ringAnswered, ringWay } from "./ringShowing.js";
 import { answerLook, type Language, wayHoursLook, wayLook } from "./text.js";
 
 /**
@@ -92,6 +100,7 @@ export function wayShown(scene: Scene): Showing | string {
   if (onWheel(scene)) return ofDays(wheelWay(scene));
   if (onPage(scene)) return ofDays(pageWay(scene));
   if (onDrift(scene)) return ofDays(driftWay(scene));
+  if (onRing(scene)) return ofDays(ringWay(scene));
   const found = landed(scene);
   if (typeof found === "string") return found;
   const { each, byHours } = scene;
@@ -110,13 +119,14 @@ export function wayShown(scene: Scene): Showing | string {
  * counted from where it turns or no clock to choose answers; the clock to choose that shows it, or
  * else the clock a goal reads, ringed; of how long, the time counted to on the clock counted from
  * and, of whole hours, its last hop's hour ringed with the count; on a wheel, a page or a strip the
- * day or the date asked; of two clocks that part the table's line of the hour. Refused with no
- * goal, `no-goal`.
+ * day or the date asked; of two clocks that part the table's line of the hour; of a ring the place.
+ * Refused with no goal, `no-goal`.
  */
 export function answerShown(scene: Scene): Showing | string {
   if (onWheel(scene)) return ofDays(wheelAnswer(scene));
   if (onPage(scene)) return ofDays(pageAnswer(scene));
   if (onDrift(scene)) return ofDays(driftAnswer(scene));
+  if (onRing(scene)) return ofDays(ringAnswered(scene));
   const { goal, time, answer, turning, dial, each } = scene;
   if (goal === null) return "no-goal";
   const framed = answer === null ? (goal.asks === "read" ? [goal.clock] : []) : [answer];

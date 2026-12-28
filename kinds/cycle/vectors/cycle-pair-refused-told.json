@@ -1,0 +1,38 @@
+{
+  "description": "The true time told where the goal asks it.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "9:00",
+      "clocks": [
+        {
+          "gains": 4
+        },
+        {
+          "loses": 2
+        }
+      ],
+      "told": true,
+      "within": 7
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "right-at": {
+        "times": ["4:28", "3:46"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/drift/told",
+        "message": "no true time told where the goal asks it"
+      }
+    ]
+  }
+}

@@ -13,14 +13,16 @@
 // sheet further from today than a day, a date asked that is today's, past the peg's reach of it or
 // the other way from it than the goal counts, a mark of a date reached beside a day with a sheet or
 // another mark, a goal whose day the peg that hops starts on or cannot reach, or a day to choose
-// beside a peg that hops past a month; and so may a page or a strip refused for an ID or a name two days share, a day of
-// the 1st or a day hidden that is no day of the page, a strip of fewer than 2 dates or more than
-// 14, a mark, a blot, a date asked, a start or a goal's date that is no date laid, a date that is
-// two of marked, blotted and asked, the n-th day of a name where the month has fewer, days that
-// end past the last date, a goal whose date the peg that hops starts on, days a month of 28 has
-// five times, or days that leave the 1st no day, more than one, or the one it starts under. And so
-// may two clocks that part refused for a time asked that is no whole hour of theirs, or minutes
-// they never come to be apart.
+// beside a peg that hops past a month; and so may a page or a strip refused for an ID or a name two
+// days share, a day of the 1st or a day hidden that is no day of the page, a strip of fewer than 2
+// dates or more than 14, a mark, a blot, a date asked, a start or a goal's date that is no date
+// laid, a date that is two of marked, blotted and asked, the n-th day of a name where the month has
+// fewer, days that end past the last date, a goal whose date the peg that hops starts on, days a
+// month of 28 has five times, or days that leave the 1st no day, more than one, or the one it
+// starts under. And so may two clocks that part refused for a time asked that is no whole hour of
+// theirs, for minutes they never come to be apart, or for two wrong ones that go alike; and a ring
+// refused for a jump of a whole round, a size offered twice, more jumps than its sizes go, or a
+// goal its jumps do not lay.
 import type { Json } from "../../cores/kind.js";
 import { colors, pictures } from "../line/things.js";
 import {
@@ -57,6 +59,16 @@ import {
 } from "./page.js";
 import { pageGoalNames, pageOperationNames, stripGoalNames, timesNames } from "./pageScene.js";
 import {
+  maxCounted,
+  maxDigits,
+  maxPlaces,
+  maxTaken,
+  maxTimes,
+  minPlaces,
+  minTimes,
+} from "./ring.js";
+import { maxClaim, maxJumps, maxSizes, ringGoalNames, ringOperationNames } from "./ringScene.js";
+import {
   bothFives,
   bothHops,
   bothHours,
@@ -90,7 +102,7 @@ import {
 import { wheelGoalNames } from "./wheelScene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.11";
+export const version = "1.12";
 
 /** The most hops a clock stands turned from its start in any scene: a whole turn by five minutes. */
 const mostHops = turnMinutes / five;
@@ -483,25 +495,56 @@ const wheel: Schema = {
   unevaluatedProperties: false,
 };
 
-/** Two clocks that go together, one of them wrong, and the table of their hours. */
+/** The minutes a wrong clock goes ahead in an hour, or falls behind. */
+const driftWay = {
+  gains: {
+    description: "The minutes the wrong clock goes ahead of the true time in an hour.",
+    type: "integer",
+    minimum: 1,
+    maximum: maxDrift,
+  },
+  loses: {
+    description: "The minutes the wrong clock falls behind the true time in an hour.",
+    type: "integer",
+    minimum: 1,
+    maximum: maxDrift,
+  },
+} as const satisfies Record<(typeof driftWays)[number], Schema>;
+
+/** The one of the two a wrong clock gives. */
+const oneWay: readonly Schema[] = driftWays.map((way) => ({
+  description: `The wrong clock ${way} time.`,
+  properties: named([way], "The member"),
+  required: [way],
+}));
+
+/** Two clocks that go together, one of them wrong or both, and the table of their hours. */
 const drift: Schema = {
   description:
-    "Two clocks set alike at the start, the right one and a wrong one, which goes ahead or falls behind by as many minutes in every hour; under them, or beside, a table with a line for each hour gone: the hours, and what each clock shows.",
+    "Two clocks set alike at the start, the right one and a wrong one, which goes ahead or falls behind by as many minutes in every hour, or two wrong ones, each by its own; under them, or beside, a table with a line for each hour gone: the hours, what each clock shows, and of two wrong ones how many minutes apart they are.",
   type: "object",
   properties: {
     face: ref("How both faces write their twelve hours.", "face"),
-    start: ref("The time both clocks show at the start, when the wrong one was right.", "time"),
-    gains: {
-      description: "The minutes the wrong clock goes ahead of the right one in an hour.",
-      type: "integer",
-      minimum: 1,
-      maximum: maxDrift,
+    start: ref("The time both clocks show at the start, when a wrong one was right.", "time"),
+    ...driftWay,
+    clocks: {
+      description:
+        'Two wrong clocks, in place of one beside a right one: the first, whose part is "first", then the second, "second"; what the two do in an hour is not the same.',
+      type: "array",
+      items: {
+        description: "A wrong clock, by what it does in an hour.",
+        type: "object",
+        properties: driftWay,
+        oneOf: [...oneWay],
+        unevaluatedProperties: false,
+      },
+      minItems: 2,
+      maxItems: 2,
     },
-    loses: {
-      description: "The minutes the wrong clock falls behind the right one in an hour.",
-      type: "integer",
-      minimum: 1,
-      maximum: maxDrift,
+    told: {
+      description:
+        'Beside two wrong clocks: the true time told, in a column of the table. Not where the goal asks it; there the column is laid with a "?" in each line.',
+      const: true,
     },
     within: {
       description: `The most hours the clocks go on from the start, and the lines of the table after its first; ${maxDriftHours} where left out.`,
@@ -511,13 +554,169 @@ const drift: Schema = {
     },
   },
   required: ["face", "start"],
-  oneOf: driftWays.map((way) => ({
-    description: `The wrong clock ${way} time.`,
-    properties: named([way], "The member"),
-    required: [way],
-  })),
+  oneOf: [
+    ...oneWay,
+    {
+      description: "Two wrong clocks.",
+      properties: named(["clocks"], "The member"),
+      required: ["clocks"],
+    },
+  ],
+  dependentRequired: { told: ["clocks"] },
   unevaluatedProperties: false,
 };
+
+/** The times two wrong clocks show at once. */
+const facesAt: Schema = {
+  description: "The times the two wrong clocks show at once, the first's before the second's.",
+  type: "array",
+  items: ref("A clock's time.", "time"),
+  minItems: 2,
+  maxItems: 2,
+};
+
+/** The ring: its places, or the digit whose last digits come round on it. */
+const ring: Schema = {
+  description:
+    "The ring, places in a round. Of rests, 3 to 12 places from 0 at the top, so that a count laid on it stops at what it leaves over by as many. Or of last digits, those a number has taken as a factor once, twice and on, until the first comes again.",
+  type: "object",
+  properties: {
+    places: {
+      description: "Of rests: how many places the ring has.",
+      type: "integer",
+      minimum: minPlaces,
+      maximum: maxPlaces,
+    },
+    times: {
+      description: "Of last digits: the last digit of the number taken as a factor.",
+      type: "integer",
+      minimum: minTimes,
+      maximum: maxTimes,
+    },
+    taken: {
+      description: `Of last digits: how many times the number is taken; ${maxCounted} at most where the scene plays jump.`,
+      type: "integer",
+      minimum: 1,
+      maximum: maxTaken,
+    },
+  },
+  oneOf: [
+    {
+      description: "A ring of rests.",
+      properties: named(["places"], "The member"),
+      required: ["places"],
+    },
+    {
+      description: "A ring of last digits.",
+      properties: named(["times"], "The member"),
+      required: ["times"],
+    },
+  ],
+  dependentRequired: { taken: ["times"] },
+  unevaluatedProperties: false,
+};
+
+/** The jumps of a ring of rests. */
+const jump: Schema = {
+  description: `On a ring. Of rests, the token jumps on by a number of places, past the last to 0, a button for each size. Of last digits, the token counts the times taken once the ring is closed: by whole rounds, one, ten or a hundred at once, and by single places; the operation then has no member.`,
+  type: "object",
+  properties: {
+    by: {
+      description:
+        "Of rests, and there required: the sizes of the jumps, each less than a whole round.",
+      type: "array",
+      items: {
+        description: "A size: its places.",
+        type: "integer",
+        minimum: 1,
+        maximum: maxPlaces - 1,
+      },
+      minItems: 1,
+      maxItems: maxSizes,
+      uniqueItems: true,
+    },
+    within: {
+      description: `Of rests: the most jumps, each with its room on the strip; ${maxJumps.join(", ")} at most with one size, two and three, and so many where left out.`,
+      type: "integer",
+      minimum: 1,
+      maximum: maxJumps[0],
+    },
+  },
+  unevaluatedProperties: false,
+};
+
+/** The goal of a ring of rests: what a sum, or so many jumps alike, leaves over. */
+const rest: Schema = {
+  description:
+    "On a ring of rests: what the jumps leave over, a sum, so many alike or a chain of both, by as many as the ring has places.",
+  type: "object",
+  properties: {
+    jumps: {
+      description: "The jumps, term by term, each one the scene offers.",
+      type: "array",
+      items: {
+        description: "A term: a jump, taken once or more.",
+        type: "object",
+        properties: {
+          by: {
+            description: "The places of the jump, less than a whole round.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxPlaces - 1,
+          },
+          times: {
+            description: "How many times it is taken; once where left out.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxJumps[0],
+          },
+        },
+        required: ["by"],
+        unevaluatedProperties: false,
+      },
+      minItems: 1,
+      maxItems: maxJumps[0],
+    },
+  },
+  required: ["jumps"],
+  unevaluatedProperties: false,
+};
+
+/** The members of two clocks that part and of a ring, of the goals and the operations of each. */
+const placed = {
+  drift: {
+    drift: ["face", "start", ...driftWays, "clocks", "told", "within"],
+    operations: driftOperationNames,
+    goal: driftGoalNames,
+  },
+  ring: {
+    ring: ["places", "times", "taken"],
+    operations: ringOperationNames,
+    goal: ringGoalNames,
+  },
+} as const satisfies Record<string, Record<string, readonly string[]>>;
+
+/** A scene of the mode named whose member at a place gives a member of its own. */
+const giving = <M extends keyof typeof placed>(
+  description: string,
+  of: M,
+  member: string & keyof (typeof placed)[M],
+  name: string,
+): Schema => ({
+  description,
+  properties: {
+    [member]: {
+      description: `The ${member}.`,
+      properties: named(
+        (placed[of] as Record<string, readonly string[]>)[member] ?? [],
+        "The member",
+      ),
+      required: [name],
+      unevaluatedProperties: false,
+    },
+  },
+  required: [member],
+});
 
 /** A goal of two clocks that part: the time of one, asked by the other's. */
 const byTime = (description: string, time: string): Schema => ({
@@ -580,7 +779,7 @@ const counts = (description: string, form: Schema): Schema => ({
     goal: {
       description: "The goal.",
       properties: {
-        ...named([...goalNames, ...pageGoalNames, ...driftGoalNames], "The goal"),
+        ...named([...goalNames, ...pageGoalNames, ...driftGoalNames, ...ringGoalNames], "The goal"),
         ...Object.fromEntries(
           wheelGoalNames.map((name) => [name, { description: `The goal ${name}.`, ...form }]),
         ),
@@ -629,6 +828,59 @@ const mode = (
 
 /** An operation with no member. */
 const bare: Schema = { maxProperties: 0 };
+
+/** What a ring of either form plays and asks beside the other. */
+const ringForms: Schema = {
+  description: "The two forms of a ring.",
+  if: giving("A ring of rests.", "ring", "ring", "places"),
+  // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+  then: mode(
+    "a ring of rests",
+    {
+      jump: {
+        properties: named(["by", "within"], "The member"),
+        required: ["by"],
+        unevaluatedProperties: false,
+      },
+      suppose: { maxProperties: 0 },
+    },
+    ["rest"],
+  ),
+  else: {
+    ...mode("a ring of last digits", { jump: bare, times: bare, suppose: bare }, [
+      "last-digit",
+      "length",
+    ]),
+    if: {
+      description: "The times taken counted, or asked.",
+      anyOf: [
+        giving("The operation jump.", "ring", "operations", "jump"),
+        giving("The goal last-digit.", "ring", "goal", "last-digit"),
+      ],
+    },
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: giving("The times taken.", "ring", "ring", "taken"),
+  },
+};
+
+/** A supposition needs the jumps beside it, and a goal whose answer is a place. */
+const ringSupposes: Schema = {
+  description: "What a supposition of a ring stands beside.",
+  if: giving("A supposition.", "ring", "operations", "suppose"),
+  // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+  then: {
+    description: "The jumps, and a goal whose answer is a place.",
+    allOf: [
+      giving("The operation jump.", "ring", "operations", "jump"),
+      {
+        description: "The goal.",
+        anyOf: ["rest", "last-digit"].map((name) =>
+          giving(`The goal ${name}.`, "ring", "goal", name),
+        ),
+      },
+    ],
+  },
+};
 
 /** A page's scene whose operations include one named. */
 const pagePlays = (name: string): Schema => ({
@@ -703,7 +955,7 @@ export function cycleSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind cycle",
     description:
-      'A scene of one of five modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, by five minutes or by both, a clock chosen by a tap, a clock supposed turned with its hour kept — and at most one goal: the time a clock shows, the time some hours or minutes later or earlier than a clock\'s, the clock to choose that shows a time, how long it is from a clock\'s time to another\'s, or the time on the "?" that closes a row of clocks. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. Or the twelve months of the year in place of the days, hopped, chosen and asked alike. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the mark of a date reached "date-tue"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". A page: the dates of a month in rows of weeks under the seven days, with a peg, an operation — the peg hopped from date to date, the 1st laid under a day by a tap, or the month supposed to have another length — and at most one goal: the day of the week of a date, how many dates stand under a day, the date so many days after a date, the days that come five times, or the day of the 1st by the days that come five times and four. A strip: a few dates in a row, with the peg, its hop and the goal of the date after a date. A date is the part of its number, "18"; the heading of a column "head-thu"; a row of weeks of a page "week-3"; the peg and the buttons as on a wheel. Two clocks that part: a right one and a wrong one that goes ahead or falls behind by some minutes in every hour, with a table of the hours, the operations — both hopped an hour on or back, the wrong one supposed to show a time — and at most one goal: what the wrong clock shows at a time, what time it is when the wrong clock shows one, or after how many hours they are so many minutes apart. The clocks are the parts "right" and "wrong", their hands "wrong-short" and "wrong-long", the lines of the table "line-0" and on, the buttons "back" and "on". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A scene of one of six modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, by five minutes or by both, a clock chosen by a tap, a clock supposed turned with its hour kept — and at most one goal: the time a clock shows, the time some hours or minutes later or earlier than a clock\'s, the clock to choose that shows a time, how long it is from a clock\'s time to another\'s, or the time on the "?" that closes a row of clocks. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. Or the twelve months of the year in place of the days, hopped, chosen and asked alike. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the mark of a date reached "date-tue"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". A page: the dates of a month in rows of weeks under the seven days, with a peg, an operation — the peg hopped from date to date, the 1st laid under a day by a tap, or the month supposed to have another length — and at most one goal: the day of the week of a date, how many dates stand under a day, the date so many days after a date, the days that come five times, or the day of the 1st by the days that come five times and four. A strip: a few dates in a row, with the peg, its hop and the goal of the date after a date. A date is the part of its number, "18"; the heading of a column "head-thu"; a row of weeks of a page "week-3"; the peg and the buttons as on a wheel. Two clocks that part: a right one and a wrong one that goes ahead or falls behind by some minutes in every hour, with a table of the hours, the operations — both hopped an hour on or back, the wrong one supposed to show a time — and at most one goal: what the wrong clock shows at a time, what time it is when the wrong clock shows one, how many minutes apart they are after some hours, or after how many hours they are so many minutes apart; or two wrong ones, which may also ask the hours or the true time by their two faces. The clocks are the parts "right" and "wrong", or "first" and "second", their hands "wrong-short" and "wrong-long", the lines of the table "line-0" and on, the buttons "back" and "on". A ring: places in a round, of what is left over or of the last digits that come round, the operations — a token that jumps on, the next last digit written, an answer supposed — and at most one goal: what a sum or so many jumps alike leaves over, the last digit of a number taken so many times as a factor, or how many places the digits take to come round. A place of rests is the part "place-0" and on, by what is left over, and one of digits "place-1" and on, by its order; the strip of the jumps "jumps"; the buttons "jump-6", "times", "round", "round-10", "round-100" and "on". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       dial: {
@@ -783,6 +1035,7 @@ export function cycleSchema(): Schema {
       page,
       strip,
       drift,
+      ring,
       operations: {
         description: "The operations the scene plays, by their names; none where it plays none.",
         type: "object",
@@ -831,9 +1084,16 @@ export function cycleSchema(): Schema {
             },
             unevaluatedProperties: false,
           },
+          jump,
+          times: {
+            description:
+              "On a ring of last digits: the last digit is multiplied on, and the last digit of that laid on the next place, until the first comes again and closes the ring. A ring whose scene does not play it is given whole.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
           suppose: {
             description:
-              "What a fork's option may suppose, the next move taking it away and no goal met. On two clocks that part, that the wrong one shows a time so many hours on. On a page, that the month has another length, 28 to 31 days. On a dial whose clock turns by minutes, the clock turned with its hour kept, the long hand moved on or back and the short hand left where it stood: hands no time gives, which meet no goal. Where the clock turns by both hops, the hour kept is the one its whole hours brought it to.",
+              "What a fork's option may suppose, the next move taking it away and no goal met. On two clocks that part, that the wrong one shows a time so many hours on, or that two wrong ones are so many minutes apart then. On a ring, that the answer of its goal is a number. On a page, that the month has another length, 28 to 31 days. On a dial whose clock turns by minutes, the clock turned with its hour kept, the long hand moved on or back and the short hand left where it stood: hands no time gives, which meet no goal. Where the clock turns by both hops, the hour kept is the one its whole hours brought it to.",
             type: "object",
             properties: {
               hour: { description: "What becomes of the hour: it is kept.", const: keptHour },
@@ -867,7 +1127,7 @@ export function cycleSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts from stands turned by that count — one that turns by both hops by its whole hours and then the fives past them —, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none, and nor does a clock supposed turned. Or, on a dial, how long: its key is the hours, a number, or the hours and the minutes where the count is not of whole hours, and a state meets it where the clock it is counted from stands turned on by it. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none. On a page, the day of a date: its key is the day, and no state meets it; or how many dates stand under a day: its key is that number, and no state meets it. On a page or a strip, the date after a date: its key is the date, a number, and a state meets it where the peg stands on that date. On a page, the days that come five times: its key is those days, and no state meets it; or the day of the 1st: its key is the day, and a state meets it where the 1st is laid under it. On two clocks that part, a time, its key that time, or the hours, a number: a state meets it where the clocks have gone the hours it counts, and a supposition meets none.",
+          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts from stands turned by that count — one that turns by both hops by its whole hours and then the fives past them —, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none, and nor does a clock supposed turned. Or, on a dial, how long: its key is the hours, a number, or the hours and the minutes where the count is not of whole hours, and a state meets it where the clock it is counted from stands turned on by it. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none. On a page, the day of a date: its key is the day, and no state meets it; or how many dates stand under a day: its key is that number, and no state meets it. On a page or a strip, the date after a date: its key is the date, a number, and a state meets it where the peg stands on that date. On a page, the days that come five times: its key is those days, and no state meets it; or the day of the 1st: its key is the day, and a state meets it where the 1st is laid under it. On two clocks that part, a time, its key that time, or the hours, a number: a state meets it where the clocks have gone the hours it counts, and a supposition meets none; or the minutes they are apart, a number, met there too. On a ring, a number: a state meets it where the very jumps of the goal are made, in any order, where the times taken are counted whole, or where the ring of last digits is closed.",
         type: "object",
         properties: {
           read: {
@@ -973,10 +1233,57 @@ export function cycleSchema(): Schema {
             "On two clocks that part: what the wrong clock shows at a time.",
             "The time, by the right clock: a whole number of hours on from the start.",
           ),
-          "right-at": byTime(
-            "On two clocks that part: what time it is when the wrong clock shows a time.",
-            "The time the wrong clock shows, at one whole hour after the start alone.",
-          ),
+          "right-at": {
+            description:
+              "On two clocks that part: what time it is when the wrong clock shows a time, or when two wrong ones show theirs.",
+            type: "object",
+            properties: {
+              time: ref(
+                "The time the wrong clock shows, at one whole hour after the start alone.",
+                "time",
+              ),
+              times: facesAt,
+            },
+            minProperties: 1,
+            maxProperties: 1,
+            unevaluatedProperties: false,
+          },
+          "hours-gone": {
+            description:
+              "On two wrong clocks: how many whole hours after the start they show two times, at one such hour alone.",
+            type: "object",
+            properties: { times: facesAt },
+            required: ["times"],
+            unevaluatedProperties: false,
+          },
+          gap: {
+            description:
+              "On two clocks that part: how many minutes apart they are after so many hours.",
+            type: "object",
+            properties: {
+              hours: {
+                description: "The hours, no more than the clocks go.",
+                type: "integer",
+                minimum: 1,
+                maximum: maxDriftHours,
+              },
+            },
+            required: ["hours"],
+            unevaluatedProperties: false,
+          },
+          rest,
+          "last-digit": {
+            description:
+              "On a ring of last digits: the last digit of the number taken as a factor as many times as the ring says.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+          length: {
+            description:
+              "On a ring of last digits: how many places the digits take until the first comes again.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
           apart: {
             description:
               "On two clocks that part: after how many whole hours they are so many minutes apart.",
@@ -1035,7 +1342,7 @@ export function cycleSchema(): Schema {
         unevaluatedProperties: false,
       },
     },
-    oneOf: [of("dial"), of("wheel"), of("page"), of("strip"), of("drift")],
+    oneOf: [of("dial"), of("wheel"), of("page"), of("strip"), of("drift"), of("ring")],
     allOf: [
       {
         description:
@@ -1159,6 +1466,87 @@ export function cycleSchema(): Schema {
               },
             },
             required: ["operations"],
+          },
+        },
+      },
+      {
+        description:
+          "The goals of two wrong clocks give the times of both, those of one the time of one; the true time told is not asked.",
+        if: of("drift"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "The clocks of the goal.",
+          if: giving("Two wrong clocks.", "drift", "drift", "clocks"),
+          // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+          then: mode(
+            "two wrong clocks",
+            { hop: bare, suppose: bare },
+            driftGoalNames.filter((name) => name !== "wrong-at"),
+            {
+              "right-at": {
+                description: "The goal right-at.",
+                properties: named(["times"], "The member"),
+                required: ["times"],
+                unevaluatedProperties: false,
+              },
+            },
+          ),
+          else: mode(
+            "a right clock and a wrong one",
+            { hop: bare, suppose: bare },
+            driftGoalNames.filter((name) => name !== "hours-gone"),
+            {
+              "right-at": {
+                description: "The goal right-at.",
+                properties: named(["time"], "The member"),
+                required: ["time"],
+                unevaluatedProperties: false,
+              },
+            },
+          ),
+          not: {
+            description: "The true time told and asked.",
+            allOf: [
+              giving("The true time told.", "drift", "drift", "told"),
+              giving("The goal right-at.", "drift", "goal", "right-at"),
+            ],
+          },
+        },
+      },
+      {
+        description: "A ring plays and asks what a ring of its form has.",
+        if: of("ring"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          ...mode(
+            "a ring",
+            Object.fromEntries(ringOperationNames.map((name) => [name, {}])),
+            ringGoalNames,
+          ),
+          allOf: [ringForms, ringSupposes],
+        },
+      },
+      {
+        description: "A token that counts goes no further than it can.",
+        if: {
+          description: "A ring whose times taken a token counts.",
+          allOf: [
+            giving("The times taken.", "ring", "ring", "taken"),
+            giving("The operation jump.", "ring", "operations", "jump"),
+          ],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "The times taken.",
+          properties: {
+            ring: {
+              description: "The ring.",
+              properties: {
+                ...named(placed.ring.ring, "The member"),
+                taken: { description: "The times taken.", type: "integer", maximum: maxCounted },
+              },
+              unevaluatedProperties: false,
+            },
           },
         },
       },
@@ -1351,7 +1739,7 @@ export function cycleSchema(): Schema {
       },
       move: {
         description:
-          "A hop of a clock that turns, a hop of the peg of a wheel, a page or a strip, or of two clocks that part, a tap on a clock or on a day, the 1st of a page laid under a day, or what a fork's option supposes: a clock turned, a time of the wrong clock, or a month's length.",
+          "A hop of a clock that turns, a hop of the peg of a wheel, a page or a strip, or of two clocks that part, a tap on a clock or on a day, the 1st of a page laid under a day, or what a fork's option supposes: a clock turned, a time of the wrong clock, two wrong ones some minutes apart, a month's length or the answer of a ring; or on a ring a jump of the token or the next last digits.",
         oneOf: [
           {
             description:
@@ -1451,6 +1839,87 @@ export function cycleSchema(): Schema {
             required: ["suppose"],
           },
           {
+            description:
+              "On two wrong clocks: the two supposed so many minutes apart so many hours after the start.",
+            type: "object",
+            properties: {
+              suppose: {
+                description: "The hours and the minutes.",
+                type: "object",
+                properties: {
+                  by: {
+                    description: "The hours from the start.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxDriftHours,
+                  },
+                  apart: ref("The minutes apart supposed.", "minutesApart"),
+                },
+                required: ["by", "apart"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["suppose"],
+          },
+          {
+            description:
+              "On a ring: the answer of its goal supposed, the token at the end of the goal's count.",
+            type: "object",
+            properties: {
+              suppose: {
+                description: "The answer.",
+                type: "object",
+                properties: { answer: ref("The number supposed.", "claim") },
+                required: ["answer"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["suppose"],
+          },
+          {
+            description:
+              "On a ring: the token jumps on, by so many places, on a ring of rests a size the scene offers; or, on a closed ring of last digits, by so many whole rounds.",
+            type: "object",
+            properties: {
+              jump: {
+                description: "The places, or the rounds.",
+                type: "object",
+                properties: {
+                  by: {
+                    description: "The places.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxCounted,
+                  },
+                  rounds: {
+                    description: "The whole rounds.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxCounted,
+                  },
+                },
+                minProperties: 1,
+                maxProperties: 1,
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["jump"],
+          },
+          {
+            description:
+              "On a ring of last digits: so many of the next last digits written, the last of them the first come again.",
+            type: "object",
+            properties: {
+              times: {
+                description: "The digits: a button writes one.",
+                type: "integer",
+                minimum: 1,
+                maximum: maxDigits + 1,
+              },
+            },
+            required: ["times"],
+          },
+          {
             description: "On a page: the month supposed to have so many days.",
             type: "object",
             properties: {
@@ -1471,6 +1940,18 @@ export function cycleSchema(): Schema {
             required: ["begin"],
           },
         ],
+      },
+      minutesApart: {
+        description: "The minutes two wrong clocks are supposed apart.",
+        type: "integer",
+        minimum: 0,
+        maximum: maxApart,
+      },
+      claim: {
+        description: "The answer a ring is supposed to give.",
+        type: "integer",
+        minimum: 0,
+        maximum: maxClaim,
       },
       length: {
         description: "The days of a month.",
@@ -1546,6 +2027,31 @@ export function cycleSchema(): Schema {
               },
             ],
           },
+          jumps: {
+            description:
+              "On a ring of rests that plays jump, the sizes of the jumps made, in their order.",
+            type: "array",
+            items: {
+              description: "A jump: its places.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxPlaces - 1,
+            },
+            maxItems: maxJumps[0],
+          },
+          times: {
+            description:
+              "On a ring of last digits that plays times, the digits written, one more once the first has come again.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxDigits + 1,
+          },
+          count: {
+            description: "On a ring of last digits that plays jump, the times taken counted.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxCounted,
+          },
           chosen: {
             description:
               "On a scene that plays choose, the clock chosen, or on a wheel the day, or null where none is.",
@@ -1558,11 +2064,13 @@ export function cycleSchema(): Schema {
           },
           supposed: {
             description:
-              "On a scene that plays suppose, the clock supposed turned, its hops then 0; on two clocks that part the time the wrong one is supposed to show, on a page the days the month is supposed to have; or null where nothing is supposed.",
+              "On a scene that plays suppose, the clock supposed turned, its hops then 0; on two clocks that part the time the wrong one is supposed to show, or the minutes two wrong ones are supposed apart, on a ring the answer supposed, on a page the days the month is supposed to have; or null where nothing is supposed.",
             anyOf: [
               ref("The clock supposed turned.", "supposed"),
               ref("The time of the wrong clock.", "time"),
               ref("The length of the month.", "length"),
+              ref("The minutes apart of two wrong clocks.", "minutesApart"),
+              ref("The answer of a ring.", "claim"),
               { description: "None.", type: "null" },
             ],
             unevaluatedProperties: false,
@@ -1571,13 +2079,13 @@ export function cycleSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks, with the minutes where they are not whole; on a wheel the day the goal asks; on a page the day of a date or how many dates stand under a day; on a page or a strip the date after a date; on a page the days that come five times, or the day of the 1st; on two clocks that part a time, or the hours.",
+          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks, with the minutes where they are not whole; on a wheel the day the goal asks; on a page the day of a date or how many dates stand under a day; on a page or a strip the date after a date; on a page the days that come five times, or the day of the 1st; on two clocks that part a time, the hours, or the minutes apart; on a ring the place left over, the last digit or the length of the round.",
         oneOf: [
           {
-            description: `A number: how long, the whole hours from a clock's time to another's, 1 to ${maxTurn - 1}; how many dates stand under a day; the date after a date; or the hours after which two clocks are some minutes apart.`,
+            description: `A number: how long, the whole hours from a clock's time to another's, 1 to ${maxTurn - 1}; how many dates stand under a day; the date after a date; the hours after which two clocks are some minutes apart, or the minutes they are apart; or the answer of a ring, which may be 0.`,
             type: "integer",
-            minimum: 1,
-            maximum: maxDate,
+            minimum: 0,
+            maximum: maxApart,
           },
           {
             description:

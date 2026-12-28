@@ -1,0 +1,174 @@
+{
+  "description": "Both clocks gain, 8 and 3 minutes in every hour: after 4 hours they are 20 apart. A fork's options are supposed: 44, the two added, 32, one of them let go wrong, and 5, one hour alone; the next move takes each away.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "9:00",
+      "clocks": [
+        {
+          "gains": 8
+        },
+        {
+          "gains": 3
+        }
+      ],
+      "within": 5
+    },
+    "operations": {
+      "hop": {},
+      "suppose": {}
+    },
+    "goal": {
+      "gap": {
+        "hours": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 44
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": 44
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 32
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": 32
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": 3,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 5
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": 5
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 20
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": 20
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 4
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "start": [9, 0],
+      "each": -5,
+      "hours": 4,
+      "table": [
+        {
+          "hours": 1,
+          "right": [10, 0],
+          "first": [10, 8],
+          "second": [10, 3],
+          "apart": 5
+        },
+        {
+          "hours": 2,
+          "right": [11, 0],
+          "first": [11, 16],
+          "second": [11, 6],
+          "apart": 10
+        },
+        {
+          "hours": 3,
+          "right": [12, 0],
+          "first": [12, 24],
+          "second": [12, 9],
+          "apart": 15
+        },
+        {
+          "hours": 4,
+          "right": [1, 0],
+          "first": [1, 32],
+          "second": [1, 12],
+          "apart": 20
+        }
+      ]
+    }
+  }
+}

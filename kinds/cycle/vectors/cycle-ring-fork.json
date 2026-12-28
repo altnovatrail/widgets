@@ -1,0 +1,143 @@
+{
+  "description": "The rests of three rows on a ring of five, 4, 3 and 4: the count stops at 1. A fork's options: all of them, 11, which is no place of the ring, and the whole rows they make, 2; each is laid by a supposition that meets no goal, and the next move takes it away and counts from the top again.",
+  "scene": {
+    "ring": {
+      "places": 5
+    },
+    "operations": {
+      "jump": {
+        "by": [4, 3],
+        "within": 3
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 4
+          },
+          {
+            "by": 3
+          },
+          {
+            "by": 4
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "jumps": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 11
+          }
+        },
+        "state": {
+          "jumps": [4, 3, 4],
+          "supposed": 11
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 2
+          }
+        },
+        "state": {
+          "jumps": [4, 3, 4],
+          "supposed": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 4
+          }
+        },
+        "state": {
+          "jumps": [4],
+          "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 1
+          }
+        },
+        "state": {
+          "jumps": [4, 3, 4],
+          "supposed": 1
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 4
+          }
+        },
+        "state": {
+          "jumps": [4],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 3
+          }
+        },
+        "state": {
+          "jumps": [4, 3],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 4
+          }
+        },
+        "state": {
+          "jumps": [4, 3, 4],
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "places": 5,
+      "jumps": [4, 3, 4],
+      "lands": [4, 2, 1],
+      "total": 11,
+      "rounds": 2
+    }
+  }
+}

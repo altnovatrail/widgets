@@ -3,11 +3,13 @@
 // of it, the gap from an hour to the next, its two hands and its two buttons; on a wheel a day, a
 // gap, a sheet, the peg, the buttons and a cell of the strip; on a page or a strip of dates a date,
 // a column's heading and a row of weeks; of two clocks that part each clock, its hands, a line of
-// their table and the buttons — and what a part shows of the state;
+// their table and the buttons; of a ring its places, the strip of the jumps and the buttons — and
+// what a part shows of the state;
 // the panel's name and its keys; and what it says of a tap the rules refuse.
 // A clock's label, a day's name and a sheet's tag are said as the scene gives them. A language it
 // lacks falls back to English.
 
+import { divideWithRemainder } from "../../cores/arith.js";
 import {
   type HopMinutes,
   hourMinutes,
@@ -17,6 +19,8 @@ import {
 } from "../../kinds/cycle/dial.js";
 import type { DriftClock } from "../../kinds/cycle/drift.js";
 import type { Mark } from "../../kinds/cycle/page.js";
+import type { RingMove } from "../../kinds/cycle/ringPlay.js";
+import type { RingScene } from "../../kinds/cycle/ringScene.js";
 import { monthHops, nearHops, type Unit, weekDays } from "../../kinds/cycle/wheel.js";
 import { colourName, type Language, thingName } from "../line/text.js";
 
@@ -157,27 +161,35 @@ function clockTooFar(hours: number, lang: Language): string {
 
 /**
  * How far a scene lets what hops go from its start: a clock the hours, or, by five minutes beside
- * a hop of an hour, the hops of one hour; the peg the days or the months.
+ * a hop of an hour, the hops of one hour; the peg the days or the months; the token of a ring the
+ * jumps, or the times taken it counts.
  */
 export type Reach =
   | { readonly hours: number }
   | { readonly fives: number }
   | { readonly days: number }
-  | { readonly months: number };
+  | { readonly months: number }
+  | { readonly jumps: number }
+  | { readonly taken: number };
 
 /**
  * What the panel says of a tap the rules refused, by their short code: a clock turned further from
  * its start than its scene lets it, or the peg hopped further, by the reach given; the peg hopped
- * off the dates a page or a strip lays; two clocks turned back past the time they were set at; any
+ * off the dates a page or a strip lays; two clocks turned back past the time they were set at; a
+ * ring's token past its jumps or its count, or before the digits came round, and a digit past; any
  * other in general words.
  */
 export function refusal(reason: string, lang: Language, reach?: Reach): string {
   if (reason === "off-page") return pageWords[lang].offPage;
   if (reason === "before-start") return driftWords[lang].before;
+  if (reason === "closed") return ringWords[lang].closed;
+  if (reason === "not-closed") return ringWords[lang].notClosed;
   if (reason !== "too-far" || reach === undefined) return words[lang].refused;
   if ("hours" in reach) return clockTooFar(reach.hours, lang);
   if ("fives" in reach) return words[lang].wholeHour;
   if ("months" in reach) return monthWords[lang].tooFar;
+  if ("jumps" in reach) return ringWords[lang].noJumps;
+  if ("taken" in reach) return ringWords[lang].past(reach.taken);
   const w = wheelWords[lang];
   if (reach.days > monthHops) return w.tooFarYear;
   return reach.days > nearHops ? w.tooFarMonth : w.tooFar;
@@ -383,7 +395,18 @@ const driftWords = {
   en: {
     right: "Right clock",
     wrong: "Wrong clock",
-    heads: { hours: "h", right: "Right", wrong: "Wrong" },
+    first: "1st clock",
+    second: "2nd clock",
+    heads: {
+      hours: "h",
+      right: "Right",
+      wrong: "Wrong",
+      first: "1st",
+      second: "2nd",
+      apart: "Apart",
+      // Beside two wrong clocks the right time is a column of five, with less room for its word.
+      told: "Right",
+    },
     start: "At the start",
     after: "After",
     panel: "Two clocks and a table.",
@@ -392,7 +415,17 @@ const driftWords = {
   ru: {
     right: "Верные",
     wrong: "Неверные",
-    heads: { hours: "ч", right: "Верные", wrong: "Неверные" },
+    first: "1-е часы",
+    second: "2-е часы",
+    heads: {
+      hours: "ч",
+      right: "Верные",
+      wrong: "Неверные",
+      first: "1-е",
+      second: "2-е",
+      apart: "Между",
+      told: "Верно",
+    },
     start: "В начале",
     after: "Через",
     panel: "Двое часов и таблица.",
@@ -403,9 +436,25 @@ const driftWords = {
 /** The panel's words of two clocks that part that are no part's label, in a language. */
 export const driftSaid = (lang: Language) => driftWords[lang];
 
-/** One of the two clocks: "Right clock", «Верные часы». */
-export const driftName = (clock: DriftClock, lang: Language): string =>
-  lang === "ru" ? `${driftWords.ru[clock]} часы` : driftWords[lang][clock];
+/** One of the two clocks: "Right clock", «Верные часы», "2nd clock". */
+export const driftName = (clock: DriftClock, lang: Language): string => {
+  const name = driftWords[lang][clock];
+  return lang === "ru" && (clock === "right" || clock === "wrong") ? `${name} часы` : name;
+};
+
+/** How far apart two wrong clocks are: "42 minutes apart", «между ними 42 минуты». */
+export const apartLook = (minutes: number, lang: Language): string =>
+  lang === "ru"
+    ? `между ними ${minutes} ${ofCount(minutes, ["минута", "минуты", "минут"])}`
+    : `${minutes} minute${minutes === 1 ? "" : "s"} apart`;
+
+/** The form of a Russian word after a count: of one, of two to four, of any other. */
+function ofCount(count: number, [one, few, many]: readonly [string, string, string]): string {
+  const { quotient: tens, remainder: ones } = divideWithRemainder(count, 10);
+  if (divideWithRemainder(tens, 10).remainder === 1) return many;
+  if (ones === 1) return one;
+  return ones >= 2 && ones <= 4 ? few : many;
+}
 
 /** A hand of one of the two: "Wrong clock, long hand". */
 export const driftHandLabel = (clock: DriftClock, hand: "short" | "long", lang: Language): string =>
@@ -418,3 +467,71 @@ export const driftButtonLabel = (button: "back" | "on", lang: Language): string 
 /** A line of the table, by the hours gone: "At the start", "After 3 h". */
 export const lineLabel = (hours: number, lang: Language): string =>
   hours === 0 ? driftWords[lang].start : `${driftWords[lang].after} ${hoursCount(hours, lang)}`;
+
+// The words of a ring of places. A place of rests is said by what is left over there.
+const ringWords = {
+  en: {
+    rests: "A ring of what is left over.",
+    digits: "A ring of last digits.",
+    left: (left: number) => `${left} left over`,
+    place: (place: number) => `Place ${place}`,
+    jumps: "Jumps",
+    jumped: (by: number, to: number) => `+${by} to ${to}`,
+    now: "the count stops here",
+    of: (taken: number) => `of ${taken}`,
+    counted: (count: number, taken: number) => `${count} of ${taken}`,
+    rounds: "Rounds",
+    closed: "The first digit has come again: the ring is closed.",
+    notClosed: "Write the last digits first, until the first one comes again.",
+    noJumps: "There is no room for one more jump.",
+    past: (taken: number) => `That goes past ${taken}.`,
+    jumpOn: (by: number) => `Jump on ${by}`,
+    times: (times: number) => `Times ${times}: the next last digit`,
+    onePlace: "1 place on",
+    roundsOn: (rounds: number) => `${rounds} whole round${rounds === 1 ? "" : "s"} on`,
+  },
+  ru: {
+    rests: "Круг остатков.",
+    digits: "Круг последних цифр.",
+    left: (left: number) => `остаток ${left}`,
+    place: (place: number) => `Место ${place}`,
+    jumps: "Прыжки",
+    jumped: (by: number, to: number) => `+${by} на ${to}`,
+    now: "счёт стоит здесь",
+    of: (taken: number) => `из ${taken}`,
+    counted: (count: number, taken: number) => `${count} из ${taken}`,
+    rounds: "Круги",
+    closed: "Первая цифра повторилась: круг замкнут.",
+    notClosed: "Сначала пиши последние цифры, пока первая не повторится.",
+    noJumps: "Для ещё одного прыжка места нет.",
+    past: (taken: number) => `Это больше, чем ${taken}.`,
+    jumpOn: (by: number) => `Прыжок на ${by}`,
+    times: (times: number) => `Умножить на ${times}: следующая последняя цифра`,
+    onePlace: "на 1 место вперёд",
+    roundsOn: (rounds: number) =>
+      `на ${rounds} ${rounds === 1 ? "целый круг" : "целых кругов"} вперёд`,
+  },
+} as const;
+
+/** The panel's words of a ring, in a language. */
+export const ringSaid = (lang: Language) => ringWords[lang];
+
+/** What the rules may say of a tap on a ring's buttons, for the room of the line they stand in. */
+export function ringRefusals(scene: RingScene, lang: Language): readonly string[] {
+  const w = ringWords[lang];
+  if (scene.mode === "rests") return scene.jump === null ? [] : [w.noJumps];
+  return [
+    ...(scene.writes ? [w.closed] : []),
+    ...(scene.writes && scene.counts ? [w.notClosed] : []),
+    ...(scene.counts ? [w.past(scene.ring.taken ?? 0)] : []),
+  ];
+}
+
+/** A button of a ring by its move: "Jump on 7", "10 whole rounds on". */
+export function ringButtonLabel(move: RingMove, scene: RingScene, lang: Language): string {
+  const w = ringWords[lang];
+  if ("times" in move) return w.times(scene.mode === "digits" ? scene.ring.times : 0);
+  if (!("jump" in move)) return "";
+  if ("rounds" in move.jump) return w.roundsOn(move.jump.rounds);
+  return scene.mode === "rests" ? w.jumpOn(move.jump.by) : w.onePlace;
+}

@@ -1,0 +1,300 @@
+{
+  "description": "The last digit of 17 taken 35 times as a factor. The learner writes 7, 9, 3 and 1, the next is 7 again and the ring is closed; 32 are eight whole rounds, and three places on stands 3.",
+  "scene": {
+    "ring": {
+      "times": 7,
+      "taken": 35
+    },
+    "operations": {
+      "times": {},
+      "jump": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 24
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 32
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 33
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 34
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 35
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "times": 5
+        },
+        "state": {
+          "times": 5,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 8
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 32
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 3
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 35
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "times": 4
+        },
+        "state": {
+          "times": 4,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "refused": "not-closed"
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 9
+          }
+        },
+        "refused": "too-far"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "digits": [7, 9, 3, 1],
+      "taken": 35,
+      "rounds": 8,
+      "left": 3
+    }
+  }
+}

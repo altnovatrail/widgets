@@ -1,14 +1,15 @@
 // Where the panel of cycle lays two clocks that part, in CSS pixels, from the scene and the width
-// alone: the right clock and the wrong one, each named under its face — one over the other at the
-// left on a phone, side by side on an iPad —, and at their right the buttons «◀ 1 h» and «1 h ▶»,
-// which hop both, over the table: its heading, and a line for each hour from the start to the last
-// the clocks go, every line's room kept from the first, so that nothing moves as the table fills.
-// So a phone's panel holds the clocks, the buttons and a table of seven hours in the some 230 px a
-// statement leaves of the sheet. A child's task whose touches the host takes lays no buttons and
-// no room for them. The hands and the lines written are driftShowing.ts's. Nothing here names the
-// DOM.
+// alone: the right clock and the wrong one, or two wrong ones, each named under its face — one over
+// the other at the left on a phone, side by side on an iPad —, and at their right the buttons «◀ 1
+// h» and «1 h ▶», which hop both, over the table: its heading over the hours, each clock's time and
+// of two wrong clocks the minutes they are apart, with the true time where the scene tells it or
+// asks it, and a line for each hour from the start to the last the clocks go, every line's room
+// kept from the first, so that nothing moves as the table fills. So a phone's panel holds the
+// clocks, the buttons and a table of seven hours in the some 230 px a statement leaves of the
+// sheet. A child's task whose touches the host takes lays no buttons and no room for them. The
+// hands and the lines written are driftShowing.ts's. Nothing here names the DOM.
 import { type Button, type Clock, hourMinutes } from "../../kinds/cycle/dial.js";
-import { type DriftClock, driftClocks, linePart } from "../../kinds/cycle/drift.js";
+import { type DriftClock, isPair, linePart } from "../../kinds/cycle/drift.js";
 import type { DriftScene } from "../../kinds/cycle/driftScene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
@@ -85,15 +86,27 @@ export interface LaidLine {
   readonly box: Box;
 }
 
+/** A clock's name under its face: its middle and the width it may take. */
+export interface LaidName {
+  readonly clock: DriftClock;
+  readonly at: Point;
+  readonly room: number;
+}
+
 export interface DriftLayout {
   readonly device: Device;
   readonly width: number;
   readonly height: number;
   readonly drift: DriftScene["drift"];
-  readonly clocks: Readonly<Record<DriftClock, LaidClock>>;
-  readonly names: Readonly<Record<DriftClock, { readonly at: Point; readonly room: number }>>;
+  /** The two clocks in the scene's order. */
+  readonly clocks: readonly LaidClock[];
+  readonly names: readonly LaidName[];
   /** The size a clock's name is written at, at the most. */
   readonly named: number;
+  /** The columns of the table, from the left. */
+  readonly columns: readonly Column[];
+  /** Whether the true time is the goal's to find: its column shows a "?" in each line. */
+  readonly asksRight: boolean;
   /** The table: its box with its heading, the heading's box and its lines, the start's first. */
   readonly table: Box;
   readonly heading: Box;
@@ -105,16 +118,24 @@ export interface DriftLayout {
   readonly figures: readonly Drawn[];
 }
 
-/** A column of the table: the hours gone, or a clock's time. */
-export type Column = "hours" | DriftClock;
+/** A column of the table: the hours gone, a clock's time or the true one, or the minutes apart. */
+export type Column = "hours" | DriftClock | "apart";
 
-/** The box of a column in a line of the table. */
-export function cellOf(line: Box, column: Column): Box {
+/** The box of a column in a line of the table, a line of the columns given. */
+export function cellOf(line: Box, column: Column, columns: readonly Column[]): Box {
   const hours = line.width * HOURS;
-  const each = (line.width - hours) / driftClocks.length;
-  if (column === "hours") return { ...line, width: hours };
-  const x = line.x + hours + (column === "wrong" ? each : 0);
-  return { ...line, x, width: each };
+  const each = (line.width - hours) / (columns.length - 1);
+  const at = columns.indexOf(column);
+  return at <= 0
+    ? { ...line, width: hours }
+    : { ...line, x: line.x + hours + (at - 1) * each, width: each };
+}
+
+/** The laid clock of the two that an ID names. */
+export function laidClock(l: Pick<DriftLayout, "clocks">, id: DriftClock): LaidClock {
+  const found = l.clocks.find((c) => c.clock.id === id);
+  if (found === undefined) throw new Error(`no clock ${id} of the two`);
+  return found;
 }
 
 /** A text in the middle of a box, smaller where the box is too narrow for it. */
@@ -177,12 +198,15 @@ export function driftLayout(scene: DriftScene, width: number, hosted = false): D
     x: x0 + across / 2 + (beside === 2 ? i * (across + s.between) : 0),
     y: s.top + across / 2 + (beside === 2 ? 0 : i * (across + s.named + s.between)),
   });
-  const [right, wrong] = [placed(0), placed(1)];
-  const name = (at: Point) => ({
-    at: { x: at.x, y: at.y + across / 2 + s.named / 2 },
-    room: across + (beside === 2 ? s.between : 2 * EDGE),
+  const names = drift.clocks.map(({ id }, i): LaidName => {
+    const at = placed(i);
+    return {
+      clock: id,
+      at: { x: at.x, y: at.y + across / 2 + s.named / 2 },
+      room: across + (beside === 2 ? s.between : 2 * EDGE),
+    };
   });
-  const clocksEnd = wrong.y + across / 2 + s.named;
+  const clocksEnd = placed(1).y + across / 2 + s.named;
   const tableX = x0 + left + s.aside;
   const keeps = !hosted && (scene.hops || scene.goal !== null);
   const buttonsY = s.top;
@@ -206,12 +230,20 @@ export function driftLayout(scene: DriftScene, width: number, hosted = false): D
     height: BUTTON.height,
   });
   const buttons = !hosted && scene.hops ? { back: at(-1), on: at(1) } : null;
-  const clocks = {
-    right: clockAt("right", drift, right, across),
-    wrong: clockAt("wrong", drift, wrong, across),
-  };
+  const clocks = drift.clocks.map(({ id }, i) => clockAt(id, drift, placed(i), across));
+  const asksRight = isPair(drift) && scene.goal?.asks === "right-at";
+  const told: readonly Column[] = asksRight || drift.told ? ["right"] : [];
+  const columns: readonly Column[] = [
+    "hours",
+    ...told,
+    ...drift.clocks.map(({ id }) => id),
+    ...(isPair(drift) ? (["apart"] as const) : []),
+  ];
+  // Every time of the table is written at one size, the widest as "12:59" within its column.
+  const cell = cellOf(heading, columns.at(-1) ?? "hours", columns);
+  const text = Math.min(s.text, line - 2, ownSize(s.text, cell.width - 4, "12:59"));
   const figures: Drawn[] = [
-    ...driftClocks.flatMap((clock) => faceFigures(clocks[clock])),
+    ...clocks.flatMap(faceFigures),
     rect("table", table.x, table.y, table.width, table.height, 6),
     ...lines.map(({ box }) => rect("table-rule", box.x, box.y, box.width, 1)),
     ...(buttons === null ? [] : buttonBoxes(buttons)),
@@ -222,12 +254,14 @@ export function driftLayout(scene: DriftScene, width: number, hosted = false): D
     height: Math.max(clocksEnd, table.y + table.height) + s.top,
     drift,
     clocks,
-    names: { right: name(right), wrong: name(wrong) },
+    names,
     named: s.name,
+    columns,
+    asksRight,
     table,
     heading,
     lines,
-    text: Math.min(s.text, line - 2),
+    text,
     buttons,
     figures,
   };
@@ -241,14 +275,14 @@ export function driftWords(l: DriftLayout, lang: Language): Drawn[] {
   const { buttons, names } = l;
   const w = driftSaid(lang);
   return [
-    ...driftClocks.map((clock) => {
-      const { at, room } = names[clock];
-      return words("label", at.x, at.y, ownSize(l.named, room, w[clock]), w[clock]);
-    }),
-    ...(["hours", ...driftClocks] as const).map((column) => {
-      const b = cellOf(l.heading, column);
-      const size = ownSize(HEAD, b.width - 4, w.heads[column]);
-      return words("table-head", b.x + b.width / 2, b.y + b.height / 2, size, w.heads[column]);
+    ...names.map(({ clock, at, room }) =>
+      words("label", at.x, at.y, ownSize(l.named, room, w[clock]), w[clock]),
+    ),
+    ...l.columns.map((column) => {
+      const b = cellOf(l.heading, column, l.columns);
+      const head = w.heads[column === "right" && isPair(l.drift) ? "told" : column];
+      const size = ownSize(HEAD, b.width - 4, head);
+      return words("table-head", b.x + b.width / 2, b.y + b.height / 2, size, head);
     }),
     ...(buttons === null
       ? []
@@ -260,7 +294,7 @@ export function driftWords(l: DriftLayout, lang: Language): Drawn[] {
 
 /** The parts no state moves but the hands: a clock whole, a line of the table, a button. */
 export function driftClockPart(l: DriftLayout, clock: DriftClock, lang: Language): PanelPart {
-  return { id: clock, label: driftName(clock, lang), box: l.clocks[clock].box };
+  return { id: clock, label: driftName(clock, lang), box: laidClock(l, clock).box };
 }
 
 export const driftLinePart = (line: LaidLine, label: string): PanelPart => ({

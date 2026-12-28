@@ -1,0 +1,81 @@
+{
+  "description": "The most times taken, 10 000, with no token to count them: 7 taken so many times ends in 1, read off the ring the learner writes.",
+  "scene": {
+    "ring": {
+      "times": 7,
+      "taken": 10000
+    },
+    "operations": {
+      "times": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "digits": [7, 9, 3, 1],
+      "taken": 10000,
+      "rounds": 2500,
+      "left": 0
+    }
+  }
+}

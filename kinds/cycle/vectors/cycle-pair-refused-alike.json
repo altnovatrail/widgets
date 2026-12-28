@@ -1,0 +1,29 @@
+{
+  "description": "Two wrong clocks that gain alike never part.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "9:00",
+      "clocks": [
+        {
+          "gains": 4
+        },
+        {
+          "gains": 4
+        }
+      ],
+      "within": 7
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/drift/clocks",
+        "message": "two clocks that part, their minutes in an hour not the same"
+      }
+    ]
+  }
+}

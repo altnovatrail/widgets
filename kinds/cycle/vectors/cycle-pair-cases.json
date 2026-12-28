@@ -1,0 +1,155 @@
+{
+  "description": "The moves two wrong clocks refuse: a time supposed, as one wrong clock's is, minutes past the most, an hour before the start or past the table, and jumps of a ring.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "1:05",
+      "clocks": [
+        {
+          "gains": 1
+        },
+        {
+          "loses": 1
+        }
+      ],
+      "within": 3
+    },
+    "operations": {
+      "hop": {},
+      "suppose": {}
+    },
+    "goal": {
+      "apart": {
+        "minutes": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 2,
+            "time": "3:07"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 2,
+            "apart": 481
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 2,
+            "apart": -1
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 8
+          }
+        },
+        "refused": "too-far"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 0,
+            "apart": 2
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "refused": "before-start"
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 4
+          }
+        },
+        "refused": "too-far"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "start": [1, 5],
+      "each": -2,
+      "hours": 2,
+      "table": [
+        {
+          "hours": 1,
+          "right": [2, 5],
+          "first": [2, 6],
+          "second": [2, 4],
+          "apart": 2
+        },
+        {
+          "hours": 2,
+          "right": [3, 5],
+          "first": [3, 7],
+          "second": [3, 3],
+          "apart": 4
+        }
+      ]
+    }
+  }
+}

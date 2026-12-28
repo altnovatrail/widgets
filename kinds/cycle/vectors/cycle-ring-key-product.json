@@ -1,0 +1,101 @@
+{
+  "description": "So many alike on a ring of nine: five jumps of 7 land on 7, 5, 3, 1 and 8, so five numbers that each leave 7 leave 8 together.",
+  "scene": {
+    "ring": {
+      "places": 9
+    },
+    "operations": {
+      "jump": {
+        "by": [7],
+        "within": 5
+      }
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 7,
+            "times": 5
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "jumps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7, 7, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7, 7, 7, 7, 7]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "places": 9,
+      "jumps": [7, 7, 7, 7, 7],
+      "lands": [7, 5, 3, 1, 8],
+      "total": 35,
+      "rounds": 3
+    }
+  }
+}

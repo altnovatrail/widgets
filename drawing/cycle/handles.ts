@@ -2,14 +2,15 @@
 // of a dial that turns hopped by whole hours or by five minutes, or by the one the call says where
 // it turns by both, the peg of a wheel, a page or a
 // strip hopped by whole days, both of two clocks that part hopped by whole hours, a clock or a day
-// chosen, the 1st of a page laid under a day — as the learner makes them, a hop of any count but 0
+// chosen, the 1st of a page laid under a day, a ring's token jumped on and its next last digits
+// written — as the learner makes them, a hop of any count but 0
 // as a fork's option makes it; what a fork's option alone supposes, a clock turned with its hour
 // kept, a wrong clock at a time, a month of another length; and the solver's showings, the way the
 // goal counts and the answer, both read off the scene with no search. One handle a move serves
 // every mode, its forms by `oneOf`: a clock named is a dial's form, a day or the hops alone the
 // others'. What is supposed is told by its own arguments: a clock on a dial, a time beside two
-// clocks that part, a length on a page. The kind has no handle of the class show of its own: the
-// shell's highlight shows a part.
+// clocks that part or the minutes two wrong ones are apart, an answer on a ring, a length on a
+// page. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
 import { clockPart, type HopMinutes } from "../../kinds/cycle/dial.js";
@@ -81,9 +82,19 @@ export const cycleHandles: readonly CycleHandle[] = [
   }),
   chooseHandle(),
   moveHandle(spec("begin"), (args): Move => ({ begin: args.day as string })),
+  moveHandle(
+    spec("jump"),
+    (args): Move => ({
+      jump:
+        args.rounds === undefined ? { by: args.by as number } : { rounds: args.rounds as number },
+    }),
+  ),
+  moveHandle(spec("times"), (args): Move => ({ times: args.digits as number })),
   formHandle("suppose", (args): Move => {
     if (args.length !== undefined) return { suppose: { length: args.length as number } };
+    if (args.answer !== undefined) return { suppose: { answer: args.answer as number } };
     const by = args.by as number;
+    if (args.apart !== undefined) return { suppose: { by, apart: args.apart as number } };
     return args.clock === undefined
       ? { suppose: { by, time: args.time as string } }
       : { suppose: { clock: args.clock as string, by, hour: keptHour } };

@@ -1,0 +1,140 @@
+{
+  "description": "A round of two: 9 and 1 come in turns, so 9 taken an odd number of times, 1 001, ends in 9. The buttons jump one, ten and a hundred rounds at once.",
+  "scene": {
+    "ring": {
+      "times": 9,
+      "taken": 1001
+    },
+    "operations": {
+      "times": {},
+      "jump": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 100
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 200
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 100
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 400
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 100
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 600
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 100
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 800
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 100
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 1000
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 1001
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "digits": [9, 1],
+      "taken": 1001,
+      "rounds": 500,
+      "left": 1
+    }
+  }
+}

@@ -1,8 +1,8 @@
 // The parts of a scene of cycle as the kind gives them from the scene alone, which a module's gate
 // holds a step's names to, against those the panel reports on a phone's sheet, the test host and
 // an iPad, at the start and at every state the vector's sequences reach: the same IDs in the same
-// order on every scene vector of a dial, a wheel, a page, a strip and two clocks that part, a
-// wheel's cells of the days counted after them; and the clocks to choose a lesson's step hides,
+// order on every scene vector of a dial, a wheel, a page, a strip, two clocks that part and a ring,
+// a wheel's cells of the days counted after them; and the clocks to choose a lesson's step hides,
 // gone from both alike.
 import { describe, expect, test } from "vitest";
 import { firstOf } from "../../kinds/cycle/pagePlay.ts";
@@ -13,6 +13,8 @@ import { driftHeldOf, driftShownParts } from "./driftShowing.ts";
 import { layout } from "./layout.ts";
 import { pageAt, pageLayout } from "./page.ts";
 import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
+import { ringLayout } from "./ring.ts";
+import { ringHeldOf, ringShownParts } from "./ringShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
 import {
   drifts,
@@ -21,6 +23,7 @@ import {
   namedWheel,
   PANEL,
   pages,
+  rings,
   vectors,
   wheels,
 } from "./vectors.fixture.ts";
@@ -55,6 +58,20 @@ describe("the parts of the kind", () => {
           const cells = cellsLaid(scene, l, held).map((cell) => `count-${cell.count}`);
           const panel = idsOf(wheelShownParts(scene, l, held, "en"));
           expect([...ids, ...cells], String(width)).toEqual(panel);
+        }
+      }
+    },
+  );
+
+  test.each(rings.map(({ file, scene, states }) => [file, scene, states] as const))(
+    "are those the panel of a ring reports at every state of %s",
+    (_file, scene, states) => {
+      const ids = idsOf(parts(scene));
+      for (const width of WIDTHS) {
+        const l = ringLayout(scene, width);
+        for (const state of states) {
+          const panel = idsOf(ringShownParts(l, ringHeldOf(scene, state), "en"));
+          expect(ids, String(width)).toEqual(panel);
         }
       }
     },

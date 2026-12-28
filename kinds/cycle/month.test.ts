@@ -238,7 +238,7 @@ describe("the schema", () => {
       expect(move(m), JSON.stringify(m)).toBe(false);
     for (const s of [{ first: null }, { first: "mon" }, { supposed: null }, { supposed: 31 }])
       expect(state(s), JSON.stringify(s)).toBe(true);
-    for (const s of [{ first: 1 }, { supposed: 32 }])
+    for (const s of [{ first: 1 }, { supposed: 1000 }])
       expect(state(s), JSON.stringify(s)).toBe(false);
   });
 });

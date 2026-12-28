@@ -1,0 +1,24 @@
+{
+  "description": "A jump of a whole round, on a ring of four: the token would stand where it stood.",
+  "scene": {
+    "ring": {
+      "places": 4
+    },
+    "operations": {
+      "jump": {
+        "by": [4]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/jump/by/0",
+        "message": "a whole number from 1 to 3"
+      }
+    ]
+  }
+}

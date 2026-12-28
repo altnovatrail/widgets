@@ -894,7 +894,7 @@ describe("the schema", () => {
     for (const k of [1, 18, 31, ["fri"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(true);
     }
-    for (const k of [0, 32, 18.5, "18", [18], ["head-fri"]] as Json[]) {
+    for (const k of [-1, 481, 18.5, "18", [18], ["head-fri"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

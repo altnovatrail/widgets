@@ -5,7 +5,6 @@
 // solver's showings lay.
 import { describe, expect, test } from "vitest";
 import type { Time } from "../../kinds/cycle/dial.ts";
-import { driftClocks } from "../../kinds/cycle/drift.ts";
 import type { State } from "../../kinds/cycle/kind.ts";
 import { HOP_MS } from "../line/layout.ts";
 import type { Drawn } from "../line/shapes.ts";
@@ -15,6 +14,7 @@ import {
   driftButtonParts,
   driftLayout,
   driftWords,
+  laidClock,
   laysDrift,
 } from "./drift.ts";
 import {
@@ -30,6 +30,7 @@ import {
 import { driftTargets, movedParts, reachIn, tapSaid } from "./gesture.ts";
 import { handsAt, TARGET } from "./layout.ts";
 import { answerShown, wayShown } from "./shown.ts";
+import { apartLook } from "./text.ts";
 import {
   driftOf,
   drifts,
@@ -58,17 +59,19 @@ describe("the panel of two clocks that part", () => {
     expect(laysDrift(l)).toBe(true);
     expect(l.device).toBe("phone");
     expect(l.height).toBeLessThanOrEqual(SIGHT);
-    expect(l.clocks.right.centre.x).toBe(l.clocks.wrong.centre.x);
-    expect(l.clocks.right.centre.y).toBeLessThan(l.clocks.wrong.centre.y);
+    const [right, wrong] = [laidClock(l, "right"), laidClock(l, "wrong")];
+    expect(right.centre.x).toBe(wrong.centre.x);
+    expect(right.centre.y).toBeLessThan(wrong.centre.y);
     expect(l.lines.map((line) => line.hours)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(l.table.x).toBeGreaterThan(l.clocks.right.box.x + l.clocks.right.size);
+    expect(l.table.x).toBeGreaterThan(right.box.x + right.size);
   });
 
   test("lays the clocks side by side on an iPad, larger, the table at their right", () => {
     const l = driftLayout(key, 640);
     expect(l.device).toBe("ipad");
-    expect(l.clocks.right.centre.y).toBe(l.clocks.wrong.centre.y);
-    expect(l.clocks.right.size).toBeGreaterThan(driftLayout(key, PANEL).clocks.right.size);
+    const right = laidClock(l, "right");
+    expect(right.centre.y).toBe(laidClock(l, "wrong").centre.y);
+    expect(right.size).toBeGreaterThan(laidClock(driftLayout(key, PANEL), "right").size);
   });
 
   test("lays no buttons where the host takes the touches, nor on clocks that only show", () => {
@@ -97,10 +100,10 @@ describe("the panel of two clocks that part", () => {
           expect(within(box, panelOf(l))).toBe(true);
           expect(overlap(box, l.table)).toBe(false);
         }
-        for (const clock of driftClocks) {
-          expect(overlap(l.clocks[clock].box, l.table), clock).toBe(false);
-        }
-        expect(overlap(l.clocks.right.box, l.clocks.wrong.box)).toBe(false);
+        const [one, two] = l.clocks.map((c) => c.box);
+        if (one === undefined || two === undefined) throw new Error("two clocks");
+        for (const box of [one, two]) expect(overlap(box, l.table)).toBe(false);
+        expect(overlap(one, two)).toBe(false);
         for (const line of l.lines) expect(within(line.box, l.table)).toBe(true);
         for (const lang of LANGUAGES) {
           for (const state of states) {
@@ -187,7 +190,7 @@ describe("a state of the two", () => {
       turns: { right: 0, wrong: 0 },
     });
     // The hands of the frame are the hands the turns lay.
-    const { wrong } = l.clocks;
+    const wrong = laidClock(l, "wrong");
     const tip = handsAt(wrong, key.drift.start, half.turns.wrong).long;
     const drawn = looks(driftLaid(l, half.held, "en", half.turns), "hand-long");
     expect(drawn).toHaveLength(2);
@@ -266,9 +269,108 @@ describe("the solver's showings", () => {
   test("write their texts in the columns of the table", () => {
     const l = driftLayout(namedDrift("cycle-drift-key"), PANEL);
     const row = l.heading;
-    const cells = (["hours", "right", "wrong"] as const).map((column) => cellOf(row, column));
+    const cells = (["hours", "right", "wrong"] as const).map((column) =>
+      cellOf(row, column, l.columns),
+    );
     expect(cells[0]?.x).toBe(row.x);
     expect((cells[2]?.x ?? 0) + (cells[2]?.width ?? 0)).toBeCloseTo(row.x + row.width);
     expect((cells[0]?.width ?? 0) + (cells[1]?.width ?? 0)).toBeCloseTo((cells[2]?.x ?? 0) - row.x);
+  });
+});
+
+describe("two wrong clocks", () => {
+  const key = namedDrift("cycle-pair-key");
+  const fork = namedDrift("cycle-pair-fork");
+  const l = driftLayout(key, PANEL);
+  const at = (hours: number): DriftHeld => ({ hours, supposed: null });
+
+  test("have a column each and one of the minutes apart, and the true time where it is told or asked", {
+    timeout: 60_000,
+  }, () => {
+    expect(l.columns).toEqual(["hours", "right", "first", "second", "apart"]);
+    expect(texts(driftWords(l, "ru"), "table-head")).toEqual(["ч", "Верно", "1-е", "2-е", "Между"]);
+    expect(texts(driftWords(l, "en"), "label")).toEqual(["1st clock", "2nd clock"]);
+    const untold = driftLayout(fork, PANEL);
+    expect(untold.columns).toEqual(["hours", "first", "second", "apart"]);
+    expect(driftLayout(namedDrift("cycle-pair-apart"), PANEL).asksRight).toBe(false);
+    for (const { scene } of drifts) {
+      for (const width of WIDTHS) {
+        const laid = driftLayout(scene, width);
+        expect(laid.text).toBeGreaterThanOrEqual(11);
+        for (const lang of LANGUAGES) {
+          for (const f of driftWords(laid, lang)) {
+            if (f.el === "text") expect(f.size, `${f.text} ${width}`).toBeGreaterThanOrEqual(10);
+          }
+        }
+      }
+    }
+  });
+
+  test("write both faces and how far apart they are, the true time asked a «?»", () => {
+    const seven = driftLaid(l, at(7), "en");
+    expect(texts(seven, "table-text").slice(-5)).toEqual(["7", "?", "4:28", "3:46", "42"]);
+    // Every time at one size, the widest too.
+    const sizes = seven.flatMap((f) =>
+      f.el === "text" && f.look === "table-text" ? [f.size] : [],
+    );
+    expect(new Set(sizes).size).toBe(1);
+    const said = new Map(driftShownParts(l, at(7), "ru").map((part) => [part.id, part.look]));
+    expect(said.get("line-7")).toBe("?, 4:28, 3:46, между ними 42 минуты");
+    const labels = driftShownParts(l, at(7), "ru").map((part) => part.label);
+    expect(labels).toContain("2-е часы");
+  });
+
+  test("say the minutes apart in the form their count takes", () => {
+    expect([1, 2, 5, 11, 21, 42, 112].map((n) => apartLook(n, "ru"))).toEqual([
+      "между ними 1 минута",
+      "между ними 2 минуты",
+      "между ними 5 минут",
+      "между ними 11 минут",
+      "между ними 21 минута",
+      "между ними 42 минуты",
+      "между ними 112 минут",
+    ]);
+    expect(apartLook(1, "en")).toBe("1 minute apart");
+    expect(apartLook(42, "en")).toBe("42 minutes apart");
+  });
+
+  test("mark the minutes supposed apart that are none of the hours', and rim no clock", () => {
+    const on = driftLayout(fork, PANEL);
+    const held = (supposed: number) => driftHeldOf(fork, { hops: 4, supposed } as State);
+    const off = driftLaid(on, held(44), "en");
+    expect(texts(off, "off-text")).toEqual(["44"]);
+    expect(looks(off, "off-rim")).toHaveLength(0);
+    const said = new Map(driftShownParts(on, held(44), "en").map((part) => [part.id, part.look]));
+    expect(said.get("line-4")).toContain("44 minutes apart, doesn’t fit");
+    const fits = driftLaid(on, held(20), "en");
+    expect(texts(fits, "off-text")).toEqual([]);
+    expect(texts(fits, "table-text").slice(-1)).toEqual(["20"]);
+  });
+
+  test("turn each at its own pace", () => {
+    const half = driftMovingAt(l, at(0), at(1), 0.5);
+    expect(half.turns.first).toBeCloseTo((0.5 * 64) / 60);
+    expect(half.turns.second).toBeCloseTo((0.5 * 58) / 60);
+  });
+
+  test("show the true time in the answer's line alone", () => {
+    const answer = answerShown(key);
+    const way = wayShown(key);
+    if (typeof answer === "string" || typeof way === "string") throw new Error("a showing");
+    const told = driftShownLaid(l, at(7), answer);
+    expect(told.marks).toEqual([{ id: "line-7", kind: "answer" }]);
+    expect(texts(told.figures, "way-hop")).toEqual(["7", "4:00", "4:28", "3:46", "42"]);
+    // And the line says what it writes.
+    const said = (hours: number, showing: typeof way) =>
+      driftShownParts(l, at(hours), "en", showing).find(({ id }) => id === "line-7")?.look;
+    expect(said(7, answer)).toBe("4:00, 4:28, 3:46, 42 minutes apart");
+    expect(said(0, way)).toBe("?, 4:28, 3:46, 42 minutes apart");
+    expect(texts(driftShownLaid(l, at(0), way).figures, "way-hop").slice(-5)).toEqual([
+      "7",
+      "?",
+      "4:28",
+      "3:46",
+      "42",
+    ]);
   });
 });

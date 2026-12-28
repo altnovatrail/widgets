@@ -5,7 +5,8 @@
 // on a clock that turns by both, each with the minutes of its hop. On a
 // wheel a day, where the scene plays choose, plays it alike; «−1», «+1» and «+7» hop the peg a day
 // back, a day on and a week on, and so they do under a month's page or a strip of dates, where
-// only the buttons take a tap; and on two clocks that part «◀ 1 h» and «1 h ▶» hop both. On a page
+// only the buttons take a tap; and on two clocks that part «◀ 1 h» and «1 h ▶» hop both. Beside a
+// ring of places each button plays its jump or writes the next digit. On a page
 // whose 1st a learner lays each heading, with the cell under it, plays begin. An hour, a gap, a
 // hand, a sheet, a date, a heading and the peg take no tap: they are the pen's, or the state's. The
 // arrows move a cursor along the targets top down, and Enter or Space taps there. What the panel
@@ -27,11 +28,15 @@ import {
   type Move,
   onDrift,
   onPage,
+  onRing,
   onWheel,
   type Scene,
+  type State,
 } from "../../kinds/cycle/kind.js";
 import { headPart } from "../../kinds/cycle/page.js";
 import type { PageMove } from "../../kinds/cycle/pagePlay.js";
+import { jumpPart, roundPart } from "../../kinds/cycle/parts.js";
+import type { RingMove } from "../../kinds/cycle/ringPlay.js";
 import { dayPart, pegPart, buttonParts as wheelButton } from "../../kinds/cycle/wheel.js";
 import type { WheelMove } from "../../kinds/cycle/wheelPlay.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
@@ -40,6 +45,7 @@ import { cursorSaid, type StagePart } from "../panel.js";
 import type { DriftLayout } from "./drift.js";
 import type { Layout } from "./layout.js";
 import type { PageLayout } from "./page.js";
+import type { RingLayout } from "./ring.js";
 import { type Language, type Reach, refusal } from "./text.js";
 import type { WheelButton, WheelLayout } from "./wheel.js";
 
@@ -49,7 +55,7 @@ export interface Target {
   readonly box: Box;
   /** The part the panel says after the tap: the clock, the day, the heading or the peg. */
   readonly acts: string;
-  readonly move: DialMove | WheelMove | PageMove | DriftMove;
+  readonly move: DialMove | WheelMove | PageMove | DriftMove | RingMove;
 }
 
 /**
@@ -126,15 +132,35 @@ export function driftTargets(l: Pick<DriftLayout, "buttons">): readonly Target[]
   }));
 }
 
+/** What a tap may land on beside a ring, in the keys' order: its buttons, from the top. */
+export const ringTargets = (l: Pick<RingLayout, "buttons">): readonly Target[] =>
+  l.buttons.map(({ id, move, box }) => ({ id, box, acts: id, move }));
+
+/** The button of a ring a jump lands on first: its size's, the most whole rounds in it, or one on. */
+function jumpButton(jump: { readonly by: number } | { readonly rounds: number }, digits: boolean) {
+  if ("rounds" in jump) {
+    const { rounds } = jump;
+    return roundPart(rounds >= 100 ? 100 : rounds >= 10 ? 10 : 1);
+  }
+  return digits ? "on" : jumpPart(jump.by);
+}
+
 /**
  * The parts a move acts on, by their IDs: a lesson's next tap marks them — the clock or the day
  * chosen; on a dial the button that hops the clock the way it turns; on a wheel the button its
  * first tap lands on, «+7» for a week on or more where the scene has it, else the button of a day
  * the way the peg hops; over a page the heading the 1st is laid under. What a fork's option
- * supposes is no tap's, and marks none.
+ * supposes is no tap's, and marks none. Of a ring, the button of its jump, of the next digit or
+ * of the most rounds in it.
  */
-export function movedParts(stage: { readonly move: Move }, week = false): readonly string[] {
+export function movedParts(
+  stage: { readonly move: Move; readonly state?: State },
+  week = false,
+): readonly string[] {
   const { move } = stage;
+  if ("times" in move) return ["times"];
+  if ("jump" in move)
+    return [jumpButton(move.jump, stage.state !== undefined && "count" in stage.state)];
   if ("choose" in move) return [clockPart(move.choose)];
   if ("begin" in move) return [headPart(move.begin)];
   if ("suppose" in move) return [];
@@ -155,6 +181,11 @@ export function movedParts(stage: { readonly move: Move }, week = false): readon
 export function reachIn(scene: Scene, move: Move): Reach | undefined {
   if (onPage(scene)) return undefined;
   if (onDrift(scene)) return { hours: scene.drift.within };
+  if (onRing(scene)) {
+    return scene.mode === "rests"
+      ? { jumps: scene.jump?.within ?? 0 }
+      : { taken: scene.ring.taken ?? 0 };
+  }
   if (onWheel(scene)) {
     return scene.wheel.unit === "month" ? { months: scene.reach } : { days: scene.reach };
   }

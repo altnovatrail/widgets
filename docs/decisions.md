@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R306.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R307.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7011,3 +7011,30 @@
 - a mean speed of a way there and back told by the log, and a board whose two become their sum less one — each asked by a task of Сам alone, which has its answer beside the sheet.
 
 — *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-5.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.
+
+## A ring of places, and two wrong clocks, of `cycle`
+
+**R306. A ring of 3 to 12 places is one mode of `cycle` with two forms: of rests, on which jumps of one to three sizes leave only what is over the whole rounds, and of last digits, which the learner writes until the first comes again and then counts round. Two wrong clocks are the mode of clocks that part, `clocks` in place of one clock's minutes. The schema is 1.12.**
+
+- **The goal of a rest names the jumps, and is met by them**, in any order: the place alone is no answer, for a wrong jump may stop there too.
+- **The room for jumps falls with their sizes**, 12, 8 and 6, for the state keeps their order, which the strip writes, and three sizes at twelve jumps would pass the limit of states many times over.
+- **Times taken are counted to 4,000 and asked to 10,000**: a count is a state each, and a goal that nothing counts is the division alone.
+- **The panel does not say how many digits come round**: it has four rooms, the most there are, for a ring of two as for one of four.
+- **The answer supposed is laid beside the whole count that denies it**; a rest the ring has no place for, as 11 on five places, stands on a tag. The next move counts anew, since the count laid was the option's and not the child's.
+- **The clocks have the names first and second**, and the true time a column only where it is told or asked.
+
+— *Why:* the technique of both lessons is one picture: whole rounds change nothing. Of a sum the child throws them away jump by jump, of a power at once, and on a ring both are seen as the same place come to. The digits are the child's own to find, for that they come round at all is the lesson. Two wrong clocks part by the two minutes put together or by one taken from the other, which the table of the same hours shows with one column more.
+
+— *Rejected:*
+- a unit of the wheel for any count — a wheel has names, sheets and dates, and its peg goes by one or by a week;
+- two modes, one for each form — the ring, the count and the way it stops are the same;
+- the goal of a rest met by the place — a child who jumped 5 and 5 on nine places for 7 and 3 would be told it is right;
+- the jumps kept as a count of each size, which would allow more of them — the strip and the arcs would lose the order the child made them in;
+- as many dashed rooms as there are digits — the first look at the panel would answer how long the ring is;
+- a button for a jump back — a sum has none, and the shared bar takes back any move, a digit written too;
+- the jump of a whole round of rests, as 9 on nine places — it lands where it stood and its arc is a point;
+- labels of the two clocks from the scene — every lesson would write the same words, in two languages;
+- the two clocks beside a third, right one — a phone has no room for three faces and the table, and a column says the true time;
+- a goal of the minutes a clock gains in an hour — a task of Сам alone asks it, in words, and it would need hands that stand still.
+
+— *Consequence:* `kinds/cycle/ring.ts`; `kinds/cycle/ringScene.ts`; `kinds/cycle/ringPlay.ts`; `kinds/cycle/drift.ts`; `kinds/cycle/driftScene.ts`; `kinds/cycle/driftPlay.ts`; `kinds/cycle/kind.ts`; `kinds/cycle/parts.ts`; `kinds/cycle/schema.ts`; `kinds/cycle/cycle.schema.json`; `kinds/cycle/cycle.handles.json`; the vectors `cycle-ring-…`, `cycle-digits-…`, `cycle-pair-…` and `cycle-drift-gap` of `kinds/cycle/vectors/`; `drawing/cycle/ring.ts`; `drawing/cycle/ringShowing.ts`; `drawing/cycle/drift.ts`; `drawing/cycle/driftShowing.ts`; `drawing/cycle/cycleDrawing.ts`; `drawing/cycle/gesture.ts`; `drawing/cycle/marks.ts`; `drawing/cycle/shown.ts`; `drawing/cycle/handles.ts`; `drawing/cycle/text.ts`; `drawing/cycle/sample.ts`; `drawing/cycle/style.css`; `drawing/cycle/play.engines.ts`; their tests; `drawing/outlines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

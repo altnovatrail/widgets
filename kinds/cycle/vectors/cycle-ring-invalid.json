@@ -1,0 +1,20 @@
+{
+  "description": "A ring given both ways: its places, and the digit its number is taken by.",
+  "scene": {
+    "ring": {
+      "places": 8,
+      "times": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ring",
+        "message": "its places, or the digit its number is taken by with the times taken"
+      }
+    ]
+  }
+}

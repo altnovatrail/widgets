@@ -1,0 +1,138 @@
+{
+  "description": "A chain on a ring of seven: four jumps of 5 and one of 3, 23 in all, three whole rounds and 2. The jumps come in any order.",
+  "scene": {
+    "ring": {
+      "places": 7
+    },
+    "operations": {
+      "jump": {
+        "by": [5, 3]
+      }
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 5,
+            "times": 4
+          },
+          {
+            "by": 3
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "jumps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [5, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [5, 5, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [5, 5, 5, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 3
+          }
+        },
+        "state": {
+          "jumps": [5, 5, 5, 5, 3]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 3
+          }
+        },
+        "state": {
+          "jumps": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [3, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [3, 5, 5]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "places": 7,
+      "jumps": [5, 5, 5, 5, 3],
+      "lands": [5, 3, 1, 6, 2],
+      "total": 23,
+      "rounds": 3
+    }
+  }
+}

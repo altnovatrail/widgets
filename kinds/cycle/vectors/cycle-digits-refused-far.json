@@ -1,0 +1,27 @@
+{
+  "description": "A token that counts further than it goes: 4 001 times.",
+  "scene": {
+    "ring": {
+      "times": 3,
+      "taken": 4001
+    },
+    "operations": {
+      "times": {},
+      "jump": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ring/taken",
+        "message": "4000 at most where a token counts it"
+      }
+    ]
+  }
+}
