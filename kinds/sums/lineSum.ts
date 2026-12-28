@@ -23,6 +23,12 @@ import {
 import type { Line } from "./magic.js";
 import { type Extreme, numberGoalNames } from "./number.js";
 
+/** A place of a laying, by its index, and the line that tells its number, or null where it is chosen. */
+interface Laid {
+  readonly at: number;
+  readonly by: string | null;
+}
+
 /** The goal of the largest or the smallest sum of a line, with the laying that reaches it. */
 export interface LineSumGoal {
   readonly asks: "line-sum";
@@ -30,6 +36,8 @@ export interface LineSumGoal {
   readonly lines: readonly Line[];
   /** The number of each place to fill, by its index: those of the most lines first. */
   readonly example: ReadonlyMap<number, number>;
+  /** The places to fill in the order a child lays the example, each with the line that tells it. */
+  readonly laying: readonly Laid[];
   readonly answer: number;
   readonly witness: { readonly [member: string]: Json };
 }
@@ -127,6 +135,44 @@ export function extremeSum(
   return { end: "none", work };
 }
 
+/** Whether lines with no place in common cover the whole figure, as a grid's rows: its numbers tell the sum. */
+function covered(lines: readonly Line[]): boolean {
+  const taken = new Set<number>();
+  for (const { slots } of lines) {
+    if (slots.every((at) => !taken.has(at))) for (const at of slots) taken.add(at);
+  }
+  return lines.every(({ slots }) => slots.every((at) => taken.has(at)));
+}
+
+/**
+ * The order a child fills places in: first those on more lines, for with them laid the whole tells
+ * the sum of a line; then a place that a line leaves alone open, told by that line, before the next
+ * of the order, which is chosen. A line whole already tells the sum too, and on a grid all the
+ * numbers do, shared among its rows, before any is laid; before the sum is known no
+ * line tells a place.
+ */
+function layingOf(
+  lines: readonly Line[],
+  order: readonly number[],
+  shared: ReadonlySet<number>,
+): readonly Laid[] {
+  const open = new Set(order);
+  const laying: Laid[] = [];
+  const told = covered(lines);
+  const openOf = ({ slots }: Line): readonly number[] => slots.filter((at) => open.has(at));
+  for (;;) {
+    const known =
+      told ||
+      order.every((at) => !shared.has(at) || !open.has(at)) ||
+      lines.some((line) => openOf(line).length === 0);
+    const line = known ? lines.find((one) => openOf(one).length === 1) : undefined;
+    const [next] = line === undefined ? open : openOf(line);
+    if (next === undefined) return laying;
+    open.delete(next);
+    laying.push({ at: next, by: line?.id ?? null });
+  }
+}
+
 /** The goal of the largest or the smallest sum, or undefined with its error added. */
 function readLineSum(
   to: Extreme,
@@ -159,16 +205,17 @@ function readLineSum(
   const id = (at: number): string => (places[at] as Spot).id;
   const counts = linesOf(figure, lines);
   const least = Math.min(...counts);
-  const more = places.flatMap((_, at) => ((counts[at] as number) > least ? [id(at)] : []));
+  const more = places.flatMap((_, at) => ((counts[at] as number) > least ? [at] : []));
   return {
     asks: "line-sum",
     to,
     lines,
     example: found.example,
+    laying: layingOf(lines, [...found.example.keys()], new Set(more)),
     answer: found.sum,
     witness: {
       all: total([...numbersGiven(places).values(), ...box]),
-      shared: more,
+      shared: more.map(id),
       bound: found.bound,
       lost: [...found.lost],
       places: [...found.example.keys()].map(id),

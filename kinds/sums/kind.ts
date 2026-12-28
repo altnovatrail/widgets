@@ -288,7 +288,6 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
 function laidBy(goal: Scene["goal"]): readonly (readonly [index: number, number: number])[] {
   if (goal === null) return [];
   if ("digits" in goal) return [...goal.digits];
-  if (goal.asks === "line-sum") return [...goal.example];
   return goal.asks === "letter" ? goal.cells.map((index) => [index, goal.answer] as const) : [];
 }
 
@@ -296,11 +295,20 @@ function laidBy(goal: Scene["goal"]): readonly (readonly [index: number, number:
  * The one fill towards a row's number or a letter's digit, as a child writes them from the ones:
  * the goal's cell nearest the ones that does not hold its digit, with the digit, but the "?", whose
  * every fill the moves list; or towards a number of digit cards, from its first place, or the
- * laying that reaches the largest or the smallest sum; none for any other goal, or once every place
- * of it holds its own.
+ * laying that reaches the largest or the smallest sum, in the order of its steps; none for any other
+ * goal, or once every place of it holds its own.
  */
 function towards(scene: Scene, filled: ReadonlyMap<number, number>): readonly Move[] {
-  const digits = laidBy(scene.goal);
+  const { goal } = scene;
+  if (goal?.asks === "line-sum") {
+    const open = goal.laying.find(
+      ({ at }) => at !== scene.asked && filled.get(at) !== goal.example.get(at),
+    );
+    if (open === undefined) return [];
+    const number = goal.example.get(open.at) as number;
+    return [{ fill: { at: (scene.places[open.at] as Spot).id, number } }];
+  }
+  const digits = laidBy(goal);
   const order = (index: number): number =>
     scene.number === null ? columnOf(scene.places[index] as Spot) : index;
   const next = digits

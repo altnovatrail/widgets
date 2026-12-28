@@ -107,28 +107,16 @@ function forcedNext(
 }
 
 /**
- * The steps of the largest or the smallest sum of equal lines: a place that a line leaves alone
- * open, told by that line, before any other; else the next of the laying, those of the most lines
- * first, chosen and so told by nothing.
+ * The steps of the largest or the smallest sum of equal lines, in the order of its laying: a place
+ * is told by its line, which is ringed, or chosen and so told by nothing.
  */
-function lineSumSteps(scene: Scene, { lines, example }: LineSumGoal): readonly SolvingStep[] {
-  const open = new Set(example.keys());
-  const steps: SolvingStep[] = [];
-  for (;;) {
-    const line = lines.find(({ slots }) => slots.filter((at) => open.has(at)).length === 1);
-    const [next] = open;
-    const place = line?.slots.find((at) => open.has(at)) ?? next;
-    if (place === undefined) return steps;
-    open.delete(place);
-    const by = steps.length > 0 ? (line?.id ?? null) : null;
-    steps.push({
-      at: (scene.places[place] as Spot).id,
-      number: example.get(place) as number,
-      by,
-      ring: by === null ? [] : [by],
-    });
-  }
-}
+const lineSumSteps = (scene: Scene, { laying, example }: LineSumGoal): readonly SolvingStep[] =>
+  laying.map(({ at, by }) => ({
+    at: (scene.places[at] as Spot).id,
+    number: example.get(at) as number,
+    by,
+    ring: by === null ? [] : [by],
+  }));
 
 /**
  * The steps of a product in one line, as a child finds it: a ones' cell that the last digits alone

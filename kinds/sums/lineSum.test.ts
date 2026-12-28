@@ -165,8 +165,8 @@ describe("the largest and the smallest sum of equal lines", () => {
     expect(solvingSteps(scene)?.map(({ at, number, by }) => [at, number, by])).toEqual([
       ["slot-1", 5, null],
       ["slot-3", 6, null],
-      ["slot-2", 4, "line-right"],
       ["slot-5", 7, null],
+      ["slot-2", 4, "line-right"],
       ["slot-4", 2, "line-bottom"],
       ["slot-6", 3, "line-left"],
     ]);
@@ -176,6 +176,107 @@ describe("the largest and the smallest sum of equal lines", () => {
     });
     const moves = sums.moves(scene, sums.start(scene));
     expect(moves[0]).toEqual({ fill: { at: "slot-1", number: 5 } });
+  });
+
+  // Scenes of every shape off a grid whose places a box of ten cards fills, the lamps of grade 5's lesson with numbers given and a side
+  // whole from the start among them.
+  const laidOnes: readonly (readonly [object, readonly (number | null)[], readonly number[]])[] = [
+    ...shapes.slice(0, -1).map(
+      ([name, shape, count]) =>
+        [
+          shape,
+          empty(count),
+          // The numbers from 1 to 10 make no star of five equal lines.
+          name === "a star of five"
+            ? [2, 8, 9, 10, 11, 12, 16, 17, 22, 23]
+            : Array.from({ length: count }, (_, i) => i + 1),
+        ] as const,
+    ),
+    [
+      { shape: "triangle", side: 4 },
+      [2, 19, null, null, null, null, null, 14, null],
+      [5, 6, 7, 8, 11, 13],
+    ],
+    [{ shape: "triangle" }, [5, null, 6, null, 7, null], [2, 3, 4]],
+    [{ shape: "triangle" }, [5, 4, 6, null, null, null], [2, 3, 7]],
+    [{ shape: "cross", arm: 2 }, empty(9), [5, 7, 8, 11, 12, 15, 19, 20, 22]],
+  ];
+
+  test("tell a place by a line only once the sum of a line is known, and leave it to that place", () => {
+    let told = 0;
+    for (const [shape, slots, box] of laidOnes) {
+      const scene = read({
+        magic: { ...shape, slots, equal: true },
+        box,
+        once: true,
+        goal: { largest: true },
+      });
+      const lines = scene.magic?.lines ?? [];
+      const laid = new Set(slots.flatMap((holds, at) => (holds === null ? [] : [at])));
+      const counts = scene.places.map((_, at) => lines.filter((l) => l.slots.includes(at)).length);
+      const shared = counts.flatMap((count, at) => (count > Math.min(...counts) ? [at] : []));
+      for (const { at, by, ring } of solvingSteps(scene) ?? []) {
+        const place = scene.places.findIndex(({ id }) => id === at);
+        if (by !== null) {
+          told += 1;
+          const whole = lines.some((line) => line.slots.every((slot) => laid.has(slot)));
+          expect(whole || shared.every((slot) => laid.has(slot)), `${at} by ${by}`).toBe(true);
+          const line = lines.find(({ id }) => id === by);
+          expect(line?.slots.filter((slot) => !laid.has(slot))).toEqual([place]);
+        }
+        expect(ring).toEqual(by === null ? [] : [by]);
+        laid.add(place);
+      }
+      expect(laid.size).toBe(scene.places.length);
+    }
+    expect(told).toBeGreaterThan(laidOnes.length);
+  });
+
+  test("are searched along the very fills the steps lay, in their order", () => {
+    for (const [shape, slots, box] of laidOnes) {
+      const magic = { ...shape, slots, equal: true };
+      const scene = read({ magic, box, once: true, choose: false, goal: { largest: true } });
+      const steps = (solvingSteps(scene) ?? []).map(({ at, number }) => ({ fill: { at, number } }));
+      let state = sums.start(scene);
+      for (const step of steps) {
+        expect(sums.moves(scene, state).filter((move) => "fill" in move)).toEqual([step]);
+        state = play(scene, steps.slice(0, steps.indexOf(step) + 1));
+      }
+      expect(sums.meets(scene, state)).toBe(true);
+    }
+  });
+
+  test("on a grid are told by a line from the first, for its rows share all the numbers", () => {
+    const scene = read({
+      magic: {
+        shape: "grid",
+        slots: [
+          [2, null, null],
+          [null, 5, null],
+          [null, null, null],
+        ],
+        equal: true,
+        diagonals: true,
+      },
+      box: [1, 3, 4, 6, 7, 8, 9],
+      once: true,
+      goal: { largest: true },
+    });
+    const steps = solvingSteps(scene) ?? [];
+    expect(steps[0]).toEqual({
+      at: "slot-9",
+      number: 8,
+      by: "line-diagonal-1",
+      ring: ["line-diagonal-1"],
+    });
+    expect(steps.filter(({ by }) => by === null)).toHaveLength(1);
+  });
+
+  test('leave the "?" to its own fills and go on to the other places', () => {
+    const scene = read({ ...cross([1, 2, 3, 4, 5], { largest: true }), choose: false });
+    const fills = sums.moves(scene, sums.start(scene));
+    expect(new Set(fills.map((move) => JSON.stringify(move))).size).toBe(fills.length);
+    expect(fills.some((move) => "fill" in move && move.fill.at !== "slot-3")).toBe(true);
   });
 
   test("are refused beside no pool, a card too many or too few, a word, and another goal", () => {
