@@ -448,6 +448,9 @@ describe("every scene vector of rows", () => {
         if (rows.rows.some((row) => row.items.length > 5))
           expect(rows.sizes.item * rows.scale, file).toBeGreaterThanOrEqual(24);
         else if (rows.sum === null) expect(rows.scale, file).toBe(1);
+        // A sum of twelve shapes on an iPad: larger than a phone's all the same.
+        else if (scene.joinShare && width > SHEET)
+          expect(rows.sizes.item * rows.scale, file).toBeGreaterThan(29);
         else expect(rows.scale, file).toBeGreaterThan(0.92);
         const s = rows.sizes;
         for (const [i, row] of rows.rows.entries()) {

@@ -1,0 +1,36 @@
+{
+  "description": "Weighings that no thing fits: a tilt of A against B, and then both level with C and D.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D"],
+      "odd": "unknown",
+      "log": 3,
+      "made": [
+        {
+          "left": [1],
+          "right": [2],
+          "tilt": "left"
+        },
+        {
+          "left": [1, 2],
+          "right": [3, 4],
+          "tilt": "level"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/alike/made",
+        "message": "weighings that one of the things at least fits"
+      }
+    ]
+  }
+}

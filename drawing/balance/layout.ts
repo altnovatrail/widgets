@@ -29,10 +29,9 @@ import {
   rowHidden,
   weighsAsked,
 } from "../../kinds/balance/parts.js";
-import type { Scene, Word } from "../../kinds/balance/scene.js";
+import type { Scene, ThingLook, Word } from "../../kinds/balance/scene.js";
 import { optionPart, words as wordIds } from "../../kinds/balance/scene.js";
 import { isTrial } from "../../kinds/balance/trial.js";
-import type { Look, Picture } from "../../kinds/line/things.js";
 import { type Device, device, LEADING, reckon, wrap } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { bar, type Drawn, rect, words } from "../line/shapes.js";
@@ -324,7 +323,7 @@ interface Pill {
   readonly option: string;
   readonly width: number;
   readonly height: number;
-  readonly look: Look<Picture> | null;
+  readonly look: ThingLook | null;
   readonly lines: readonly string[];
 }
 

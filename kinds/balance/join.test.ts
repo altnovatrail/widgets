@@ -85,7 +85,7 @@ describe("where the scene lays the new row", () => {
     const { box: _box, goal: _goal, ...bare } = key;
     const message = 'the member "box" beside rows: they are joined there';
     expect(errorsOf({ ...key, join: 1 })).toEqual([
-      { path: "/join", message: 'true, false or "less"' },
+      { path: "/join", message: 'true, false, "less" or "share"' },
     ]);
     expect(errorsOf({ ...bare, moves: ["off"] })).toContainEqual({ path: "/join", message });
   });

@@ -6,12 +6,21 @@
 // balls, things asked whose number the balances leave open, an answer the options lack, a chain the
 // steps leave open, words of an option the scene lacks, places past its things, rows that tell no
 // shape one at a time, a count the balances leave open, an answer the box lacks, a pan that only
-// takes away, more things asked on a pan than half of those alike — may still match it.
+// takes away, more things asked on a pan than half of those alike, a shape that stands on the rows
+// more often than another where their sum is shared, weighings made that no thing fits — may still
+// match it.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
-import { idPattern, lookForms, maxIdLength, maxWords, pictures } from "../line/things.js";
-import { alikeGoals } from "./alike.js";
+import {
+  idPattern,
+  lookForms,
+  maxIdLength,
+  maxLetter,
+  maxWords,
+  pictures,
+} from "../line/things.js";
+import { alikeGoals, maxAlike } from "./alike.js";
 import { alikeGoalSchemas, alikeMoves, alikeSchema, alikeState } from "./alikeSchema.js";
 import {
   extremes,
@@ -25,10 +34,12 @@ import {
   maxPlaces,
   maxRowCount,
   maxRowNumber,
+  maxShared,
   maxThings,
   minBox,
   minJoined,
   minPlaces,
+  minShared,
   minThings,
   minThingsChosen,
   odds,
@@ -39,7 +50,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.21";
+export const version = "1.22";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -197,8 +208,15 @@ const pastNumber = (): Schema =>
 // A scene that lays the place of a new row, as a condition on the root.
 const joins: Schema = {
   description: "The place of a new row.",
-  properties: { join: { description: "The place of a new row.", enum: [true, "less"] } },
+  properties: { join: { description: "The place of a new row.", enum: [true, "less", "share"] } },
   required: ["join"],
+};
+
+// A scene that supposes what one of each shape comes to together, as a condition on the root.
+const supposesTogether: Schema = {
+  description: "One of each together supposed.",
+  properties: { suppose: { description: "So supposed.", const: "together" } },
+  required: ["suppose"],
 };
 
 // A scene some pan of whose balances holds an item of a form, as a condition on the root.
@@ -280,7 +298,7 @@ export function balanceSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind balance",
     description:
-      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, where a thing may be a small letter, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or one of each of them together, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -365,22 +383,27 @@ export function balanceSchema(): Schema {
       },
       suppose: {
         description:
-          "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork's option supposes a shape or a number taken off one side of a row, which tips it, or, \"number\", a shape's number, a number of the box, which breaks each row it does not keep level; beside moves and a box, whether some of a thing are supposed taken off one pan of a balance or put on it, which tips it. It changes the state alone; false where left out.",
+          'Whether a tap on a thing\'s option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork\'s option supposes a shape or a number taken off one side of a row, which tips it, or, "number", a shape\'s number, a number of the box, which breaks each row it does not keep level, or, "together", beside the place of a new row and under the goal together, what one of each shape comes to, a number of the box, which the new row holds against its own number; beside moves and a box, whether some of a thing are supposed taken off one pan of a balance or put on it, which tips it. It changes the state alone; false where left out.',
         oneOf: [
           { description: "Whether a thing, or a take, is supposed.", type: "boolean" },
           { description: "A shape's number is supposed, beside a box.", const: "number" },
+          {
+            description: "One of each together is supposed, beside a new row.",
+            const: "together",
+          },
         ],
       },
       join: {
-        description: `Whether the scene lays the place of a new row between its rows and the "?" row, the part "sum", with the button "Half", the part "halve": beside a box of ${minJoined} rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. All the rows together hold at most ${maxItems} shapes, ${maxRowCount} of each and ${maxRowNumber}. "less", a row less a row: the first row tapped is the new row, and tapped again leaves it empty; any other row it holds whole comes off it, with no half before, and off already goes back; and the button, there "Share", the part "share", leaves one of the one shape left, with its share of the number, and once more gives the share back. No number is written in a shape beside a new row and nothing supposed. False where left out.`,
+        description: `Whether the scene lays the place of a new row between its rows and the "?" row, the part "sum", with the button "Half", the part "halve": beside a box of ${minJoined} rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. All the rows together hold at most ${maxItems} shapes, ${maxRowCount} of each and ${maxRowNumber}. "less", a row less a row: the first row tapped is the new row, and tapped again leaves it empty; any other row it holds whole comes off it, with no half before, and off already goes back; and the button, there "Share", the part "share", leaves one of the one shape left, with its share of the number, and once more gives the share back. "share", the sum of the rows shared: rows are added as before, each shape on all the rows together as often as the others, ${minShared} to ${maxShared} times; the button is "Share", which shares the new row by how often each shape stands in it, where they stand there equally often, so that one of each is left, and once more gives the share back; and a tap on a row then takes it off that one of each. No number is written in a shape beside a new row, and nothing supposed but one of each together. False where left out.`,
         oneOf: [
           { description: "Whether rows are added in it, and halved.", type: "boolean" },
           { description: "A row comes off a row in it.", const: "less" },
+          { description: "Rows are added in it, and their sum shared.", const: "share" },
         ],
       },
       goal: {
         description:
-          "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds; or, of a weighing of the learner's own, things laid on the pans, how many can still be the one, or the one found.",
+          "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or one of each of them together, the shapes' numbers written, or the shapes the new row holds; or, of a weighing of the learner's own, things laid on the pans, how many can still be the one, the one found, whether it is lighter or heavier, which can still be the one, or how many things so many weighings serve.",
         $ref: "#/$defs/goal",
         unevaluatedProperties: false,
       },
@@ -495,6 +518,43 @@ export function balanceSchema(): Schema {
             ],
           },
           countsUpTo(maxRowCount, `Each pan at most ${maxRowCount} of a thing.`),
+        ],
+      },
+      {
+        description: "A letter stands for a thing only on a row beside a box.",
+        anyOf: [
+          rowsBox("The box beside rows."),
+          {
+            description: "No letter alone.",
+            properties: {
+              things: {
+                description: "The things.",
+                additionalProperties: {
+                  description: "A thing that is no letter alone.",
+                  $ref: "#/$defs/thing",
+                  not: { description: "A letter alone.", $ref: "#/$defs/letter" },
+                  unevaluatedProperties: false,
+                },
+              },
+            },
+          },
+        ],
+      },
+      {
+        description: "One of each together is supposed under its goal, beside a sum of rows.",
+        anyOf: [
+          { description: "No such supposition.", not: supposesTogether },
+          {
+            ...goalOf("The goal of one of each together.", "together-goal"),
+            description: "The goal and the place of a new row that rows are added into.",
+            allOf: [
+              {
+                description: "The place.",
+                properties: { join: { description: "Rows added.", enum: [true, "share"] } },
+                required: ["join"],
+              },
+            ],
+          },
         ],
       },
       {
@@ -615,6 +675,16 @@ export function balanceSchema(): Schema {
         ],
       },
       {
+        description: "One of each together is asked beside a box of rows.",
+        anyOf: [
+          {
+            description: "No such goal.",
+            not: goalOf("A goal of one of each together.", "together-goal"),
+          },
+          rowsBox("The box whose number answers it."),
+        ],
+      },
+      {
         description: "A goal of a number needs moves or a box.",
         anyOf: [
           {
@@ -627,7 +697,7 @@ export function balanceSchema(): Schema {
       },
       {
         description:
-          "Rows are joined beside a box of rows, with nothing supposed and no number written.",
+          "Rows are joined beside a box of rows, with nothing supposed but one of each together and no number written.",
         anyOf: [
           { description: "No place of a new row.", not: joins },
           {
@@ -635,8 +705,10 @@ export function balanceSchema(): Schema {
             allOf: [
               rowsBox("The box beside rows."),
               {
-                description: "Nothing supposed.",
-                properties: { suppose: { description: "No supposition.", const: false } },
+                description: "Nothing supposed but one of each together.",
+                properties: {
+                  suppose: { description: "No other supposition.", enum: [false, "together"] },
+                },
               },
               {
                 description: "No goal of the shapes' numbers.",
@@ -791,6 +863,7 @@ export function balanceSchema(): Schema {
               "A goal of a count, a number, the shapes' numbers, the new row or things alike.",
               "count-goal",
               "weight-goal",
+              "together-goal",
               "values-goal",
               "joined-goal",
               ...alikeGoals.map((goal) => `${goal}-goal`),
@@ -815,8 +888,25 @@ export function balanceSchema(): Schema {
         maxLength: maxIdLength,
       },
       thing: {
-        description: "How a thing looks: a bead, a shape, a card with a number or a picture.",
-        oneOf: lookForms(pictures),
+        description:
+          "How a thing looks: a bead, a shape, a card with a number or a picture; on a row beside a box, or a small letter in place of a shape.",
+        oneOf: [...lookForms(pictures), { description: "A letter.", $ref: "#/$defs/letter" }],
+      },
+      letter: {
+        description:
+          'A letter that stands for a number on the rows, as "x" of "x + y = 14", each letter one thing\'s.',
+        type: "object",
+        properties: {
+          letter: {
+            description: `The letter, 1 to ${maxLetter} characters, not only spaces.`,
+            type: "string",
+            minLength: 1,
+            maxLength: maxLetter,
+            pattern: "\\S",
+          },
+        },
+        required: ["letter"],
+        maxProperties: 1,
       },
       item: {
         description: `A thing on a pan, so many of it, at most ${maxRowCount} on a row beside a box or by numbers; on a row beside a box, taken away where minus.`,
@@ -919,6 +1009,13 @@ export function balanceSchema(): Schema {
         },
         required: ["weight"],
       },
+      "together-goal": {
+        description:
+          'What one of each thing of the scene comes to together, asked against a "?" beside a box of rows, each shapes added on its left and numbers on its right, every shape on all the rows together as often as the others. The number is read off the sum of every row, shared by how often each shape stands there, though no row or rows may tell a shape alone; a state meets it where that number of the box is chosen.',
+        type: "object",
+        properties: { together: { description: "One of each together.", const: true } },
+        required: ["together"],
+      },
       "values-goal": {
         description:
           'The shapes\' numbers written from the box, beside a "?" of the things on a pan of their own. A state meets it where one shape at least holds a number and each holds the number the rows tell, one at a time or joined, as a goal of a number reads them; the key is the fewest moves to it.',
@@ -939,18 +1036,22 @@ export function balanceSchema(): Schema {
       },
       ...alikeGoalSchemas,
       goal: {
-        description: "A goal, one of ten.",
+        description: "A goal, one of fourteen.",
         oneOf: [
           { description: "The heaviest or the lightest thing.", $ref: "#/$defs/which-goal" },
           { description: "The chain, heaviest first.", $ref: "#/$defs/order-goal" },
           { description: "The ball apart.", $ref: "#/$defs/odd-goal" },
           { description: "A count.", $ref: "#/$defs/count-goal" },
           { description: "A number.", $ref: "#/$defs/weight-goal" },
+          { description: "One of each together.", $ref: "#/$defs/together-goal" },
           { description: "The shapes' numbers.", $ref: "#/$defs/values-goal" },
           { description: "The new row.", $ref: "#/$defs/joined-goal" },
           { description: "Things alike laid on the pans.", $ref: "#/$defs/laid-goal" },
           { description: "How many can still be the one.", $ref: "#/$defs/weighed-goal" },
           { description: "The one found.", $ref: "#/$defs/possible-goal" },
+          { description: "Lighter or heavier.", $ref: "#/$defs/kind-goal" },
+          { description: "Which can still be the one.", $ref: "#/$defs/still-goal" },
+          { description: "How many things weighings serve.", $ref: "#/$defs/most-goal" },
         ],
       },
       held: {
@@ -1049,7 +1150,7 @@ export function balanceSchema(): Schema {
           },
           {
             description:
-              "Where a row comes off a row, what is left of the new row, one shape, shared among its copies, so that one is left with its number; shared already, the share given back.",
+              "Where a row comes off a row, what is left of the new row, one shape, shared among its copies, so that one is left with its number; or where the sum of the rows is shared, the new row shared by how often each of its shapes stands in it. Shared already, the share given back.",
             type: "object",
             properties: { share: { description: "Its share.", const: true } },
             required: ["share"],
@@ -1079,7 +1180,7 @@ export function balanceSchema(): Schema {
           },
           {
             description:
-              "A thing supposed the heaviest, or the lightest, by the goal; beside a box, a thing or a number supposed taken off one side of a row; or some of a thing supposed off one pan of a balance or put on it.",
+              "A thing supposed the heaviest, or the lightest, by the goal; beside a box, a thing or a number supposed taken off one side of a row, or what one of each shape comes to; or some of a thing supposed off one pan of a balance or put on it.",
             type: "object",
             properties: {
               suppose: {
@@ -1097,6 +1198,7 @@ export function balanceSchema(): Schema {
                   { description: "A shape's number.", $ref: "#/$defs/guess" },
                   { description: "What is taken off one pan.", $ref: "#/$defs/pan-take" },
                   { description: "What is put on one pan.", $ref: "#/$defs/pan-put" },
+                  { description: "One of each together.", $ref: "#/$defs/together" },
                 ],
                 unevaluatedProperties: false,
               },
@@ -1272,10 +1374,12 @@ export function balanceSchema(): Schema {
                   },
                   {
                     description:
-                      "Where a row comes off a row: the row the new one begins as, the rows off it, and into how many equal parts the one shape left is shared, by the number of its copies, 1 for the whole.",
+                      "Where a row comes off a row: the row the new one begins as, the rows off it, and into how many equal parts the one shape left is shared, by the number of its copies, 1 for the whole. Where the sum of the rows is shared: the rows in the new one, the rows off one part, none while it is whole, and into how many equal parts it is shared.",
                     type: "object",
                     properties: {
-                      rows: rowsList("The row it begins as, counted from 1, or none.", 1),
+                      rows: rowsList(
+                        "The row it begins as, or the rows added, counted from 1, in order, or none.",
+                      ),
                       off: rowsList("The rows off it, counted from 1, in order."),
                       shared: {
                         description: "Into how many equal parts it is shared.",
@@ -1286,6 +1390,15 @@ export function balanceSchema(): Schema {
                     },
                     required: ["rows", "off", "shared"],
                   },
+                ],
+                unevaluatedProperties: false,
+              },
+              supposed: {
+                description:
+                  "Where the scene lays such a supposition, what one of each shape is supposed to come to, or null.",
+                anyOf: [
+                  { description: "The number supposed.", $ref: "#/$defs/together" },
+                  { description: "None.", type: "null" },
                 ],
                 unevaluatedProperties: false,
               },
@@ -1386,9 +1499,16 @@ export function balanceSchema(): Schema {
         },
         required: ["shape", "number"],
       },
+      together: {
+        description:
+          "What one of each shape is supposed to come to together, a number of the box: so many times as each stands in the new row, it is held against the new row's number.",
+        type: "object",
+        properties: { together: boxNumber("The number supposed.") },
+        required: ["together"],
+      },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; of things alike the learner weighs, the fewest moves that lay so many on each pan, how many can still be the one after a weighing, or the fewest weighings that are sure whatever the balance answers; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; of things alike the learner weighs, the fewest moves that lay so many on each pan, how many can still be the one after a weighing, the fewest weighings that are sure whatever the balance answers, how many things so many weighings serve, or the parts of those that can still be the one; or unreachable, where no moves reach it.",
         oneOf: [
           // The search core's whole number — the fewest moves, or a number read off the rows — and
           // its unreachable.
@@ -1416,6 +1536,18 @@ export function balanceSchema(): Schema {
             },
             minItems: 1,
             maxItems: 1,
+          },
+          {
+            description: "The parts of the things alike that can still be the one, in order.",
+            type: "array",
+            items: {
+              description: 'A thing\'s part, "thing-<n>".',
+              type: "string",
+              pattern: `^thing-(${Array.from({ length: maxAlike }, (_, i) => i + 1).join("|")})$`,
+            },
+            minItems: 1,
+            maxItems: maxAlike,
+            uniqueItems: true,
           },
           untoldKeySchema,
         ],

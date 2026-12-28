@@ -1,0 +1,178 @@
+{
+  "description": "The Key's first weighing given level: the two rings left beside it against two true ones tell lighter from heavier.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F"],
+      "odd": "unknown",
+      "log": 2,
+      "made": [
+        {
+          "left": [1, 2],
+          "right": [3, 4],
+          "tilt": "level"
+        }
+      ],
+      "marks": true
+    },
+    "goal": {
+      "kind": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [1, 2],
+      "right": [3, 4],
+      "weighed": true,
+      "log": [
+        {
+          "left": [1, 2],
+          "right": [3, 4],
+          "tilt": "level"
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": 5,
+          "on": "left"
+        },
+        "state": {
+          "left": [5],
+          "right": [],
+          "weighed": false,
+          "log": [
+            {
+              "left": [1, 2],
+              "right": [3, 4],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "right"
+        },
+        "state": {
+          "left": [5],
+          "right": [1],
+          "weighed": false,
+          "log": [
+            {
+              "left": [1, 2],
+              "right": [3, 4],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 6,
+          "on": "left"
+        },
+        "state": {
+          "left": [5, 6],
+          "right": [1],
+          "weighed": false,
+          "log": [
+            {
+              "left": [1, 2],
+              "right": [3, 4],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "right"
+        },
+        "state": {
+          "left": [5, 6],
+          "right": [1, 2],
+          "weighed": false,
+          "log": [
+            {
+              "left": [1, 2],
+              "right": [3, 4],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "state": {
+          "left": [5, 6],
+          "right": [1, 2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2],
+              "right": [3, 4],
+              "tilt": "level"
+            },
+            {
+              "left": [5, 6],
+              "right": [1, 2],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "weigh": {
+              "left": [1, 2],
+              "right": [5, 6]
+            }
+          },
+          "answer": "left"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [1, 2],
+        "right": [5, 6],
+        "weighed": true,
+        "log": [
+          {
+            "left": [1, 2],
+            "right": [3, 4],
+            "tilt": "level"
+          },
+          {
+            "left": [1, 2],
+            "right": [5, 6],
+            "tilt": "left"
+          }
+        ]
+      }
+    ]
+  }
+}

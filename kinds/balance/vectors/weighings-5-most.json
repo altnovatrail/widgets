@@ -1,0 +1,87 @@
+{
+  "description": "The Fork's question after it: the most lanterns, one of them lighter, that two weighings are sure to serve, nine, since three answers twice are nine ways.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "lantern"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+      "odd": "lighter",
+      "log": 2
+    },
+    "goal": {
+      "most": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6]
+          }
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [7],
+            "right": [8]
+          }
+        },
+        "state": {
+          "left": [7],
+          "right": [8],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "level"
+            },
+            {
+              "left": [7],
+              "right": [8],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "served": {
+        "things": 9,
+        "next": 3
+      }
+    }
+  }
+}

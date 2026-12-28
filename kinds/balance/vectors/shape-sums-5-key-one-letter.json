@@ -1,0 +1,392 @@
+{
+  "description": "The Key's fourth step: the first row off one of each leaves k, 24. A second row cannot come off, and no share is given back or taken while a row is off.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      },
+      "z": {
+        "letter": "z"
+      },
+      "k": {
+        "letter": "k"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          }
+        ],
+        "right": [
+          {
+            "number": 60
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          },
+          {
+            "thing": "k"
+          }
+        ],
+        "right": [
+          {
+            "number": 66
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "z"
+          },
+          {
+            "thing": "k"
+          },
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "number": 72
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "k"
+          },
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          }
+        ],
+        "right": [
+          {
+            "number": 54
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "join": "share",
+    "box": [12, 18, 24, 30],
+    "goal": {
+      "weight": [
+        {
+          "thing": "k"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 4
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [1],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "refused": "not-held"
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "refused": "row-off"
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "chosen": 24,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [1],
+            "shared": 3
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 4
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [2],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [3],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [3],
+            "shared": 3
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2, 3, 4],
+          "shared": 3,
+          "off": 1,
+          "thing": "k",
+          "number": 24
+        },
+        {
+          "joined": [1],
+          "less": 2,
+          "shared": 1,
+          "thing": "x",
+          "number": 18
+        },
+        {
+          "row": 3,
+          "thing": "z",
+          "number": 30
+        },
+        {
+          "row": 1,
+          "thing": "y",
+          "number": 12
+        }
+      ]
+    }
+  }
+}

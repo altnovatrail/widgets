@@ -354,7 +354,6 @@ describe("the schema of a scene that takes a row off a row", () => {
     for (const move of [{ share: false }, { share: 4 }, { ...share, join: 1 }])
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     for (const other of [
-      made([1, 2]),
       made([2], [7]),
       made([2], [1], 0),
       made([2], [1], 13),

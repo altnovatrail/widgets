@@ -42,6 +42,7 @@ import {
   rowStrokes,
   rowsHeldOf,
   sumWords,
+  togetherNote,
 } from "./rowShowing.js";
 import {
   framedBoxes,
@@ -192,7 +193,9 @@ export class BalanceDrawing
     const held = heldOf(scene, view.state);
     const showing = this.showing(view);
     const rowsHeld =
-      l.rows === null ? undefined : heldUnder(rowsHeldOf(scene, view.state), showing?.values);
+      l.rows === null
+        ? undefined
+        : heldUnder(rowsHeldOf(scene, view.state), showing?.values, showing?.asked);
     const { place = null, shape = null, held: picked = null } = this.chosen ?? {};
     const marks = [
       ...(showing === undefined ? [] : showingMarks(showing)),
@@ -237,6 +240,7 @@ export class BalanceDrawing
           ...rowStrokes(scene, l.rows, rowsHeld as RowsHeld),
           ...rowNotes(l.rows, rowsHeld as RowsHeld, this.lang),
           ...sumWords(l.rows, this.lang),
+          ...togetherNote(l.rows, rowsHeld as RowsHeld, this.lang),
         ].map((d) => this.figure(d)),
       );
     }
@@ -254,7 +258,9 @@ export class BalanceDrawing
     const w = said(this.lang);
     if (l.trial !== null) return [w.trial, w.trialKeys];
     if (l.rows !== null) {
-      return [w.rows, scene.joinLess ? w.lessKeys : scene.join ? w.joinKeys : w.rowKeys];
+      if (scene.joinLess) return [w.rows, w.lessKeys];
+      if (scene.joinShare) return [w.rows, w.shareKeys];
+      return [w.rows, scene.join ? w.joinKeys : w.rowKeys];
     }
     if (weighing(scene)) return [w.panel, w.weighKeys];
     return [w.panel, scene.box.length > 0 ? w.numberKeys : w.keys];

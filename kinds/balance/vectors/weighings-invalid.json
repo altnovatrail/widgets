@@ -33,7 +33,7 @@
       },
       {
         "path": "/alike/odd",
-        "message": "heavier or lighter"
+        "message": "heavier, lighter or unknown"
       },
       {
         "path": "/alike/log",
@@ -41,7 +41,7 @@
       },
       {
         "path": "/goal",
-        "message": "a goal laid, weighed or possible: the weighing's own"
+        "message": "a goal laid, weighed, possible, kind, still or most: the weighing's own"
       }
     ]
   }

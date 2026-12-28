@@ -1,9 +1,10 @@
 // What the panel of the learner's own weighing reports and marks, worked out with no DOM: every part
-// with its label, a thing's by its letter; what each shows of the state — where a thing lies, how the
+// with its label, a thing's by its letter; what each shows of the state — where a thing lies and what
+// it can still be, how the
 // pans answered, whether the button weighs now, what a weighing of the log compared and its answer —;
 // and what the panel says once the pans are weighed.
 
-import { TRAY } from "../../kinds/balance/parts.js";
+import { MARKS, TRAY } from "../../kinds/balance/parts.js";
 import type { Weighing } from "../../kinds/balance/trial.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { PanelPart } from "./layout.js";
@@ -20,6 +21,7 @@ export function trialPanelParts(l: LaidTrial, lang: Language): PanelPart[] {
       box: t.box,
     })),
     { id: TRAY, label: w.beside, box: l.tray },
+    ...(l.marks.length === 0 ? [] : [{ id: MARKS, label: w.canBe, box: l.tray }]),
     { id: l.balance.id, label: w.balance, box: l.balance.box },
     ...l.balance.pans.map((pan) => ({
       id: pan.id,
@@ -46,7 +48,10 @@ export function trialLooks(l: LaidTrial, lang: Language): ReadonlyMap<string, st
       .map((t) => t.letter)
       .join(" ") || w.empty;
   return new Map([
-    ...l.things.map((t) => [t.id, on[t.on]] as const),
+    ...l.things.map((t, i) => {
+      const mark = l.marks[i];
+      return [t.id, mark === undefined ? on[t.on] : `${on[t.on]}, ${w.marksSaid[mark]}`] as const;
+    }),
     ...(last === undefined ? [] : [[l.balance.id, w.tilts[last.tilt]] as const]),
     ...l.balance.pans.map((pan) => [pan.id, held(pan.side)] as const),
     ...(l.button === null || l.button.lit ? [] : [[l.button.id, w.notNow] as const]),

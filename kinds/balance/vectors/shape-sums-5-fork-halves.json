@@ -1,0 +1,163 @@
+{
+  "description": "The Fork's rows with a new row that is halved: three of each and 150 have no half, and a supposition of one of each still tells 75 from 50.",
+  "scene": {
+    "things": {
+      "pen": {
+        "picture": "pencil"
+      },
+      "pad": {
+        "picture": "notebook"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "pen",
+            "count": 2
+          },
+          {
+            "thing": "pad"
+          }
+        ],
+        "right": [
+          {
+            "number": 70
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pen"
+          },
+          {
+            "thing": "pad",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 80
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [10, 50, 75, 150],
+    "join": true,
+    "suppose": "together",
+    "goal": {
+      "together": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "halves": 0,
+        "off": []
+      },
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "halves": 0,
+            "off": []
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "refused": "not-even"
+      },
+      {
+        "move": {
+          "suppose": {
+            "together": 75
+          }
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          },
+          "supposed": {
+            "together": 75
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "together": 50
+          }
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          },
+          "supposed": {
+            "together": 50
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "together": {
+        "joined": [1, 2],
+        "shared": 3,
+        "number": 50
+      }
+    }
+  }
+}

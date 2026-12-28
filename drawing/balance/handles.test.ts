@@ -476,6 +476,27 @@ describe("the handles of balance through the shell", () => {
     });
   });
 
+  test("share the sum of the rows and suppose what one of each comes to, each refused by why", async () => {
+    const widget = await opened({ scene: scene("shape-sums-5-fork") });
+    const call = (name: string, args: Json, version: number) => widget.call(name, args, version);
+    expect(await call("suppose", { together: 30 }, 0)).toMatchObject({ reason: "not-in-box" });
+    for (const args of [{ together: 75, thing: "pen" }, { together: 0 }] as Json[]) {
+      expect(await call("suppose", args, 0)).toMatchObject({ outcome: "refused" });
+    }
+    expect(await call("suppose", { together: 75 }, 0)).toMatchObject({ outcome: "done" });
+    expect(await call("join", { row: 1 }, 1)).toMatchObject({ outcome: "done" });
+    expect(await call("share", {}, 2)).toMatchObject({ reason: "unlike-counts" });
+    expect(await call("join", { row: 2 }, 2)).toMatchObject({ outcome: "done" });
+    expect(await call("share", {}, 3)).toMatchObject({
+      outcome: "done",
+      state: {
+        chosen: null,
+        joined: { rows: [1, 2], off: [], shared: 3 },
+        supposed: { together: 75 },
+      },
+    });
+  });
+
   test("suppose a shape's number while the step hides the row of options, held to the scene's box", async () => {
     const name = "shape-sums-2-fork";
     const widget = await opened({

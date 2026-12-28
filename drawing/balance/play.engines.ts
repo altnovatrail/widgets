@@ -30,6 +30,7 @@ type Move =
   | WeighMove
   | { suppose: PanSupposition }
   | { suppose: { shape: string; number: number } }
+  | { suppose: { together: number } }
   | { choose: string | number }
   | { order: { at: number; thing: string } }
   | { suppose: { thing: string } }
@@ -195,7 +196,7 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
     return;
   }
   const tapped = "choose" in move ? { thing: move.choose } : move.suppose;
-  if ("take" in tapped || "put" in tapped || "shape" in tapped)
+  if ("take" in tapped || "put" in tapped || "shape" in tapped || "together" in tapped)
     return byHandle(page, "suppose", tapped);
   await click(page, (await partsOf(page)).get(`option-${tapped.thing}`));
 }

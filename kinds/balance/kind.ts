@@ -15,7 +15,7 @@
 // the pans and weighs, the balance answering against them: trial.ts.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
-import type { AlikeGoal } from "./alike.js";
+import { type AlikeGoal, maxAlike } from "./alike.js";
 import {
   askedValueOf,
   type Boxed,
@@ -29,12 +29,20 @@ import {
   shapesOf,
 } from "./box.js";
 import { chainOf, holdsChain, paramsOf, type Row, rowOf, supposedOf } from "./chain.js";
-import type { Joining } from "./join.js";
+import { type Joining, toldTogether } from "./join.js";
 import { measureOf, startOf, type Weigh, type Weighed, weigh, weighsFrom } from "./level.js";
 import { oddOf } from "./odd.js";
-import { askedOf, asksCount, type Scene as Given, optionPart, readScene } from "./scene.js";
+import {
+  askedOf,
+  asksCount,
+  asksTogether,
+  type Scene as Given,
+  optionPart,
+  readScene,
+} from "./scene.js";
 import {
   isTrial,
+  servedBy,
   type Trial,
   type TrialMove,
   trialAsks,
@@ -196,7 +204,8 @@ function boxFor(scene: Given): Pick<Scene, "found" | "value" | "weights"> | Refu
     }
   }
   if (goal === null || !("weight" in goal)) return { found, value: null, weights };
-  const value = askedValueOf(scene, found);
+  // One of each may be told together where no thing is told alone.
+  const value = asksTogether(goal) ? toldTogether(scene)?.number : askedValueOf(scene, found);
   if (value === undefined) {
     return {
       path: "/goal",
@@ -205,6 +214,14 @@ function boxFor(scene: Given): Pick<Scene, "found" | "value" | "weights"> | Refu
   }
   if (!scene.box.includes(value)) return lacksAnswer;
   return { found, value, weights };
+}
+
+/** Why things alike are refused: so many weighings serve no fewer things than a scene lays at most. */
+function trialRefused({ alike, goal }: Given): Refusal | undefined {
+  if (alike === null || goal === null || !("most" in goal)) return undefined;
+  return servedBy(alike, goal.most) === undefined
+    ? { path: "/goal/most", message: `weighings that serve a number of things below ${maxAlike}` }
+    : undefined;
 }
 
 /** The number a state holds chosen; one no number of the box counts as none. */
@@ -289,6 +306,8 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
       if (!read.ok) return read;
       const scene = read.scene;
       if (isTrial(scene)) {
+        const refused = trialRefused(scene);
+        if (refused !== undefined) return { ok: false, errors: [refused] };
         const none = { answer: null, chain: null, found: null, value: null, weights: null };
         return { ok: true, scene: { ...scene, ...none } };
       }
@@ -308,7 +327,7 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
     },
 
     start(scene: Scene): State {
-      if (isTrial(scene)) return trialStart();
+      if (isTrial(scene)) return trialStart(scene);
       if (boxes(scene)) return boxStart(scene);
       if (picks(scene)) return { chosen: null };
       return weighs(scene) ? startOf(scene) : tapped(scene, null, {}, null);
@@ -355,14 +374,18 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
 
     asks(scene: Scene): Ask<State> {
       const { answer, goal } = scene;
-      // The core asks a scene with a goal alone, and a scene of things alike has its own three.
+      // The core asks a scene with a goal alone, and a scene of things alike has its own.
       if (isTrial(scene)) return trialAsks(scene, goal as AlikeGoal);
       if (boxes(scene)) {
         // A number is a tap on the box, read off the rows; the shapes' numbers are written, and the
         // new row filled, by moves.
-        return scene.value === null
-          ? { key: "fewest" }
-          : { key: "value", value: scene.value, witness: { values: foundJson(scene.found ?? []) } };
+        if (scene.value === null) return { key: "fewest" };
+        const told = asksTogether(goal) ? toldTogether(scene) : undefined;
+        const witness: Answer["witness"] =
+          told === undefined
+            ? { values: foundJson(scene.found ?? []) }
+            : { together: { ...told, joined: [...told.joined] } };
+        return { key: "value", value: scene.value, witness };
       }
       if (picks(scene) && scene.value !== null) {
         const ids = [...scene.things.keys()];

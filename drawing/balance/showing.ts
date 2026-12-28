@@ -17,8 +17,7 @@ import {
   trialPart,
   WEIGH,
 } from "../../kinds/balance/parts.js";
-import { asksCount, numberPart, optionPart } from "../../kinds/balance/scene.js";
-import type { Look, Picture } from "../../kinds/line/things.js";
+import { asksCount, numberPart, optionPart, type ThingLook } from "../../kinds/balance/scene.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, type Mark } from "../solver.js";
@@ -101,10 +100,7 @@ export function shownParts(
   for (const id of heldParts(l, picked)) looks.set(id, w.chosen);
   for (const place of l.row?.places ?? []) looks.set(place.id, w.empty);
   for (const [at, thing] of held.row) {
-    looks.set(
-      `order-${at}`,
-      `${w.holds} ${thingWord(scene.things.get(thing) as Look<Picture>, lang)}`,
-    );
+    looks.set(`order-${at}`, `${w.holds} ${thingWord(scene.things.get(thing) as ThingLook, lang)}`);
   }
   return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
 }
@@ -237,7 +233,7 @@ export function markBox(
   joins = false,
 ): Box & { readonly r: number } {
   const close = joins && !id.startsWith("number-") ? OUT_WHERE_JOINED[kind] : undefined;
-  const onRow = id.startsWith("row-") ? OUT_ON_ROWS[kind] : undefined;
+  const onRow = id.startsWith("row-") || id.startsWith("sum-") ? OUT_ON_ROWS[kind] : undefined;
   const out = close ?? onRow ?? OUT[kind] ?? 6;
   const pill =
     id.startsWith("option-") || id.startsWith("number-") || [HALVE, SHARE, WEIGH].includes(id);

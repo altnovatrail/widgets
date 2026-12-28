@@ -1,0 +1,94 @@
+{
+  "description": "A sum of rows is shared where each thing stands on them as often as the others: here k stands in two rows of three.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      },
+      "z": {
+        "letter": "z"
+      },
+      "k": {
+        "letter": "k"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          }
+        ],
+        "right": [
+          {
+            "number": 60
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          },
+          {
+            "thing": "k"
+          }
+        ],
+        "right": [
+          {
+            "number": 66
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "z"
+          },
+          {
+            "thing": "k"
+          },
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "number": 72
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "join": "share",
+    "box": [63, 84],
+    "goal": {
+      "together": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "rows on which each thing stands as often as the others, 2 to 9 times in all"
+      }
+    ]
+  }
+}

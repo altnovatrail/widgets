@@ -1,0 +1,184 @@
+{
+  "description": "Small letters on rows with no new row: a number of the box is written for a letter in every copy of it, and x stands on both sides of the second row.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      },
+      "long": {
+        "letter": "ab"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 24
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          }
+        ],
+        "right": [
+          {
+            "thing": "x"
+          },
+          {
+            "number": 120
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "long"
+          },
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "number": 1000
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [12, 24, 120, 988],
+    "goal": {
+      "weight": [
+        {
+          "thing": "long"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "x",
+            "number": 12
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "x": 12
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "y",
+            "number": 120
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "x": 12,
+            "y": 120
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "long",
+            "number": 988
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "x": 12,
+            "y": 120,
+            "long": 988
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "x",
+            "row": 2
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "x": 12,
+            "y": 120,
+            "long": 988
+          },
+          "taken": {
+            "2": {
+              "x": 1
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 988,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "x",
+          "number": 12
+        },
+        {
+          "row": 2,
+          "thing": "y",
+          "number": 120
+        },
+        {
+          "row": 3,
+          "thing": "long",
+          "number": 988
+        }
+      ]
+    }
+  }
+}

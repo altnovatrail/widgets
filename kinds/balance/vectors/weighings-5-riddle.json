@@ -1,0 +1,179 @@
+{
+  "description": "The Riddle of the fifth year's lesson of weighings: three rings, one of another weight and nobody knows which way; two weighings are sure to find it. A tilt leaves both rings on the pans, and the third against either tells them apart.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C"],
+      "odd": "unknown",
+      "log": 3
+    },
+    "goal": {
+      "possible": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": 1,
+          "on": "left"
+        },
+        "state": {
+          "left": [1],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "right"
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 3,
+          "on": "left"
+        },
+        "state": {
+          "left": [3],
+          "right": [],
+          "weighed": false,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "right"
+        },
+        "state": {
+          "left": [3],
+          "right": [1],
+          "weighed": false,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "state": {
+          "left": [3],
+          "right": [1],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "left"
+            },
+            {
+              "left": [3],
+              "right": [1],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "weigh": {
+              "left": [1],
+              "right": [2]
+            }
+          },
+          "answer": "left"
+        },
+        {
+          "move": {
+            "weigh": {
+              "left": [3],
+              "right": [1]
+            }
+          },
+          "answer": "level"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [3],
+        "right": [1],
+        "weighed": true,
+        "log": [
+          {
+            "left": [1],
+            "right": [2],
+            "tilt": "left"
+          },
+          {
+            "left": [3],
+            "right": [1],
+            "tilt": "level"
+          }
+        ]
+      }
+    ]
+  }
+}

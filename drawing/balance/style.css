@@ -144,6 +144,13 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* A letter that stands for a number, as a book prints it. */
+.row-letter {
+  fill: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+}
 .written {
   fill: var(--ink);
   font-weight: 700;
@@ -211,12 +218,30 @@ body {
 .log-words {
   fill: var(--muted);
 }
+/* What each thing beside the balance can still be, under its place, and its letter there while it
+   lies on a pan. */
+.mark-words {
+  fill: var(--violet);
+  font-weight: 600;
+}
+.mark-words.either,
+.mark-words.cleared,
+.place-letter {
+  fill: var(--muted);
+}
+.place-letter {
+  font-weight: 600;
+}
 /* The word beside a row that a shape's number supposed breaks, in the red of its "=", from the
    point it begins at. */
 .row-note {
   fill: var(--red);
   font-weight: 700;
   text-anchor: start;
+}
+/* What a supposition of one of each makes of the new row, where that fits its number. */
+.row-note.fits {
+  fill: var(--ink);
 }
 .row-beam,
 .row-pivot {

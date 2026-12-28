@@ -704,7 +704,7 @@ describe("a shape's number supposed", () => {
     });
     expect(errorsOf({ ...grade2, suppose: "take" })).toContainEqual({
       path: "/suppose",
-      message: 'true, false or "number"',
+      message: 'true, false, "number" or "together"',
     });
   });
 

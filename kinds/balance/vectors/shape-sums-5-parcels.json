@@ -1,0 +1,213 @@
+{
+  "description": "Four things, three in each parcel: every thing lies in three of the four, 540 together, so one of each weighs 180.",
+  "scene": {
+    "things": {
+      "melon": {
+        "picture": "melon"
+      },
+      "lemon": {
+        "picture": "lemon"
+      },
+      "pear": {
+        "picture": "pear"
+      },
+      "peach": {
+        "picture": "peach"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "melon"
+          },
+          {
+            "thing": "lemon"
+          },
+          {
+            "thing": "pear"
+          }
+        ],
+        "right": [
+          {
+            "number": 150
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "lemon"
+          },
+          {
+            "thing": "pear"
+          },
+          {
+            "thing": "peach"
+          }
+        ],
+        "right": [
+          {
+            "number": 80
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pear"
+          },
+          {
+            "thing": "peach"
+          },
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "number": 160
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "peach"
+          },
+          {
+            "thing": "melon"
+          },
+          {
+            "thing": "lemon"
+          }
+        ],
+        "right": [
+          {
+            "number": 150
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [135, 180, 270, 540],
+    "join": "share",
+    "goal": {
+      "together": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 4
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 180
+        },
+        "state": {
+          "chosen": 180,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 180,
+    "asks": "value",
+    "witness": {
+      "together": {
+        "joined": [1, 2, 3, 4],
+        "shared": 3,
+        "number": 180
+      }
+    }
+  }
+}

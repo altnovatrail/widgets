@@ -2,8 +2,8 @@
 // option or a number among the options chosen, a thing put on the row of the chain, a number written in
 // a shape — as the learner makes them, and the moves a lesson's fork makes by its options — a thing
 // supposed, a shape taken off both sides of a row, a shape or a number supposed off one side, a
-// shape's number supposed, some of a thing supposed off one pan or put on it —; a row added into the
-// new row or taken off it, and half of it taken or the shape left in it shared; the moves on the
+// shape's number supposed, or what one of each comes to, some of a thing supposed off one pan or put on it —; a row added into the
+// new row or taken off it, and half of it taken, or it shared; the moves on the
 // balances, a thing or several of it off both pans, put by what weighs
 // it or the pans shared, as the learner makes them by taps; a thing put on a pan or beside the balance
 // and the pans weighed, where the learner weighs; and
@@ -126,8 +126,9 @@ const order: BalanceHandle = {
   },
 };
 
-/** What the handle suppose supposes: a thing, a shape's number, or some taken off a side or put on. */
+/** What the handle suppose supposes: a thing, a shape's number, one of each together, or some taken off a side or put on. */
 function supposed(args: Arguments): Move {
+  if (args.together !== undefined) return { suppose: { together: args.together as number } };
   if (args.thing !== undefined) return { suppose: { thing: args.thing as string } };
   if (args.shape !== undefined) {
     return { suppose: { shape: args.shape as string, number: args.number as number } };
