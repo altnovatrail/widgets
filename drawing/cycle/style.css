@@ -377,6 +377,10 @@ body {
   fill: var(--muted);
   font-weight: 600;
 }
+/* The words over the buttons of the rounds go with them while the host takes every touch. */
+[data-host-moves] .rounds-caption {
+  visibility: hidden;
+}
 /* A jump's arc, its arrow and its words, in the colour of its size; and the digits' arcs. */
 .jump-arc,
 .round-arc {

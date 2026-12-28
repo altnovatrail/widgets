@@ -261,7 +261,7 @@ export function ringWords(l: RingLayout, lang: Language): Drawn[] {
       ? []
       : [
           words(
-            "caption",
+            "caption rounds-caption",
             caption.x + caption.width / 2,
             caption.y + caption.height / 2 - 1,
             s.caption,

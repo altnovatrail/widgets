@@ -156,8 +156,8 @@ describe("the panel of a ring of places", () => {
       }
     }
     const l = ringLayout(digits, PANEL);
-    expect(texts(ringWords(l, "en"), "caption")).toEqual(["Rounds"]);
-    expect(texts(ringWords(l, "ru"), "caption")).toEqual(["Круги"]);
+    expect(texts(ringWords(l, "en"), "caption rounds-caption")).toEqual(["Rounds"]);
+    expect(texts(ringWords(l, "ru"), "caption rounds-caption")).toEqual(["Круги"]);
     expect(texts(ringWords(l, "ru"), "button-face")).toEqual(["× 7", "1", "+1"]);
   });
 });

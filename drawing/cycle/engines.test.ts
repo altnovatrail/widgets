@@ -101,6 +101,12 @@ bundleInEngines("cycle", (on) => {
   leavesButtons(on, named("cycle-lesson-key.json").scene, /^A-(back|on)$/, ".button");
   leavesButtons(on, named("cycle-wheel-key.json").scene, /^(back|on|week)$/, ".button-face");
   leavesButtons(on, named("calendar-fish-feed-one-row.json").scene, /^(back|on|week)$/, ".button");
+  leavesButtons(
+    on,
+    named("squares-and-powers-5-key.json").scene,
+    /^(times|round(-\d+)?|on)$/,
+    ".button, .button-face, .rounds-caption",
+  );
 
   test(
     "gives every clock or day to choose and every button 24 by 24, every gap its outline, on every scene vector the engine plays",
