@@ -28,8 +28,12 @@ import { StripsDrawing } from "./stripsDrawing.js";
 type Seen = View<AnyScene, AnyState, AnyMove>;
 
 /** The panel of a mode in the document, which gives way to another's. */
-type Panel = Required<Omit<Drawing<AnyScene, AnyState, AnyMove>, "shows">> &
-  SceneShowings<AnyShowing> & { leave(): void; focus(): void };
+type Panel = Required<Omit<Drawing<AnyScene, AnyState, AnyMove>, "shows" | "start">> &
+  SceneShowings<AnyShowing> & {
+    start(view: Seen, settings: Settings): void;
+    leave(): void;
+    focus(): void;
+  };
 
 type Makes = (doc: Document, surface: Surface<AnyMove>) => Panel;
 
