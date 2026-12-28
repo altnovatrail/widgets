@@ -281,3 +281,13 @@ export const BUILD_LARGE: Sizes = { ...BUILD.ipad, cube: 24, planSquare: 36, pla
 
 /** The sizes of two blocks: a caption in more lines rather than wider than its block. */
 export const pairSizes = (on: Device): Sizes => ({ ...SIZES[on], captionLeast: 60 });
+
+/** The width of a phone's panel that the sizes of a tank and its column fill. */
+const PHONE = 298;
+
+/** The sizes a scene of a tank takes: on a phone's panel narrower than the usual the tank gives the width up, never its column. */
+export const tankSizes = (on: Device, width: number): Sizes => {
+  const { tank } = SIZES[on];
+  const short = on === "phone" ? Math.max(0, PHONE - width) : 0;
+  return { ...SIZES[on], tank: { ...tank, width: tank.width - short } };
+};

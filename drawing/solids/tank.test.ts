@@ -60,6 +60,8 @@ describe("a tank", () => {
     ];
     for (const size of sizes) {
       for (const [width, label] of [
+        [272, null],
+        [288, "Бак семьи Ивановых у самого окна"],
         [298, "Бак семьи Ивановых у самого окна"],
         [630, null],
       ] as const) {
@@ -70,6 +72,7 @@ describe("a tank", () => {
             const own = size[2] === 2 ? moves.filter((move) => move !== sink) : moves;
             const { now, l } = panelAfter(scene, own, { width, lang });
             const panel = { x: 0, y: 0, width, height: l.height };
+            for (const { box } of l.buttons) expect(within(box, panel), `${width}`).toBe(true);
             for (const part of now.parts) {
               expect(within(part.box, panel), `${size} ${width} ${part.id}`).toBe(true);
             }

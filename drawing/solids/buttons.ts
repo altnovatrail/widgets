@@ -33,15 +33,23 @@ export interface PlacedButton {
   readonly box: Box;
 }
 
-/** The buttons in the middle of a width from a top. */
+/** The least room beside the buttons and between them, on a panel that has no room for their sizes. */
+const EDGE = 4;
+const LEAST_GAP = 6;
+
+/** The buttons in the middle of a width from a top, nearer each other and then narrower where it is short. */
 export function placeButtons(
   ids: readonly string[],
   s: Sizes,
   width: number,
   top: number,
 ): PlacedButton[] {
-  const { width: own, height, gap } = s.button;
-  const all = ids.length * own + (ids.length - 1) * gap;
+  const { height } = s.button;
+  const n = ids.length;
+  const room = width - 2 * EDGE;
+  const own = Math.min(s.button.width, (room - (n - 1) * LEAST_GAP) / n);
+  const gap = Math.min(s.button.gap, n < 2 ? 0 : (room - n * own) / (n - 1));
+  const all = n * own + (n - 1) * gap;
   return ids.map((id, i) => ({
     id,
     box: { x: (width - all) / 2 + i * (own + gap), y: top, width: own, height },

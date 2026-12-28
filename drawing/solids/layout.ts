@@ -48,6 +48,7 @@ import {
   pairSizes,
   SIZES,
   type Sizes,
+  tankSizes,
 } from "./sizes.js";
 import { layTank } from "./tank.js";
 import type { Language } from "./text.js";
@@ -448,7 +449,7 @@ const isLarge = (rows: Rows): boolean =>
  * passing a tablet's sheet; on a phone a plan given and a large building take the compact sizes
  * where the phone's break the line, but never a wall, whose places take the taps.
  */
-function waysOf(scene: Scene, on: Device): [Way, ...Way[]] {
+function waysOf(scene: Scene, on: Device, width: number): [Way, ...Way[]] {
   const usual = { s: SIZES[on], p: PANEL[on], abreast: false };
   if (scene.build !== null) {
     const way = { s: BUILD[on], p: PANEL[on], abreast: true };
@@ -459,6 +460,7 @@ function waysOf(scene: Scene, on: Device): [Way, ...Way[]] {
     return on === "phone" ? [way] : [way, { ...way, s: BUILD_LARGE }];
   }
   if (scene.pair !== null) return [{ ...usual, s: pairSizes(on) }];
+  if (scene.tank !== null) return [{ ...usual, s: tankSizes(on, width) }];
   const { rows, planGiven, wall } = scene;
   if (rows === null || wall !== null || !(planGiven || (on === "phone" && isLarge(rows)))) {
     return [usual];
@@ -697,7 +699,7 @@ export function layout(
     tank: null,
     pair: null,
   };
-  let [way, ...others] = waysOf(scene, on);
+  let [way, ...others] = waysOf(scene, on, width);
   let figures = figuresOf(scene, way, width, lang, out);
   for (const other of others) {
     if (linesOf(figures, width, way.p).length <= 1) break;
