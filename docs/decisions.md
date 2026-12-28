@@ -7008,10 +7008,11 @@
 
 ## A board of numbers, a clock and a second train of `moves`
 
-**R305. The scenes of `moves`, from version 1.5, take a `board` of three to seven numbers, two of which a move wipes to write their difference; a road says by `clock` the hour it starts at and by `gap` has the gap drawn in the log and what each hour did to it said, and from version 1.7 by `letters` what a task names its two ends by; and a `train` takes an `other` train in place of a bridge or a post, that comes towards it or goes the same way slower.**
+**R305. The scenes of `moves`, from version 1.5, take a `board` of three to seven numbers, two of which a move wipes to write their difference, or from version 1.8 by `sum` their sum and so many more, on what `on` says; a road says by `clock` the hour it starts at and by `gap` has the gap drawn in the log and what each hour did to it said, and from version 1.7 by `letters` what a task names its two ends by; and a `train` takes an `other` train in place of a bridge or a post, that comes towards it or goes the same way slower.**
 - **The state of a board** is the numbers left, from the least. Its goals are a number alone at the end, `last`, or so many numbers left, whichever they are, `left`, by the fewest moves or `unreachable`, and the one number among some that can be the last, `comes`, or never can, `never`, found by a search over every board.
 - **A tap rings a number and a second one wipes both**, with no button. Each number keeps its place on the panel; the difference stands where the second was, and the first one's place stays empty.
 - **A board's log** writes the two with their difference, the numbers left and their sum; on two ways the sum without the numbers left.
+- **`sum` is whole, from −9 to 9**, and nothing a board of sums can write is under 0 or over 99, the greatest number of a board. `on` — a board, a pavement, cards or clouds — changes the panel's words alone.
 - **`clock`, `gap` and `letters` change what is written alone**: the state, the move and the goals of a road say `minute` as before, and a scene without them is as it was.
 - **Two trains** start nose to nose, or the first one's front at the last carriage of the slower one ahead, and are past each other once both lengths have gone by. The log says how far each went and how much of the two is past the other; the length of either may be asked.
 - **Neither train is under a twelfth of the road drawn**, which holds the whole way of both.
@@ -7026,7 +7027,9 @@
 - "even" and "odd" written beside the sum — it is what the child has to find;
 - the options of a question of the last number laid on the panel — the tutor's panel asks them, a single choice beside the sheet;
 - the very numbers left as a goal of a step — a step lets the child wipe any two, and says how many are to stand;
-- more than seven numbers, or a number over 20 — no task of the topic asks one, and the boards grow several times with each number;
+- more than seven numbers — no task of the topic asks them, their places on a phone would be under 24 px, and the boards grow several times with each number;
+- a rule of any two numbers told as a formula — the tasks ask a difference or a sum and so many more, and a formula is one more thing to read and to prove;
+- the words "wiped" and "on the board" over cards and clouds — a child reads the log beside a task that has no board;
 - the minute of a road told from the clock in the state and the goal — two names of one hour in every vector, step and handle;
 - the fall of the gap told for the hour to come — the tutor's showing says it, and the panel would answer the step that asks it;
 - two trains as the movers of a road — a road ends where the two meet, and trains part where their last carriages do;

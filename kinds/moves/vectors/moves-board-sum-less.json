@@ -1,0 +1,60 @@
+{
+  "description": "Two numbers become their sum less one: 5, 3 and 1 end at seven in any order, the ones taken off told in the log.",
+  "scene": {
+    "board": {
+      "numbers": [5, 3, 1],
+      "sum": -1
+    },
+    "moves": ["wipe"],
+    "goal": {
+      "last": 7
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [1, 3, 5]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [3, 1]
+        },
+        "state": {
+          "board": [3, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [5, 3]
+        },
+        "state": {
+          "board": [7]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "wipe": [3, 1]
+        },
+        {
+          "wipe": [5, 3]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "board": [7]
+      }
+    ]
+  }
+}

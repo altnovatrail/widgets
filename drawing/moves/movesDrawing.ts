@@ -277,7 +277,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
       return { label: scene.box === null ? w.panel : w.riddle };
     }
     if (scene.mode === "board") {
-      const w = boardSaid(this.lang);
+      const w = boardSaid(scene, this.lang);
       return { label: scene.ways === null ? w.panel : w.ways };
     }
     if (scene.mode === "jugs") return { label: scene.ways === null ? words.jugs : words.ways };

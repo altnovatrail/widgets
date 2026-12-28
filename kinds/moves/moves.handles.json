@@ -271,7 +271,7 @@
     },
     {
       "name": "wipe",
-      "description": "Wipe two numbers of the board and write their difference in the place of the second, as the learner does by a tap on the one and then on the other: the log gains a line. Refused for a number that does not stand on the board, for one twice that stands there once, and on a scene that does not play wipe. The learner can undo it.",
+      "description": "Wipe two numbers of the board and write what they become, their difference or what the scene says, in the place of the second, as the learner does by a tap on the one and then on the other: the log gains a line. Refused for a number that does not stand on the board, for one twice that stands there once, and on a scene that does not play wipe. The learner can undo it.",
       "inputSchema": {
         "description": "Which two to wipe.",
         "type": "object",

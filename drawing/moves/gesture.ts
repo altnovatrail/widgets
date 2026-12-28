@@ -163,7 +163,7 @@ export function undoes(scene: Scene): boolean {
 export function barWords(scene: Scene, lang: Language): readonly string[] {
   if (scene.mode === "road") return scene.minute ? roadWords(scene.unit, lang) : [];
   if (scene.mode === "train") return scene.second ? [trainSaid(scene.train, lang).off] : [];
-  if (scene.mode === "board") return scene.wipe ? [boardSaid(lang).second] : [];
+  if (scene.mode === "board") return scene.wipe ? [boardSaid(scene, lang).second] : [];
   if (onSides(scene)) {
     const words = sidesWords(scene, lang);
     return scene.mode === "boat" && scene.cross ? [...words, repeatedSaid(88, false, lang)] : words;

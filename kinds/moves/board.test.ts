@@ -1,11 +1,12 @@
-// A board of numbers: two wiped at a move and their difference written, which number can be the last
+// A board of numbers: two wiped at a move and their difference written, or their sum and so many
+// more, which number can be the last
 // one, what a scene of it may say and what it may not, by the schema and by the kind, and the boards
 // the solver walks, within its limits at the most numbers.
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
-import { becomes, inOrder, lastOnes, pairs, sumOf, wipe } from "./board.ts";
-import { type BoardScene, maxNumbers, readWiped } from "./boardScene.ts";
+import { becomes, inOrder, lastOnes, pairs, sumOf, sumsWithin, wipe } from "./board.ts";
+import { type BoardScene, grounds, maxNumbers, maxWritten, readWiped } from "./boardScene.ts";
 import { limit, moves, workLimit } from "./index.ts";
 import { leftOf, type Move, type State } from "./kind.ts";
 import { columns, parts, wayLines } from "./parts.ts";
@@ -28,25 +29,34 @@ const board = (numbers: readonly unknown[], more: object = {}) => ({
 const five = [2, 3, 5, 6, 9];
 const seven = [1, 2, 3, 4, 5, 6, 7];
 const last = (numbers: readonly number[]) =>
-  [...lastOnes(inOrder(numbers)).keys()].sort((a, b) => a - b);
+  [...lastOnes(inOrder(numbers), null).keys()].sort((a, b) => a - b);
 const proofOf = (input: object) => proofJson(prove(moves, input as never, "0"));
 
 describe("two numbers wiped", () => {
   test("leave their difference, in either order", () => {
-    expect(becomes([6, 9])).toBe(3);
-    expect(wipe(five, [6, 9])).toEqual([2, 3, 3, 5]);
-    expect(wipe(five, [9, 6])).toEqual([2, 3, 3, 5]);
-    expect(wipe([4, 4, 7], [4, 4])).toEqual([0, 7]);
+    expect(becomes([6, 9], null)).toBe(3);
+    expect(wipe(five, [6, 9], null)).toEqual([2, 3, 3, 5]);
+    expect(wipe(five, [9, 6], null)).toEqual([2, 3, 3, 5]);
+    expect(wipe([4, 4, 7], [4, 4], null)).toEqual([0, 7]);
+  });
+
+  test("leave their sum and so many more, or fewer, where the board sums", () => {
+    expect(becomes([12, 30], 2)).toBe(44);
+    expect(becomes([12, 30], 0)).toBe(42);
+    expect(wipe([1, 3, 5], [3, 1], -1)).toEqual([3, 5]);
+    // The very ones a move could write: 1 + 3 − 1, 3 + 5 − 1, 1 + 5 − 1 and all three less two.
+    expect(sumsWithin([1, 3, 5], -1)).toEqual([3, 7]);
+    expect(sumsWithin([1, 3, 5], 2)).toEqual([6, 13]);
   });
 
   test("have to stand there, each as often as it is named", () => {
-    expect(wipe(five, [9, 4])).toBe("not-there");
-    expect(wipe(five, [9, 9])).toBe("not-there");
+    expect(wipe(five, [9, 4], null)).toBe("not-there");
+    expect(wipe(five, [9, 9], null)).toBe("not-there");
   });
 
   test("take an even number off the sum", () => {
     for (const two of pairs(five)) {
-      const less = sumOf(five) - sumOf(wipe(five, two) as readonly number[]);
+      const less = sumOf(five) - sumOf(wipe(five, two, null) as readonly number[]);
       expect(less).toBe(2 * Math.min(...two));
     }
   });
@@ -68,8 +78,11 @@ describe("the last number", () => {
   });
 
   test("comes with moves that lead to it", () => {
-    for (const [number, way] of lastOnes(seven)) {
-      const end = way.reduce((left, two) => wipe(left, two) as readonly number[], inOrder(seven));
+    for (const [number, way] of lastOnes(seven, null)) {
+      const end = way.reduce(
+        (left, two) => wipe(left, two, null) as readonly number[],
+        inOrder(seven),
+      );
       expect(end).toEqual([number]);
     }
   });
@@ -78,6 +91,20 @@ describe("the last number", () => {
     expect(proofOf(board(five, { goal: { last: 1 } }))).toMatchObject({ key: 4 });
     expect(proofOf(board(five, { goal: { last: 4 } }))).toMatchObject({ key: "unreachable" });
     expect(proofOf(board(five, { goal: { left: 3 } }))).toMatchObject({ key: 2 });
+  });
+
+  test("is one alone, whatever the order, where the board sums", () => {
+    for (const [sum, end] of [
+      [2, 33],
+      [0, 25],
+      [-1, 21],
+    ] as const) {
+      expect([...lastOnes(five, sum).keys()], String(sum)).toEqual([end]);
+    }
+    const sums = (goal: object) => ({ board: { numbers: five, sum: 2 }, moves: ["wipe"], goal });
+    expect(proofOf(sums({ comes: { among: [25, 27, 33] } }))).toMatchObject({ key: 33 });
+    expect(proofOf(sums({ last: 33 }))).toMatchObject({ key: 4 });
+    expect(proofOf(sums({ last: 25 }))).toMatchObject({ key: "unreachable" });
   });
 
   test("is one of those told, or the one that never comes", () => {
@@ -103,10 +130,10 @@ describe("the boards of a scene", () => {
   });
 
   test("stay within the solver's limits at the most numbers, far apart", () => {
-    const apart = [1, 3, 7, 12, 17, 19, 20];
+    const apart = [3, 11, 24, 38, 61, 83, maxWritten];
     expect(apart).toHaveLength(maxNumbers);
     const { states, work } = walked(apart);
-    expect(states).toBeGreaterThan(700);
+    expect(states).toBeGreaterThan(1900);
     expect(states).toBeLessThan(limit / 2);
     expect(work).toBeLessThan(workLimit / 2);
   });
@@ -122,25 +149,29 @@ describe("a scene of a board", () => {
 
   test("is taken by the schema and the kind alike", () => {
     agree(board(five), true);
-    agree(board([20, 20, 20], { log: 1, goal: { last: 0 } }), true);
+    agree(board([99, 99, 99], { log: 1, goal: { last: 0 } }), true);
     agree(board(seven, { goal: { left: 6 } }), true);
     agree({ board: { numbers: five }, goal: { never: { among: [1, 3, 4] } } }, true);
     const way = (id: string) => ({ id, label: id, moves: [{ wipe: [9, 6] }] });
     agree({ board: { numbers: five }, ways: [way("a"), way("b")] }, true);
+    for (const on of grounds) agree({ board: { numbers: five, on } }, true);
+    for (const sum of [-1, 0, 9]) agree({ board: { numbers: five, sum } }, true);
   });
 
   test("is refused by both alike", () => {
     agree(board([1, 2]), false);
     agree(board([...seven, 8]), false);
-    agree(board([1, 2, 21]), false);
+    agree(board([1, 2, 100]), false);
     agree(board([0, 2, 3]), false);
     agree(board([1.5, 2, 3]), false);
-    agree(board(five, { goal: { last: 21 } }), false);
+    agree(board(five, { goal: { last: 100 } }), false);
     agree(board(five, { goal: { up: 1 } }), false);
     agree(board(five, { goal: { left: 0 } }), false);
     agree(board(five, { tap: true }), false);
     agree({ board: { numbers: five }, moves: ["turn"] }, false);
     agree({ board: five }, false);
+    agree({ board: { numbers: five, on: "sky" } }, false);
+    for (const sum of [10, -10, 1.5, "2"]) agree({ board: { numbers: five, sum } }, false);
   });
 
   test("says what is wrong where only the kind knows it", () => {
@@ -153,6 +184,12 @@ describe("a scene of a board", () => {
     expect(errorsOf(board(five, { goal: { comes: { among: [1, 3] } } }))).toEqual([
       "/goal/comes/among: exactly one number that can be the last one",
     ]);
+    for (const [numbers, sum] of [
+      [[1, 1, 9], -3],
+      [[40, 50, 8], 2],
+    ] as const) {
+      expect(errorsOf({ board: { numbers, sum } })).toEqual(["/board/sum: sums from 0 to 99"]);
+    }
     const ways = (...two: unknown[]) => ({
       board: { numbers: five },
       ways: [
@@ -198,7 +235,7 @@ describe("a board played", () => {
 
   test("reads a state from outside, and one no board leaves as the start", () => {
     expect(leftOf(scene, { board: [5, 3] })).toEqual([3, 5]);
-    for (const no of [[], [-1], [21], ["3"], [1, 2, 3, 4, 5, 6], 3]) {
+    for (const no of [[], [-1], [100], ["3"], [1, 2, 3, 4, 5, 6], 3]) {
       expect(leftOf(scene, { board: no } as never)).toEqual(five);
     }
     expect(leftOf(scene, null as never)).toEqual(five);
@@ -208,6 +245,15 @@ describe("a board played", () => {
     expect(readWiped({ wipe: [3, 0] })).toEqual([3, 0]);
     expect(readWiped({ wipe: [3, 0], lay: "a" })).toBeUndefined();
     expect(readWiped(null)).toBeUndefined();
+  });
+
+  test("writes sums where the scene says so, in a way told too", () => {
+    const sums = read({ board: { numbers: [4, 7, 1], sum: 2 }, moves: ["wipe"] });
+    const one = moves.play(sums, moves.start(sums), { wipe: [7, 4] }, { version: 0, seed: "0" });
+    expect(one).toEqual({ ok: true, state: { board: [1, 13] } });
+    const way = { id: "a", label: "a", moves: [{ wipe: [7, 4] }, { wipe: [13, 1] }] };
+    const told = read({ board: { numbers: [4, 7, 1], sum: 2 }, ways: [way, { ...way, id: "b" }] });
+    expect(told.ways?.[0]?.lines.at(-1)).toEqual([16]);
   });
 
   test("lays a way whole, once", () => {

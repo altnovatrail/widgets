@@ -1,0 +1,83 @@
+{
+  "description": "A task solved alone: two clouds that meet become one with the difference of their drops, 3, 5, 6, 8 and 40 at first. Which number told can be left: thirty; the odd ones cannot, as the sum is even, nor twelve, as the small ones together take 22 off 40 at most.",
+  "scene": {
+    "board": {
+      "numbers": [3, 5, 6, 8, 40],
+      "on": "clouds"
+    },
+    "moves": ["wipe"],
+    "log": 4,
+    "goal": {
+      "comes": {
+        "among": [12, 21, 27, 30, 37]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [3, 5, 6, 8, 40]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [8, 6]
+        },
+        "state": {
+          "board": [2, 3, 5, 40]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [40, 2]
+        },
+        "state": {
+          "board": [3, 5, 38]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [38, 5]
+        },
+        "state": {
+          "board": [3, 33]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [33, 3]
+        },
+        "state": {
+          "board": [30]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "wipe": [6, 3]
+        },
+        {
+          "wipe": [5, 3]
+        },
+        {
+          "wipe": [40, 2]
+        },
+        {
+          "wipe": [38, 8]
+        }
+      ]
+    }
+  }
+}

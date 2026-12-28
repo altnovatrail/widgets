@@ -1,9 +1,16 @@
 // Which number stands at which place of a board, worked out with no DOM. A state counts the numbers
 // alone, from the least; on the panel each has a place, so that those not wiped stay where they are.
-// A move leaves the place of the first of the two empty and writes the difference at the second's,
+// A move leaves the place of the first of the two empty and writes what they become at the second's,
 // where the finger is; the panel remembers the places its own taps took, since two numbers may be
 // alike, and a move of another hand takes the first such number from the left.
-import { becomes, inOrder, type Left, sumOf, type Wiped } from "../../kinds/moves/board.js";
+import {
+  becomes,
+  inOrder,
+  type Left,
+  type Sum,
+  sumOf,
+  type Wiped,
+} from "../../kinds/moves/board.js";
 import { laidOf, leftOf, type Move } from "../../kinds/moves/kind.js";
 import { tilePart, wayPart } from "../../kinds/moves/parts.js";
 import type { BoardScene } from "../../kinds/moves/scene.js";
@@ -62,6 +69,7 @@ export function placesOf(
 export function wipeAlong(
   from: Tiles,
   moves: readonly Move[],
+  sum: Sum,
   picks: Picks = [],
 ): readonly Tiles[] {
   const boards = [from];
@@ -70,7 +78,7 @@ export function wipeAlong(
     const before = boards.at(-1) as Tiles;
     const places = placesOf(before, move.wipe, picks[i]);
     const at = before.at.map((n, place) => {
-      if (place === places[1]) return becomes(move.wipe);
+      if (place === places[1]) return becomes(move.wipe, sum);
       return place === places[0] ? null : n;
     });
     boards.push({ at, wiped: { two: move.wipe, places } });
@@ -80,7 +88,7 @@ export function wipeAlong(
 
 /** The boards of the learner's own moves, the one they start from first. */
 const madeTiles = (scene: BoardScene, view: View, picks: Picks): readonly Tiles[] =>
-  wipeAlong(tilesAt(scene, view.trail?.from ?? view.state), sideMoves(view), picks);
+  wipeAlong(tilesAt(scene, view.trail?.from ?? view.state), sideMoves(view), scene.sum, picks);
 
 /** The boards of a way told, from the scene's numbers. */
 function wayTiles(scene: BoardScene, way: string): readonly Tiles[] {
@@ -88,6 +96,7 @@ function wayTiles(scene: BoardScene, way: string): readonly Tiles[] {
   return wipeAlong(
     { at: scene.numbers, wiped: null },
     told.map((two) => ({ wipe: two })),
+    scene.sum,
   );
 }
 
@@ -138,6 +147,7 @@ export function boardRows(
   const still = wipeAlong(
     boards.at(-1) as Tiles,
     path.map(({ move }) => move),
+    scene.sum,
   );
   const rows = [...rowsFrom(scene, boards, false), ...rowsFrom(scene, still.slice(1), true)];
   return inSight(rows.slice(0, rows.length - back), log.rows.length);
@@ -186,7 +196,7 @@ export function boardAct(
   const way = scene.ways?.find(({ id }) => wayPart(id) === part);
   if (way !== undefined) return { move: { lay: way.id }, took: [] };
   const [first] = over.chosen ?? [];
-  if (first === undefined) return { choose: [part], says: boardSaid(lang).second };
+  if (first === undefined) return { choose: [part], says: boardSaid(scene, lang).second };
   if (first === part) return { choose: [], says: "" };
   const { at } = tilesNow(scene, view, over.picks).at(-1) as Tiles;
   const took = chosenPlaces(scene, [first, part]);

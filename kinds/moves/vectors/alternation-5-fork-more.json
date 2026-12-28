@@ -1,0 +1,93 @@
+{
+  "description": "The second step of the fork, the same board with the way to nought laid, and beside it one that ends at two: which other number can be the last.",
+  "scene": {
+    "board": {
+      "numbers": [1, 2, 3, 4, 5, 6, 7]
+    },
+    "ways": [
+      {
+        "id": "zero",
+        "label": "A new way",
+        "moves": [
+          {
+            "wipe": [7, 6]
+          },
+          {
+            "wipe": [5, 4]
+          },
+          {
+            "wipe": [3, 2]
+          },
+          {
+            "wipe": [1, 1]
+          },
+          {
+            "wipe": [1, 1]
+          },
+          {
+            "wipe": [0, 0]
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "label": "One more way",
+        "moves": [
+          {
+            "wipe": [2, 1]
+          },
+          {
+            "wipe": [3, 1]
+          },
+          {
+            "wipe": [4, 2]
+          },
+          {
+            "wipe": [5, 2]
+          },
+          {
+            "wipe": [7, 3]
+          },
+          {
+            "wipe": [6, 4]
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [1, 2, 3, 4, 5, 6, 7],
+      "laid": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": "zero"
+        },
+        "state": {
+          "board": [0],
+          "laid": ["zero"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "two"
+        },
+        "state": {
+          "board": [2],
+          "laid": ["zero", "two"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

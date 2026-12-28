@@ -25,6 +25,7 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/moves/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "alternation-5-machine.json",
   "motion-5-old-bus.json",
   "moves-apart-raft.json",
   "moves-board-fork.json",
@@ -120,8 +121,9 @@ function trainLaid({ train, box, goal }: TrainScene, found: Set<string>): void {
   if (goal?.asks === "length") found.add(`the ${goal.of}'s length asked`);
 }
 
-function boardLaid({ numbers }: BoardScene, found: Set<string>): void {
+function boardLaid({ numbers, sum }: BoardScene, found: Set<string>): void {
   found.add("a board of numbers");
+  if (sum !== null) found.add("a board of sums");
   if (numbers.length > 6) found.add("a full board");
 }
 
@@ -144,7 +146,7 @@ function sceneLaid(scene: Scene, found: Set<string>): void {
  * riddle's row; the river, its load, a rider on two seats, an oar, a raft, a boat that comes back alone and two who may
  * not be left together; the row by its
  * look, some up at first, or a long one; the train, what it passes with its letters, places on its
- * way and a length asked, or the way the other train goes; the board, with all its places or fewer;
+ * way and a length asked, or the way the other train goes; the board, with all its places or fewer, or of sums;
  * the goal by its name; a scene with nothing to tap; and each move it plays to a state. A vector
  * the kind does not take, or with no start, draws nothing.
  */

@@ -1,9 +1,9 @@
 // What a state of a board of numbers lays on the panel, worked out with no DOM over its layout: the
 // numbers at their places, an empty place where one was wiped; the lines of the log, the two wiped
-// with their difference, the numbers left and their sum; every part with its label and what it
+// with what they become, the numbers left and their sum; every part with its label and what it
 // shows; and what a tap acts on. At a moment of a motion the first of the two is on its way to the
 // second.
-import { becomes, type Wiped } from "../../kinds/moves/board.js";
+import { becomes, type Sum, type Wiped } from "../../kinds/moves/board.js";
 import { laidOf } from "../../kinds/moves/kind.js";
 import {
   LEFT,
@@ -74,19 +74,24 @@ function numberItems(scene: BoardScene, seen: Seen, l: Layout, over: Over): Item
   return items;
 }
 
-/** The two wiped and what they become, the greater first: "9 − 6 = 3". */
-const wipedSaid = (two: Wiped): string =>
-  `${Math.max(...two)} − ${Math.min(...two)} = ${becomes(two)}`;
+/** A number added to a sum, or taken off it; nothing for nought. */
+const more = (n: number): string => (n === 0 ? "" : ` ${n < 0 ? "−" : "+"} ${Math.abs(n)}`);
+
+/** The two wiped and what they become, the greater first: "9 − 6 = 3", or "9 + 6 + 2 = 17". */
+function wipedSaid(two: Wiped, sum: Sum): string {
+  const [a, b] = [Math.max(...two), Math.min(...two)];
+  return `${sum === null ? `${a} − ${b}` : `${a} + ${b}${more(sum)}`} = ${becomes(two, sum)}`;
+}
 
 /** What a column of a line writes; nothing for the two wiped at first. */
-function cellSaid(row: BoardRow, column: string): string {
-  if (column === PAIR) return row.two === null ? "" : wipedSaid(row.two);
+function cellSaid({ sum }: BoardScene, row: BoardRow, column: string): string {
+  if (column === PAIR) return row.two === null ? "" : wipedSaid(row.two, sum);
   return column === LEFT ? row.left.join(", ") : String(row.sum);
 }
 
 /** What the columns are, over them. */
-const heads = (lang: Over["lang"]): Readonly<Record<string, string>> => {
-  const w = boardSaid(lang);
+const heads = (scene: BoardScene, lang: Over["lang"]): Readonly<Record<string, string>> => {
+  const w = boardSaid(scene, lang);
   return { [PAIR]: w.pair, [LEFT]: w.left, [SUM]: w.sum };
 };
 
@@ -95,7 +100,7 @@ function logItems(scene: BoardScene, seen: Seen, log: LaidLog, l: Layout, over: 
   const s = SIZES[l.device].log;
   const rows = boardRows(scene, seen, log, over);
   const inner = (box: Box): Box => ({ ...box, x: box.x + 3, width: box.width - 6 });
-  const names = heads(over.lang);
+  const names = heads(scene, over.lang);
   const items: Item[] = [
     ...titleItems(log, s),
     ...tableItems(
@@ -112,7 +117,7 @@ function logItems(scene: BoardScene, seen: Seen, log: LaidLog, l: Layout, over: 
     items.push(roomed("log-n", indexBox(log, box), s.small, String(row.n)));
     for (const column of log.columns) {
       const room = inner(cellBox(box, column));
-      const text = cellSaid(row, column.id);
+      const text = cellSaid(scene, row, column.id);
       if (log.way === null && numberHidden(over.hidden, slot, column.id)) {
         items.push(roomed("num asked", room, s.size, ASKED));
       } else if (text !== "") {
@@ -133,8 +138,8 @@ export const boardItems = (scene: BoardScene, seen: Seen, l: Layout, over: Over)
 function logParts(scene: BoardScene, seen: Seen, log: LaidLog, over: Over): Map<string, Told> {
   const w = said(over.lang);
   const names: Readonly<Record<string, string>> = {
-    ...heads(over.lang),
-    [SUM]: boardSaid(over.lang).whole,
+    ...heads(scene, over.lang),
+    [SUM]: boardSaid(scene, over.lang).whole,
   };
   const rows = boardRows(scene, seen, log, over);
   const way = scene.ways?.find(({ id }) => id === log.way);
@@ -151,7 +156,7 @@ function logParts(scene: BoardScene, seen: Seen, log: LaidLog, over: Over): Map<
     const cells = log.columns.map(({ id }) => {
       if (row === undefined) return "";
       const hides = log.way === null && numberHidden(over.hidden, slot, id);
-      return hides ? ASKED : cellSaid(row, id);
+      return hides ? ASKED : cellSaid(scene, row, id);
     });
     const look = cells.filter((cell) => cell !== "").join("; ");
     parts.set(linePart(slot, log.way), { label, look, box });
@@ -175,7 +180,7 @@ export function boardParts(
   l: Layout,
   over: Over,
 ): ReadonlyMap<string, Told> {
-  const w = boardSaid(over.lang);
+  const w = boardSaid(scene, over.lang);
   const { at } = tilesNow(scene, seen, over.picks).at(-1) as Tiles;
   const parts = new Map<string, Told>(
     (l.board?.tiles ?? []).map((box, i) => {

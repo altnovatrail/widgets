@@ -85,7 +85,8 @@ function shared(shares: readonly number[], width: number): number[] {
 /**
  * How wide each column is within a width: as wide as any other, but on a river by the riders it may
  * have to hold, the arrow beside those aboard, of things all but the number to the row, of a board
- * the most to the numbers left, and on a road that draws the gap more to it.
+ * the most to the numbers left, or to two and their sum where so many more are added to it, and on a
+ * road that draws the gap more to it.
  */
 function columnWidths(scene: Scene, ids: readonly string[], width: number, s: LogSizes): number[] {
   if (scene.mode === "things") {
@@ -93,7 +94,10 @@ function columnWidths(scene: Scene, ids: readonly string[], width: number, s: Lo
     return [width - number, number];
   }
   if (scene.mode === "road" && scene.gap) return shared([1, 1, 1.6], width);
-  if (scene.mode === "board") return shared(ids.length === 2 ? [2, 1] : [2, 3.2, 1.2], width);
+  if (scene.mode === "board") {
+    if (scene.sum !== null) return shared(ids.length === 2 ? [2.7, 1] : [3, 2.8, 1], width);
+    return shared(ids.length === 2 ? [2, 1] : [2, 3.2, 1.2], width);
+  }
   if (scene.mode !== "boat" || ids.length === 1) return ids.map(() => width / ids.length);
   const riders = Math.max(2, ridersOf(scene).length);
   return shared([riders, Math.max(2, scene.boat.seats) + 1, riders], width);

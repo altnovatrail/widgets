@@ -246,7 +246,7 @@ function wipeTwo(scene: BoardScene, state: State, move: Record<string, unknown>)
   const two = readWiped(move);
   if (two === undefined) return refuse("not-a-move");
   if (!scene.wipe) return refuse("op-not-in-scene");
-  const left = wipe(leftOf(scene, state), two);
+  const left = wipe(leftOf(scene, state), two, scene.sum);
   return typeof left === "string"
     ? refuse(left)
     : { ok: true, state: wipedOf(scene, left, laidOf(scene, state)) };
@@ -398,9 +398,9 @@ function asks(scene: Scene): Ask<State> {
     return { key: "value", value: first, witness: { cross: moves[first - 1] as Aboard } };
   }
   if (scene.mode === "board") {
-    const { goal, numbers } = scene;
+    const { goal, numbers, sum } = scene;
     if (goal?.asks !== "comes" && goal?.asks !== "never") return { key: "fewest" };
-    const can = lastOnes(inOrder(numbers));
+    const can = lastOnes(inOrder(numbers), sum);
     const witness: { readonly [member: string]: Json } =
       goal.asks === "comes"
         ? { path: (can.get(goal.number) ?? []).map((two) => ({ wipe: two })) }

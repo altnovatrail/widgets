@@ -32,6 +32,9 @@ const comes = numbers("moves-board-comes");
 const never = numbers("moves-board-never-among");
 const fork = numbers("moves-board-fork");
 const alike = numbers("moves-board-alike");
+const machine = numbers("alternation-5-machine");
+const clouds = numbers("alternation-5-clouds");
+const chalk = numbers("alternation-5-chalk");
 const boards = vectors.filter(({ scene }) => scene.mode === "board");
 
 const PHONE = 298;
@@ -113,6 +116,30 @@ describe("the log of a board", () => {
       look: "7",
     });
     expect(part(seen, "log")?.look).toBe("2");
+  });
+
+  test("writes a sum with what is added, in a column wide enough for it", () => {
+    const seen = seenOf(machine, [wipe(7, 4), wipe(8, 9)]);
+    expect(textsOf(items(seen), "num").slice(2)).toEqual([
+      ...["7 + 4 + 2 = 13", "1, 5, 8, 9, 13", "36"],
+      ...["9 + 8 + 2 = 19", "1, 5, 13, 19", "38"],
+    ]);
+    const less = numbers("moves-board-sum-less");
+    expect(textsOf(items(seenOf(less, [wipe(3, 1)])), "num")[2]).toBe("3 + 1 − 1 = 3");
+    const plain = { ...less, sum: 0 };
+    expect(textsOf(items(seenOf(plain, [wipe(3, 1)])), "num")[2]).toBe("3 + 1 = 4");
+    const pair = (scene: BoardScene) => layout(scene, PHONE).logs[0]?.columns[0]?.width ?? 0;
+    expect(pair(machine)).toBeGreaterThan(pair(clouds) + 30);
+  });
+
+  test("is named by what the numbers are written on", () => {
+    const heads = (scene: BoardScene, lang: "en" | "ru") =>
+      textsOf(items(seenOf(scene), { lang }), "log-head").slice(1);
+    expect(heads(machine, "en")).toEqual(["taken", "cards", "sum"]);
+    expect(heads(clouds, "ru")).toEqual(["встретились", "облака", "сумма"]);
+    expect(heads(chalk, "ru")).toEqual(["стёрли", "на асфальте", "сумма"]);
+    expect(barWords(machine, "ru")).toEqual(["Какую карточку взять вместе с ней? Нажми на неё."]);
+    expect(tilesOf(seenOf(machine, [wipe(7, 4)]), { lang: "ru" })[1]).toBe("пусто");
   });
 
   test("asks a number a step hides", () => {

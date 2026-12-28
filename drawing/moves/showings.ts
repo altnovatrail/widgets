@@ -90,10 +90,10 @@ function comingPath(scene: ThingsScene, seen: Seen): Answer | undefined {
 /** The moves that bring the number asked from the numbers left; none where it can come no more. */
 function lastPath(scene: BoardScene, state: State, number: number): Answer | undefined {
   let left = leftOf(scene, state);
-  const moves = lastOnes(left).get(number);
+  const moves = lastOnes(left, scene.sum).get(number);
   if (moves === undefined) return undefined;
   const path = moves.map((two) => {
-    left = wipe(left, two) as Left;
+    left = wipe(left, two, scene.sum) as Left;
     return { move: { wipe: two }, state: { board: left } };
   });
   return { path };

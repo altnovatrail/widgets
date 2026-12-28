@@ -32,7 +32,7 @@ export const named = namedIn(vectors);
 function wipedIn(scene: BoardScene, made: readonly Move[], move: Move): readonly string[] {
   if (!("wipe" in move)) return [];
   const from: Tiles = { at: scene.numbers, wiped: null };
-  const now = wipeAlong(from, made).at(-1) as Tiles;
+  const now = wipeAlong(from, made, scene.sum).at(-1) as Tiles;
   return placesOf(now, move.wipe).map((place) => tilePart(place + 1));
 }
 

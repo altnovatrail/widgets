@@ -1,10 +1,10 @@
-// What the schema of moves says of a board of numbers: the numbers, its goals, its move and its
+// What the schema of moves says of a board of numbers: the numbers, what two become, its goals, its move and its
 // state, and what holds between their members.
-import { maxNumbers, maxWritten, minNumbers } from "./boardScene.js";
+import { grounds, maxNumbers, maxWritten, minNumbers, mostMore } from "./boardScene.js";
 import { closed, having, partly, type Schema, whole } from "./schemaParts.js";
 
 export const boardSchema: Schema = closed(
-  "A board of whole numbers: a move wipes two of them and writes their difference, until one is left.",
+  "A board of whole numbers: a move wipes two of them and writes their difference, or by sum their sum and so many more, until one is left.",
   {
     numbers: {
       description: "The numbers in the order they are written; some may be alike.",
@@ -12,6 +12,17 @@ export const boardSchema: Schema = closed(
       items: whole("A number.", 1, maxWritten),
       minItems: minNumbers,
       maxItems: maxNumbers,
+    },
+    sum: whole(
+      `What the two wiped become: their sum and so many more, or fewer where below nought, never less than 0 or more than ${maxWritten}. Their difference where left out.`,
+      -mostMore,
+      mostMore,
+    ),
+    on: {
+      description:
+        "What the numbers are written on, by which the panel's words go: a board, a pavement, cards or clouds. A board where left out.",
+      type: "string",
+      enum: [...grounds],
     },
   },
   ["numbers"],
@@ -24,7 +35,7 @@ export const boardGoalSchemas: { readonly [goal: string]: Schema } = {
 
 export const wipedSchema: Schema = {
   description:
-    "Two numbers wiped and their difference written in the place of the second, in either order of the greater and the less.",
+    "Two numbers wiped and what they become written in the place of the second, in either order of the greater and the less.",
   type: "object",
   properties: {
     wipe: {
