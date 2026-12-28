@@ -25,10 +25,10 @@ const looks = (l: JobLayout, scene: JobScene, showing?: ModeShowing) =>
 const figures = (l: JobLayout, look: string, showing?: ModeShowing) =>
   jobPanel.figures(l, showing).filter(({ drawn }) => drawn.look === look);
 const played = (cut: number, hours: number): JobState => ({ cut, hours });
-const hours = namedJob("work-rate-5-key-hours");
-const first = namedJob("work-rate-5-key-first");
-const both = namedJob("work-rate-5-key-both");
-const fork = namedJob("work-rate-5-fork");
+const hours = namedJob("job-hours");
+const first = namedJob("job-first");
+const both = namedJob("job-both");
+const fork = namedJob("job-suppose");
 const three = namedJob("job-three");
 const drain = namedJob("job-drain");
 const late = namedJob("job-late");
@@ -159,6 +159,16 @@ describe("the strip of a job", () => {
     const all = laid(three, played(30, 1), 640);
     expect(all.done.map(({ worker }) => worker)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 2, 2]);
     expect(figures(all, "strip-unit job-3")).toHaveLength(1 + 2);
+  });
+
+  test("draws those named by their colours in them, on the sample and on the strip", () => {
+    const named = namedJob("work-rate-knitted-fair-blanket");
+    const l = laid({ ...named, into: 24, hours: true }, { hours: 2 }, 298);
+    expect(figures(l, "strip-unit green")).toHaveLength(1 + 2);
+    expect(figures(l, "strip-unit yellow")).toHaveLength(1 + 4);
+    // The second keeps the strokes of its place, whatever its colour.
+    expect(figures(l, "strip-hatch")).toHaveLength(1 + 4);
+    expect(figures(l, "strip-unit job-1")).toEqual([]);
   });
 
   test("takes from the end what one undoes, dashed for the hour it was undone in", () => {
@@ -311,7 +321,10 @@ describe("what the panel of a job says", () => {
     expect(asked(first)).toEqual(["First pump, in an hour of 12:", "First pump, за час из 12:"]);
     expect(asked(both)).toEqual(["Together, in an hour of 12:", "Вместе, за час из 12:"]);
     expect(asked({ ...both, unit: "day" })[1]).toBe("Вместе, за день из 12:");
-    const day = { ...late, workers: [{ label: "A", alone: 1, drains: false, late: 0 }] };
+    const day = {
+      ...late,
+      workers: [{ label: "A", alone: 1, drains: false, late: 0, color: null }],
+    };
     expect(laid(day, {}, 640).workers[0]?.words[0]?.text).toBe("A: all in 1 day");
     expect(looks(laid(drain, {}, 640), drain).get("job")).toBe("the job | parts: 12, done: 0");
   });

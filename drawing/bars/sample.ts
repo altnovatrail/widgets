@@ -66,7 +66,9 @@ export const SAMPLE: readonly string[] = [
   "fractions-3-three-cuts.json",
   "fractions-5-key-eighth.json",
   "fractions-boats-more-blue.json",
+  "job-both.json",
   "job-drain.json",
+  "job-hours.json",
   "job-late.json",
   "job-three.json",
   "legs-and-ears-2-notebook.json",
@@ -87,8 +89,7 @@ export const SAMPLE: readonly string[] = [
   "ratio-sharing-5-key-part.json",
   "strips-same-part.json",
   "strips-told.json",
-  "work-rate-5-key-both.json",
-  "work-rate-5-key-hours.json",
+  "work-rate-knitted-fair-blanket.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -242,6 +243,7 @@ function laidJob(scene: JobScene, found: Set<string>): void {
   if (scene.workers.length > 2) found.add("three who do a job");
   if (scene.workers.some(({ drains }) => drains)) found.add("one who undoes");
   if (scene.workers.some(({ late }) => late > 0)) found.add("one who starts late");
+  if (scene.workers.some(({ color }) => color !== null)) found.add("a job in colours told");
   if (scene.cuts !== null) found.add("cards that cut a job");
   if (scene.hours) found.add("a count of hours");
   if (scene.goal?.of === "rate") found.add("parts of an hour asked");

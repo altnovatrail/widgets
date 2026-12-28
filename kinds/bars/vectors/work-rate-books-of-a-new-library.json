@@ -1,0 +1,54 @@
+{
+  "description": "A task of Сам of the lesson of working together: the blue robot, 18 hours alone, is joined 6 hours later by the yellow one, 9 hours alone; the books are up 10 hours after the start.",
+  "scene": {
+    "job": {
+      "label": "Books",
+      "workers": [
+        {
+          "label": "Blue robot",
+          "alone": 18,
+          "color": "blue"
+        },
+        {
+          "label": "Yellow robot",
+          "alone": 9,
+          "color": "yellow",
+          "late": 6
+        }
+      ]
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "into": 18,
+      "each": [1, 2],
+      "time": 10
+    }
+  }
+}

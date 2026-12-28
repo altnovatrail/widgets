@@ -22,6 +22,7 @@ import { HOUR_BACK_PART, HOUR_PART, HOURS_PART, slicePart } from "../../kinds/ba
 import { hiddenOptions, optionPart } from "../../kinds/bars/parts.js";
 import { ASKED_PART } from "../../kinds/bars/ratioParts.js";
 import type { Option } from "../../kinds/bars/scene.js";
+import type { StripColor } from "../../kinds/bars/strips.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { type LaidPill, pillsUnder } from "../panel.js";
@@ -44,6 +45,8 @@ export interface LaidWorker {
   /** The place, from 1. */
   readonly at: number;
   readonly drains: boolean;
+  /** The colour it is named by, or null for that of its place. */
+  readonly color: StripColor | null;
   readonly swatch: Box;
   /** What it does, and under it, where one line has no room for both, when it starts. */
   readonly words: readonly Line[];
@@ -206,7 +209,8 @@ export function jobLayout(
     const swatch = { x: s.edge + 1, y: middle - side / 2, width: side, height: side };
     const wide = x + Math.max(...said.map(lineWidth)) - s.edge;
     const box = { x: s.edge, y: top, width: wide, height: y - top };
-    return { at: i + 1, drains: worker.drains, swatch, words: said, box };
+    const { drains, color } = worker;
+    return { at: i + 1, drains, color, swatch, words: said, box };
   });
   y += 4;
   let title: Line | null = null;

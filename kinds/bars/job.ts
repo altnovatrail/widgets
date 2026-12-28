@@ -21,7 +21,7 @@ import {
 import type { Ask, Played, Read, SceneError } from "../../cores/kind.js";
 import { answeringOf, choosing, chosenIn } from "./choice.js";
 import { type Option, readLabel, readOptions } from "./scene.js";
-import { maxNumber } from "./strips.js";
+import { maxNumber, type StripColor, stripColors } from "./strips.js";
 
 /** How many do the job, the time one needs alone, and the most the job takes them together. */
 export const minWorkers = 2;
@@ -41,12 +41,13 @@ export const maxWorkerLabel = 16;
 export const timeUnits = ["hour", "minute", "day"] as const;
 export type TimeUnit = (typeof timeUnits)[number];
 
-/** One who does the job: the time alone, whether it undoes, and how much later it starts. */
+/** One who does the job: the time alone, whether it undoes, how much later it starts, its colour. */
 export interface Worker {
   readonly label: string;
   readonly alone: number;
   readonly drains: boolean;
   readonly late: number;
+  readonly color: StripColor | null;
 }
 
 /** What the goal asks: the time together, or the parts of a cut one does in an hour, null for all. */
@@ -255,13 +256,29 @@ export function doneAfter(
 
 const at = "/job";
 
+/** The colour one who does the job is named by, or null for none told. */
+function readColor(value: unknown, path: string, errors: SceneError[]): StripColor | null {
+  const color = stripColors.find((one) => one === value) ?? null;
+  if (value !== undefined && color === null) {
+    errors.push({ path, message: `one of ${stripColors.join(", ")}` });
+  }
+  return color;
+}
+
+/** Whether each of those who do the job has a colour of its own, or none has one. */
+function ownColors(workers: readonly Worker[]): boolean {
+  const colors = workers.flatMap(({ color }) => (color === null ? [] : [color]));
+  const doing = workers.filter(({ drains }) => !drains).length;
+  return colors.length === 0 || new Set(colors).size === doing;
+}
+
 function readWorkers(value: unknown, errors: SceneError[]): Worker[] | undefined {
   const path = pointer(at, "workers");
   const before = errors.length;
   const workers: Worker[] = [];
   for (const [i, item] of (array(value, path, errors, minWorkers, maxWorkers) ?? []).entries()) {
     const own = pointer(path, i);
-    const members = object(item, own, errors, ["label", "alone"], ["drains", "late"]);
+    const members = object(item, own, errors, ["label", "alone"], ["drains", "late", "color"]);
     if (members === undefined) continue;
     const label = readLabel(members.label, pointer(own, "label"), errors, maxWorkerLabel);
     const alone = integer(members.alone, pointer(own, "alone"), errors, minAlone, maxAlone);
@@ -272,12 +289,23 @@ function readWorkers(value: unknown, errors: SceneError[]): Worker[] | undefined
     if (members.drains !== undefined && members.drains !== true) {
       errors.push({ path: pointer(own, "drains"), message: "true, or no such member" });
     }
+    const drains = members.drains === true;
+    const color = readColor(members.color, pointer(own, "color"), errors);
+    // What is undone is drawn dashed, in no colour.
+    if (drains && color !== null) {
+      errors.push({ path: pointer(own, "color"), message: "no colour of one who undoes the job" });
+    }
     if (label === undefined || alone === undefined || late === undefined) continue;
-    workers.push({ label, alone, drains: members.drains === true, late });
+    workers.push({ label, alone, drains, late, color });
   }
   if (errors.length > before) return undefined;
   if (workers.filter(({ drains }) => drains).length > 1) {
     errors.push({ path, message: "one at most who undoes the job" });
+    return undefined;
+  }
+  // One named by its colour beside one that is not would be read as of no colour.
+  if (!ownColors(workers)) {
+    errors.push({ path, message: "a colour of its own for each who does the job, or for none" });
     return undefined;
   }
   // The time counts from the first who starts.

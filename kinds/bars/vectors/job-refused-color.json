@@ -1,0 +1,29 @@
+{
+  "description": "A scene refused: one of the two is named by its colour, the other by none.",
+  "scene": {
+    "job": {
+      "workers": [
+        {
+          "label": "Blue robot",
+          "alone": 4,
+          "color": "blue"
+        },
+        {
+          "label": "Robot",
+          "alone": 12
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/workers",
+        "message": "a colour of its own for each who does the job, or for none"
+      }
+    ]
+  }
+}

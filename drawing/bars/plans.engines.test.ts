@@ -33,8 +33,8 @@ const PHONE = 298;
 
 const sweets = () => named("excess-deficit-5-key-children.json").scene;
 const fork = () => named("excess-deficit-5-fork.json").scene;
-const tank = () => named("work-rate-5-key-hours.json").scene;
-const pumps = () => named("work-rate-5-fork.json").scene;
+const tank = () => named("job-hours.json").scene;
+const pumps = () => named("job-suppose.json").scene;
 
 bundleInEngines("bars", (on) => {
   let tab: Tab;

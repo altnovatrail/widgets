@@ -1,37 +1,24 @@
 {
-  "description": "The key's third step: of 12 parts both pumps together fill 4 in an hour, met by the cut into 12 too.",
+  "description": "The key's scene with the goal of its first step, the cut into 12 parts itself, of which both pumps together fill 3 in an hour.",
   "scene": {
     "job": {
       "label": "Tank",
       "workers": [
         {
           "label": "First pump",
-          "alone": 4
+          "alone": 6
         },
         {
           "label": "Second pump",
           "alone": 12
         }
-      ],
-      "options": [
-        {
-          "id": "2",
-          "label": "2"
-        },
-        {
-          "id": "4",
-          "label": "4"
-        },
-        {
-          "id": "8",
-          "label": "8"
-        }
       ]
     },
     "operations": {
       "slice": {
-        "into": [4, 8, 12, 16]
-      }
+        "into": [6, 9, 12, 18]
+      },
+      "hour": {}
     },
     "goal": {
       "rate": {
@@ -43,7 +30,7 @@
   "start": {
     "state": {
       "cut": null,
-      "chosen": null
+      "hours": 0
     },
     "goal": false
   },
@@ -51,11 +38,31 @@
     [
       {
         "move": {
-          "slice": 16
+          "slice": 6
         },
         "state": {
-          "cut": 16,
-          "chosen": null
+          "cut": 6,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slice": 9
+        },
+        "state": {
+          "cut": 9,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slice": 18
+        },
+        "state": {
+          "cut": 18,
+          "hours": 0
         },
         "goal": false
       },
@@ -65,39 +72,29 @@
         },
         "state": {
           "cut": 12,
-          "chosen": null
+          "hours": 0
         },
         "goal": true
       },
       {
         "move": {
-          "choose": "8"
+          "slice": 12
         },
         "state": {
-          "cut": 12,
-          "chosen": "8"
+          "cut": null,
+          "hours": 0
         },
         "goal": false
-      },
-      {
-        "move": {
-          "choose": "4"
-        },
-        "state": {
-          "cut": 12,
-          "chosen": "4"
-        },
-        "goal": true
       }
     ]
   ],
   "proof": {
-    "key": 4,
+    "key": 3,
     "asks": "value",
     "witness": {
       "into": 12,
-      "each": [3, 1],
-      "time": 3
+      "each": [2, 1],
+      "time": 4
     }
   }
 }

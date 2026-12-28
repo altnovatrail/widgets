@@ -1,8 +1,9 @@
 // What the schema of bars says of its mode of a job: the root's member, the operations and the goals,
 // the moves and the members of a state. A scene the kind refuses for its numbers — times that go into
 // no small number of parts, a job done at no whole hour, a cut of which someone does no whole number
-// in an hour, options none of which is the answer —, for a cut of the scene's beside slice, hour with
-// no cut, or a supposition where the time is not asked may still match it.
+// in an hour, options none of which is the answer —, for colours told of some alone, twice or of one
+// who undoes, for a cut of the scene's beside slice, hour with no cut, or a supposition where the
+// time is not asked may still match it.
 import { closed, label, move, options, type Schema, whole } from "./forms.js";
 import {
   maxAlone,
@@ -16,6 +17,7 @@ import {
   minWorkers,
   timeUnits,
 } from "./job.js";
+import { stripColors } from "./strips.js";
 
 const into = (description: string): Schema => whole(description, 2, maxInto);
 
@@ -42,6 +44,11 @@ export const jobMember: Schema = closed(
             const: true,
           },
           late: whole("How much later than the first it starts.", 1, maxTogether - 1),
+          color: {
+            description:
+              "The colour of its sample and its parts, where it is named by its colour: each of those who do the job its own, or none one; whoever undoes it has none.",
+            enum: [...stripColors],
+          },
         },
         ["label", "alone"],
       ),

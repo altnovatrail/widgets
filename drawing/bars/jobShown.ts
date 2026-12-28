@@ -63,9 +63,12 @@ const inset = ({ x, y, width, height }: Box): Box => ({
   height: height - 5,
 });
 
-/** What one does, by the place from 0: a colour, and strokes of its own beside the first's none. */
-function doneFigures(worker: number, box: Box): Drawn[] {
-  const own = boxed(`strip-unit job-${worker + 1}`, box);
+/**
+ * What one does, by the place from 0: the colour it is named by, or its place's, and strokes of its
+ * own beside the first's none.
+ */
+function doneFigures(l: JobLayout, worker: number, box: Box): Drawn[] {
+  const own = boxed(`strip-unit ${l.workers[worker]?.color ?? `job-${worker + 1}`}`, box);
   if (worker === 0) return [own];
   return [own, worker === 1 ? hatch(box) : along(box)];
 }
@@ -76,14 +79,14 @@ export function jobFigures(l: JobLayout, showing: ModeShowing | undefined): Figu
   const { title, undone, broken, asked, counter } = l;
   return [
     ...l.workers.flatMap(({ at, drains, swatch, words }) => [
-      ...(drains ? [boxed("strip-gone", swatch)] : doneFigures(at - 1, swatch)).map(plain),
+      ...(drains ? [boxed("strip-gone", swatch)] : doneFigures(l, at - 1, swatch)).map(plain),
       ...words.map((line) => lineFigure("row-words", line)),
     ]),
     ...(title === null ? [] : [lineFigure("row-words", title)]),
     ...[
       boxed("strip-bare", l.strip),
       ...l.pieces.map((piece) => boxed("strip-bare", piece)),
-      ...l.done.flatMap(({ worker, box }) => doneFigures(worker, box)),
+      ...l.done.flatMap(({ worker, box }) => doneFigures(l, worker, box)),
       ...(undone === null ? [] : [boxed("strip-undone", inset(undone))]),
       ...l.hours.map((hour) => boxed("strip-bound", hour)),
       boxed("strip-edge", l.strip),

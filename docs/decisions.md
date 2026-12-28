@@ -7307,6 +7307,7 @@
 - A cut or a count that is not the answer is no mistake and no refusal says it is; undo takes it back.
 - A number supposed shows what does not meet: how far apart the strips end, or what runs past the job's end.
 - One who undoes a job, one who starts late and a third are members of the same scene.
+- Those a statement names by their colours are drawn in them, `color`: each its own, or none has one. The strokes stay by the place, so that no colour alone tells two apart.
 
 — *Why:* spec's map of the lessons of grade 5 builds two lessons on them. The things are one number in both plans, so two strips that end alike are the idea itself, and the two of a group more, seven times, are the fourteen between what is left and what is missing. In a job the mistake is to add the times or to take their middle; a strip that is filled hour by hour shows that times do not add and shares do. The count drawn in full on a riddle would be its answer.
 
@@ -7314,6 +7315,7 @@
 - the plans as two strips of `strips` — a strip there is as long as its number from the start, and here the number is what is asked;
 - each plan with a count of its own — the same children get in both, and two counts would let them differ;
 - the number of things written at the strips' ends — it is what one step asks;
+- a colour read off a name, as "Green" — a name is words, translated;
 - the job cut for the learner into the right parts at once — finding a number both times go into is the lesson's first step;
 - an hour of parts of a part — a third of a part drawn is no share a child counts;
 - a job of any time, as 2 hours 24 minutes — no strip ends on an hour, and grade 5's tasks come out whole;

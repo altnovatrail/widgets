@@ -1,34 +1,21 @@
 {
-  "description": "The fork: 12 hours alone and 24 alone. In 24 parts 2 and 1 an hour, 8 hours; 18 and 36 run past the end of the strip, and so do the 12 of the first alone.",
+  "description": "The fork: three robots of 6, 9 and 18 minutes alone, 3 minutes together. 11, the sum shared by three, 33, the sum, and 6, the quickest one alone, all run past the end of the strip.",
   "scene": {
     "job": {
-      "label": "Tank",
+      "label": "Gym",
+      "unit": "minute",
       "workers": [
         {
-          "label": "First pump",
-          "alone": 12
+          "label": "First robot",
+          "alone": 6
         },
         {
-          "label": "Second pump",
-          "alone": 24
-        }
-      ],
-      "options": [
-        {
-          "id": "8",
-          "label": "8"
+          "label": "Second robot",
+          "alone": 9
         },
         {
-          "id": "12",
-          "label": "12"
-        },
-        {
-          "id": "18",
-          "label": "18"
-        },
-        {
-          "id": "36",
-          "label": "36"
+          "label": "Third robot",
+          "alone": 18
         }
       ]
     },
@@ -42,8 +29,7 @@
   "seed": "0",
   "start": {
     "state": {
-      "supposed": null,
-      "chosen": null
+      "supposed": null
     },
     "goal": false
   },
@@ -52,70 +38,13 @@
       {
         "move": {
           "suppose": {
-            "asked": 18
+            "asked": 11
           }
         },
         "state": {
           "supposed": {
-            "asked": 18
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "suppose": {
-            "asked": 36
+            "asked": 11
           }
-        },
-        "state": {
-          "supposed": {
-            "asked": 36
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "suppose": {
-            "asked": 12
-          }
-        },
-        "state": {
-          "supposed": {
-            "asked": 12
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "suppose": {
-            "asked": 8
-          }
-        },
-        "state": {
-          "supposed": {
-            "asked": 8
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "suppose": {
-            "asked": 5
-          }
-        },
-        "state": {
-          "supposed": {
-            "asked": 5
-          },
-          "chosen": null
         },
         "goal": false
       }
@@ -123,33 +52,56 @@
     [
       {
         "move": {
-          "choose": "36"
+          "suppose": {
+            "asked": 3
+          }
         },
         "state": {
-          "supposed": null,
-          "chosen": "36"
+          "supposed": {
+            "asked": 3
+          }
         },
         "goal": false
-      },
+      }
+    ],
+    [
       {
         "move": {
-          "choose": "8"
+          "suppose": {
+            "asked": 33
+          }
         },
         "state": {
-          "supposed": null,
-          "chosen": "8"
+          "supposed": {
+            "asked": 33
+          }
         },
-        "goal": true
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 6
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 6
+          }
+        },
+        "goal": false
       }
     ]
   ],
   "proof": {
-    "key": 8,
+    "key": 3,
     "asks": "value",
     "witness": {
-      "into": 24,
-      "each": [2, 1],
-      "time": 8
+      "into": 18,
+      "each": [3, 2, 1],
+      "time": 3
     }
   }
 }

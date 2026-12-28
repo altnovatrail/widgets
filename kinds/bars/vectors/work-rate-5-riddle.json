@@ -1,30 +1,30 @@
 {
-  "description": "The riddle of the lesson of working together: two pumps alike, 6 hours each alone; both together fill the pool in 3.",
+  "description": "The riddle of grade 5's lesson of working together: two pumps alike, 4 hours each alone; both together fill the pool in 2.",
   "scene": {
     "job": {
       "label": "Pool",
       "workers": [
         {
           "label": "First pump",
-          "alone": 6
+          "alone": 4
         },
         {
           "label": "Second pump",
-          "alone": 6
+          "alone": 4
         }
       ],
       "options": [
         {
-          "id": "3",
-          "label": "3"
+          "id": "2",
+          "label": "2"
         },
         {
-          "id": "6",
-          "label": "6"
+          "id": "4",
+          "label": "4"
         },
         {
-          "id": "12",
-          "label": "12"
+          "id": "8",
+          "label": "8"
         }
       ]
     },
@@ -43,31 +43,49 @@
     [
       {
         "move": {
-          "choose": "12"
+          "choose": "8"
         },
         "state": {
-          "chosen": "12"
+          "chosen": "8"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "3"
+          "choose": "4"
         },
         "state": {
-          "chosen": "3"
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
         },
         "goal": true
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
       }
     ]
   ],
   "proof": {
-    "key": 3,
+    "key": 2,
     "asks": "value",
     "witness": {
-      "into": 6,
+      "into": 4,
       "each": [1, 1],
-      "time": 3
+      "time": 2
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "description": "The key's last step: 3 hours together; 16 adds the times, 8 is the middle of the two.",
+  "description": "The parts of all asked: of 12 parts both pumps together fill 4 in an hour, met by the cut into 12 too.",
   "scene": {
     "job": {
       "label": "Tank",
@@ -13,33 +13,36 @@
           "alone": 12
         }
       ],
-      "into": 12,
       "options": [
         {
-          "id": "3",
-          "label": "3"
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "4",
+          "label": "4"
         },
         {
           "id": "8",
           "label": "8"
-        },
-        {
-          "id": "16",
-          "label": "16"
         }
       ]
     },
     "operations": {
-      "hour": {}
+      "slice": {
+        "into": [4, 8, 12, 16]
+      }
     },
     "goal": {
-      "together": {}
+      "rate": {
+        "into": 12
+      }
     }
   },
   "seed": "0",
   "start": {
     "state": {
-      "hours": 0,
+      "cut": null,
       "chosen": null
     },
     "goal": false
@@ -48,38 +51,48 @@
     [
       {
         "move": {
-          "hour": 3
+          "slice": 16
         },
         "state": {
-          "hours": 3,
+          "cut": 16,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": 12,
           "chosen": null
         },
         "goal": true
       },
       {
         "move": {
-          "choose": "16"
+          "choose": "8"
         },
         "state": {
-          "hours": 3,
-          "chosen": "16"
+          "cut": 12,
+          "chosen": "8"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "3"
+          "choose": "4"
         },
         "state": {
-          "hours": 3,
-          "chosen": "3"
+          "cut": 12,
+          "chosen": "4"
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": 3,
+    "key": 4,
     "asks": "value",
     "witness": {
       "into": 12,

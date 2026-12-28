@@ -117,6 +117,32 @@ describe("a scene of a job is refused", () => {
       "/job/workers",
       /starts at once/,
     ],
+    [
+      "with a colour the strips have not",
+      withJob({ workers: [one(4, { color: "pink" }), one(12)] }),
+      "/job/workers/0/color",
+      /one of red, blue/,
+    ],
+    [
+      "with a colour of one alone",
+      withJob({ workers: [one(4, { color: "blue" }), one(12)] }),
+      "/job/workers",
+      /a colour of its own/,
+    ],
+    [
+      "with one colour of two",
+      withJob({ workers: [one(4, { color: "blue" }), one(12, { color: "blue" })] }),
+      "/job/workers",
+      /a colour of its own/,
+    ],
+    [
+      "with a colour of one who undoes",
+      withJob({
+        workers: [one(4, { color: "blue" }), one(12, { color: "red", drains: true })],
+      }),
+      "/job/workers/1/color",
+      /no colour of one who undoes/,
+    ],
     ["with a time in weeks", withJob({ unit: "week" }), "/job/unit", /one of hour/],
     ["with a cut of its own beside slice", withJob({ into: 12 }), "/job/into", /beside slice/],
     [
