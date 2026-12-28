@@ -1,0 +1,53 @@
+{
+  "description": "Of 20 in three circles of 15, 14 and 9 the fewest in all three may be none: 5, 6 and 11 are outside, 22 together, more than the 20.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 15
+        },
+        {
+          "label": "b",
+          "total": 14
+        },
+        {
+          "label": "c",
+          "total": 9
+        }
+      ],
+      "outside": {
+        "total": 20
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2-3"],
+      "bound": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 0,
+        "in-1-2": 9,
+        "in-2": 2,
+        "in-1-3": 6,
+        "in-1-2-3": 0,
+        "in-2-3": 3,
+        "in-3": 0,
+        "out": 0
+      },
+      "bound": "least"
+    }
+  }
+}

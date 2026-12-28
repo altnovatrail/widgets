@@ -14,6 +14,7 @@ import {
   type CircleId,
   type Circles,
   circleIds,
+  missId,
   numberId,
   type RegionId,
   regionIn,
@@ -39,6 +40,8 @@ export interface CircleSize {
   readonly margin: number;
   /** Between a label, its total and the circles. */
   readonly gap: number;
+  /** The count outside a circle, its words and its number: its type and its height. */
+  readonly miss: { readonly type: number; readonly height: number };
   /** A pill of the box of numbers: its least width, its height and the gap between two. */
   readonly pill: { readonly least: number; readonly height: number; readonly gap: number };
 }
@@ -59,6 +62,7 @@ export const CIRCLE_SIZES: Readonly<Record<Device, CircleSize>> = {
     pad: 8,
     margin: 3,
     gap: 6,
+    miss: { type: 13, height: 26 },
     pill: { least: 44, height: 36, gap: 4 },
   },
   ipad: {
@@ -71,6 +75,7 @@ export const CIRCLE_SIZES: Readonly<Record<Device, CircleSize>> = {
     pad: 14,
     margin: 4,
     gap: 8,
+    miss: { type: 16, height: 32 },
     pill: { least: 48, height: 48, gap: 8 },
   },
 };
@@ -97,12 +102,24 @@ export interface TotalLaid {
   readonly slot: boolean;
 }
 
+/** The count outside a circle where it lies, by its words and its number, and what a tap writes it by. */
+export interface MissLaid {
+  readonly id: string;
+  readonly box: Box;
+  /** The type its words are written in. */
+  readonly size: number;
+  /** The circle's name, its total and the count together, clear of the circles. */
+  readonly touch: Box;
+}
+
 export interface CircleLaid {
   readonly id: string;
   readonly centre: Point;
   readonly radius: number;
   readonly label: readonly Words[];
   readonly total: TotalLaid | null;
+  /** The count outside it, that a tap on its name writes; none where no tap does. */
+  readonly miss: MissLaid | null;
   /**
    * Where the tag of its total broken stands along the line, of three circles alone: from the left
    * bound to the right one, against the edge the label starts from.
@@ -143,6 +160,8 @@ export interface CirclesLaid {
   readonly circles: LaidCircles;
   readonly regions: readonly RegionLaid[];
   readonly size: CircleSize;
+  /** A tap finds a part by its shape and not by its room: the circles labelled in their corners. */
+  readonly shaped: boolean;
 }
 
 /** Whether a box lies in a circle, every corner of it. */
@@ -325,6 +344,40 @@ export const countSize = (count: number | "?", size: number): number =>
 export const widestWord = (labels: readonly string[]) =>
   Math.max(...labels.flatMap((label) => label.split(/\s+/).map(reckon)));
 
+/** The box round boxes. */
+export function round(boxes: readonly Box[]): Box {
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  return {
+    x,
+    y,
+    width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
+    height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+  };
+}
+
+/** What the count outside a circle says: its words, then the number written, or a "?" before a tap. */
+export const missWords = (words: string, n: number | "?"): string => `${words}: ${n}`;
+
+/**
+ * How wide and high the count outside a circle stands, no wider than a room, in the type that
+ * takes: the box's total in it, the most it can be, so that it keeps its place once written; none
+ * where no tap writes one.
+ */
+export function missRoom(
+  circles: Circles,
+  room: number,
+  s: CircleSize,
+): { readonly width: number; readonly height: number; readonly size: number } | null {
+  if (circles.miss === null) return null;
+  const all = circles.outside?.total ?? "?";
+  const widest = Math.max(
+    ...[all, "?" as const].map((n) => reckon(missWords(circles.miss as string, n))),
+  );
+  const size = Math.min(s.miss.type, (room - TAG_ENDS) / widest);
+  return { width: widest * size + TAG_ENDS, height: s.miss.height, size };
+}
+
 /** The room of a total: its number, its "?" or its slot; none where it shows nothing and is no slot. */
 export const totalLaid = (shows: number | "?" | null, slot: boolean, box: Box): TotalLaid | null =>
   shows === null && !slot ? null : { box, shows, slot };
@@ -374,12 +427,24 @@ export function headOf(
   return { label, total: totalLaid(whole, false, slot), at: slot, height };
 }
 
+/** The count outside a circle at a point, and what a tap writes it by: it and the boxes over it. */
+export function missLaid(
+  i: number,
+  at: Point,
+  room: { readonly width: number; readonly height: number; readonly size: number },
+  over: readonly Box[],
+): MissLaid {
+  const box = { ...at, width: room.width, height: room.height };
+  return { id: missId(i), box, size: room.size, touch: round([...over, box]) };
+}
+
 /**
  * Two circles laid at the top of a section at x, y, within a width: the box round them where the
  * scene names one, its label and total on a line of their own at its top, clear of the circles'
  * labels, the total left out where the label says it; each circle's label, wrapped over its own
- * half in as many lines as it needs, and its total's box under it; the circles; and each part's
- * room. `laid` is the cards of each part, `fills` the slots a tap fills.
+ * half in as many lines as it needs, its total's box under it and then, where a tap writes it, how
+ * many are outside it; the circles; and each part's room. `laid` is the cards of each part, `fills`
+ * the slots a tap fills.
  */
 export function layCircles(
   circles: Circles,
@@ -409,11 +474,13 @@ export function layCircles(
   const halfWidth = 2 * aside - s.gap;
   const type = Math.min(s.label, Math.max(LEAST_LABEL, Math.floor((halfWidth / widest) * 2) / 2));
   const lead = type * LEADING;
+  const miss = missRoom(circles, halfWidth, s);
   const labels = circles.sets.map((set, i) => {
     const words = wrap(set.label, halfWidth, type);
     const fill = fills.has(circleIds[i] as string);
     const slotH = set.total === null && !fill ? 0 : s.gap + s.slot.height;
-    return { words, fill, height: words.length * lead + slotH };
+    const missH = miss === null ? 0 : s.gap + miss.height;
+    return { words, fill, height: words.length * lead + slotH + missH };
   });
   const labelsH = Math.max(...labels.map((l) => l.height));
   const middle = at.x + width / 2;
@@ -443,6 +510,13 @@ export function layCircles(
       radius,
       label,
       total: totalLaid(set.total, own.fill, slot),
+      miss:
+        miss === null
+          ? null
+          : missLaid(i, { x: cx - miss.width / 2, y: slot.y + slot.height + s.gap }, miss, [
+              { x: cx - halfWidth / 2, y, width: halfWidth, height: own.words.length * lead },
+              slot,
+            ]),
     };
   }) as unknown as LaidCircles;
   const circlesBottom = centres[0].y + radius;
@@ -507,7 +581,7 @@ export function layCircles(
           : totalLaid(written, fills.has(id), centred(roomBox, s.slot.width, s.slot.height)),
     };
   });
-  return { box, outside, circles: laidCircles, regions, size: s };
+  return { box, outside, circles: laidCircles, regions, size: s, shaped: false };
 }
 
 /** The place of a count in a part: its "?" or slot where one is written, else the middle of its room. */

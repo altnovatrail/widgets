@@ -290,6 +290,41 @@ body {
   stroke: var(--violet);
   stroke-width: 2.5;
 }
+/* How many are outside a circle: a dashed pill with a "?" to tap, then its number, with no frame. */
+.circles .miss {
+  cursor: pointer;
+}
+.miss .miss-face {
+  fill: var(--pill);
+  stroke: var(--tile-ask);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.miss .miss-words {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.circles .miss.written {
+  cursor: default;
+}
+.miss.written .miss-face {
+  fill: none;
+  stroke: none;
+}
+.miss.written .miss-words {
+  fill: var(--accent-ink);
+  font-weight: 700;
+}
+.miss.answer .miss-face {
+  fill: var(--green);
+  stroke: var(--green);
+  stroke-dasharray: none;
+}
+.miss.answer .miss-words {
+  fill: var(--on-green);
+  font-weight: 700;
+}
 /* A count a fork supposes, dashed in ink, and the tag over the total it breaks, in the break's red. */
 .circles .supposed-face {
   fill: none;

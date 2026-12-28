@@ -166,13 +166,12 @@ describe("two circles", () => {
     });
   });
 
-  test("refuse a bound whose ways pass the limit of work", () => {
-    expect(
-      errorsOf({
-        circles: { sets: [{ label: "a" }, { label: "b" }], outside: { total: 100 } },
-        goal: { regions: ["in-1-2"], bound: "most" },
-      }),
-    ).toEqual([{ path: "/goal", message: "a goal of parts past the limit of work" }]);
+  test("bound a count told by the box alone, and refuse givens at odds", () => {
+    const all = read({
+      circles: { sets: [{ label: "a" }, { label: "b" }], outside: { total: 100 } },
+      goal: { regions: ["in-1-2"], bound: "most" },
+    });
+    expect(all.answer?.value).toBe(100);
     expect(
       errorsOf({
         circles: {
@@ -239,7 +238,9 @@ describe("two circles", () => {
     // Two wrong counts whose sum is right are no answer: the givens tell each part.
     expect(cards.meets(scene, { chosen: [], filled: { "in-1-2": 3, "in-2": 5 } })).toBe(false);
     const most = read({ ...key, goal: { regions: ["in-1-2", "in-2"], bound: "most" } });
-    expect(cards.meets(most, { chosen: [], filled: { "in-1-2": 3, "in-2": 5 } })).toBe(true);
+    expect(cards.meets(most, { chosen: [], filled: { "in-1-2": 5, "in-2": 3 } })).toBe(true);
+    // Nor are they under a bound, where no way of filling the parts has them.
+    expect(cards.meets(most, { chosen: [], filled: { "in-1-2": 3, "in-2": 5 } })).toBe(false);
   });
 
   test("count none in a part of the circles' cards that holds none, nothing written and no slot", () => {

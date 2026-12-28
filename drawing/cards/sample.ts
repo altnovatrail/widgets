@@ -24,6 +24,7 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "attributes-2-fork.json",
   "attributes-4-fork.json",
+  "attributes-5-box.json",
   "attributes-circles-numbers-has-two.json",
   "circles-choose-part.json",
   "circles-fill-totals.json",
@@ -103,10 +104,11 @@ const chosenCount = (state: unknown): number => {
  * tap it plays to a state — on a card or an option, one that chooses under one choice or many, one
  * that lets go, one that lays a count and one that takes it back, one that lays a tile, turns it,
  * tries it or takes the try back —, with the numbers and the faded things it lays; two circles or
- * three, the totals of parts together, the box round them, things or number cards in their parts, a
- * part a tap chooses, a slot of a part or of a circle's total, each tap that writes a number in a
- * slot or takes it back, and the parts supposed, taken back, and the circles they break. A vector
- * the kind does not take, with no start, draws nothing.
+ * three, their labels in the corners, the totals of parts together, the box round them, the counts
+ * outside them and the tap that writes one, things or number cards in their parts, a part a tap
+ * chooses, a slot of a part or of a circle's total, each tap that writes a number in a slot or
+ * takes it back, and the parts supposed, taken back, and the circles they break. A vector the kind
+ * does not take, with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -136,6 +138,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
     found.add(circles.sets.length === 3 ? "three circles" : "two circles");
     if (circles.totals.length > 0) found.add("totals of parts");
     if (circles.outside !== null) found.add("box round circles");
+    if (circles.miss !== null) found.add("counts outside circles");
+    if (l.circles?.shaped === true && circles.sets.length === 2)
+      found.add("two circles in corners");
     const held = scene.groups.find((g) => g.id === circles.cards)?.cards ?? [];
     if (held.some((card) => card.picture !== null)) found.add("things in circles");
     if (held.some((card) => card.number !== null)) found.add("number cards");
@@ -197,6 +202,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
         found.add(filled === number ? "tap that writes a number" : "tap that takes a number back");
         continue;
       }
+      if (Object.hasOwn(move, "miss")) found.add("tap that writes a count outside");
       if (Object.hasOwn(move, "suppose")) {
         const way = (state as { supposed?: object }).supposed;
         found.add(way === undefined ? "supposition taken back" : "counts supposed");

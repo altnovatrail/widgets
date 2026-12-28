@@ -13,7 +13,7 @@
 // module lays what is the kind's own.
 import { brokenBy, filledOf, wayOf } from "../../kinds/cards/circles.js";
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
-import { type Card, type CircleId, type Half, isGap } from "../../kinds/cards/scene.js";
+import { type Card, type CircleId, type Half, isGap, missIds } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Box, Point } from "../frame.js";
@@ -22,7 +22,15 @@ import { placed } from "../line/thing.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, PanelDrawing } from "../panelDrawing.js";
 import { layerKeeper, type Mark } from "../solver.js";
-import { brokenTag, type CirclesLaid, countBox, countSize, type TotalLaid } from "./circles.js";
+import {
+  brokenTag,
+  type CirclesLaid,
+  countBox,
+  countSize,
+  type MissLaid,
+  missWords,
+  type TotalLaid,
+} from "./circles.js";
 import { type Acted, act, aimed, fills, holds, type Target } from "./gesture.js";
 import { type LaidCard, type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
@@ -35,6 +43,7 @@ import {
   hintTag,
   hintTagged,
   markBox,
+  missesOf,
   numberBadge,
   numbersOf,
   panelLines,
@@ -188,6 +197,7 @@ export class CardsDrawing
     this.#solver.textContent = lines.join(" — ");
     this.#solver.hidden = lines.length === 0;
     const chosen = chosenOf(scene, view.state);
+    const misses = missIds(scene.circles).length > 0;
     const shown = new Set(hintTagged(scene, l, this.highlights, chosen));
     return {
       label: said.panel,
@@ -195,8 +205,10 @@ export class CardsDrawing
         scene.box.length > 0
           ? `${said.keys} ${said.keysTiles}`
           : fills(scene)
-            ? `${said.keys} ${said.keysFill}`
-            : said.keys,
+            ? `${said.keys} ${said.keysFill}${misses ? ` ${said.keysMiss}` : ""}`
+            : misses
+              ? `${said.keys} ${said.keysMiss}`
+              : said.keys,
       figures: this.#panel(scene, view.state, chosen, shown, l, marks),
     };
   }
@@ -340,7 +352,9 @@ export class CardsDrawing
         out.push(g);
       }
     }
-    if (l.circles !== null) out.push(...this.#regionsAnswer(l.circles, l));
+    if (l.circles !== null) {
+      out.push(...this.#regionsAnswer(l.circles, l, scene.circles?.miss ?? ""));
+    }
     const answered = tilesAnswerLaid(scene, l, this.#answer);
     out.push(...this.#tilesAnswer(answered, l));
     for (const option of l.options) {
@@ -505,6 +519,10 @@ export class CardsDrawing
     if (c.outside?.total != null) g.append(slot(null, c.outside.total));
     for (const circle of c.circles)
       if (circle.total !== null) g.append(slot(circle.id, circle.total));
+    const misses = missesOf(scene, state);
+    for (const { miss } of c.circles) {
+      if (miss !== null) g.append(this.#miss(miss, scene.circles?.miss ?? "", misses.get(miss.id)));
+    }
     // Under the counts of the tutor's answer the supposition is not drawn, nor what it breaks.
     const answered = (this.#answer?.regions ?? []).length > 0;
     const way = answered ? null : wayOf(scene.circles, state.supposed);
@@ -555,6 +573,24 @@ export class CardsDrawing
     return g;
   }
 
+  // How many are outside a circle, by its name: a dashed pill to tap with a "?", then the number
+  // written, with no frame, since a second tap does nothing.
+  #miss(laid: MissLaid, words: string, n: number | undefined): SVGElement {
+    const g = this.el("g", n === undefined ? "miss" : "miss written", { "data-part": laid.id });
+    g.append(
+      this.rect("miss-face", laid.box, laid.box.height / 2),
+      this.#text({
+        look: "miss-words",
+        text: missWords(words, n ?? "?"),
+        x: laid.box.x + laid.box.width / 2,
+        y: laid.box.y + laid.box.height / 2,
+        size: laid.size,
+        anchor: "middle",
+      }),
+    );
+    return g;
+  }
+
   // A total of some parts together under the circles: its words and its number or "?", ringed in
   // the break's red where a supposition breaks it, a tag over the number saying what its parts
   // hold.
@@ -590,7 +626,7 @@ export class CardsDrawing
 
   // The counts the tutor's answer finds in the parts of the circles and their totals, in the
   // solver's green over the slot or the "?" there, until the next reply.
-  #regionsAnswer(c: CirclesLaid, l: Layout): SVGElement[] {
+  #regionsAnswer(c: CirclesLaid, l: Layout, words: string): SVGElement[] {
     const boxes = new Map<string, Box>([
       ...(c.outside?.total == null ? [] : [["outside", c.outside.total.box] as const]),
       ...c.circles.flatMap((circle) =>
@@ -599,7 +635,16 @@ export class CardsDrawing
       ...c.regions.map((region) => [region.id, region.written?.box ?? region.box] as const),
     ]);
     const ofParts = new Map(l.totals.map((total) => [total.id, total] as const));
+    const misses = new Map(
+      c.circles.flatMap(({ miss }) => (miss === null ? [] : [[miss.id, miss] as const])),
+    );
     return (this.#answer?.regions ?? []).flatMap(({ id, n }) => {
+      const miss = misses.get(id);
+      if (miss !== undefined) {
+        const g = this.#miss(miss, words, n);
+        g.setAttribute("class", "miss answer");
+        return [g];
+      }
       const total = ofParts.get(id);
       const box = total === undefined ? boxes.get(id) : totalPill(total, n, l.device);
       if (box === undefined) return [];

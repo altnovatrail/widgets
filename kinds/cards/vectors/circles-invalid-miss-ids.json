@@ -1,0 +1,40 @@
+{
+  "description": "The count outside a circle keeps its ID where a tap writes it: no option takes it.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 3
+        },
+        {
+          "label": "b",
+          "total": 12
+        }
+      ],
+      "outside": {
+        "total": 12
+      },
+      "miss": {
+        "label": "not"
+      }
+    },
+    "options": [
+      {
+        "id": "miss-1",
+        "label": "1"
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/0/id",
+        "message": "an ID the circles keep for their parts"
+      }
+    ]
+  }
+}

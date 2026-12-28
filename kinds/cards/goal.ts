@@ -1,13 +1,14 @@
 // The solver of the kind cards: which cards of a scene meet its goal, read off the cards' signs
-// with no search, and the witness a hint and a walkthrough read — the rule the goal reads, a group's
-// shared values where it learns from a group, and for each card of the range how it fares by it;
-// a goal of counts is answered by counts.ts, a goal of tiles by tiles.ts, a goal of parts of two
-// circles by circles.ts.
+// with no search, and the witness a hint and a walkthrough read — the rule the goal reads, a
+// group's shared values where it learns from a group, and for each card of the range how it fares
+// by it; a goal of counts is answered by counts.ts, a goal of tiles by tiles.ts, a goal of parts of
+// circles by circles.ts, and one of those outside them from their totals.
 import type { Json } from "../../cores/kind.js";
-import { circlesAnswer } from "./circles.js";
+import { circlesAnswer, missOf } from "./circles.js";
 import { conditionJson, holds, numberOption, tally } from "./counts.js";
 import {
   type Card,
+  type Circles,
   type Condition,
   type Group,
   type Literal,
@@ -79,6 +80,20 @@ export function answer(scene: Scene): Answer | { readonly refused: string } | nu
       value: found.value,
       option: named.option,
       witness: named.option === null ? found.witness : { ...found.witness, option: named.option },
+    };
+  }
+  if ("misses" in goal) {
+    const circles = scene.circles as Circles;
+    const each = goal.misses.map((at) => [at, missOf(circles, at)] as const);
+    const value = each.reduce((sum, [, n]) => sum + n, 0);
+    const named = numberOption(scene, value);
+    if ("refused" in named) return named;
+    const witness = { misses: Object.fromEntries(each) };
+    return {
+      parts: [],
+      value,
+      option: named.option,
+      witness: named.option === null ? witness : { ...witness, option: named.option },
     };
   }
   const cards = range(scene, goal.among);

@@ -197,6 +197,23 @@
       "class": "solve"
     },
     {
+      "name": "miss",
+      "description": "Write beside a circle's name how many are outside the circle, the box's total less the circle's, as the learner's tap on the name does. Written already, it stays: a second call changes nothing. Refused where the scene lets no tap write it, or has no such circle. The learner can undo it.",
+      "inputSchema": {
+        "description": "The circle to write it beside.",
+        "type": "object",
+        "properties": {
+          "circle": {
+            "description": "The circle, by its ID.",
+            "enum": ["circle-1", "circle-2", "circle-3"]
+          }
+        },
+        "required": ["circle"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "suppose",
       "description": "Suppose the counts of the parts of the circles by one of the ways the scene names, as a lesson's fork does by its option: each count is laid in its part, and each circle, each total of some parts together, and the box round them, whose parts then do not add up to its total is ringed, with what they hold on a tag — a supposition, never an answer. The way supposed already is taken back; another way takes its place. Refused where the counts are none of the scene's ways. The learner can undo it.",
       "inputSchema": {
@@ -267,7 +284,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; on a goal of tiles, lay in green the tile that fills the gap the right way round, or write in green the dots of a hidden half or under each cloud, and ring the answer's tiles or the option of its number; on a goal of parts of the circles, write in green the count of each part, each circle's total and each total of some parts together the scene does not tell, where the givens tell it, and ring the option of the answer; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; on a goal of tiles, lay in green the tile that fills the gap the right way round, or write in green the dots of a hidden half or under each cloud, and ring the answer's tiles or the option of its number; on a goal of parts of the circles, write in green the count of each part, each circle's total and each total of some parts together the scene does not tell, where the givens tell it, or, on a goal of those outside some circles, how many are outside each, and ring the option of the answer; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

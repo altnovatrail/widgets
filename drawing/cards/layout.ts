@@ -33,6 +33,7 @@ import {
   type Card,
   type Group,
   type Holder,
+  missIds,
   numberBox,
   numberId,
 } from "../../kinds/cards/scene.js";
@@ -53,7 +54,7 @@ import {
   wrap,
 } from "./picture.js";
 import { below, holdersInLine, isThings, perLine, share, THING_SIZES } from "./things.js";
-import { layThree, layTotals, type PartsTotalLaid } from "./three.js";
+import { isTight, layThree, layTotals, type PartsTotalLaid } from "./three.js";
 import {
   apart,
   endToEnd,
@@ -256,7 +257,8 @@ const ID_GAP = 3;
 /**
  * What a tap acts on, in no order: the cards and options a tap chooses, the options whose count it
  * lays or whose tile it tries, where a tap lays tiles, the gaps and the tiles of the box, and,
- * where a tap fills the circles, the slots and the numbers of their box.
+ * where a tap fills the circles, the slots and the numbers of their box; and the count outside each
+ * circle, where a tap writes it.
  */
 export function acted(scene: Scene): ReadonlySet<string> {
   return new Set([
@@ -266,6 +268,7 @@ export function acted(scene: Scene): ReadonlySet<string> {
     ...(scene.box.length > 0 ? [...scene.gaps, ...scene.box] : []),
     ...(scene.circles?.fill?.at ?? []),
     ...(scene.circles?.fill?.numbers ?? []).map(numberId),
+    ...missIds(scene.circles),
   ]);
 }
 
@@ -588,7 +591,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   if (circles !== null) {
     const parts = laidIn(scene);
     const lay = (y: number) =>
-      circles.sets.length === 3
+      circles.sets.length === 3 || isTight(circles, parts)
         ? layThree(circles, parts, { x: room.side, y }, inner, on, scene.options.length > 0)
         : layCircles(circles, parts, { x: room.side, y }, inner, on);
     const height = lay(0).box.height;
@@ -1070,6 +1073,7 @@ export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
       boxes.set(c.id, { x: c.centre.x - r, y: c.centre.y - r, width: 2 * r, height: 2 * r });
     }
     for (const region of l.circles.regions) boxes.set(region.id, region.box);
+    for (const { miss } of l.circles.circles) if (miss !== null) boxes.set(miss.id, miss.box);
     for (const total of l.totals) boxes.set(total.id, total.box);
   }
   if (l.numbers !== null) {

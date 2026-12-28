@@ -1,5 +1,5 @@
 {
-  "description": "Three circles to 1000 told by their totals and the box's alone: too few givens for so many children, and the kind refuses the goal as past its limit of work.",
+  "description": "Three circles to 1000 told by their totals and the box's alone: how many are in all three stays open, and the kind names two counts.",
   "scene": {
     "circles": {
       "sets": [
@@ -25,14 +25,17 @@
     }
   },
   "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
   "sequences": [],
   "proof": {
-    "undecided": "invalid",
-    "errors": [
-      {
-        "path": "/goal",
-        "message": "a goal of parts past the limit of work"
-      }
-    ]
+    "key": "untold",
+    "witness": {
+      "counts": [210, 209]
+    }
   }
 }

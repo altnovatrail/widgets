@@ -1,12 +1,12 @@
 // The handles of cards beside the shell's, all of the class solve: a tap that chooses a card or an
 // option, as the learner makes it; a tap on an option that lays the count it names; a tile laid in
-// a gap, turned there or tried, a number of the box of the circles written in a part, as the
-// learner's taps make them; the parts of the circles supposed, as a lesson's fork does; and the
-// answer the solver reads off the scene, shown on the panel. The kind has no handle of the class
-// show of its own: the shell's highlight shows a part.
+// a gap, turned there or tried, a number of the box of the circles written in a part, how many
+// are outside a circle written beside it, as the learner's taps make them; the parts of the circles
+// supposed, as a lesson's fork does; and the answer the solver reads off the scene, shown on the
+// panel. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
-import { numberId, type Way } from "../../kinds/cards/scene.js";
+import { type CircleId, numberId, type Way } from "../../kinds/cards/scene.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, specIn } from "../handles.js";
 import { answerShown, type Showings } from "./showing.js";
@@ -156,6 +156,8 @@ export const cardsHandles: readonly CardsHandle[] = [
   moveHandle(spec("turn"), (args) => ({ turn: { at: args.at as string } })),
   tryTile,
   fill,
+  // Its schema holds the argument to a circle; the rules refuse one the scene lacks.
+  moveHandle(spec("miss"), (args) => ({ miss: args.circle as CircleId })),
   // Its schema holds the arguments to counts of parts; the rules refuse what is no way of the
   // scene.
   moveHandle(spec("suppose"), (args) => ({ suppose: args.counts as Way })),

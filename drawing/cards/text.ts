@@ -1,7 +1,7 @@
 // The panel's words in the text language: the tags of the card chosen and of a card the
 // tutor shows, what a thing's number and a faded thing say, the dots of a tile and its halves, a
 // joint, a gap chosen, a tile tried and a joint it breaks, the parts of the circles, a slot chosen
-// for a number and the number filled in it, a part's count supposed and the circle it breaks, the
+// for a number and the number filled in it, a tap that writes how many are outside a circle, a part's count supposed and the circle it breaks, the
 // parts' labels for a screen reader and the log of calls, what the panel says to a screen reader of
 // the card the keys reach and of a tap the rules refused, and what it says of the solver where a
 // lesson's step asks. A language it lacks falls back to English.
@@ -24,6 +24,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "That is not in the box.",
     "not-fillable": "No number is written here.",
     "not-supposable": "That is no way to try here.",
+    "not-missable": "Nothing is written beside this circle.",
     "not-laid": "No tile lies there to turn.",
     "not-triable": "That tile is not one to try.",
   },
@@ -36,6 +37,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "Этого нет в ящике.",
     "not-fillable": "Здесь число не пишут.",
     "not-supposable": "Такого способа здесь нет.",
+    "not-missable": "Рядом с этим кругом ничего не пишут.",
     "not-laid": "Там нет плитки, чтобы повернуть.",
     "not-triable": "Эту плитку не пробуют.",
   },
@@ -86,6 +88,8 @@ interface Phrases {
   readonly dots: (n: number) => string;
   /** What the keys and taps do besides, where a tap fills the circles. */
   readonly keysFill: string;
+  /** What a tap does besides, where it writes how many are outside a circle. */
+  readonly keysMiss: string;
   /** A part or a circle's total chosen to fill, and a number tapped with none chosen. */
   readonly partChosen: string;
   readonly partFirst: string;
@@ -167,6 +171,7 @@ const words = {
     dots: (n) => (n === 1 ? "1 dot" : `${n} dots`),
     keysFill:
       "A tap on a part or a circle's total chooses it, then a number of the box is written there, the same number again takes it back; Escape lets the part go.",
+    keysMiss: "A tap on a circle's name writes beside it how many are outside the circle.",
     partChosen: "The part is chosen: tap a number to write it there.",
     partFirst: "Tap a part first.",
     region: (at, a, b) =>
@@ -222,6 +227,7 @@ const words = {
     dots: (n) => `${n} ${n === 1 ? "точка" : n < 5 ? "точки" : "точек"}`,
     keysFill:
       "Нажатие на часть или итог круга выбирает их, затем число из ящика пишется туда, то же число ещё раз убирает его; Escape снимает выбор части.",
+    keysMiss: "Нажатие на имя круга пишет рядом, сколько осталось вне круга.",
     partChosen: "Часть выбрана: нажми на число, чтобы написать его там.",
     partFirst: "Сначала нажми на часть.",
     region: (at, a, b) =>

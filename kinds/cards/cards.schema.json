@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.5/cards.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.6/cards.schema.json",
   "title": "A scene of the widget kind cards",
   "description": "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; two or three circles that overlap, the cards of a group laid in their parts by their signs; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them, what the tiles' dots tell or the count in parts of the circles. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -527,6 +527,21 @@
             "most"
           ]
         },
+        "misses": {
+          "description": "A goal of how many are outside some circles, added up: the circles, each once, in any order; the key is their count together, one outside two circles counted twice. A state meets it once a tap has written how many are outside each of them. Only where a tap writes them.",
+          "type": "array",
+          "items": {
+            "description": "A circle, by its ID.",
+            "enum": [
+              "circle-1",
+              "circle-2",
+              "circle-3"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
         "among": {
           "description": "The groups whose cards the goal ranges over; where left out, every group but the one it learns from, and for a goal of tiles every group, or for fits every row of tiles.",
           "type": "array",
@@ -681,6 +696,17 @@
           },
           "required": [
             "regions"
+          ]
+        },
+        {
+          "description": "A goal of the form misses.",
+          "properties": {
+            "misses": {
+              "description": "The goal's misses."
+            }
+          },
+          "required": [
+            "misses"
           ]
         }
       ],
@@ -879,6 +905,23 @@
           }
         },
         {
+          "description": "No condition of beside the goal's misses: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "misses": {
+                "description": "The member misses."
+              }
+            },
+            "required": [
+              "of",
+              "misses"
+            ]
+          }
+        },
+        {
           "description": "A goal of parts ranges over no groups.",
           "not": {
             "properties": {
@@ -892,6 +935,23 @@
             "required": [
               "among",
               "regions"
+            ]
+          }
+        },
+        {
+          "description": "A goal of those outside the circles ranges over no groups.",
+          "not": {
+            "properties": {
+              "among": {
+                "description": "The member among."
+              },
+              "misses": {
+                "description": "The member misses."
+              }
+            },
+            "required": [
+              "among",
+              "misses"
             ]
           }
         },
@@ -1212,11 +1272,32 @@
           "minItems": 1,
           "maxItems": 4,
           "uniqueItems": true
+        },
+        "miss": {
+          "description": "A tap on a circle's name writes beside it how many are outside it, the box's total less the circle's; none where left out. Only where the box's total and every circle's are told, no circle's more than the box's.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "The words before the count, as cannot in cannot: 6.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
         "sets"
       ],
+      "dependentRequired": {
+        "miss": [
+          "outside"
+        ]
+      },
       "unevaluatedProperties": false
     }
   },
@@ -1860,7 +1941,7 @@
       ]
     },
     "move": {
-      "description": "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; or their parts supposed.",
+      "description": "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; a tap on a circle's name, which writes how many are outside it; or the circles' parts supposed.",
       "type": "object",
       "properties": {
         "choose": {
@@ -1951,6 +2032,14 @@
             "number"
           ],
           "unevaluatedProperties": false
+        },
+        "miss": {
+          "description": "The circle beside which how many are outside it is written; written already, it stays.",
+          "enum": [
+            "circle-1",
+            "circle-2",
+            "circle-3"
+          ]
         },
         "suppose": {
           "description": "The parts of the circles supposed, by a way of the scene, in place of the way before; the same way again takes it back.",
@@ -2045,6 +2134,17 @@
           ]
         },
         {
+          "description": "A tap on a circle's name.",
+          "properties": {
+            "miss": {
+              "description": "The member miss."
+            }
+          },
+          "required": [
+            "miss"
+          ]
+        },
+        {
           "description": "A fork's option that supposes.",
           "properties": {
             "suppose": {
@@ -2058,7 +2158,7 @@
       ]
     },
     "state": {
-      "description": "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; and the way their parts are supposed where one is.",
+      "description": "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; the circles beside which how many are outside them is written, where any is; and the way their parts are supposed where one is.",
       "type": "object",
       "properties": {
         "chosen": {
@@ -2134,6 +2234,21 @@
           },
           "minProperties": 1
         },
+        "missed": {
+          "description": "The circles beside which how many are outside them is written, in their order; left out where none is.",
+          "type": "array",
+          "items": {
+            "description": "A circle.",
+            "enum": [
+              "circle-1",
+              "circle-2",
+              "circle-3"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
         "supposed": {
           "description": "The way the parts of the circles are supposed, as the scene names it; left out where none is.",
           "type": "object",
@@ -2164,7 +2279,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold.",
+      "description": "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold; for a goal of those outside some circles, their count.",
       "oneOf": [
         {
           "description": "The cards that meet the goal, or the option that names the answer.",

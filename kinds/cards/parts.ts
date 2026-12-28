@@ -3,7 +3,8 @@
 // it; a tile's half by its card and its place, a joint of a chain or a ring by the two cards that
 // meet there; a row of the table by its card, a column by its own ID, a cell by both; the circles
 // and their parts by the IDs they keep, `circle-1`, `in-1-2`, `out`, a total of some parts together
-// `total-<n>`, and their box of numbers, `box`, each number `number-<n>`. They follow the scene
+// `total-<n>`, the count outside a circle `miss-<n>`, and their box of numbers, `box`, each
+// number `number-<n>`. They follow the scene
 // alone, never the layout, so a part keeps its ID on an iPad and on a phone. A lesson's step may
 // hide an option; a column of the table, with its cells, and the whole table once every column is
 // hidden; the row of options, the group of tiles a tap lays in a gap, by its group's ID or by every
@@ -14,6 +15,7 @@ import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { partsOf } from "./circles.js";
 import {
   circleIds,
+  missIds,
   numberBox,
   numberId,
   type Option,
@@ -33,6 +35,8 @@ export type Part =
   | { readonly id: string; readonly of: "region"; readonly region: RegionId }
   /** A total of some parts of the circles together, by its place in the scene's list from 0. */
   | { readonly id: string; readonly of: "total"; readonly total: number }
+  /** The count of those outside a circle, which a tap on the circle's name writes. */
+  | { readonly id: string; readonly of: "miss"; readonly circle: 1 | 2 | 3 }
   | { readonly id: string; readonly of: "numbers" }
   | { readonly id: string; readonly of: "number"; readonly number: number }
   | { readonly id: string; readonly of: "row"; readonly card: string }
@@ -125,7 +129,8 @@ export function hiddenColumns(scene: Scene, hidden: readonly string[]): Readonly
 /**
  * Every part of the scene a step shows, in its order: each group and its cards, a tile followed by
  * its halves, the group's joints after its cards — the circles' group its cards alone —; the
- * circles, their parts, the totals of some parts together and their box of numbers; the options, in
+ * circles, their parts, the counts outside them, the totals of some parts together and their box of
+ * numbers; the options, in
  * the order the panel lays them; then the table's rows, columns and cells, row by row. The rows go
  * in the order the table names their groups, as the panel lays them. `hidden` is the step's hidden
  * parts, by their IDs: an option named goes; a column named goes with its cells, and once every
@@ -160,6 +165,9 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       all.push({ id, of: "circle", circle: (i + 1) as 1 | 2 | 3 });
     });
     for (const region of partsOf(circles)) all.push({ id: region, of: "region", region });
+    missIds(circles).forEach((id, i) => {
+      all.push({ id, of: "miss", circle: (i + 1) as 1 | 2 | 3 });
+    });
     const totals = hiddenTotals(scene, hidden).members;
     circles.totals.forEach((_, i) => {
       const id = totalId(i);
