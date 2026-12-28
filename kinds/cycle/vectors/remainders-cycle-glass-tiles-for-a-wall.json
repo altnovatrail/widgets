@@ -1,0 +1,46 @@
+{
+  "description": "The twin of the task remainders-glass-tiles-for-a-wall: 25 days of 38 trays of 52 tiles in boxes of 11. The days leave 3, the trays 5 and the tiles 8; 3 times 5 leaves 4, and four jumps of 8 stop at 10. The ring stands bare.",
+  "scene": {
+    "ring": {
+      "places": 11
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 8,
+            "times": 4
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 8
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "places": 11,
+      "jumps": [8, 8, 8, 8],
+      "lands": [8, 5, 2, 10],
+      "total": 32,
+      "rounds": 2
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "description": "The twin of the task remainders-chairs-after-the-concert: 46 rows of 54 chairs in stacks of 7. A row leaves 5 over and the rows leave 4, so five jumps of 4 stop where all the chairs do, at 6. The ring stands bare.",
+  "scene": {
+    "ring": {
+      "places": 7
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 4,
+            "times": 5
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 4
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "places": 7,
+      "jumps": [4, 4, 4, 4, 4],
+      "lands": [4, 1, 5, 2, 6],
+      "total": 20,
+      "rounds": 2
+    }
+  }
+}
