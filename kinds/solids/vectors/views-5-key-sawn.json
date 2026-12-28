@@ -1,5 +1,5 @@
 {
-  "description": "The last step of the same Key: 24 cubes with exactly two painted faces, told on the cube sawn apart. A supposition tints the edges with their corners once for each, 48, the edges and the corners, 32, or the 24.",
+  "description": "The last step of the same Key: 24 cubes with exactly two painted faces, told on the cube sawn apart, beside its 12 edges. A supposition tints the edges with their corners once for each, 48, the edges and the corners, 32, or the 24.",
   "scene": {
     "block": {
       "bare": 8,
@@ -7,6 +7,9 @@
     },
     "suppose": true,
     "box": [
+      {
+        "number": 12
+      },
       {
         "number": 24
       },

@@ -1,0 +1,95 @@
+{
+  "description": "The second task: 27 cubes without the yellow crust, and how many have two faces with it, 36, 3 on each of 12 edges; 24 are those of a whole of 4.",
+  "scene": {
+    "block": {
+      "bare": 27,
+      "color": "yellow"
+    },
+    "box": [
+      {
+        "number": 9
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 24
+      },
+      {
+        "number": 27
+      },
+      {
+        "number": 36
+      }
+    ],
+    "goal": {
+      "painted": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "wrapped": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null,
+          "wrapped": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "36",
+          "eye": null,
+          "wrapped": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "wrap": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "wrapped": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "whole": 125,
+      "painted": [27, 54, 36, 8],
+      "places": {
+        "corners": [0, 0, 0, 8],
+        "edges": [0, 0, 36, 0],
+        "middles": [0, 54, 0, 0],
+        "inside": [27, 0, 0, 0]
+      }
+    }
+  }
+}
