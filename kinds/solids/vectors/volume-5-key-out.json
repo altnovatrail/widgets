@@ -1,20 +1,23 @@
 {
-  "description": "The next step of the same Key: one layer of the water lifted out beside the tank, and laid back.",
+  "description": "The Key's next move: one layer of the water lifted out beside the tank, and laid back.",
   "scene": {
     "tank": {
-      "size": [25, 20, 16],
-      "water": 8,
-      "after": 13
+      "size": [40, 20, 20],
+      "water": 7,
+      "after": 12
     },
     "box": [
       {
-        "number": 500
+        "number": 60
       },
       {
-        "number": 2500
+        "number": 120
       },
       {
-        "number": 6500
+        "number": 800
+      },
+      {
+        "number": 8000
       }
     ],
     "goal": {

@@ -1,5 +1,5 @@
 {
-  "description": "The Fork's last step: 8 cubes of edge 2 fill the one of edge 4.",
+  "description": "The Fork's last step: 8 cubes of edge 2 fill the one of edge 4, and 2, 4 and 6 leave room.",
   "scene": {
     "pair": {
       "first": {
@@ -18,6 +18,9 @@
       },
       {
         "number": 4
+      },
+      {
+        "number": 6
       },
       {
         "number": 8
@@ -40,6 +43,57 @@
   },
   "sequences": [
     [
+      {
+        "move": {
+          "suppose": {
+            "copies": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "copies": 2
+          },
+          "apart": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 4
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "copies": 4
+          },
+          "apart": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 6
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "copies": 6
+          },
+          "apart": []
+        },
+        "goal": false
+      },
       {
         "move": {
           "suppose": {

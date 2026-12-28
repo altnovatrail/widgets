@@ -3,7 +3,9 @@
 // which a learner lets down, the water rising, and takes out; and one layer of water a unit of
 // length high, which a learner lifts out beside the tank. All of it is counted in small cubes a
 // unit of length along each edge: the layer is the bottom, the water the layer as many times as it
-// is high, and the stone what the water rose by. The answers are read off the scene.
+// is high, and the stone what the water rose by. A goal may ask a length too: how far a stone lifts
+// the water, or how high the water stands once poured into a second tank, which the goal alone
+// tells. The answers are read off the scene.
 import { array, integer, object, pointer } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { type Card, cardOf } from "./count.js";
@@ -31,14 +33,42 @@ export interface Tank {
   readonly label: string | null;
 }
 
-/** How many small cubes a layer, the water or the stone is worth; and, for a step, each moved. */
+/** A second tank the water is poured into: its bottom, and how high water stands in it before. */
+export interface Second {
+  readonly into: readonly [number, number];
+  readonly water?: number;
+}
+
+/**
+ * How many small cubes a layer, the water or the stone is worth; how far the stone lifts the water,
+ * or how high the water stands in a second tank; and, for a step, each moved.
+ */
 export type TankGoal =
   | { readonly layer: true }
   | { readonly water: true }
   | { readonly stone: true }
+  | { readonly rises: true }
+  | { readonly depth: Second }
   | { readonly sunk: true }
   | { readonly out: true };
-export const tankGoals = ["layer", "water", "stone", "sunk", "out"] as const;
+export const tankGoals = ["layer", "water", "stone", "rises", "depth", "sunk", "out"] as const;
+
+/** The second tank of a goal of the depth, or undefined with every error it names. */
+export function readDepth(value: unknown, errors: SceneError[]): TankGoal | undefined {
+  const path = "/goal/depth";
+  const before = errors.length;
+  const o = object(value, path, errors, ["into"], ["water"]);
+  if (o === undefined) return undefined;
+  const at = pointer(path, "into");
+  const [long, wide] = (array(o.into, at, errors, 2, 2) ?? []).map((n, i) =>
+    integer(n, pointer(at, i), errors, 1, maxTank),
+  );
+  const water =
+    o.water === undefined ? null : integer(o.water, pointer(path, "water"), errors, 1, maxTank);
+  if (long === undefined || wide === undefined || water === undefined) return undefined;
+  if (errors.length > before) return undefined;
+  return { depth: { into: [long, wide], ...(water === null ? {} : { water }) } };
+}
 
 /** A tank, or undefined with every error it names. */
 export function readTank(value: unknown, errors: SceneError[]): Tank | undefined {
@@ -73,8 +103,16 @@ export function readTank(value: unknown, errors: SceneError[]): Tank | undefined
 export interface Tanked {
   readonly thing: string;
   readonly value: number;
-  /** The small cubes of a layer, and how many layers the water is and rises by. */
-  readonly witness: { readonly layer: number; readonly water: number; readonly rises?: number };
+  /**
+   * The small cubes of a layer, and how many layers the water is and rises by; and the small cubes
+   * of a layer in the second tank, where the goal has one.
+   */
+  readonly witness: {
+    readonly layer: number;
+    readonly water: number;
+    readonly rises?: number;
+    readonly into?: number;
+  };
 }
 
 /** The card of a goal of a number of a tank, or what the scene lacks. */
@@ -82,16 +120,40 @@ export function tankedOf(goal: TankGoal, tank: Tank, cards: readonly Card[]): Ta
   const layer = tank.long * tank.wide;
   const rises = tank.after === null ? null : tank.after - tank.water;
   if ("stone" in goal && rises === null) return noStone("stone");
-  const [layers, what] =
-    "stone" in goal
-      ? ([rises ?? 0, "the cubes of the stone"] as const)
-      : "water" in goal
-        ? ([tank.water, "the cubes of the water"] as const)
-        : ([1, "the cubes of a layer"] as const);
-  const card = cardOf(cards, layer * layers, what);
-  if ("path" in card) return card;
+  if ("rises" in goal && rises === null) return noStone("rises");
   const witness = { layer, water: tank.water, ...(rises === null ? {} : { rises }) };
-  return { thing: card.id, value: layer * layers, witness };
+  if ("depth" in goal) return depthOf(goal.depth, witness, cards);
+  const [value, what] =
+    "stone" in goal
+      ? ([layer * (rises ?? 0), "the cubes of the stone"] as const)
+      : "rises" in goal
+        ? ([rises ?? 0, "how far the water rises"] as const)
+        : "water" in goal
+          ? ([layer * tank.water, "the cubes of the water"] as const)
+          : ([layer, "the cubes of a layer"] as const);
+  const card = cardOf(cards, value, what);
+  return "path" in card ? card : { thing: card.id, value, witness };
+}
+
+/** The card of how high the water stands in the second tank, a whole number of layers there. */
+function depthOf(
+  { into: [long, wide], water = 0 }: Second,
+  witness: Tanked["witness"],
+  cards: readonly Card[],
+): Tanked | SceneError {
+  const into = long * wide;
+  const poured = witness.layer * witness.water;
+  if (poured % into !== 0) {
+    const message = `a bottom that ${poured} small cubes of water cover in whole layers`;
+    return { path: "/goal/depth/into", message };
+  }
+  const value = water + poured / into;
+  if (value > maxTank) {
+    const message = `water at most ${maxTank} high in the second tank, not ${value}`;
+    return { path: "/goal/depth", message };
+  }
+  const card = cardOf(cards, value, "how high the water stands in the second tank");
+  return "path" in card ? card : { thing: card.id, value, witness: { ...witness, into } };
 }
 
 /** What a goal of the stone lacks in a tank with none. */

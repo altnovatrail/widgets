@@ -7156,7 +7156,7 @@
 
 ## A cube by its bare cubes, a building by its views, a tank and two blocks of `solids`
 
-**R311. `solids` takes four more ways to play in place of the building, schema 1.7. `block.bare` gives the 1, 8 or 27 cubes without paint alone, and `{"wrap": true}` lays the painted layer round them; a painted block to saw goes to 64 cubes. `"build": true` beside two or three `views` has the learner put cubes on a floor and take them off, with the goals `fewest` and `most`. `tank` is water with a stone to let down and a layer to lift out, with the goals `layer`, `water` and `stone`. `pair` is two blocks that come apart into layers, or a brick laid in a box, with the goals `cubes` and `fits`. Each has a goal of a step for each thing it moves.**
+**R311. `solids` takes four more ways to play in place of the building, schema 1.7. `block.bare` gives the 1, 8 or 27 cubes without paint alone, and `{"wrap": true}` lays the painted layer round them; a painted block to saw goes to 64 cubes. `"build": true` beside two or three `views` has the learner put cubes on a floor and take them off, with the goals `fewest` and `most`. `tank` is water with a stone to let down and a layer to lift out, with the goals `layer`, `water`, `stone`, `rises` and `depth`. `pair` is two blocks that come apart into layers, or a brick laid in a box, with the goals `cubes` and `fits`. Each has a goal of a step for each thing it moves.**
 
 - **The painted cube is told by its bare cubes alone.** The size is what the lesson asks, so the scene gives none, the panel draws no floor under the bare cubes, which would show it, and the layer comes on by the learner's tap.
 - **125 cubes are wrapped and never sawn.** Five layers of 25 do not fit a phone; the 27 bare cubes serve the question of the edge and of the counts without the saw.
@@ -7166,6 +7166,7 @@
 - **Taking a cube off is a button that stays pressed, not a second tap.** A tap already puts one on, and a place takes up to four; the button is the panel's own and leaves no trace in the state.
 - **The layer of water does not say its count where the goal asks it.** It is drawn with its two sides, 25 and 20, and the learner multiplies.
 - **Lengths have no unit in the scene.** The tank says cm, as every task of the topic does.
+- **A second tank is told by the goal `depth` and is not drawn.** The tasks of water poured over ask how deep it stands, a number the solver has to prove; two tanks to scale leave neither its lengths on a phone, and the statement tells the second one's.
 - **A brick stands in its box as it is drawn.** A box a brick fills only when turned is refused: the count would differ from what is seen laid.
 
 — *Why:* spec's map of the lessons of grade 5 gives the lesson of views the reverse of grade 4's painted cube and the fewest cubes that views allow, and the lesson of volume a layer of water and a cube of twice the edge. Each asks for something the figure at rest does not show, and each move shows one step of the way: the layer comes back, the view lights up, the water rises, the cube falls into its layers. Every scene of the lessons stays under a hundred states and the largest of all under five hundred (measurements 16.4), so every state on the lesson's way has its best path.

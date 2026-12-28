@@ -1,23 +1,23 @@
 {
-  "description": "The step after it: a layer of 25 by 20 is 500 small cubes.",
+  "description": "The scene of the Key's first four steps: a layer of 40 by 20 is 800 small cubes.",
   "scene": {
     "tank": {
-      "size": [25, 20, 16],
-      "water": 8,
-      "after": 13
+      "size": [40, 20, 20],
+      "water": 7,
+      "after": 12
     },
     "box": [
       {
-        "number": 45
+        "number": 60
       },
       {
-        "number": 500
+        "number": 120
       },
       {
-        "number": 2500
+        "number": 800
       },
       {
-        "number": 6500
+        "number": 8000
       }
     ],
     "goal": {
@@ -39,26 +39,78 @@
     [
       {
         "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
           "layer": true
         },
         "state": {
           "painted": {},
           "chosen": null,
           "eye": null,
-          "sunk": false,
+          "sunk": true,
           "out": true
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "500"
+          "choose": "60"
         },
         "state": {
           "painted": {},
-          "chosen": "500",
+          "chosen": "60",
           "eye": null,
-          "sunk": false,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "120"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "120",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8000"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8000",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "800"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "800",
+          "eye": null,
+          "sunk": true,
           "out": true
         },
         "goal": true
@@ -66,11 +118,11 @@
     ]
   ],
   "proof": {
-    "key": 500,
+    "key": 800,
     "asks": "value",
     "witness": {
-      "layer": 500,
-      "water": 8,
+      "layer": 800,
+      "water": 7,
       "rises": 5
     }
   }

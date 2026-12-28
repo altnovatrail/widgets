@@ -1,20 +1,23 @@
 {
-  "description": "The last step of the same Key: the stone is worth the 5 layers the water rose by, 2500; 6500 is all that stands under the new line.",
+  "description": "The last step of the same Key: the stone is worth the 5 layers the water rose by, 4000; 5600 is the water alone and 9600 all that stands under the new line.",
   "scene": {
     "tank": {
-      "size": [25, 20, 16],
-      "water": 8,
-      "after": 13
+      "size": [40, 20, 20],
+      "water": 7,
+      "after": 12
     },
     "box": [
       {
-        "number": 500
+        "number": 800
       },
       {
-        "number": 2500
+        "number": 4000
       },
       {
-        "number": 6500
+        "number": 5600
+      },
+      {
+        "number": 9600
       }
     ],
     "goal": {
@@ -62,11 +65,11 @@
       },
       {
         "move": {
-          "choose": "6500"
+          "choose": "800"
         },
         "state": {
           "painted": {},
-          "chosen": "6500",
+          "chosen": "800",
           "eye": null,
           "sunk": true,
           "out": true
@@ -75,11 +78,37 @@
       },
       {
         "move": {
-          "choose": "2500"
+          "choose": "5600"
         },
         "state": {
           "painted": {},
-          "chosen": "2500",
+          "chosen": "5600",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9600"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9600",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4000"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4000",
           "eye": null,
           "sunk": true,
           "out": true
@@ -89,11 +118,11 @@
     ]
   ],
   "proof": {
-    "key": 2500,
+    "key": 4000,
     "asks": "value",
     "witness": {
-      "layer": 500,
-      "water": 8,
+      "layer": 800,
+      "water": 7,
       "rises": 5
     }
   }

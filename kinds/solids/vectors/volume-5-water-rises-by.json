@@ -1,0 +1,108 @@
+{
+  "description": "The second task: a stone of 2100 in a tank with a bottom of 35 by 20 lifts the water by 3; 12 is how high it stands then.",
+  "scene": {
+    "tank": {
+      "size": [35, 20, 24],
+      "water": 9,
+      "after": 12
+    },
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 60
+      },
+      {
+        "number": 700
+      },
+      {
+        "number": 9
+      }
+    ],
+    "goal": {
+      "rises": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sunk": false,
+      "out": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null,
+          "sunk": false,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "sunk": false,
+          "out": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "layer": 700,
+      "water": 9,
+      "rises": 3
+    }
+  }
+}

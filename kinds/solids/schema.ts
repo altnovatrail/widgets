@@ -357,7 +357,7 @@ export function solidsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind solids",
     description:
-      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; one die that rolls along a track of squares, and the supposition of it standing otherwise on the next; a tower of dice; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts, or with paint on its faces, which a learner saws apart, and the supposition that tints cubes by their painted faces; or a net of six squares, which a learner folds from its bottom; or a painted cube by its small cubes without paint alone, round which a learner lays the painted layer; the floor of a building a learner builds by two or three of its views; a tank of water with a stone to let down and a layer to lift out; or two blocks a learner takes apart into layers, or a brick and the box it fills; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, the shape of the box that folds into a cube, how many cubes of a painted block have so many painted faces, the block sawn apart, what the die shows on a square of its track, the prints it leaves added up, the square it has come to, the dots on the lying faces of a tower, an edge of a painted cube or its layer laid, the fewest cubes the views allow or a building of them, the small cubes of a tank's layer, water or stone, or of one of two blocks, how many of the first fill the second, or a step that lets a stone down, lifts a layer out, takes a block apart or lays bricks. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; one die that rolls along a track of squares, and the supposition of it standing otherwise on the next; a tower of dice; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts, or with paint on its faces, which a learner saws apart, and the supposition that tints cubes by their painted faces; or a net of six squares, which a learner folds from its bottom; or a painted cube by its small cubes without paint alone, round which a learner lays the painted layer; the floor of a building a learner builds by two or three of its views; a tank of water with a stone to let down and a layer to lift out; or two blocks a learner takes apart into layers, or a brick and the box it fills; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, the shape of the box that folds into a cube, how many cubes of a painted block have so many painted faces, the block sawn apart, what the die shows on a square of its track, the prints it leaves added up, the square it has come to, the dots on the lying faces of a tower, an edge of a painted cube or its layer laid, the fewest cubes the views allow or a building of them, the small cubes of a tank's layer, water or stone, how far a stone lifts the water or how high the water stands in a second tank, the small cubes of one of two blocks, how many of the first fill the second, or a step that lets a stone down, lifts a layer out, takes a block apart or lays bricks. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       building: {
@@ -977,7 +977,7 @@ export function solidsSchema(): Schema {
       },
       goal: {
         description:
-          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one, how many cubes of a painted block have so many painted faces, the block sawn apart, what a die shows on a square of its track or leaves on them all, the square it has come to, the dots on the lying faces of a tower, an edge of a painted cube told by its cubes without paint, the fewest cubes two or three views allow, the small cubes of a tank's layer, water or stone or of one of two blocks, or how many of the first fill the second. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall where the cubes added make it, and for the most and the fewest cubes where a building of so many that gives every view is built; the key of the plan, of layers lifted, of squares folded, of a block sawn apart, of a square come to and of every other goal of a step is the fewest moves to them.",
+          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one, how many cubes of a painted block have so many painted faces, the block sawn apart, what a die shows on a square of its track or leaves on them all, the square it has come to, the dots on the lying faces of a tower, an edge of a painted cube told by its cubes without paint, the fewest cubes two or three views allow, the small cubes of a tank's layer, water or stone or of one of two blocks, how far a stone lifts the water, how high the water stands in a second tank, or how many of the first fill the second. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall where the cubes added make it, and for the most and the fewest cubes where a building of so many that gives every view is built; the key of the plan, of layers lifted, of squares folded, of a block sawn apart, of a square come to and of every other goal of a step is the fewest moves to them.",
         oneOf: [
           { description: "The picture of a side.", $ref: "#/$defs/view-goal" },
           { description: "The side of a view.", $ref: "#/$defs/side-goal" },
@@ -1008,6 +1008,8 @@ export function solidsSchema(): Schema {
           { description: "A layer of a tank's water.", $ref: "#/$defs/layer-goal" },
           { description: "The water of a tank.", $ref: "#/$defs/water-goal" },
           { description: "The stone.", $ref: "#/$defs/stone-goal" },
+          { description: "How far the water rises.", $ref: "#/$defs/rises-goal" },
+          { description: "The water in a second tank.", $ref: "#/$defs/depth-goal" },
           { description: "The stone let down.", $ref: "#/$defs/sunk-goal" },
           { description: "The layer lifted out.", $ref: "#/$defs/out-goal" },
           { description: "The cubes of one of two blocks.", $ref: "#/$defs/cubes-goal" },
@@ -1227,7 +1229,7 @@ export function solidsSchema(): Schema {
         "tank",
         "A tank of water in place of a building, alone, and a goal of it where the scene gives one.",
         besideOf("tank", "plan", "suppose"),
-        ...["layer", "water", "stone", "sunk", "out"],
+        ...["layer", "water", "stone", "rises", "depth", "sunk", "out"],
       ),
       alone(
         "pair",
@@ -1483,6 +1485,35 @@ export function solidsSchema(): Schema {
         "How many small cubes the stone is worth, the layers the water rises by: met where the card of that number is chosen.",
         "The stone asked.",
       ),
+      "rises-goal": plainGoal(
+        "rises",
+        "How far the stone lifts the water, in units of length: met where the card of that number is chosen.",
+        "The rise asked.",
+      ),
+      "depth-goal": {
+        description:
+          "How high the tank's water, with no stone in it, stands once all of it is poured into a second tank, which the panel does not draw: a whole number of units of length, met where the card of that number is chosen.",
+        type: "object",
+        properties: {
+          depth: {
+            description: "The second tank.",
+            type: "object",
+            properties: {
+              into: {
+                description: "How long and how wide its bottom is.",
+                type: "array",
+                items: cubes("Units of length.", maxTank),
+                minItems: 2,
+                maxItems: 2,
+              },
+              water: cubes("How high water stands in it before. None where left out.", maxTank),
+            },
+            required: ["into"],
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["depth"],
+      },
       "sunk-goal": plainGoal(
         "sunk",
         "The stone let down, as a step of a lesson asks before the question: met whatever is chosen, the key the fewest moves to it.",

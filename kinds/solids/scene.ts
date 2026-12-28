@@ -110,6 +110,7 @@ import { idWhat, readId, readName, readWords } from "./read.js";
 import {
   maxWater,
   noStone,
+  readDepth,
   readTank,
   type Tank,
   type Tanked,
@@ -245,7 +246,8 @@ export type Thing =
  * rolling die on a square, the prints it leaves added up, or the square it has come to; the lying
  * faces of a tower; the edge of the cubes without paint, or the layer laid round them; the fewest
  * cubes the views allow, or a building that gives them; the small cubes of a tank's layer, water or
- * stone, or the stone let down or a layer lifted out; the cubes of one of two blocks, or how many
+ * stone, how far the stone lifts the water or how high the water stands in a second tank, or the
+ * stone let down or a layer lifted out; the cubes of one of two blocks, or how many
  * of the first fill the second, or which come apart and how many layers of bricks are laid.
  */
 export type Goal =
@@ -826,6 +828,7 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     const cubes = string(g.cubes, "/goal/cubes", errors, pairNames, "first or second");
     return cubes === undefined ? undefined : ({ cubes } as PairGoal);
   }
+  if (g.depth !== undefined) return readDepth(g.depth, errors);
   if (g.apart !== undefined) return readApart(g.apart, errors);
   if (g.laid !== undefined) {
     const laid = integer(g.laid, "/goal/laid", errors, 1, maxHigh);

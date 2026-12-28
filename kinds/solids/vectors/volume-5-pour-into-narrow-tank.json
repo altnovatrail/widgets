@@ -1,0 +1,93 @@
+{
+  "description": "The third task: the water of a tank, 7 high on a bottom of 30 by 20, stands 21 high on one of 20 by 10.",
+  "scene": {
+    "tank": {
+      "size": [30, 20, 12],
+      "water": 7,
+      "label": "A"
+    },
+    "box": [
+      {
+        "number": 7
+      },
+      {
+        "number": 10
+      },
+      {
+        "number": 21
+      },
+      {
+        "number": 14
+      },
+      {
+        "number": 4200
+      }
+    ],
+    "goal": {
+      "depth": {
+        "into": [20, 10]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "out": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4200"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4200",
+          "eye": null,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "21"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "21",
+          "eye": null,
+          "out": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "out": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "layer": 600,
+      "water": 7,
+      "into": 200
+    }
+  }
+}

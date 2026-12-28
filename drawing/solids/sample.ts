@@ -16,7 +16,7 @@ import { isDieSuppose } from "../../kinds/solids/track.js";
 
 /** The goals of a tank's numbers and of two blocks', and of the steps a move alone meets. */
 const alike: Readonly<Record<string, readonly string[]>> = {
-  "of a tank": ["water", "stone"],
+  "of a tank": ["water", "stone", "rises", "depth"],
   "of two blocks": ["cubes", "fits"],
   "of a step": ["wrapped", "built", "sunk", "out", "apart", "laid"],
 };

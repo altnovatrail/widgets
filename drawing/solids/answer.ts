@@ -130,7 +130,7 @@ function outlinedBy(scene: Scene, goal: NonNullable<Scene["goal"]>, thing: strin
   if ("opposite" in goal && net !== null) return [netPart(goal.opposite), netPart(thing)];
   if ("lands" in goal) return [trackSquare(goal.lands.square)];
   if ("stone" in goal) return [stonePart];
-  if ("water" in goal) return [tankPart];
+  if ("water" in goal || "rises" in goal || "depth" in goal) return [tankPart];
   if ("layer" in goal) return [waterLayerPart];
   if ("cubes" in goal) return [pairPart(goal.cubes)];
   if ("fits" in goal) return [pairPart("second")];

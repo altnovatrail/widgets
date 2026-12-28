@@ -1,20 +1,23 @@
 {
-  "description": "Grade 5's Key of volume: the stone let down, the water from 8 to 13.",
+  "description": "Grade 5's Key of volume: the stone let down, the water from 7 to 12.",
   "scene": {
     "tank": {
-      "size": [25, 20, 16],
-      "water": 8,
-      "after": 13
+      "size": [40, 20, 20],
+      "water": 7,
+      "after": 12
     },
     "box": [
       {
-        "number": 500
+        "number": 60
       },
       {
-        "number": 2500
+        "number": 120
       },
       {
-        "number": 6500
+        "number": 800
+      },
+      {
+        "number": 8000
       }
     ],
     "goal": {

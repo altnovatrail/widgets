@@ -1,5 +1,5 @@
 {
-  "description": "Grade 5's Fork of volume: a cube of edge 4 holds 64 small cubes, 16 being two cubes of edge 2 and 32 four of them, each supposed in it.",
+  "description": "Grade 5's Fork of volume: a cube of edge 4 holds 64 small cubes, 16 being two cubes of edge 2 and 32 four of them, each supposed in it; 128 would be sixteen, which do not go in.",
   "scene": {
     "pair": {
       "first": {
@@ -21,6 +21,9 @@
       },
       {
         "number": 64
+      },
+      {
+        "number": 128
       }
     ],
     "goal": {
@@ -102,6 +105,14 @@
       {
         "move": {
           "suppose": {
+            "copies": 16
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "suppose": {
             "copies": 0
           }
         },
@@ -153,6 +164,19 @@
           "apart": "third"
         },
         "refused": "no-block"
+      },
+      {
+        "move": {
+          "choose": "128"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "128",
+          "eye": null,
+          "supposed": null,
+          "apart": ["first"]
+        },
+        "goal": false
       },
       {
         "move": {

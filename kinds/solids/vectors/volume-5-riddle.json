@@ -1,5 +1,5 @@
 {
-  "description": "Grade 5's Riddle of volume: a bottom of 10 by 10 and a stone that lifts the water by 1, worth 100 small cubes.",
+  "description": "Grade 5's Riddle of volume, and its Box: a bottom of 10 by 10 and a stone that lifts the water by 1, worth 100 small cubes.",
   "scene": {
     "tank": {
       "size": [10, 10, 10],
@@ -52,6 +52,19 @@
       },
       {
         "move": {
+          "choose": "700"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "700",
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
           "choose": "100"
         },
         "state": {
@@ -62,6 +75,34 @@
           "out": false
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
       }
     ]
   ],

@@ -17,11 +17,11 @@ describe("a tank", () => {
   test("says its lengths and its water, and the stone lies beside it", () => {
     const { part, words } = panelAfter(key);
     expect(part("tank")).toMatchObject({
-      label: "Tank: bottom 25 cm by 20 cm, height 16 cm",
-      look: "water 8 cm",
+      label: "Tank: bottom 40 cm by 20 cm, height 20 cm",
+      look: "water 7 cm",
     });
-    expect(words).toEqual(expect.arrayContaining(["25 cm", "20 cm", "8 cm"]));
-    expect(words).not.toContain("13 cm");
+    expect(words).toEqual(expect.arrayContaining(["40 cm", "20 cm", "7 cm"]));
+    expect(words).not.toContain("12 cm");
     const [tank, stone] = [part("tank").box, part("stone").box];
     expect(stone.x).toBeGreaterThan(tank.x + tank.width);
     expect(part("stone").look).toBe("");
@@ -30,8 +30,8 @@ describe("a tank", () => {
   test("with the stone in it holds the stone under water that has risen, its height before kept", () => {
     const before = panelAfter(key);
     const { part, words, looks } = panelAfter(key, [sink]);
-    expect(part("tank").look).toBe("water 13 cm");
-    expect(words).toEqual(expect.arrayContaining(["13 cm", "8 cm"]));
+    expect(part("tank").look).toBe("water 12 cm");
+    expect(words).toEqual(expect.arrayContaining(["12 cm", "7 cm"]));
     expect(looks("water-was")).toBe(1);
     expect(within(part("stone").box, part("tank").box)).toBe(true);
     expect(part("stone").look).toBe("in the water");
@@ -41,11 +41,11 @@ describe("a tank", () => {
 
   test("lays the layer lifted out beside it with its cubes, or its lengths where they are asked", () => {
     const { part, words } = panelAfter(key, [layer]);
-    expect(part("water-layer").label).toBe("One layer: 500 cubes");
-    expect(words).toContain("500 cubes");
+    expect(part("water-layer").label).toBe("One layer: 800 cubes");
+    expect(words).toContain("800 cubes");
     const asked = panelAfter("volume-5-key-layer", [layer], { lang: "ru" });
-    expect(asked.part("water-layer").label).toBe("Один слой: 25 × 20");
-    expect(asked.words).not.toContain("500 кубиков");
+    expect(asked.part("water-layer").label).toBe("Один слой: 40 × 20");
+    expect(asked.words).not.toContain("800 кубиков");
     expect(panelAfter(key).now.parts.some((p) => p.id === "water-layer")).toBe(false);
   });
 
@@ -60,7 +60,7 @@ describe("a tank", () => {
     ];
     for (const size of sizes) {
       for (const [width, label] of [
-        [298, "Аквариум семьи Ивановых у окна"],
+        [298, "Бак семьи Ивановых у самого окна"],
         [630, null],
       ] as const) {
         for (const lang of ["en", "ru"] as const) {
@@ -106,6 +106,8 @@ describe("the answer on a tank", () => {
     const made = (name: string) => (answerShown(named(name)) as Showing).makers;
     expect(made(key)).toEqual(["stone"]);
     expect(made("volume-5-water-alone")).toEqual(["tank"]);
+    expect(made("volume-5-key-rises")).toEqual(["tank"]);
+    expect(made("volume-5-pour-onto-water")).toEqual(["tank"]);
     expect(made("volume-5-key-layer")).toEqual(["water-layer"]);
     expect(made("volume-5-key-sunk")).toEqual(["sink"]);
     expect(made("volume-5-key-out")).toEqual(["lift-out"]);

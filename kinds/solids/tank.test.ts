@@ -29,10 +29,10 @@ describe("a tank", () => {
     expect(goal({ layer: true })).toEqual([]);
     expect(goal({ water: true })).toEqual(["/box: a card of the cubes of the water, 4000"]);
     expect(goal({ painted: 1 })).toEqual([
-      ...["/goal: a goal of a tank of water: layer, water, stone, sunk, out"],
+      ...["/goal: a goal of a tank of water: layer, water, stone, rises, depth, sunk, out"],
     ]);
     const { after: _, ...still } = tank;
-    for (const name of ["stone", "sunk"]) {
+    for (const name of ["stone", "rises", "sunk"]) {
       expect(errorsOf({ tank: still, box: cards(500), goal: { [name]: true } })).toEqual([
         `/tank: the member "after" is missing: the goal ${name} asks of a stone`,
       ]);
@@ -41,6 +41,33 @@ describe("a tank", () => {
     expect(errorsOf({ building: { rows: [[1]] }, box: cards(1), goal: { stone: true } })).toEqual([
       ': the member "tank" is missing: the goal stone asks of it',
     ]);
+  });
+
+  test("asks how far the stone lifts the water, and how high the water stands in a second tank", () => {
+    const answer = (goal: object, ...numbers: number[]) =>
+      read({ tank, box: cards(...numbers), goal }).answer;
+    expect(answer({ rises: true }, 8, 13, 21, 5)).toEqual({
+      ...{ thing: "5", value: 5, witness: { layer: 500, water: 8, rises: 5 } },
+    });
+    // 4000 of water, the stone out: 10 layers of 400, and what stood there before under them.
+    expect(answer({ depth: { into: [20, 20] } }, 8, 10)).toMatchObject({
+      ...{ value: 10, witness: { layer: 500, water: 8, into: 400 } },
+    });
+    expect(answer({ depth: { into: [20, 20], water: 6 } }, 10, 16)).toMatchObject({ value: 16 });
+    const why = (depth: unknown) => errorsOf({ tank, box: cards(10), goal: { depth } });
+    expect(why({ into: [15, 20] })).toEqual([
+      "/goal/depth/into: a bottom that 4000 small cubes of water cover in whole layers",
+    ]);
+    expect(why({ into: [20, 20], water: 91 })).toEqual([
+      "/goal/depth: water at most 100 high in the second tank, not 101",
+    ]);
+    expect(why({ into: [20, 20], water: 1 })).toEqual([
+      "/box: a card of how high the water stands in the second tank, 11",
+    ]);
+    for (const wrong of [true, { water: 6 }, { into: [20] }, { into: [0, 20] }]) {
+      expect(why(wrong)).toHaveLength(1);
+    }
+    expect(why({ into: [20, 20], water: 0 })).toHaveLength(1);
   });
 
   test("lets the stone down and lifts a layer out, each apart from the other: four states", () => {
