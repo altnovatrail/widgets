@@ -1,0 +1,65 @@
+{
+  "description": "Сам, task 4: the number of draws follows from the points told, two of them, on more tables than one, all of which give the Storks 4.",
+  "scene": {
+    "things": {
+      "goats": {
+        "name": "Goats"
+      },
+      "storks": {
+        "name": "Storks"
+      },
+      "crabs": {
+        "name": "Crabs"
+      },
+      "moles": {
+        "name": "Moles"
+      }
+    },
+    "matches": {
+      "teams": ["goats", "storks", "crabs", "moles"],
+      "win": 3,
+      "told": {
+        "points": {
+          "goats": 4,
+          "crabs": 2,
+          "moles": 6
+        }
+      }
+    },
+    "goal": {
+      "matches": {
+        "ask": "points",
+        "team": "storks"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": "goats.storks"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "results": {
+        "goats.storks": "storks",
+        "goats.crabs": "draw",
+        "goats.moles": "goats",
+        "storks.crabs": "draw",
+        "storks.moles": "moles",
+        "crabs.moles": "moles"
+      }
+    }
+  }
+}

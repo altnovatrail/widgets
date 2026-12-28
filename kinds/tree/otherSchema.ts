@@ -200,7 +200,7 @@ export const matchesGoalSchema: Schema = {
   properties: {
     ask: {
       description:
-        "matches, how many there are; total, the points of all with the draws the goal names, or those told, or with any where a win gives 2; draws, how many were drawn, from the points of all told, where a win gives 3; points, the points of a team, one number on every table that keeps what is told; each read off the scene and met where the option chosen is the number. fill, a full table, with the draws or the points of all the goal names, or, where it names neither, one that keeps all that is told, by the fewest taps, only where the scene plays turn.",
+        "matches, how many there are; total, the points of all with the draws the goal names, or those told, or with any where a win gives 2; draws, how many were drawn, from the points told, of all or of every team, where a win gives 3; points, the points of a team, one number on every table that keeps what is told; each read off the scene and met where the option chosen is the number. fill, a full table, with the draws or the points of all the goal names, or, where it names neither, one that keeps all that is told, by the fewest taps, only where the scene plays turn.",
       enum: [...matchesAsks],
     },
     team: named("With points alone, the team, whose points are not told.", "thing-id"),

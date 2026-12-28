@@ -19,6 +19,7 @@ import {
   type Results,
   readResults,
   tablesTold,
+  totalTold,
   totalWith,
   unmet,
 } from "./matches.js";
@@ -229,8 +230,9 @@ const failed = (path: string, message: string): Read<Answered> => ({
 /**
  * The answer of a goal of the matches: how many there are; the points of all with the draws the
  * goal or the scene names, or with any where a draw gives as many as a win; the draws from the
- * points of all told; the points of a team, one number on every table that keeps what is told; and
- * of a table to fill, the one the fewest taps reach. Refused where the scene leaves it open.
+ * points told, of all or of every team; the points of a team, one number on every table that keeps
+ * what is told; and of a table to fill, the one the fewest taps reach. Refused where the scene
+ * leaves it open.
  */
 export function matchesAnswer(scene: MatchesScene): Read<Answered> {
   const { goal, matches } = scene;
@@ -265,14 +267,15 @@ export function matchesAnswer(scene: MatchesScene): Read<Answered> {
     return numbered(count, { matches: list.length, win, draws });
   }
   if (goal.matches === "draws") {
-    if (win === 2 || told.total === null || told.draws !== null) {
+    const total = totalTold(matches);
+    if (win === 2 || total === null || told.draws !== null) {
       return failed(
         path,
-        "the points of all told and no draws, where a draw gives fewer than a win",
+        "the points of all or of every team told and no draws, where a draw gives fewer than a win",
       );
     }
     const all = totalWith(matches, 0);
-    return numbered(all - told.total, { matches: list.length, all, total: told.total });
+    return numbered(all - total, { matches: list.length, all, total });
   }
   if (goal.matches === "points") {
     const team = goal.team as string;
@@ -308,7 +311,7 @@ export function workingOf(scene: MatchesScene): string | null {
     return `${n} × ${win}${off} = ${totalWith(matches, draws)}`;
   }
   if (goal.matches === "draws") {
-    const total = told.total as number;
+    const total = totalTold(matches) as number;
     return `${n} × ${win} − ${total} = ${totalWith(matches, 0) - total}`;
   }
   return null;

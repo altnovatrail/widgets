@@ -115,10 +115,17 @@ export const isFull = (matches: Matches, results: Results): boolean =>
 export const totalWith = (matches: Matches, draws: number): number =>
   matches.list.length * matches.win - draws * (matches.win - 2);
 
+/** The points of all the scene tells, in one number or by those of every team; null for neither. */
+export function totalTold({ teams, told }: Pick<Matches, "teams" | "told">): number | null {
+  if (told.total !== null || told.points.size < teams.length) return told.total;
+  return [...told.points.values()].reduce((sum, n) => sum + n, 0);
+}
+
 /** The draws the scene tells, in their number or by the points of all; null where it tells neither. */
 export function drawsTold(matches: Matches): number | null {
-  const { draws, total } = matches.told;
+  const { draws } = matches.told;
   if (draws !== null) return draws;
+  const total = totalTold(matches);
   if (total === null || matches.win === 2) return null;
   return totalWith(matches, 0) - total;
 }

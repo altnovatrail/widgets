@@ -1,0 +1,146 @@
+{
+  "description": "The Fork, step 1: four teams, three draws, the points of three told. Each option lays its table: 4 for the Dogs, a draw taken for three points; 1, the Foxes' results alone; 0, where the other teams took all. A number a full table does not keep is ringed.",
+  "scene": {
+    "things": {
+      "foxes": {
+        "picture": "fox"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      }
+    },
+    "matches": {
+      "teams": ["foxes", "bees", "cats", "dogs"],
+      "win": 3,
+      "told": {
+        "draws": 3,
+        "points": {
+          "foxes": 7,
+          "bees": 4,
+          "cats": 3
+        }
+      }
+    },
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "0",
+        "label": "0"
+      }
+    ],
+    "moves": ["lay"],
+    "goal": {
+      "matches": {
+        "ask": "points",
+        "team": "dogs"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "results": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": {
+            "foxes.bees": "foxes",
+            "foxes.cats": "draw",
+            "foxes.dogs": "foxes",
+            "bees.cats": "draw",
+            "bees.dogs": "dogs",
+            "cats.dogs": "draw"
+          }
+        },
+        "state": {
+          "results": {
+            "foxes.bees": "foxes",
+            "foxes.cats": "draw",
+            "foxes.dogs": "foxes",
+            "bees.cats": "draw",
+            "bees.dogs": "dogs",
+            "cats.dogs": "draw"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "foxes.bees": "foxes",
+            "foxes.cats": "draw",
+            "foxes.dogs": "foxes"
+          }
+        },
+        "state": {
+          "results": {
+            "foxes.bees": "foxes",
+            "foxes.cats": "draw",
+            "foxes.dogs": "foxes"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "foxes.bees": "foxes",
+            "foxes.cats": "draw",
+            "foxes.dogs": "foxes",
+            "bees.cats": "draw",
+            "bees.dogs": "bees",
+            "cats.dogs": "cats"
+          }
+        },
+        "state": {
+          "results": {
+            "foxes.bees": "foxes",
+            "foxes.cats": "draw",
+            "foxes.dogs": "foxes",
+            "bees.cats": "draw",
+            "bees.dogs": "bees",
+            "cats.dogs": "cats"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "results": {
+        "foxes.bees": "foxes",
+        "foxes.cats": "draw",
+        "foxes.dogs": "foxes",
+        "bees.cats": "draw",
+        "bees.dogs": "bees",
+        "cats.dogs": "draw"
+      }
+    }
+  }
+}

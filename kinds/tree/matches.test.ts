@@ -176,6 +176,13 @@ describe("the table", () => {
     ]);
     expect(goal({ ask: "total" })).toHaveLength(1);
     expect(goal({ ask: "draws" })).toHaveLength(1);
+    // The draws by the points of every team, not by those of some, nor where a draw takes none off.
+    const every = { ants: 4, bees: 3, cats: 1 };
+    expect(goal({ ask: "draws" }, { told: { points: every } })).toEqual([]);
+    expect(goal({ ask: "draws" }, { told: { points: { ants: 4, bees: 3 } } })).toHaveLength(1);
+    expect(goal({ ask: "draws" }, { told: { points: every, draws: 1 } })).toHaveLength(1);
+    const two = { win: 2, told: { points: { ants: 3, bees: 2, cats: 1 } } };
+    expect(goal({ ask: "draws" }, two)).toHaveLength(1);
     expect(goal({ ask: "fill" }, {}, ["lay"])).toEqual([
       "/goal/matches/ask: fill only where the scene plays turn",
     ]);
@@ -270,6 +277,17 @@ describe("the goals of matches", () => {
       [asks(5, { told: { draws: 2 } }, { ask: "total" }, 28, 30), 28, "10 × 3 − 2 = 28"],
       [asks(6, { win: 2 }, { ask: "total" }, 15, 30), 30, "15 × 2 = 30"],
       [asks(5, { told: { total: 27 } }, { ask: "draws" }, 3, 10), 3, "10 × 3 − 27 = 3"],
+      [
+        asks(
+          4,
+          { told: { points: { ants: 4, bees: 1, cats: 6, dogs: 5 } } },
+          { ask: "draws" },
+          2,
+          4,
+        ),
+        2,
+        "6 × 3 − 16 = 2",
+      ],
     ];
     for (const [input, key, working] of cases) {
       expect(keyOf(input)).toMatchObject({ key, asks: "value" });
@@ -334,6 +352,8 @@ describe("the goals of matches", () => {
   test("go by the draws told, by their number or by the points of all", () => {
     expect(drawsTold(read(table(4, { told: { total: 16 } })).matches)).toBe(2);
     expect(drawsTold(read(table(4, { told: { draws: 1 } })).matches)).toBe(1);
+    const all = { ants: 4, bees: 1, cats: 6, dogs: 5 };
+    expect(drawsTold(read(table(4, { told: { points: all } })).matches)).toBe(2);
     expect(drawsTold(read(table(4, { win: 2, told: { total: 12 } })).matches)).toBeNull();
   });
 });

@@ -1,0 +1,102 @@
+{
+  "description": "Grade 5's lesson of tournaments, the Riddle: three teams, each against each, and no draw. The child guesses by a tap; 3 matches of 3 points are 9, and 18 counts each match in both its cells.",
+  "scene": {
+    "things": {
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      }
+    },
+    "matches": {
+      "teams": ["bees", "cats", "dogs"],
+      "win": 3,
+      "told": {
+        "draws": 0
+      }
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "matches": {
+        "ask": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "chosen": "18"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": "9"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": "bees.cats"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "matches": 3,
+      "win": 3,
+      "draws": 0
+    }
+  }
+}

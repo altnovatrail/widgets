@@ -1,0 +1,60 @@
+{
+  "description": "Сам, task 2: the points of each of four teams told and not their sum, which the child adds: 4 + 1 + 6 + 5 = 16, two fewer than 6 × 3 = 18, so two draws.",
+  "scene": {
+    "things": {
+      "storks": {
+        "name": "Storks"
+      },
+      "crabs": {
+        "name": "Crabs"
+      },
+      "swans": {
+        "name": "Swans"
+      },
+      "toads": {
+        "name": "Toads"
+      }
+    },
+    "matches": {
+      "teams": ["storks", "crabs", "swans", "toads"],
+      "win": 3,
+      "told": {
+        "points": {
+          "storks": 4,
+          "crabs": 1,
+          "swans": 6,
+          "toads": 5
+        }
+      }
+    },
+    "goal": {
+      "matches": {
+        "ask": "draws"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": "storks.crabs"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "matches": 6,
+      "all": 18,
+      "total": 16
+    }
+  }
+}
