@@ -66,6 +66,22 @@ export function readText(
   return value;
 }
 
+/** The letters a task names its places by, so many, each a letter of its own. */
+export function readLetters(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  count: number,
+): readonly string[] | undefined {
+  const items = array(value, path, errors, count, count);
+  if (items === undefined) return undefined;
+  const letters = items.flatMap((item, i) => readText(item, pointer(path, i), errors, 1) ?? []);
+  if (letters.length < items.length) return undefined;
+  if (new Set(letters).size === letters.length) return letters;
+  errors.push({ path, message: "two different letters" });
+  return undefined;
+}
+
 /** What `read` makes of a member, null where the scene leaves it out. */
 export const optional = <T>(
   value: unknown,

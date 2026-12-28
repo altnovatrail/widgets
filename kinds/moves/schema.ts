@@ -70,7 +70,7 @@ import {
 } from "./trainSchema.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.6";
+export const version = "1.7";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -221,6 +221,15 @@ export function movesSchema(): Schema {
             description:
               'Whether what the gap does is shown: the log draws the gap after each minute as a bar beside its number, and under the road stands what the last minute did to it, as "30 km less", the part "change"; not where left out.',
             type: "boolean",
+          },
+          letters: {
+            description:
+              "The letters a task names the two ends of the road by, in the lesson's language, the left one's first, written at them; none where left out.",
+            type: "array",
+            items: words("A letter.", 1),
+            minItems: 2,
+            maxItems: 2,
+            uniqueItems: true,
           },
           movers: {
             description:

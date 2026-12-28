@@ -252,6 +252,20 @@ export function moverName(mover: Mover<MoverPicture>, lang: Language): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+/**
+ * A mover's name for a screen reader, with the letter of the road's end it stands at first, which
+ * the panel draws there: "Bus, from A", «Автобус, из А».
+ */
+export function moverLabel(
+  mover: Mover<MoverPicture>,
+  { road, letters }: Pick<RoadScene, "road" | "letters">,
+  lang: Language,
+): string {
+  const letter = letters[[0, road.length].indexOf(mover.at)];
+  const from = letter === undefined ? "" : `, ${lang === "ru" ? "из" : "from"} ${letter}`;
+  return moverName(mover, lang) + from;
+}
+
 const arrows: Readonly<Record<Way, string>> = { left: "←", right: "→" };
 
 /** The minutes of an hour, and the hours of a day. */

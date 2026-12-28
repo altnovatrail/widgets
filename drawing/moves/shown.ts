@@ -92,6 +92,7 @@ import {
   lengthSaid,
   litres,
   minuteSaid,
+  moverLabel,
   moverName,
   moveSaid,
   paceSaid,
@@ -322,6 +323,9 @@ const buttonItems = (box: Box, size: number, face: string): Item[] => [
   roomed("button-face", box, size, face),
 ];
 
+/** The room between the letter of a road's end and the end. */
+const LETTER_GAP = 4;
+
 /** The box of a mover's picture at a minute. */
 function moverBox(scene: RoadScene, l: Layout, road: LaidRoad, lane: 0 | 1, minute: number): Box {
   const side = SIZES[l.device].road.picture;
@@ -329,14 +333,22 @@ function moverBox(scene: RoadScene, l: Layout, road: LaidRoad, lane: 0 | 1, minu
   return { x: middle - side / 2, y: road.lanes[lane].y, width: side, height: side };
 }
 
-/** The gap's number: in the middle of the two, kept within the road. */
+/** The boxes of the letters of the road's ends, in the band beyond the way of a mover's middle. */
+function letterBoxes({ letters }: RoadScene, { from, to, band }: LaidRoad): Box[] {
+  const width = from - band.x - LETTER_GAP;
+  return letters.map((_, i) => ({ ...band, x: i === 0 ? band.x : to + LETTER_GAP, width }));
+}
+
+/** The gap's number: in the middle of the two, kept within the road and clear of its letters. */
 function gapBox(scene: RoadScene, l: Layout, road: LaidRoad, minute: number): Box {
   const { gapSize } = SIZES[l.device].road;
   const width = (scene.unit === "km" ? 4.2 : 3.6) * gapSize;
   const [a, b] = [middleAt(road, scene.road, 0, minute), middleAt(road, scene.road, 1, minute)];
+  const [left, right] = letterBoxes(scene, road);
+  const [low, high] = [left?.width ?? 0, right?.width ?? 0];
   const x = Math.min(
-    Math.max((a + b) / 2 - width / 2, road.band.x),
-    road.band.x + road.band.width - width,
+    Math.max((a + b) / 2 - width / 2, road.band.x + low),
+    road.band.x + road.band.width - high - width,
   );
   const height = 1.5 * gapSize;
   return { x, y: road.band.y + (road.band.height - height) / 2, width, height };
@@ -375,6 +387,9 @@ function roadItems(scene: RoadScene, state: State, l: Layout, over: Over): Item[
     const pace = paceSaid(mover, scene, lang);
     items.push(roomed("pace", road.lanes[lane].line, s.size, pace));
   }
+  letterBoxes(scene, road).forEach((box, i) => {
+    items.push(roomed("letter", box, s.gapSize, scene.letters[i] as string));
+  });
   const pill = gapBox(scene, l, road, minute);
   const hides = over.hidden.has(GAP);
   items.push(rect("gap-pill", pill.x, pill.y, pill.width, pill.height, pill.height / 2));
@@ -569,7 +584,7 @@ function pictured(seen: Plain, l: Layout, over: Over): Map<string, Told> {
     for (const lane of [0, 1] as const) {
       const mover = scene.road.movers[lane];
       parts.set(moverPart(mover.id), {
-        label: moverName(mover, lang),
+        label: moverLabel(mover, scene, lang),
         look: lengthSaid(gone(mover, minute), scene.unit, lang),
         box: moverBox(scene, l, road, lane, minute),
       });

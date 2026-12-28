@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.6/moves.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.7/moves.schema.json",
   "title": "A scene of the widget kind moves",
   "description": "A puzzle of moves with a log, a line for each move. A scene of one of six modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat or the raft that takes them over, the move cross, and pairs of them who may not be left together or none; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. A train: its length, its pace and the bridge or the post it passes, or a tunnel or a tree; the move second, which it goes; and at most one goal, its last carriage off, or how long the bridge or the train is; or, in place of the move, the log and the goal, a row of numbers to guess among, as beside a road; the train may pass another train in place of a bridge, one towards it or a slower one ahead, and the goal is then the second they part or the length of either. A board: three to seven whole numbers, of which the move wipe takes two and writes their difference, until one is left; and at most one goal, a number alone on the board or the numbers left, in the fewest moves, or which number told can be the last one or never can; or two ways told. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", what a minute does to it \"change\", the button \"minute\" and a number of the row \"number-6\"; of a river the banks are \"near\" and \"far\", the boat or the raft \"boat\", two who may not be left together \"apart-1\", …, a rider \"rider-goat-1\" and the button \"cross\"; of things each is \"thing-1\", … from the left and the button \"turn\"; of a train it is \"train\", its length \"train-length\", the bridge \"bridge\", its length \"bridge-length\", the post \"post\", a place on the way \"place-1\", … from the left, the button \"second\", a number of the row \"number-4\", and another train \"other\", its length \"other-length\"; of a board a place a number stands at is \"tile-1\", … from the left. The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\", of a river \"log.1.near\", \"log.1.boat\" and \"log.1.far\", of things \"log.1.row\" and \"log.1.up\", of a train \"log.1.front\", how far its front has gone, and \"log.1.rest\", how much of it is not off yet, or beside another train \"log.1.front\", \"log.1.other\" and \"log.1.passed\", how much of the two is past the other, of a board \"log.1.pair\", the two wiped, \"log.1.left\", the numbers left, and \"log.1.sum\", their sum; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, of a boat, of things and of a board, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -112,6 +112,19 @@
           "description": "Whether what the gap does is shown: the log draws the gap after each minute as a bar beside its number, and under the road stands what the last minute did to it, as \"30 km less\", the part \"change\"; not where left out.",
           "type": "boolean"
         },
+        "letters": {
+          "description": "The letters a task names the two ends of the road by, in the lesson's language, the left one's first, written at them; none where left out.",
+          "type": "array",
+          "items": {
+            "description": "A letter.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
         "movers": {
           "description": "The two, the first drawn over the road's middle line and the second under it, each with an ID of its own.",
           "type": "array",
@@ -136,6 +149,7 @@
                   "mouse",
                   "horse",
                   "elephant",
+                  "camel",
                   "dog",
                   "cat",
                   "rabbit",

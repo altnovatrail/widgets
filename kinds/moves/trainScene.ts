@@ -6,7 +6,7 @@
 // what a tap runs and the log writes comes to it exactly.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
-import { optional, readBox, readGoal, readLog, readMoves, readText } from "./reading.js";
+import { optional, readBox, readGoal, readLetters, readLog, readMoves } from "./reading.js";
 import { ways } from "./road.js";
 import {
   frontAt,
@@ -97,22 +97,6 @@ function readPlaces(
   return undefined;
 }
 
-/** The letters of what the train passes: one at each end of a bridge, one at a post. */
-function readLetters(
-  value: unknown,
-  errors: SceneError[],
-  count: number,
-): readonly string[] | undefined {
-  const path = "/train/letters";
-  const items = array(value, path, errors, count, count);
-  if (items === undefined) return undefined;
-  const letters = items.flatMap((item, i) => readText(item, pointer(path, i), errors, 1) ?? []);
-  if (letters.length < items.length) return undefined;
-  if (new Set(letters).size === letters.length) return letters;
-  errors.push({ path, message: "two different letters" });
-  return undefined;
-}
-
 /** Another train beside the first: its length, its pace and the way it goes. */
 function readOther(
   value: unknown,
@@ -197,7 +181,9 @@ function readTrain(value: unknown, errors: SceneError[]): Train | undefined {
     looks,
     `one of ${looks.join(", ")}`,
   ) as Look | undefined;
-  const letters = optional(members.letters, (v) => readLetters(v, errors, bridge === null ? 1 : 2));
+  const letters = optional(members.letters, (v) =>
+    readLetters(v, "/train/letters", errors, bridge === null ? 1 : 2),
+  );
   return places === undefined || look === undefined || letters === undefined
     ? undefined
     : { ...told, look, letters: letters ?? [], places: places ?? [] };

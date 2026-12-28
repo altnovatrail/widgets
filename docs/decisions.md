@@ -7007,11 +7007,11 @@
 
 ## A board of numbers, a clock and a second train of `moves`
 
-**R305. The scenes of `moves`, from version 1.5, take a `board` of three to seven numbers, two of which a move wipes to write their difference; a road says by `clock` the hour it starts at and by `gap` has the gap drawn in the log and what each hour did to it said; and a `train` takes an `other` train in place of a bridge or a post, that comes towards it or goes the same way slower.**
+**R305. The scenes of `moves`, from version 1.5, take a `board` of three to seven numbers, two of which a move wipes to write their difference; a road says by `clock` the hour it starts at and by `gap` has the gap drawn in the log and what each hour did to it said, and from version 1.7 by `letters` what a task names its two ends by; and a `train` takes an `other` train in place of a bridge or a post, that comes towards it or goes the same way slower.**
 - **The state of a board** is the numbers left, from the least. Its goals are a number alone at the end, `last`, or so many numbers left, whichever they are, `left`, by the fewest moves or `unreachable`, and the one number among some that can be the last, `comes`, or never can, `never`, found by a search over every board.
 - **A tap rings a number and a second one wipes both**, with no button. Each number keeps its place on the panel; the difference stands where the second was, and the first one's place stays empty.
 - **A board's log** writes the two with their difference, the numbers left and their sum; on two ways the sum without the numbers left.
-- **`clock` and `gap` change what is written alone**: the state, the move and the goals of a road say `minute` as before, and a scene without them is as it was.
+- **`clock`, `gap` and `letters` change what is written alone**: the state, the move and the goals of a road say `minute` as before, and a scene without them is as it was.
 - **Two trains** start nose to nose, or the first one's front at the last carriage of the slower one ahead, and are past each other once both lengths have gone by. The log says how far each went and how much of the two is past the other; the length of either may be asked.
 - **Neither train is under a twelfth of the road drawn**, which holds the whole way of both.
 
@@ -7029,6 +7029,7 @@
 - the minute of a road told from the clock in the state and the goal — two names of one hour in every vector, step and handle;
 - the fall of the gap told for the hour to come — the tutor's showing says it, and the panel would answer the step that asks it;
 - two trains as the movers of a road — a road ends where the two meet, and trains part where their last carriages do;
+- the letters of a road's ends as parts of the panel, or a letter for any place on it — no step taps an end, and no task names a place between them;
 - a third mode of a train past a standing one — a post with a length is a bridge;
 - a mean speed of a way there and back told by the log, and a board whose two become their sum less one — each asked by a task of Сам alone, which has its answer beside the sheet.
 

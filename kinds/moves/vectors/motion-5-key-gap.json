@@ -1,0 +1,28 @@
+{
+  "description": "The lorry and the car of the key, asked how far apart they are when the car sets off, at eight: 120 kilometres.",
+  "scene": {
+    "road": {
+      "length": 420,
+      "unit": "km",
+      "clock": 6,
+      "gap": true,
+      "movers": [
+        { "id": "lorry", "picture": "lorry", "at": 0, "speed": 60, "goes": "right" },
+        { "id": "car", "picture": "car", "at": 0, "speed": 90, "goes": "right", "waits": 2 }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": { "apart": { "at": 2 } }
+  },
+  "seed": "0",
+  "start": { "state": { "minute": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "minute": 1 }, "state": { "minute": 1 }, "goal": false },
+      { "move": { "minute": 1 }, "state": { "minute": 2 }, "goal": true },
+      { "move": { "minute": 1 }, "state": { "minute": 3 }, "goal": false }
+    ]
+  ],
+  "proof": { "key": 120, "asks": "value", "witness": { "minute": 2 } }
+}

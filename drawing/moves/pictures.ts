@@ -81,6 +81,7 @@ const LOOKS: Partial<Record<MoverPicture, Way>> = {
   hedgehog: "left",
   horse: "left",
   elephant: "left",
+  camel: "left",
   tractor: "left",
   mouse: "right",
   bicycle: "right",

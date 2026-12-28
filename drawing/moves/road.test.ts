@@ -1,6 +1,6 @@
 // A road whose log tells the time of day and draws the gap, with no DOM: the times of the lines and
 // of when each sets out, the bar of the gap behind its number, and under the road what the last
-// minute did to the gap, which a step may ask.
+// minute did to the gap, which a step may ask; and the letters a task names its two ends by.
 import { describe, expect, test } from "vitest";
 import type { Move } from "../../kinds/moves/kind.ts";
 import { ASKED, type Item, type Over } from "./items.ts";
@@ -9,7 +9,16 @@ import type { Seen } from "./rows.ts";
 import { minuteShown, type Showing } from "./showings.ts";
 import { partsOf, shownItems } from "./shown.ts";
 import { changeSaid, paceSaid, timeSaid } from "./text.ts";
-import { PLAIN, plain, seenOf, textsOf } from "./vectors.fixture.ts";
+import {
+  overlap,
+  PLAIN,
+  plain,
+  plainOf,
+  seenOf,
+  textsOf,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const lorry = plain("moves-motion-clock");
 const towards = plain("moves-motion-towards-late");
@@ -92,5 +101,61 @@ describe("the gap drawn", () => {
     expect(changeSaid(0, "m", "en")).toBe("as far as before in a minute");
     expect(changeSaid(0, "km", "ru")).toBe("столько же за час");
     expect(changeSaid(7, "m", "ru")).toBe("на 7 м больше за минуту");
+  });
+});
+
+describe("the letters of the road's ends", () => {
+  const roomOf = (seen: Seen, width: number, look: string) =>
+    shownItems(seen, layout(seen.scene, width), PLAIN).flatMap((item) => {
+      if (!("roomed" in item) || !("el" in item.roomed) || item.roomed.el !== "text") return [];
+      const { look: drawn, text, x, y, size } = item.roomed;
+      const box = { x: x - item.room / 2, y: y - size / 2, width: item.room, height: size };
+      return drawn === look ? [{ text, box }] : [];
+    });
+
+  test.each(WIDTHS)("stand at them at a width of %i, the gap's number clear of them", (width) => {
+    const bus = plain("motion-5-old-bus");
+    const near = plainOf({
+      road: {
+        length: 100,
+        unit: "km",
+        letters: ["A", "B"],
+        movers: [
+          { id: "bus", picture: "bus", at: 0, speed: 10, goes: "right" },
+          { id: "car", picture: "car", at: 0, speed: 20, goes: "right", waits: 5 },
+        ],
+      },
+      moves: ["minute"],
+    });
+    for (const seen of [
+      seenOf(bus),
+      seenOf(bus, [hours(7)]),
+      seenOf(near),
+      seenOf(near, [hours(10)]),
+    ]) {
+      const letters = roomOf(seen, width, "letter");
+      expect(letters.map(({ text }) => text)).toEqual(["A", "B"]);
+      const [gap] = roomOf(seen, width, "gap");
+      for (const { box } of letters) {
+        expect(within(box, { x: 0, y: 0, width, height: 1000 })).toBe(true);
+        expect(overlap(box, gap?.box as never)).toBe(false);
+      }
+      expect(letters[0]?.box.x).toBeLessThan(letters[1]?.box.x as number);
+    }
+  });
+
+  test("are said of who starts at them", () => {
+    const bus = seenOf(plain("motion-5-old-bus"), [hours(7)]);
+    const label = (id: string, lang: "en" | "ru") => part(bus, id, { lang })?.label;
+    expect([label("mover-bus", "en"), label("mover-car", "en")]).toEqual([
+      "Bus, from A",
+      "Car, from B",
+    ]);
+    expect(label("mover-bus", "ru")).toBe("Автобус, из A");
+  });
+
+  test("are none where the scene names none", () => {
+    expect(textsOf(items(seenOf(lorry)), "letter")).toEqual([]);
+    expect(part(seenOf(lorry), "mover-lorry")?.label).toBe("Lorry");
   });
 });

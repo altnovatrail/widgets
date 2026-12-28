@@ -1,4 +1,5 @@
-// A road whose log tells the time of day and draws the gap, with one of the two setting out late:
+// A road whose log tells the time of day and draws the gap, with letters at its ends or none, and
+// with one of the two setting out late:
 // what a scene of it may say and what it may not, the part of what a minute did, and the hours the
 // solver proves, which neither the clock nor the drawing changes.
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -36,10 +37,10 @@ test("a clock and the gap drawn are read, none and not where the scene is silent
   const { clock, gap } = read(road({ clock: 0, gap: true }));
   expect([clock, gap]).toEqual([0, true]);
   const plain = read(road());
-  expect([plain.clock, plain.gap]).toEqual([null, false]);
+  expect([plain.clock, plain.gap, plain.letters]).toEqual([null, false, []]);
 });
 
-test("the schema and the kind refuse the same hours and the same words", () => {
+test("the schema and the kind refuse the same hours, words and letters", () => {
   const cases: [object, boolean][] = [
     [{ clock: 23 }, true],
     [{ clock: 24 }, false],
@@ -47,6 +48,10 @@ test("the schema and the kind refuse the same hours and the same words", () => {
     [{ clock: 6.5 }, false],
     [{ gap: false }, true],
     [{ gap: 1 }, false],
+    [{ letters: ["A", "B"] }, true],
+    [{ letters: ["A"] }, false],
+    [{ letters: ["A", "A"] }, false],
+    [{ letters: ["A", "BC"] }, false],
   ];
   for (const [more, takes] of cases) {
     expect(valid(road(more)), JSON.stringify(more)).toBe(takes);

@@ -1,0 +1,41 @@
+{
+  "description": "A road of 375 kilometres from A to B: a bus leaves A at seven o'clock, 25 an hour, and a car leaves B three hours later towards it, 50 an hour. They meet seven hours after the bus set out, at two.",
+  "scene": {
+    "road": {
+      "length": 375,
+      "unit": "km",
+      "clock": 7,
+      "letters": ["A", "B"],
+      "movers": [
+        { "id": "bus", "picture": "bus", "at": 0, "speed": 25, "goes": "right" },
+        { "id": "car", "picture": "car", "at": 375, "speed": 50, "goes": "left", "waits": 3 }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": { "meet": true }
+  },
+  "seed": "0",
+  "start": { "state": { "minute": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "minute": 3 }, "state": { "minute": 3 }, "goal": false },
+      { "move": { "minute": 4 }, "state": { "minute": 7 }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 }
+      ]
+    },
+    "ends": [{ "minute": 7 }]
+  }
+}

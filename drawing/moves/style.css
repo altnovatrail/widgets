@@ -345,8 +345,8 @@ body {
   font-weight: 700;
 }
 /* A train, its last carriage apart from the others, on its rails; the bridge, the tunnel, the post,
-   the line of a tree's middle, the letters of a place, the flags at places of its way; and where it
-   is just off, once the tutor shows the whole way. */
+   the line of a tree's middle, the letters of a place or of a road's ends, the flags at places of its
+   way; and where it is just off, once the tutor shows the whole way. */
 .train-car {
   fill: var(--train);
 }

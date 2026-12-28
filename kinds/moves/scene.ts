@@ -19,6 +19,7 @@ import {
   readBox,
   readGoal,
   readId,
+  readLetters,
   readLog,
   readMoves,
   readText,
@@ -63,8 +64,9 @@ export const lastHour = 23;
 
 /** The pictures of the line's set a mover may be: those that go along a road. */
 export const movers = [
-  ...["turtle", "snail", "hedgehog", "mouse", "horse", "elephant", "dog", "cat", "rabbit", "fox"],
-  ...["girl", "boy", "bicycle", "scooter", "car", "bus", "lorry", "tractor", "bear", "frog"],
+  ...["turtle", "snail", "hedgehog", "mouse", "horse", "elephant", "camel", "dog", "cat"],
+  ...["rabbit", "fox", "girl", "boy", "bicycle", "scooter", "car", "bus", "lorry", "tractor"],
+  ...["bear", "frog"],
 ] as const satisfies readonly Picture[];
 export type MoverPicture = (typeof movers)[number];
 
@@ -113,6 +115,8 @@ export interface RoadScene {
   readonly clock: number | null;
   /** Whether the log draws the gap beside its number, and what the last minute did to it is said. */
   readonly gap: boolean;
+  /** The letters a task names the road's two ends by, the left one's first; none, or two. */
+  readonly letters: readonly string[];
   /**
    * The numbers a tap chooses a guess among, in the order laid, in place of the button of a minute,
    * the log and the goal.
@@ -342,8 +346,14 @@ function readMover(
 function readRoad(
   value: unknown,
   errors: SceneError[],
-): Pick<RoadScene, "road" | "unit" | "clock" | "gap"> | undefined {
-  const members = object(value, "/road", errors, ["length", "movers"], ["unit", "clock", "gap"]);
+): Pick<RoadScene, "road" | "unit" | "clock" | "gap" | "letters"> | undefined {
+  const members = object(
+    value,
+    "/road",
+    errors,
+    ["length", "movers"],
+    ["unit", "clock", "gap", "letters"],
+  );
   if (members === undefined) return undefined;
   const unit = string(
     members.unit ?? "m",
@@ -354,6 +364,7 @@ function readRoad(
   ) as Unit | undefined;
   const clock = optional(members.clock, (v) => integer(v, "/road/clock", errors, 0, lastHour));
   const gap = readFlag(members.gap, "/road/gap", errors);
+  const letters = optional(members.letters, (v) => readLetters(v, "/road/letters", errors, 2));
   const length = integer(members.length, "/road/length", errors, 1, maxLength);
   const items = array(members.movers, "/road/movers", errors, 2, 2) ?? [];
   const taken = new Set<string>([GAP]);
@@ -364,9 +375,10 @@ function readRoad(
     a === undefined ||
     b === undefined ||
     unit === undefined ||
-    clock === undefined
+    clock === undefined ||
+    letters === undefined
     ? undefined
-    : { road: { length, movers: [a, b] }, unit, clock, gap };
+    : { road: { length, movers: [a, b] }, unit, clock, gap, letters: letters ?? [] };
 }
 
 function readRoadGoal(

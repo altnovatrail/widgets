@@ -25,6 +25,7 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/moves/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "motion-5-old-bus.json",
   "moves-apart-raft.json",
   "moves-board-fork.json",
   "moves-board-key.json",
@@ -80,6 +81,7 @@ function roadLaid(scene: RoadScene, found: Set<string>): void {
   if (scene.box !== null) found.add("a riddle's row");
   if (scene.clock !== null) found.add("times of day");
   if (scene.gap) found.add("the gap drawn in the log");
+  if (scene.letters.length > 0) found.add("letters of the road's ends");
   for (const { name, picture, goes, waits } of scene.road.movers) {
     if (name !== null) found.add("a mover's name");
     if (waits > 0) found.add("a late start");
@@ -138,8 +140,8 @@ function sceneLaid(scene: Scene, found: Set<string>): void {
 /**
  * What a vector draws and plays, each thing a few words: the jugs, by their count, with the tap,
  * names and water at first, or two ways; the road, its pictures turned over or not, its names and a
- * late start, kilometres and hours, times of day, the gap drawn in the log, a riddle's row; the
- * river, its load, a rider on two seats, an oar, a raft, a boat that comes back alone and two who may
+ * late start, kilometres and hours, times of day, the gap drawn in the log, letters at its ends, a
+ * riddle's row; the river, its load, a rider on two seats, an oar, a raft, a boat that comes back alone and two who may
  * not be left together; the row by its
  * look, some up at first, or a long one; the train, what it passes with its letters, places on its
  * way and a length asked, or the way the other train goes; the board, with all its places or fewer;

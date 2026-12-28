@@ -1,0 +1,38 @@
+{
+  "description": "The riddle's row beside a walker at 6 kilometres an hour and a runner who follows from the same place an hour later at 12: how many hours the runner runs, guessed among four numbers.",
+  "scene": {
+    "road": {
+      "length": 24,
+      "unit": "km",
+      "movers": [
+        {
+          "id": "walker",
+          "picture": "boy",
+          "name": "Walker",
+          "at": 0,
+          "speed": 6,
+          "goes": "right"
+        },
+        {
+          "id": "runner",
+          "picture": "girl",
+          "name": "Runner",
+          "at": 0,
+          "speed": 12,
+          "goes": "right",
+          "waits": 1
+        }
+      ]
+    },
+    "box": [1, 2, 3, 6]
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": 6 }, "state": { "chosen": 6 }, "goal": false },
+      { "move": { "choose": 1 }, "state": { "chosen": 1 }, "goal": false }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

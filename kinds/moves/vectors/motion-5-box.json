@@ -1,0 +1,45 @@
+{
+  "description": "The walker and the runner of the riddle, run: the gap is 6 kilometres after the walker's hour alone, and the next hour takes all of it, two hours after the walker set out.",
+  "scene": {
+    "road": {
+      "length": 24,
+      "unit": "km",
+      "gap": true,
+      "movers": [
+        {
+          "id": "walker",
+          "picture": "boy",
+          "name": "Walker",
+          "at": 0,
+          "speed": 6,
+          "goes": "right"
+        },
+        {
+          "id": "runner",
+          "picture": "girl",
+          "name": "Runner",
+          "at": 0,
+          "speed": 12,
+          "goes": "right",
+          "waits": 1
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": { "meet": true }
+  },
+  "seed": "0",
+  "start": { "state": { "minute": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "minute": 1 }, "state": { "minute": 1 }, "goal": false },
+      { "move": { "minute": 1 }, "state": { "minute": 2 }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": { "path": [{ "minute": 1 }, { "minute": 1 }] },
+    "ends": [{ "minute": 2 }]
+  }
+}
