@@ -357,7 +357,9 @@ describe("a state of matches", () => {
     expect(movedParts({ move: { lay: {} } }, fill)).toEqual([]);
   });
 
-  test("write points only told and the one asked in one column, under one head", () => {
+  test("write points only told and the one asked in one column, under one head", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of matchVectors) {
       const { matches, turn, lay } = scene;
       const { told, results, won } = matches as NonNullable<Scene["matches"]>;

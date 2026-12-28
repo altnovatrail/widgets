@@ -33,6 +33,7 @@ import {
   frameWidth,
   laysHostMoves,
   laysSettings,
+  POLL,
   playedIn,
   pressing,
   type Tab,
@@ -374,11 +375,14 @@ bundleInEngines("dots", (on) => {
           version += copy.length + 1;
         }
         await settled(tab);
+        await expect.poll(async () => (await parts()).has("copy:3"), POLL).toBe(true);
         const before = await parts();
         const high = (await panel()).height;
         // Five copies and the empty one fill the line of six; the sixth copy starts a second line.
         await keepBy([1, 2, 3], version);
         await settled(tab);
+        // The parts reach the page of the host after the frame has settled: they alone say it.
+        await expect.poll(async () => (await parts()).has("copy:1.2.3"), POLL).toBe(true);
         const after = await parts();
         const seventh = after.get("copy:1.2.3") as Box;
         expect(seventh.y).toBeCloseTo((after.get("copy-new") as Box).y + 40, 0);
