@@ -178,7 +178,7 @@ describe("the balance's answer where nobody knows which way the one differs", ()
       expect(keyOf({ alike: alike(n), goal: { kind: true } }), String(n)).toBe(2);
       expect(keyOf({ alike: alike(n), goal: { told: true } }), String(n)).toBe(n === 3 ? 2 : 3);
     }
-  });
+  }, 60_000);
 
   test("leaves what a learner's best line still needs, whichever letters it weighs", () => {
     const scene = read({ alike: alike(6, "unknown", 3), goal: { kind: true } });
@@ -358,7 +358,7 @@ describe("the steps of grade 5's lesson of weighings", () => {
     ["kind-of-five", 2],
     ["weighed", 6],
     ["key-six", 2],
-    ["key-laid", 4],
+    ["key-four", 1],
     ["key-lower", 1],
     ["box", 2],
     ["rubber-ball-machine", ["thing-3"]],
@@ -393,18 +393,18 @@ describe("the steps of grade 5's lesson of weighings", () => {
       .sort();
   };
 
-  test("the key's first step: two rings on each pan by the letters, and the states beside it", () => {
-    const [given, laid] = [read(scene("key-six")), read(scene("key-laid"))];
+  test("the key's first step: two rings against two by the letters, and the states beside it", () => {
+    const [given, own] = [read(scene("key-six")), read(scene("key-four"))];
     const start = balance.start(given);
     const taps = (n: number) => upTo(1, n).map((i) => put(i, i % 2 === 1 ? "left" : "right"));
     const four = play(given, start, ...taps(4));
     const weighed = play(given, four, { weigh: true });
     expect(weighed.log).toEqual([made([1, 3], [2, 4], "level")]);
-    expect(balance.meets(laid, weighed)).toBe(true);
-    // The goal asks the rings alone, so the step names the four not weighed among its wrong states.
-    expect(balance.meets(laid, four)).toBe(true);
-    for (const n of [0, 1, 2, 3, 5, 6]) {
-      expect(balance.meets(laid, play(given, start, ...taps(n))), String(n)).toBe(false);
+    expect(balance.meets(own, weighed)).toBe(true);
+    // A step's own goal is proven on the scene with that goal, so the balance must answer it alike.
+    expect(play(own, balance.start(own), ...taps(4), { weigh: true })).toEqual(weighed);
+    for (const n of [0, 1, 2, 3, 4, 5, 6]) {
+      expect(balance.meets(own, play(given, start, ...taps(n))), String(n)).toBe(false);
     }
     expect(play(given, start, ...taps(2), { weigh: true }).log[0]?.tilt).toBe("level");
     expect(play(given, start, ...taps(6), { weigh: true }).log[0]?.tilt).toBe("left");

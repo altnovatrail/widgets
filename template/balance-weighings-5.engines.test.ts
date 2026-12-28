@@ -155,7 +155,7 @@ describe.each(engines())("grade 5's lesson of weighings on balance in %s", (engi
 
       await view({ step: 4 });
       expect(await words("text.log-words")).toBe("The left pan is lower");
-      await tapOn(...things(1, 3), "weigh");
+      await tapOn(...things(3, 1), "weigh");
       expect(await words(".status")).toBe("Level.");
 
       const [key6, key4, served, riddle3] = [six, lower, most, box].map((s) => sceneOf(balance, s));
@@ -168,7 +168,7 @@ describe.each(engines())("grade 5's lesson of weighings on balance in %s", (engi
         ...statesOf(balance, key4, [...taps(1, 3), weigh]),
         balance.start(served),
         ...[lay([1, 2, 3], [4, 5, 6]), lay([1], [2])].map((m) => statesOf(balance, served, [m])[0]),
-        ...statesOf(balance, riddle3, [lay([1], [2]), ...taps(1, 3), weigh]),
+        ...statesOf(balance, riddle3, [lay([1], [2]), ...taps(3, 1), weigh]),
       ]);
     },
   );

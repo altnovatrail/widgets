@@ -1,5 +1,5 @@
 {
-  "description": "The Box of the fifth year's lesson of weighings, the riddle's three rings with a log of two lines: A goes down against B, and level against C, so the odd one is B, lighter. Two weighings are sure.",
+  "description": "The Box of the fifth year's lesson of weighings, the riddle's three rings with a log of two lines: A goes down against B, and C is level with A, so the odd one is B, lighter. Two weighings are sure.",
   "scene": {
     "alike": {
       "look": {
@@ -48,11 +48,11 @@
       },
       {
         "move": {
-          "put": 1,
+          "put": 3,
           "on": "left"
         },
         "state": {
-          "left": [1],
+          "left": [3],
           "right": [],
           "weighed": false,
           "log": [
@@ -67,12 +67,12 @@
       },
       {
         "move": {
-          "put": 3,
+          "put": 1,
           "on": "right"
         },
         "state": {
-          "left": [1],
-          "right": [3],
+          "left": [3],
+          "right": [1],
           "weighed": false,
           "log": [
             {
@@ -89,8 +89,8 @@
           "weigh": true
         },
         "state": {
-          "left": [1],
-          "right": [3],
+          "left": [3],
+          "right": [1],
           "weighed": true,
           "log": [
             {
@@ -99,8 +99,8 @@
               "tilt": "left"
             },
             {
-              "left": [1],
-              "right": [3],
+              "left": [3],
+              "right": [1],
               "tilt": "level"
             }
           ]

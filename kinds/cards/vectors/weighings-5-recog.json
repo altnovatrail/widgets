@@ -41,7 +41,7 @@
           },
           {
             "id": "th2",
-            "text": "One of 10 buttons is odd. How few weighings are sure to tell whether it is lighter or heavier?",
+            "text": "10 buttons look alike. How few weighings are sure to tell whether the odd one is lighter or heavier?",
             "signs": {
               "class": "weighings"
             }
