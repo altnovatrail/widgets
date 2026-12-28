@@ -79,15 +79,15 @@
     },
     {
       "name": "fill",
-      "description": "Put a number among the options into a place the figure leaves to fill, an empty brick, circle or cell, a star, a letter, the \"?\" or a carry place, as the learner would by a tap on the place and then on the card, in place of a number put there before, right or wrong; the same number again leaves it there. A letter of a column is one digit: put into one of its cells, the digit goes into every one. Where the box is a pool of cards each to use once, a card whose every copy is in a place leaves the first place that holds it. The panel shows the number as filled, never whether the figure holds. Refused on a part of no place, on a place the figure gives a number, on a number the box lacks, on a 0 for the first place of a number of digits, and on a scene with no box. The learner can undo it.",
+      "description": "Put a number among the options into a place the figure leaves to fill, an empty brick, circle or cell, a star, a letter, the \"?\" or a carry place, as the learner would by a tap on the place and then on the card, in place of a number put there before, right or wrong; the same number again leaves it there. A letter of a column or a product is one digit: put into one of its cells, the digit goes into every one. Where the box is a pool of cards each to use once, a card whose every copy is in a place leaves the first place that holds it. The panel shows the number as filled, never whether the figure holds. Refused on a part of no place, on a place the figure gives a number, on a number the box lacks, on a 0 for the first place of a number of digits, and on a scene with no box. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the number.",
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, along the outline from the top point of a star, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column or of a product in one line by its row from the top, a product's factors the rows 1 and 2, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
             "type": "string",
-            "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
+            "pattern": "^(brick-[1-4]-[1-4]|slot-([1-9]|1[0-2])|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
           },
           "number": {
             "description": "A number of the row of options: its card's part is \"box-<number>\".",
@@ -109,9 +109,9 @@
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, along the outline from the top point of a star, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column or of a product in one line by its row from the top, a product's factors the rows 1 and 2, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
             "type": "string",
-            "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
+            "pattern": "^(brick-[1-4]-[1-4]|slot-([1-9]|1[0-2])|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
           },
           "number": {
             "description": "The number the place holds: its card's part is \"box-<number>\".",
@@ -146,15 +146,15 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a number among the options in a place to fill, as a lesson's fork does: it is laid faded, then each number the rules force from it, and the first line, brick or column whose sum breaks, or the first place no card can fill, is ringed in red; a number that fits rings nothing. Where the lines of a grid are equal, their sum untold, two lines are held against each other: what each comes to is written at its end, a place both hold still empty crossed out, and both are ringed where they differ. In a number of digits the rest of the largest or the smallest number asked is laid round it; a 0 in the first place or ones of the wrong parity are ringed; once every place holds a digit, each test is answered yes or no and one that fails is ringed. It fills nothing; the next supposition takes its place, any other move clears it. Refused as fill is, but for a 0 first, and, in a pool, on a card whose every copy is in a place. The learner can undo it.",
+      "description": "Suppose a number among the options in a place to fill, as a lesson's fork does: it is laid faded, then each number the rules force, and the first line, brick or column that breaks, or the first place no card fits, is ringed in red; a number that fits rings nothing. Of equal lines, their sum untold, two are written out and ringed where they differ; off a grid a pool's cards left are laid too, or the number is ringed where none can be. In a product the ones of the result are ringed where the last digits miss, or the result is written shared by the factor laid, ringed where some is left over. In a number of digits the rest of the largest or the smallest one asked is laid round it, a 0 first and ones of the wrong parity ringed, and each test is answered once every place holds a digit. It fills nothing; the next supposition takes its place, any other move clears it. Refused as fill is, but for a 0 first, and, in a pool, on a card whose every copy is in a place. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the number supposed.",
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, along the outline from the top point of a star, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column or of a product in one line by its row from the top, a product's factors the rows 1 and 2, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
             "type": "string",
-            "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
+            "pattern": "^(brick-[1-4]-[1-4]|slot-([1-9]|1[0-2])|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
           },
           "number": {
             "description": "A number of the row of options: its card's part is \"box-<number>\".",
@@ -164,6 +164,16 @@
           }
         },
         "required": ["at", "number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "take_apart",
+      "description": "Take the result of a product in one line apart, where it is one digit three times and the scene lets it be, as the learner would by a tap on the line under the product: it is written there as 3 × 37 × that digit. Every place filled stays; it says nothing of the factors. Refused on a scene that lets no result be taken apart, and where it already is. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -194,7 +204,7 @@
     },
     {
       "name": "show_steps",
-      "description": "Show the order the figure is filled in, read off the scene by the solver: each place to fill gets its number faded in the solver's green and a badge with its step, 1 first, a line or a pair of bricks with one place unknown first, the line or the pair of each step ringed; in a grid whose lines are equal, both lines a step is read from; where no line or pair has one place unknown, the \"?\" is tried with its right number, its step ringing nothing. A number of digits is filled from its first place, or, with digits given, in the order its tests settle them, a step ringing the tests that tell its digit. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
+      "description": "Show the order the figure is filled in, read off the scene by the solver: each place to fill gets its number faded in the solver's green and a badge with its step, 1 first, a line or a pair of bricks with one place unknown first, the line or the pair of each step ringed; in a grid whose lines are equal, both lines a step is read from; where no line or pair has one place unknown, the \"?\" is tried with its right number, its step ringing nothing. Of the largest or the smallest sum of equal lines it lays one example, the places on more lines first; of a product the last digits first. A number of digits is filled from its first place, or, with digits given, in the order its tests settle them, a step ringing the tests that tell its digit. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -204,7 +214,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, read off the scene by the solver: the number of every place to fill, faded in the solver's green, and the \"?\" framed. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
+      "description": "Show the answer, read off the scene by the solver: the number of every place to fill, faded in the solver's green, and the \"?\" framed; of the largest or the smallest sum of equal lines, one laying that reaches it. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

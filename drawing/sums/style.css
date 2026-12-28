@@ -177,7 +177,29 @@ body {
   stroke-width: 2.5px;
   stroke-linecap: round;
 }
-/* Under a number, the sum of its digits and each test. */
+/* The strokes under a number's digits taken by turns, and before the row of each: the first, the
+   third and so on plain, the others dashed, so that they differ with no colour too. */
+.turn {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3px;
+}
+.turn.other {
+  stroke: var(--amber);
+  stroke-dasharray: 4 3;
+}
+/* The line under a product while a tap on it takes the result apart. */
+.apart {
+  fill: var(--surface);
+  stroke: var(--blue);
+  stroke-width: 1.5px;
+}
+.apart-face {
+  fill: var(--blue);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* Under a number, the sum of its digits and each test; under a product what is said of it. */
 .digit-sum,
 .test-face {
   fill: var(--ink);

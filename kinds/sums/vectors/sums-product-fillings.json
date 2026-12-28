@@ -1,0 +1,103 @@
+{
+  "description": "How many ways two factors of two digits make 1008: the fillings counted, which no state meets.",
+  "scene": {
+    "product": {
+      "factors": [["*", "*"], ["*", "*"]],
+      "result": [1, 0, 0, 8]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "fillings": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-1-1",
+            "number": 5
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-1",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-1-1",
+            "number": 1
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-2-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-2-1",
+            "number": 4
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-2", "cell-1-1", "cell-2-2", "cell-2-1"],
+      "fillings": [
+        [1, 2, 8, 4],
+        [1, 4, 7, 2],
+        [1, 6, 6, 3],
+        [1, 8, 5, 6],
+        [2, 1, 4, 8],
+        [2, 4, 4, 2],
+        [2, 8, 3, 6],
+        [3, 6, 2, 8],
+        [4, 2, 2, 4],
+        [4, 8, 2, 1],
+        [5, 6, 1, 8],
+        [6, 3, 1, 6],
+        [7, 2, 1, 4],
+        [8, 4, 1, 2]
+      ]
+    }
+  }
+}

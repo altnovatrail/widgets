@@ -10,7 +10,10 @@ import { columnOf } from "./column.js";
 import { forcedEqual, numbersGiven } from "./equal.js";
 import type { Rule, Spot } from "./figure.js";
 import { figureProblem, workedOut } from "./goals.js";
+import { togetherWith } from "./kind.js";
+import type { LineSumGoal } from "./lineSum.js";
 import { type DigitNumber, digitsTold } from "./number.js";
+import { endings, factorPart, onesAt, type Product, RESULT } from "./product.js";
 import { figureOf, type Scene } from "./scene.js";
 import { madeBy, maxScore } from "./targets.js";
 import { maxNumber } from "./wall.js";
@@ -51,6 +54,7 @@ export interface DartTotal {
  * goal whose numbers given disagree; null past the core's limit of work.
  */
 function settled(scene: Scene, workLimit: number): ReadonlyMap<number, number> | null {
+  if (scene.goal?.asks === "line-sum") return scene.goal.example;
   const { end, numbers } = workedOut(figureOf(scene), null, workLimit);
   if (end === "contradiction") return new Map();
   return end === "undecided" && numbers.size === 0 ? null : numbers;
@@ -103,6 +107,81 @@ function forcedNext(
 }
 
 /**
+ * The steps of the largest or the smallest sum of equal lines: a place that a line leaves alone
+ * open, told by that line, before any other; else the next of the laying, those of the most lines
+ * first, chosen and so told by nothing.
+ */
+function lineSumSteps(scene: Scene, { lines, example }: LineSumGoal): readonly SolvingStep[] {
+  const open = new Set(example.keys());
+  const steps: SolvingStep[] = [];
+  for (;;) {
+    const line = lines.find(({ slots }) => slots.filter((at) => open.has(at)).length === 1);
+    const [next] = open;
+    const place = line?.slots.find((at) => open.has(at)) ?? next;
+    if (place === undefined) return steps;
+    open.delete(place);
+    const by = steps.length > 0 ? (line?.id ?? null) : null;
+    steps.push({
+      at: (scene.places[place] as Spot).id,
+      number: example.get(place) as number,
+      by,
+      ring: by === null ? [] : [by],
+    });
+  }
+}
+
+/**
+ * The steps of a product in one line, as a child finds it: a ones' cell that the last digits alone
+ * leave one digit, from the ones' cells; once a factor is laid whole, every cell of the other, from
+ * that factor and the result, and then the result's, from both factors; else the "?" is tried, or the first cell from the ones that every filling
+ * gives one digit.
+ */
+function productSteps(
+  scene: Scene,
+  product: Product,
+  numbers: ReadonlyMap<number, number>,
+): readonly SolvingStep[] {
+  const { places } = scene;
+  const id = (at: number): string => (places[at] as Spot).id;
+  const laid = new Map(numbersGiven(places));
+  const ones = onesAt(product);
+  const steps: SolvingStep[] = [];
+  const lay = (at: number, by: string | null, ring: readonly string[]): void => {
+    for (const cell of [at, ...togetherWith(scene, at)]) {
+      if (laid.has(cell)) continue;
+      const number = numbers.get(cell) as number;
+      laid.set(cell, number);
+      steps.push({ at: id(cell), number, by, ring: cell === at ? ring : [id(at)] });
+    }
+  };
+  const [a, b] = product.rows as [number, number, number];
+  const rows = [
+    { part: factorPart(1), cells: Array.from({ length: a }, (_, i) => i) },
+    { part: factorPart(2), cells: Array.from({ length: b }, (_, i) => a + i) },
+  ];
+  for (;;) {
+    const open = [...numbers.keys()]
+      .filter((at) => !laid.has(at))
+      .sort((x, y) => columnOf(places[x] as Spot) - columnOf(places[y] as Spot) || x - y);
+    const [first] = open;
+    if (first === undefined) return steps;
+    const ends = endings(product, places, laid);
+    const told = ones.findIndex(
+      (at, i) => open.includes(at) && ends.every((digits) => digits[i] === ends[0]?.[i]),
+    );
+    const known = rows.find(({ cells }) => cells.every((at) => laid.has(at)));
+    if (told >= 0) {
+      const at = ones[told] as number;
+      lay(at, RESULT, ones.filter((other) => other !== at).map(id));
+    } else if (known !== undefined) {
+      const other = open.find((at) => at < a + b);
+      if (other !== undefined) lay(other, RESULT, [known.part, RESULT]);
+      else lay(first, RESULT, [factorPart(1), factorPart(2)]);
+    } else lay(open.includes(scene.asked ?? -1) ? (scene.asked as number) : first, null, []);
+  }
+}
+
+/**
  * show_steps: each place to fill in the order a child fills it, a line, a pair of bricks or a
  * column with one place unknown first, as the core's forcing gives it from the numbers given and
  * those laid before; where no rule gives one, the "?" is tried with its number, else the first
@@ -126,8 +205,10 @@ export function solvingSteps(
       ring: by,
     }));
   }
+  if (scene.goal?.asks === "line-sum") return lineSumSteps(scene, scene.goal);
   const numbers = settled(scene, workLimit);
   if (numbers === null) return [];
+  if (scene.product !== null) return productSteps(scene, scene.product, numbers);
   const id = (index: number): string => (scene.places[index] as Spot).id;
   const laid = new Map<number, number>();
   const steps: SolvingStep[] = [];

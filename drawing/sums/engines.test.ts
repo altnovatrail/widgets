@@ -5,7 +5,8 @@
 // playing nothing and said on the line under the panel, the key taking no choice; the riddle's card
 // chosen, another and let go, and a place let go by a second tap; a pool's card moved by a fill and
 // a choice of a spent card refused on the line under the panel; a given brick that takes no tap;
-// the fork's supposition laid faded with its ring on a widget resumed at it; the presses the panel
+// the fork's supposition laid faded with its ring on a widget resumed at it; a product's result
+// taken apart by a tap, and a side of equal lines whose sum is written once it is full; the presses the panel
 // takes, the keys, the tutor's camera and highlights, the brief's sizes on a phone's panel, the
 // settings; and a target: the topic's task of a total two darts cannot make played by taps on the
 // rings and the options, a throw past the darts refused on the line under the panel, the keys, and
@@ -58,6 +59,8 @@ const key = () => named("sums-key.json").scene;
 const riddle = () => named("sums-riddle.json").scene;
 const fork = () => named("sums-fork.json").scene;
 const pool = () => named("sums-pool-cases.json").scene;
+const product = () => named("sums-missing-digits-5-key.json").scene;
+const equal = () => named("sums-number-puzzles-5-key.json").scene;
 const nadia = () => named("number-puzzles-nadia-two-darts.json").scene;
 
 bundleInEngines("sums", (on) => {
@@ -226,6 +229,46 @@ bundleInEngines("sums", (on) => {
       expect(await f.locator("text.number.supposed").allTextContents()).toEqual(["4", "3", "6"]);
       expect(await f.locator("polygon.mark.break").count()).toBe(1);
       expect(await f.locator("text.asked-sign").count()).toBe(0);
+    },
+  );
+
+  test(
+    "takes a product's result apart by a tap on the line under it, the tap gone once it has, a letter's digit laid in both its cells",
+    slow,
+    async () => {
+      await open(product());
+      const f = await frame();
+      expect(await f.locator("text.apart-face").textContent()).toBe("Take DDD apart");
+      await tapOn("working");
+      expect(await stateAt(1)).toEqual({ filled: {}, chosen: null, apart: true });
+      await f.locator("text.apart-face").waitFor({ state: "detached" });
+      expect(await status()).toBe("Under the product, DDD = 3 × 37 × D");
+      await tapOn("working");
+      await fill("cell-1-1", "box-7");
+      expect(await stateAt(2)).toEqual({
+        filled: { "cell-1-1": 7, "cell-2-1": 7 },
+        chosen: null,
+        apart: true,
+      });
+      await undoKeys(tab);
+      await undoKeys(tab);
+      expect(await stateAt(4)).toEqual({ filled: {}, chosen: null, apart: false });
+      await f.locator("text.apart-face").waitFor();
+    },
+  );
+
+  test(
+    "writes what a side of equal lines comes to once its circles all hold a card",
+    slow,
+    async () => {
+      await open(equal());
+      const f = await frame();
+      await fill("slot-1", "box-5");
+      await fill("slot-2", "box-4");
+      expect(await f.locator("text.tag-sum").count()).toBe(0);
+      await fill("slot-3", "box-6");
+      await f.locator("text.tag-sum").waitFor();
+      expect(await f.locator("text.tag-sum").allTextContents()).toEqual(["15"]);
     },
   );
 

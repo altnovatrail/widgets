@@ -1,0 +1,78 @@
+{
+  "description": "A triangle of equal sides with its corners given and a pool of the numbers left: the one sum a side may have.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [5, null, 6, null, 7, null],
+      "equal": true
+    },
+    "box": [2, 3, 4],
+    "once": true,
+    "goal": {
+      "sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-2",
+            "number": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-2",
+            "number": 3
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "slot-2",
+          "lost": 4,
+          "left": [4],
+          "by": ["line-right", "line-bottom", "line-left", "box"]
+        }
+      ],
+      "by": ["line-right"]
+    }
+  }
+}

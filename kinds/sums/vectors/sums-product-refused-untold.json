@@ -1,0 +1,24 @@
+{
+  "description": "A hidden digit of a product that two fillings give two numbers.",
+  "scene": {
+    "product": {
+      "factors": [["*"], ["?"]],
+      "result": [1, 2]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-2-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/value",
+        "message": "a product that tells the number on \"?\": two fillings differ there"
+      }
+    ]
+  }
+}

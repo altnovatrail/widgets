@@ -102,7 +102,7 @@ function readCell(value: unknown, path: string, errors: SceneError[]): Holds | u
 }
 
 /** A row of cells from the left, of 1 to most cells, or undefined with its errors added. */
-function readRow(
+export function readRow(
   value: unknown,
   path: string,
   most: number,
@@ -123,8 +123,68 @@ function readRow(
   return cells;
 }
 
+/** A cell laid among a figure's places: its index there, its row and column, and its path. */
+export interface CellAt {
+  readonly index: number;
+  readonly row: number;
+  readonly column: number;
+  readonly path: string;
+}
+
+/** The rows' cells put after the places given, the rows from the top, each from the left. */
+export function layCells(
+  rows: readonly (readonly Holds[])[],
+  places: Spot[],
+  pathOf: (row: number, cell: number) => string,
+): readonly CellAt[] {
+  return rows.flatMap((row, r) =>
+    row.map((holds, k): CellAt => {
+      const column = row.length - k;
+      const lead = k === 0 && row.length > 1;
+      const values = lead ? digits.slice(1) : digits;
+      const cell: Cell = { id: cellPart(r + 1, column), holds, values, row: r + 1, column };
+      places.push(cell);
+      return { index: places.length - 1, row: r + 1, column, path: pathOf(r, k) };
+    }),
+  );
+}
+
+/** A second "?" among the cells and those after it refused, each at its path. */
+export function oneAsked(
+  cells: readonly CellAt[],
+  places: readonly Spot[],
+  errors: SceneError[],
+): void {
+  const asked = cells.filter((cell) => (places[cell.index] as Spot).holds === "?");
+  for (const cell of asked.slice(1)) errors.push({ path: cell.path, message: 'one "?" at most' });
+}
+
+/**
+ * Each letter of the cells with the places it stands in; more cells hidden and letters together
+ * than a figure takes refused at its path.
+ */
+export function lettersIn(
+  cells: readonly CellAt[],
+  places: readonly Spot[],
+  path: string,
+  errors: SceneError[],
+): ReadonlyMap<string, readonly number[]> {
+  const letters = new Map<string, number[]>();
+  let hidden = 0;
+  for (const { index } of cells) {
+    const { holds } = places[index] as Spot;
+    if (isLetter(holds)) letters.set(holds, [...(letters.get(holds) ?? []), index]);
+    else if (typeof holds !== "number") hidden += 1;
+  }
+  if (hidden + letters.size > maxUnknowns) {
+    const message = `at most ${maxUnknowns} cells hidden and letters together`;
+    errors.push({ path, message });
+  }
+  return letters;
+}
+
 /** What each row's number is where every cell is given: its digits read from the left. */
-const numberOf = (row: readonly Holds[]): number =>
+export const numberOf = (row: readonly Holds[]): number =>
   row.reduce<number>((all, digit) => all * 10 + (digit as number), 0);
 
 /**
@@ -245,18 +305,8 @@ export function readColumn(value: unknown, errors: SceneError[]): ColumnRead | u
     values: Array.from({ length: carried[sign] }, (_, n) => n),
     carry: true,
   }));
-  const cells: { index: number; row: number; column: number; path: string }[] = [];
-  rows.forEach((row, r) => {
-    row.forEach((holds, k) => {
-      const column = row.length - k;
-      const lead = k === 0 && row.length > 1;
-      const values = lead ? digits.slice(1) : digits;
-      cells.push({ index: places.length, row: r + 1, column, path: pathOf(r, k) });
-      places.push({ id: cellPart(r + 1, column), holds, values, row: r + 1, column } as Cell);
-    });
-  });
-  const asked = cells.filter((cell) => (places[cell.index] as Spot).holds === "?");
-  for (const cell of asked.slice(1)) errors.push({ path: cell.path, message: 'one "?" at most' });
+  const cells = layCells(rows, places, pathOf);
+  oneAsked(cells, places, errors);
   // The ones of a product carry nothing in, so given whole they hold or do not, whatever the rest.
   const ones = rows.map((row) => row.at(-1));
   const written = (ones[0] as number) * (ones[1] as number);
@@ -269,22 +319,8 @@ export function readColumn(value: unknown, errors: SceneError[]): ColumnRead | u
     const message = `the ones of the product, ${written % 10}`;
     errors.push({ path: pathOf(2, result.length - 1), message });
   }
-  const letters = new Map<string, number[]>();
-  for (const cell of cells) {
-    const holds = (places[cell.index] as Spot).holds;
-    if (isLetter(holds)) letters.set(holds, [...(letters.get(holds) ?? []), cell.index]);
-  }
+  const letters = lettersIn(cells, places, "/column", errors);
   const named = { "+": "sum", "-": "difference", [TIMES]: "product" };
-  const hidden = cells.filter((cell) => {
-    const holds = (places[cell.index] as Spot).holds;
-    return holds === null || holds === "?" || holds === STAR;
-  });
-  if (hidden.length + letters.size > maxUnknowns) {
-    errors.push({
-      path: "/column",
-      message: `at most ${maxUnknowns} cells hidden and letters together`,
-    });
-  }
   if (rows.every((row) => row.every((holds) => typeof holds === "number"))) {
     const [first, ...rest] = (operands as Holds[][]).map(numberOf);
     const made = rest.reduce(
@@ -306,7 +342,7 @@ export function readColumn(value: unknown, errors: SceneError[]): ColumnRead | u
     else rules.push(columnRule(c, sign, cells, rows.length, carryAt));
   }
   for (const [, at] of letters) {
-    const [first, ...later] = at as [number, ...number[]];
+    const [first, ...later] = at as readonly [number, ...number[]];
     for (const index of later) {
       rules.push({
         clue: (places[index] as Spot).id,

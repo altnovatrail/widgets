@@ -1,0 +1,24 @@
+{
+  "description": "A product names no line of its own to fill.",
+  "scene": {
+    "product": {
+      "factors": [["*", 1], ["?"]],
+      "result": [9, 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "fill": "factor-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/fill",
+        "message": "true, or the cells tried, at least one, each with its number"
+      }
+    ]
+  }
+}

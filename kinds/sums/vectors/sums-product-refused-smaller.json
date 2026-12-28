@@ -1,0 +1,21 @@
+{
+  "description": "A product all given whose smaller factor is told wrong.",
+  "scene": {
+    "product": {
+      "factors": [[3, 7], [2, 7]],
+      "result": [9, 9, 9],
+      "smaller": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/product/smaller",
+        "message": "the factor that is the smaller"
+      }
+    ]
+  }
+}

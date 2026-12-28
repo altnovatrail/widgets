@@ -1,0 +1,21 @@
+{
+  "description": "A product with seven cells hidden.",
+  "scene": {
+    "product": {
+      "factors": [["*", "*", "*"], ["*", "*"]],
+      "result": ["*", "*"]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/product",
+        "message": "at most 6 cells hidden and letters together"
+      }
+    ]
+  }
+}

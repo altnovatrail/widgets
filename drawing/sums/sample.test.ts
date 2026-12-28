@@ -21,7 +21,16 @@ const folder = new URL("../../kinds/sums/vectors/", import.meta.url);
 const vectorOf = (file: string): Sampled =>
   JSON.parse(readFileSync(new URL(`${file}.json`, folder), "utf8")) as Sampled;
 
-sampleOfEngines<Sampled>(folder, SAMPLE, PLAYED_AT, things);
+// Read once a vector: the sample is tried again without each of its vectors, and a scene's proof on a
+// wall of hundreds takes long enough for that to pass the test's time on a busy host.
+const read = new Map<Sampled, ReadonlySet<string>>();
+const thingsOnce = (vector: Sampled): ReadonlySet<string> => {
+  const drawn = read.get(vector) ?? things(vector);
+  read.set(vector, drawn);
+  return drawn;
+};
+
+sampleOfEngines<Sampled>(folder, SAMPLE, PLAYED_AT, thingsOnce);
 
 describe("what a vector draws", () => {
   test("reads the figure, the places asked and empty, the tags, the box, a scene that takes no choice and the goal", () => {
@@ -147,7 +156,7 @@ describe("what waits for its own task", () => {
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
     expect(UNHANDLED).toEqual([]);
-    for (const move of ["fill", "take", "choose", "suppose", "throw"])
+    for (const move of ["fill", "take", "choose", "suppose", "take_apart", "throw"])
       expect(names, move).toContain(move);
     expect(isHandled(vectorOf("number-puzzles-nadia-two-darts"))).toBe(true);
     expect(isHandled(vectorOf("number-puzzles-kai-two-darts"))).toBe(true);

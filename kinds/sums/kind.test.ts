@@ -135,7 +135,10 @@ describe("the scene", () => {
   test("refuses with a path for each error", () => {
     expect(errorsOf(null)).toEqual([{ path: "", message: "an object" }]);
     expect(errorsOf({})).toEqual([
-      { path: "", message: 'one figure, "wall", "magic", "column", "number" or "targets"' },
+      {
+        path: "",
+        message: 'one figure, "wall", "magic", "column", "product", "number" or "targets"',
+      },
     ]);
     expect(errorsOf({ wall: [[1]] })).toEqual([
       { path: "/wall", message: "an array of 2 to 4 items" },
@@ -648,7 +651,10 @@ describe("the magic figures", () => {
         ...more,
       });
     expect(errorsOf({ wall, magic: fork.magic })).toEqual([
-      { path: "", message: 'one figure, "wall", "magic", "column", "number" or "targets"' },
+      {
+        path: "",
+        message: 'one figure, "wall", "magic", "column", "product", "number" or "targets"',
+      },
     ]);
     expect(magic({})).toEqual([
       {
@@ -677,7 +683,7 @@ describe("the magic figures", () => {
       { path: "/magic/sum", message: "the sum of the numbers of line-left, 14" },
     ]);
     expect(errorsOf({ magic: { shape: 3, slots: [], sum: 1 } })).toEqual([
-      { path: "/magic/shape", message: "one of triangle, cross, grid" },
+      { path: "/magic/shape", message: "one of triangle, cross, grid, star" },
     ]);
     expect(errorsOf({ magic: { slots: [] } })).toEqual([
       { path: "/magic", message: 'the member "shape" is missing' },
@@ -1461,7 +1467,7 @@ describe("the schema", () => {
     const figure = read(fork);
     const supposed = play(figure, sums.start(figure), suppose("slot-2", 4));
     expect(stateValid(supposed)).toBe(true);
-    expect(stateValid({ ...supposed, supposed: { at: "slot-10", number: 4 } })).toBe(false);
+    expect(stateValid({ ...supposed, supposed: { at: "slot-13", number: 4 } })).toBe(false);
     expect(stateValid({ ...supposed, supposed: { at: "slot-2" } })).toBe(false);
     for (const move of sums.moves(figure, sums.start(figure))) expect(moveValid(move)).toBe(true);
     expect(moveValid({ suppose: { at: "slot-2", number: 4, more: 1 } })).toBe(false);

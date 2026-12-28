@@ -59,6 +59,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
     return { name: op, args: m[op] as Json };
   }
   if (op === "choose") return { name: op, args: { number: m.choose as Json } };
+  if (op === "take-apart") return { name: "take_apart", args: {} };
   return { name: "", args: {} };
 }
 
@@ -103,12 +104,13 @@ describe("the arguments of the handles of sums", () => {
     });
   });
 
-  test("are five moves and three showings, all of the class solve", () => {
+  test("are six moves and three showings, all of the class solve", () => {
     expect(sumsHandles.map((h) => [h.name, h.class])).toEqual([
       ["fill", "solve"],
       ["take", "solve"],
       ["choose", "solve"],
       ["suppose", "solve"],
+      ["take_apart", "solve"],
       ["throw", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],

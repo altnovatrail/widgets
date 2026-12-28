@@ -1,11 +1,12 @@
 // The handles of sums beside the shell's, all of the class solve: the taps of the panel as the
-// learner makes them — on a wall or a magic figure a number among the options put into a
-// place or taken out of it and a card chosen, on a target a dart thrown into a ring and an option chosen —; a number supposed in a
-// place, which a lesson's fork plays by its option and no tap makes; and the solver's showings read
-// off the scene: the steps a child fills the figure in, the answer, and the totals the darts can
-// score. The kind has no handle of the class show of its own: the shell's highlight shows a part.
-// A number of the row of options whose every card a lesson's step hides, and an option it hides, are refused
-// as `bad-arguments`, as the panel lays no tap on them; a supposition plays with the box hidden.
+// learner makes them — on a wall or a magic figure a number among the options put into a place or
+// taken out of it and a card chosen, on a target a dart thrown into a ring and an option chosen —;
+// a product's result taken apart; a number supposed in a place, which a lesson's fork plays by its
+// option and no tap makes; and the solver's showings read off the scene: the steps a child fills
+// the figure in, the answer, and the totals the darts can score. The kind has no handle of the
+// class show of its own: the shell's highlight shows a part. A number of the row of options whose
+// every card a lesson's step hides, and an option it hides, are refused as `bad-arguments`, as the
+// panel lays no tap on them; a supposition plays with the box hidden.
 import type { Move, Scene, State } from "../../kinds/sums/kind.js";
 import { cardParts } from "../../kinds/sums/parts.js";
 import file from "../../kinds/sums/sums.handles.json" with { type: "json" };
@@ -70,6 +71,7 @@ export const sumsHandles: readonly SumsHandle[] = [
       suppose: { at: args.at as string, number: args.number as number },
     }),
   ),
+  moveHandle(spec("take_apart"), (): Move => ({ "take-apart": true })),
   moveHandle(
     spec("throw"),
     (args): Move => ({

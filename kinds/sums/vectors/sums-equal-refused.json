@@ -1,10 +1,10 @@
 {
-  "description": "What the kind refuses of lines told equal: a triangle, whose lines tell their sums.",
+  "description": "What the kind refuses of lines told equal: a grid of two rows.",
   "scene": {
     "magic": {
-      "shape": "triangle",
+      "shape": "grid",
       "equal": true,
-      "slots": ["?", "?", 1, 2, 3, 4]
+      "slots": [["?", 1], [2, 3]]
     }
   },
   "seed": "0",
@@ -14,7 +14,7 @@
     "errors": [
       {
         "path": "/magic/equal",
-        "message": "equal lines only of a grid of three by three"
+        "message": "equal lines of a grid only of three by three"
       }
     ]
   }

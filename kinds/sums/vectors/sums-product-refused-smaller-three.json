@@ -1,0 +1,21 @@
+{
+  "description": "A smaller factor that is neither of the two.",
+  "scene": {
+    "product": {
+      "factors": [[3, 7], [2, 7]],
+      "result": [9, 9, 9],
+      "smaller": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/product/smaller",
+        "message": "a whole number from 1 to 2"
+      }
+    ]
+  }
+}

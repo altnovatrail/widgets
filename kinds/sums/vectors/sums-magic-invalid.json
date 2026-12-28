@@ -16,7 +16,7 @@
     "errors": [
       {
         "path": "/magic/shape",
-        "message": "one of triangle, cross, grid"
+        "message": "one of triangle, cross, grid, star"
       },
       {
         "path": "/once",

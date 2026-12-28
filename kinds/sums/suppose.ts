@@ -3,7 +3,10 @@
 // while a card of the box is left for it, faded too; and the ring of the first line or brick whose
 // sum breaks, or else of the first place no card can fill. Of a grid whose lines are equal it is the
 // two lines that then differ, and what each comes to is written out; of a number with tests, each
-// test's yes or no. The core of constraints forces it from
+// test's yes or no. Of a triangle, a cross or a star whose lines are equal and take a pool's cards,
+// the cards left are laid too, as the core finds them, or the number itself is ringed where none
+// can be; of a product in one line, the last digits that miss, or the result shared by the factor
+// laid. The core of constraints forces it from
 // the figure's numbers given, the state's fills and the number supposed; a learner makes no
 // supposition by a tap: the lesson's fork plays it by its option.
 import { constraintsLimit, force, solve } from "../../cores/constraints.js";
@@ -13,6 +16,15 @@ import { figureProblem, POOL, workedOut } from "./goals.js";
 import { filledOf, type State, supposedOf, togetherWith } from "./kind.js";
 import type { Line } from "./magic.js";
 import { canShare, type DigitNumber, supposedNumber, type TestNumber, testPart } from "./number.js";
+import {
+  type Division,
+  onesAt,
+  type Product,
+  RESULT,
+  SMALLER,
+  supposedProduct,
+  WORKING,
+} from "./product.js";
 import { figureOf, type Scene } from "./scene.js";
 import { maxNumber } from "./wall.js";
 
@@ -43,6 +55,8 @@ export interface Supposition {
   readonly against?: Against;
   /** Whether the number laid can be shared by each of its tests; absent where a place is open. */
   readonly tests?: readonly { readonly by: TestNumber; readonly holds: boolean }[];
+  /** A product's result shared by the factor laid; absent where neither factor is laid whole. */
+  readonly division?: Division;
 }
 
 /**
@@ -64,7 +78,38 @@ export function supposition(
   if (scene.magic?.equal === true && !scene.once) {
     return supposedEqual(scene, scene.magic.lines, supposed, fixed);
   }
-  return inEveryCell(scene, supposed, forcedFrom(scene, supposed, fixed, workLimit));
+  const laid =
+    scene.product === null
+      ? forcedFrom(scene, supposed, fixed, workLimit)
+      : supposedFactor(scene, scene.product, supposed, fixed);
+  return inEveryCell(scene, supposed, laid);
+}
+
+/** What a digit supposed in a product gives its cells, or where it breaks, and the division read. */
+function supposedFactor(
+  scene: Scene,
+  product: Product,
+  { index, number }: { readonly index: number; readonly number: number },
+  fixed: ReadonlyMap<number, number>,
+): Supposition {
+  const laid = new Map([...numbersGiven(scene.places), ...fixed]);
+  const cells = [index, ...togetherWith(scene, index)];
+  for (const cell of cells) laid.set(cell, number);
+  const { forced, breaks, division } = supposedProduct(product, scene.places, laid, cells);
+  const id = (place: number): string => (scene.places[place] as Spot).id;
+  const rings = {
+    ends: id(onesAt(product)[2]),
+    division: WORKING,
+    order: SMALLER,
+    cell: id(index),
+  };
+  return {
+    at: id(index),
+    number,
+    forced: [...forced].map(([place, digit]) => ({ at: id(place), number: digit, by: RESULT })),
+    ring: breaks === null ? null : rings[breaks],
+    ...(division === null ? {} : { division }),
+  };
 }
 
 /** What the rules force from a number supposed, and the ring where one breaks. */
@@ -87,11 +132,23 @@ function forcedFrom(
   }));
   const other = forcing.end === "broken" ? made.against.get(forcing.constraint) : undefined;
   // Equal lines of which no two tell the number wrong may still leave it no filling by the cards.
-  const lost = (): boolean => {
-    if (scene.magic?.equal !== true) return false;
-    const solved = solve(made.problem, workLimit);
-    return !("undecided" in solved) && solved.outcome === "none";
-  };
+  const solved =
+    scene.magic?.equal === true && forcing.end !== "broken" && forcing.end !== "stuck"
+      ? solve(made.problem, workLimit)
+      : null;
+  const lost = (): boolean =>
+    solved !== null && !("undecided" in solved) && solved.outcome === "none";
+  // Off a grid the cards left are laid too: a child sees the number work, or fail, on the whole.
+  const filling =
+    scene.magic?.shape === "grid" || solved === null || "undecided" in solved
+      ? undefined
+      : solved.solutions[0];
+  const told = new Set(forcing.steps.map((step) => step.variable));
+  const rest = (filling ?? []).flatMap((number, variable) =>
+    told.has(variable) || fixed.has(made.places[variable] as number)
+      ? []
+      : [{ at: place(variable), number, by: POOL }],
+  );
   const ring =
     forcing.end === "broken"
       ? (made.clues[forcing.constraint] as string)
@@ -101,7 +158,7 @@ function forcedFrom(
           ? at
           : null;
   const against =
-    scene.magic?.equal === true
+    scene.magic?.equal === true && (scene.magic.shape === "grid" || other !== undefined)
       ? heldAgainst(
           { ...scene, lines: scene.magic.lines },
           new Map([
@@ -118,7 +175,7 @@ function forcedFrom(
   return {
     at,
     number: supposed.number,
-    forced,
+    forced: [...forced, ...rest],
     ring,
     ...(other === undefined ? {} : { also: [other] }),
     ...(against === null ? {} : { against }),

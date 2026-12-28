@@ -1,8 +1,8 @@
 // The kind sums as the shell takes it: its name, the version of its scene schema, its rules and its
 // drawing, the panel, with a camera that frames its parts and the solver's showings; and its
-// handles beside the shell's: the panel's taps, a fork's supposition and the solver's showings. The
-// drawing is made by the function given, in the document of the widget, so that this module names
-// nothing of the DOM.
+// handles beside the shell's: the panel's taps, a product's result taken apart among them, a fork's
+// supposition and the solver's showings. The drawing is made by the function given, in the document
+// of the widget, so that this module names nothing of the DOM.
 import { sums } from "../../kinds/sums/index.js";
 import type { Move, Scene, State } from "../../kinds/sums/kind.js";
 import { offered } from "../../kinds/sums/parts.js";

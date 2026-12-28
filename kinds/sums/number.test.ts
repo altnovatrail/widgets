@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { stateGraph } from "../../cores/search.ts";
 import { limit, sums, workLimit } from "./index.ts";
 import { heldAt, type Move, placesTogether, type Scene, type State } from "./kind.ts";
-import { numberOf } from "./number.ts";
+import { byTurns, numberOf, readBy, type TestNumber } from "./number.ts";
 import { offered, parts } from "./parts.ts";
 import { schemaId, sumsSchema, version } from "./schema.ts";
 import { answer, solvingSteps } from "./showings.ts";
@@ -57,7 +57,7 @@ describe("a number of digit cards", () => {
       ["place-1", null],
     ]);
     expect([scene.number, scene.once, scene.asked]).toEqual([
-      { places: 4, given: false, by: [], digitSum: false },
+      { places: 4, given: false, by: [], digitSum: false, alternating: false },
       true,
       null,
     ]);
@@ -275,6 +275,79 @@ describe("the solver on a number", () => {
   });
 });
 
+describe("the tests by the end and by turns", () => {
+  const every = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+  test("agree with every number of two to four digits, one hidden, one test and two", {
+    timeout: 60_000,
+  }, () => {
+    const pairs: readonly (readonly TestNumber[])[] = [
+      [4],
+      [8],
+      [11],
+      [25],
+      [4, 11],
+      [8, 9],
+      [11, 9],
+    ];
+    let told = 0;
+    for (const number of [16, 75, 40, 528, 132, 700, 909, 7536, 2574, 1925, 1000]) {
+      const digits = [...String(number)].map(Number);
+      for (const by of pairs) {
+        for (const hidden of digits.keys()) {
+          const fits = every.filter((digit) => {
+            const all = Number(digits.map((d, i) => (i === hidden ? digit : d)).join(""));
+            return (hidden > 0 || digit > 0) && by.every((n) => all % n === 0);
+          });
+          const places = digits.map((d, i) => (i === hidden ? "?" : d));
+          const at = `place-${digits.length - hidden}`;
+          const input = { number: { places, by }, box: every, goal: { value: at } };
+          expect(keyOfRead(input), JSON.stringify(input.number)).toBe(
+            fits.length === 1 ? fits[0] : undefined,
+          );
+          told += fits.length === 1 ? 1 : 0;
+        }
+      }
+    }
+    expect(told).toBeGreaterThan(20);
+  });
+
+  /** The key of a scene, undefined too where the kind refuses it. */
+  const keyOfRead = (input: unknown) => (sums.read(input).ok ? keyOf(input) : undefined);
+
+  test("tell the digit of 52★ by 4 and by 11, the sums by turns the clue of the 11", () => {
+    const scene = read({
+      number: { places: [5, 2, "?"], by: [4, 11], alternating: true },
+      box: every,
+      goal: { value: "place-1" },
+    });
+    expect(sums.asks?.(scene)).toMatchObject({ value: 8 });
+    expect(solvingSteps(scene)).toEqual([
+      { at: "place-1", number: 8, by: null, ring: ["test-4", "test-11", "alternating"] },
+    ]);
+    expect(parts(scene).map(({ id }) => id)).toEqual(
+      expect.arrayContaining(["alternating", "test-4", "test-11"]),
+    );
+  });
+
+  test("read the last two digits for 4 and 25, the last three for 8, and no digits for the rest", () => {
+    expect([4, 25, 8].map((by) => readBy([7, 5, 0, 8], by))).toEqual(["08", "08", "508"]);
+    expect([2, 3, 5, 9, 10, 11].map((by) => readBy([7, 5, 3, 8], by))).toEqual(Array(6).fill(null));
+    expect(byTurns([5, 2, 8])).toEqual([[5, 8], [2]]);
+  });
+
+  test("choose the largest and the smallest number of cards that passes them", () => {
+    const largest = (by: number, box: number[]) => ({
+      number: { places: 4, by: [by] },
+      box,
+      goal: { largest: true },
+    });
+    expect(keyOf(largest(25, [2, 5, 7, 0]))).toBe(7250);
+    expect(keyOf(largest(8, [1, 2, 3, 6]))).toBe(6312);
+    expect(keyOf(largest(11, [1, 2, 3, 4]))).toBe(4312);
+  });
+});
+
 describe("the schema of a number", () => {
   const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
   ajv.addSchema(sumsSchema());
@@ -482,7 +555,12 @@ describe("a number with digits given and tests", () => {
     ["two of ?", given(["?", 3, "?"], [2]), ["/number/places/2"]],
     ["a letter", given([5, "A", "?"], [2]), ["/number/places/1"]],
     ["one place", given([5], [2]), ["/number/places"]],
-    ["a test by 4", given([5, "?"], [4]), ["/number/by/0"]],
+    ["a test by 7", given([5, "?"], [7]), ["/number/by/0"]],
+    [
+      "the digits by turns by a word",
+      given([5, "?"], [2], undefined, { alternating: "yes" }),
+      ["/number/alternating"],
+    ],
     ["a test twice", given([5, "?"], [3, 3]), ["/number/by/1"]],
     ["three tests", given([5, "?"], [2, 3, 5]), ["/number/by"]],
     [

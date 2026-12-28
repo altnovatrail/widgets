@@ -2,7 +2,8 @@
 // the width, top to bottom: the figure, centred — a wall's rows of bricks, each brick half over the
 // two under it, or a triangle's or a cross's circles or a grid's boxes with a hairline along each
 // line, a sum's tag
-// beside a line where the scene gives each line its own, or a column as columnLayout.ts lays it, a
+// beside a line where the scene gives each line its own, a star's circles at its points and at the
+// corners between them, or a product in one line as productLayout.ts lays it, or a column as columnLayout.ts lays it, a
 // box round each place to fill and none round a digit given, or a number's places side by side, the
 // sum of its digits and its tests in rows under them —; then, past a hairline, the row of options, its
 // cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
@@ -19,14 +20,24 @@ import { isLetter } from "../../kinds/sums/column.js";
 import { toFill } from "../../kinds/sums/figure.js";
 import type { Scene } from "../../kinds/sums/kind.js";
 import type { Shape } from "../../kinds/sums/magic.js";
-import { DIGIT_SUM, type TestNumber, testPart } from "../../kinds/sums/number.js";
+import { ALTERNATING, DIGIT_SUM, type TestNumber, testPart } from "../../kinds/sums/number.js";
 import { boxHidden, parts } from "../../kinds/sums/parts.js";
+import { factorPart, RESULT } from "../../kinds/sums/product.js";
 import type { Magic } from "../../kinds/sums/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
-import { BOX_BOTTOM, BOX_EDGE, BOX_GAP, type BoxLaid, boxHairs, shownBox } from "../line/box.js";
+import {
+  BOX_BOTTOM,
+  BOX_EDGE,
+  BOX_GAP,
+  type BoxLaid,
+  boxHairs,
+  cellCentre,
+  shownBox,
+} from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { type ColumnSizes, columnLaid, columnSizes } from "./columnLayout.js";
+import { type ProductSizes, productLaid } from "./productLayout.js";
 import { type TargetLayout, targetLayout } from "./targetLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
@@ -41,6 +52,11 @@ export interface Sizes {
   readonly triangle: { readonly width: number; readonly height: number };
   /** The pitch of a cross's cells, each holding a circle. */
   readonly cross: number;
+  /**
+   * A star, by its points: how far its points' middles lie from its own, and its circles, across:
+   * the corners of one of five lie close round its middle, so its circles are smaller.
+   */
+  readonly star: Readonly<Record<number, { readonly radius: number; readonly circle: number }>>;
   /**
    * The pitch of a grid's cells, each holding a box as wide as a circle: wider than a cross's, since
    * a grid's lines lie side by side and the farthest mark round one keeps off its neighbours'
@@ -63,12 +79,16 @@ export interface Sizes {
   readonly column: ColumnSizes;
   /** What stands under a number's places. */
   readonly number: NumberSizes;
+  /** A product in one line. */
+  readonly product: ProductSizes;
 }
 
 /** The rows under a number's places: the room over each, its height and its type. */
 export interface NumberSizes {
   readonly gap: number;
   readonly sum: { readonly height: number; readonly type: number };
+  /** How far under the places the strokes run that tell the digits taken by turns apart. */
+  readonly turn: number;
   /** A test's pill, as wide as the longest words of either language. */
   readonly test: { readonly width: number; readonly height: number; readonly type: number };
 }
@@ -88,6 +108,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     circle: 40,
     triangle: { width: 220, height: 190 },
     cross: 44,
+    star: { 5: { radius: 94, circle: 34 }, 6: { radius: 90, circle: 40 } },
     grid: 50,
     type: 18,
     tag: { width: 32, height: 24, gap: 6, type: 14 },
@@ -109,7 +130,17 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     number: {
       gap: 8,
       sum: { height: 24, type: 15 },
+      turn: 5,
       test: { width: 172, height: 26, type: 13 },
+    },
+    product: {
+      cell: { width: 40, height: 44 },
+      gap: 2,
+      sign: 20,
+      type: 18,
+      over: 8,
+      smaller: { height: 24, type: 14 },
+      working: { width: 236, height: 32, type: 15 },
     },
   },
   ipad: {
@@ -118,6 +149,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     circle: 60,
     triangle: { width: 330, height: 285 },
     cross: 66,
+    star: { 5: { radius: 141, circle: 51 }, 6: { radius: 135, circle: 60 } },
     grid: 80,
     type: 26,
     tag: { width: 44, height: 32, gap: 8, type: 18 },
@@ -133,7 +165,17 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     number: {
       gap: 10,
       sum: { height: 32, type: 22 },
+      turn: 6,
       test: { width: 240, height: 34, type: 18 },
+    },
+    product: {
+      cell: { width: 56, height: 60 },
+      gap: 4,
+      sign: 32,
+      type: 26,
+      over: 12,
+      smaller: { height: 32, type: 19 },
+      working: { width: 340, height: 44, type: 21 },
     },
   },
 };
@@ -195,7 +237,7 @@ export interface LaidLine {
   readonly to: Point;
   readonly outline: readonly Point[];
   readonly box: Box;
-  /** The room at its end for the sum a supposition writes out, where every line makes one untold. */
+  /** The room at its end for the sum written out, where every line makes one untold. */
   readonly end?: Box;
 }
 
@@ -207,7 +249,7 @@ export interface LaidTag {
   readonly box: Box;
 }
 
-/** A row under a number's places as laid: its part and its box, a test with its number. */
+/** A row under a number's places or a product as laid: its part and its box, a test with its number. */
 export interface LaidRow {
   readonly id: string;
   readonly by: TestNumber | null;
@@ -226,13 +268,16 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   /** The figure's form, a target where its own layout lays it, and the box round all it lays. */
-  readonly form: "wall" | Shape | "column" | "number" | "target";
+  readonly form: "wall" | Shape | "column" | "product" | "number" | "target";
   readonly figure: Box;
   /** The bricks, the circles or the column's places, in the order of the scene's places. */
   readonly places: readonly LaidPlace[];
   readonly lines: readonly LaidLine[];
   readonly tags: readonly LaidTag[];
-  /** The rows under a number's places: the sum of its digits, then its tests. */
+  /**
+   * The rows under a number's places, the sum of its digits, those taken by turns, then its tests;
+   * or under a product, which factor is the smaller, then what is worked out.
+   */
   readonly rows: readonly LaidRow[];
   /** The row of options and its cards in the order it shows them; null and none where the scene has none. */
   readonly box: BoxLaid | null;
@@ -282,8 +327,9 @@ function wallCentres(scene: Scene, s: Sizes): Point[] {
 /**
  * Where each circle's middle lies: a triangle's corners at its top and its bottom corners, the
  * other circles evenly along each side, clockwise from the top; a cross's in cells of the device's
- * pitch, its arm's cells each side of the middle, row by row from the top; a grid's boxes in cells
- * of its own pitch, row by row.
+ * pitch, its arm's cells each side of the middle, row by row from the top; a star's points round
+ * its middle, clockwise from the top, each corner between two of them where the lines cross; a
+ * grid's boxes in cells of its own pitch, row by row.
  */
 function magicCentres(magic: Magic, s: Sizes): Point[] {
   const r = s.circle / 2;
@@ -305,6 +351,17 @@ function magicCentres(magic: Magic, s: Sizes): Point[] {
       ...Array.from({ length: 2 * arm + 1 }, (_, i) => cell(i, arm)),
       ...along.map((i) => cell(arm, arm + 1 + i)),
     ];
+  }
+  if (magic.shape === "star") {
+    const count = magic.size;
+    const { radius } = s.star[count] as { radius: number };
+    const turn = Math.PI / count;
+    // Where the line of two points past one meets the next such line, half way between them.
+    const inner = (radius * Math.cos(2 * turn)) / Math.cos(turn);
+    return Array.from({ length: 2 * count }, (_, i) => {
+      const far = i % 2 === 0 ? radius : inner;
+      return { x: far * Math.sin(i * turn), y: -far * Math.cos(i * turn) };
+    });
   }
   const { width, height } = s.triangle;
   const top = { x: width / 2, y: r };
@@ -350,8 +407,8 @@ function bandOf(from: Point, to: Point, r: number, tag?: Box): Point[] {
 
 /**
  * Where a line's tag stands: on a triangle beside the side's middle, out from the figure along the
- * side's normal; on a cross past the line's last circle, along the line, since its middle circle
- * is the cross's middle; on a grid at the line's end, a row's to the right of its last box, a
+ * side's normal; on a cross and a star past the line's last circle, along the line, since the
+ * circles in its middle stand on another line too; on a grid at the line's end, a row's to the right of its last box, a
  * column's under it, a diagonal's past both, at the corner that the rows' and the columns' tags
  * leave free. Its room from the circle is the device's gap.
  */
@@ -519,14 +576,53 @@ function columnFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
   };
 }
 
+/**
+ * A product centred in a width, its top the device's room down: each cell in its box, a digit given
+ * with none, each number's band, the signs, and the lines under it.
+ */
+function productFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
+  const laid = productLaid(scene, width, s.top, s.product);
+  const figures: Drawn[] = [];
+  const places = laid.places.map((box, index): LaidPlace => {
+    const { id, holds } = scene.places[index] as { id: string; holds: unknown };
+    if (typeof holds !== "number") {
+      figures.push(rect(placeLook("cell", holds), box.x, box.y, box.width, box.height, 4));
+    }
+    return { id, index, box, at: cellCentre(box) };
+  });
+  figures.push(...laid.figures);
+  const names = [factorPart(1), factorPart(2), RESULT];
+  const lines = laid.bands.map((outline, i): LaidLine => {
+    const box = bounds([], outline);
+    const y = box.y + box.height / 2;
+    return {
+      id: names[i] as string,
+      name: names[i] as string,
+      from: { x: box.x, y },
+      to: { x: box.x + box.width, y },
+      outline,
+      box,
+    };
+  });
+  const rows = laid.rows.map(({ id, box }): LaidRow => ({ id, by: null, box }));
+  return { form: "product", figure: laid.round, places, lines, tags: [], rows, figures };
+}
+
 /** The most a digit's sum may take: a digit for each place and two of the sum, the signs between. */
 const sumWidth = (places: number, type: number): number =>
   Math.ceil(type * (2 * DIGIT * places + 2 * DIGIT + 2 * DIGIT * places));
 
+/** How long the stroke is before a row of the digits taken by turns. */
+const TURN = 18;
+
+/** The stroke of the digits taken by turns: plain for the first, the third and so on, else dashed. */
+const turnStroke = (turn: number, from: number, to: number, y: number): Drawn =>
+  path(turn === 0 ? "turn" : "turn other", `M${from} ${y}L${to} ${y}`);
+
 /**
  * A number's places side by side from the first, centred in a width, each the size of a column's
- * cell, a digit given with no box, its top the device's room down; under them the sum of its digits
- * and its tests, a row each.
+ * cell, a digit given with no box, its top the device's room down; under them the sum of its digits,
+ * a row, the sums of those taken by turns and their gap, three, and its tests, a row each.
  */
 function numberFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
   const number = scene.number;
@@ -554,7 +650,23 @@ function numberFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
     bottom = box.y + height;
     return box;
   };
+  if (number?.alternating === true) {
+    // Every second digit is told apart by the stroke under it, and its row by the same stroke.
+    for (const [i, { box }] of places.entries()) {
+      const y = box.y + box.height + s.number.turn;
+      figures.push(turnStroke(i % 2, box.x + 2, box.x + box.width - 2, y));
+    }
+    bottom += s.number.turn;
+  }
   if (number?.digitSum === true) row(DIGIT_SUM, null, sumWidth(count, sum.type), sum.height);
+  if (number?.alternating === true) {
+    // Of four places each row adds two digits, and so does the gap of the two at most.
+    const wide = sumWidth(2, sum.type) + 2 * TURN;
+    const { x, y } = row(ALTERNATING, null, wide, 3 * sum.height);
+    for (const turn of [0, 1]) {
+      figures.push(turnStroke(turn, x, x + TURN, y + (turn + 0.5) * sum.height));
+    }
+  }
   for (const by of number?.by ?? []) {
     const { x, y } = row(testPart(by), by, test.width, test.height);
     figures.push(rect("tag", x, y, test.width, test.height, test.height / 2));
@@ -572,6 +684,7 @@ function numberFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
 /** The figure of a scene centred in a width. */
 const figureIn = (scene: Scene, width: number, s: Sizes): FigureLaid => {
   if (scene.column !== null) return columnFigure(scene, width, s);
+  if (scene.product !== null) return productFigure(scene, width, s);
   return scene.number !== null ? numberFigure(scene, width, s) : figureLaid(scene, width, s);
 };
 
@@ -601,15 +714,17 @@ const besideGap = (scene: Scene): number | null => {
 };
 
 /** A wall or a magic figure centred in a width, its top the device's room down. */
-function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
-  const r = s.circle / 2;
+function figureLaid(scene: Scene, width: number, sizes: Sizes): FigureLaid {
   const magic = scene.magic;
+  const star = magic?.shape === "star" ? sizes.star[magic.size] : undefined;
+  const s = star === undefined ? sizes : { ...sizes, circle: star.circle };
+  const r = s.circle / 2;
   const form = magic === null ? "wall" : magic.shape;
   const centres = magic === null ? wallCentres(scene, s) : magicCentres(magic, s);
   const own = (at: Point): Box =>
     magic === null ? boxAt(at, s.brick.width, s.brick.height) : boxAt(at, s.circle, s.circle);
-  // Where every line makes one untold sum, each keeps room at its end for the sum a supposition
-  // writes out, so that nothing moves when it does.
+  // Where every line makes one untold sum, each keeps room at its end for the sum written out, so
+  // that nothing moves when it is.
   const tags = (magic?.lines ?? []).flatMap((line) =>
     magic === null || (line.tag === null && !magic.equal)
       ? []

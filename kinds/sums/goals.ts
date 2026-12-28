@@ -30,7 +30,7 @@ import type { Line } from "./magic.js";
 import { commonNumber, largeNumber, maxNumber } from "./wall.js";
 
 /** The forms of a figure, as its errors name it. */
-export type Form = "wall" | "magic" | "grid" | "column";
+export type Form = "wall" | "magic" | "grid" | "column" | "product";
 
 /** The clue of a place tried, as a step names it. */
 export const TRY = "try";
@@ -40,6 +40,10 @@ export const POOL = "box";
 
 /** The numbers from 0 to the largest, ascending: of them a place to fill takes its domain. */
 const numbers = Array.from({ length: maxNumber + 1 }, (_, n) => n);
+
+/** Whether a figure's places hold digits: a column's and a product's. */
+const isOfDigits = ({ form }: { readonly form?: Form }): boolean =>
+  form === "column" || form === "product";
 
 /** What the goals and a supposition read of a scene: its places, its rules and its box. */
 export interface Figure {
@@ -56,7 +60,7 @@ export interface Figure {
    * them by; null where none.
    */
   readonly distinct: { readonly clue: string; readonly places: readonly number[] } | null;
-  /** The lines of a grid that make one sum nobody tells; null where every sum is told. */
+  /** The lines of a magic figure that make one sum nobody tells; null where every sum is told. */
   readonly equal: readonly Line[] | null;
 }
 
@@ -119,7 +123,7 @@ const variablesOf = (places: readonly Spot[]): ReadonlyMap<number, number> =>
  * The largest number a place to fill may take: the least of the common one, the large one and the
  * kind's largest that no number given, no line's sum and no card of the box passes, and among whose
  * numbers the rules leave each place some — the brick over 900 and 800 is past a thousand though no
- * number told is. A pool's places take its cards alone, a column's digits; where nobody tells the
+ * number told is. A pool's places take its cards alone, a column's and a product's digits; where nobody tells the
  * sum of the lines, the numbers told say nothing of how large the rest are.
  */
 export function largestOf(
@@ -134,7 +138,7 @@ export function largestOf(
   const holds = (most: number) => given.every((n) => typeof n !== "number" || n <= most);
   const enough = [commonNumber, largeNumber, maxNumber].filter(holds);
   const least = enough[0] ?? maxNumber;
-  if (figure.once === true || figure.form === "column") return least;
+  if (figure.once === true || isOfDigits(figure)) return least;
   if (figure.equal != null) return maxNumber;
   const variable = variablesOf(figure.places);
   const rules = rulesOf(figure, variable);
@@ -264,7 +268,7 @@ export interface Worked {
  * the sum of the lines. A pool's take its few cards.
  */
 const isLarge = (figure: Figure): boolean =>
-  !figure.once && figure.form !== "column" && largestOf(figure) > largeNumber;
+  !figure.once && !isOfDigits(figure) && largestOf(figure) > largeNumber;
 
 /** The rules of equal lines that every other follows from: the first line's with each other. */
 const basisOf = (rules: readonly Rule[]): readonly Rule[] =>
@@ -464,7 +468,7 @@ export type Goal =
       readonly witness: { readonly [member: string]: Json };
     }
   | {
-      /** The sum every line of a grid makes, which the scene does not tell; no state meets it. */
+      /** The sum every line makes, which the scene does not tell; no state meets it. */
       readonly asks: "sum";
       readonly answer: number;
       readonly witness: { readonly [member: string]: Json };
@@ -476,7 +480,7 @@ export const valueOk = (n: number, box: readonly number[]): boolean => box.inclu
 export const isCarry = (figure: Pick<Figure, "places">, place: number): boolean =>
   (figure.places[place] as Spot).carry === true;
 
-/** The words of a figure's errors, a wall's, a magic figure's, a grid's or a column's, and its places'. */
+/** The words of a figure's errors, a wall's, a magic figure's, a grid's, a column's or a product's, and its places'. */
 export const words = (figure: Figure) =>
   ({
     wall: {
@@ -505,6 +509,13 @@ export const words = (figure: Figure) =>
       figure: "column",
       place: "cell",
       rule: "its column's sum",
+      numbers: "digits",
+    },
+    product: {
+      part: "",
+      figure: "product",
+      place: "cell",
+      rule: "the product of the two factors",
       numbers: "digits",
     },
   })[figure.form];
@@ -693,8 +704,8 @@ function readFill(
     errors.push({ path, message: `a ${w.figure} with a ${w.place} to fill, empty or the "?"` });
     return undefined;
   }
-  // A wall has no line: its rules are its bricks'.
-  if (typeof value === "string" && figure.form !== "wall") {
+  // A wall and a product have no line: their rules are the bricks' and the factors'.
+  if (typeof value === "string" && figure.form !== "wall" && figure.form !== "product") {
     return readPartFill(value, figure, box, errors);
   }
   const tried = readTried(value, figure, box, errors);
@@ -747,7 +758,7 @@ function fillingGoal(
 }
 
 /**
- * The sum every line of a grid makes where the scene does not tell it, or undefined with its error
+ * The sum every line makes where the scene does not tell it, or undefined with its error
  * added: a variable of its own beside the places', which each line comes to; where a pool's cards
  * are as many as the places, all of them together are the cards' total.
  */
@@ -755,7 +766,8 @@ function readSum(value: unknown, figure: Figure, errors: SceneError[]): Goal | u
   const path = "/goal/sum";
   const lines = figure.equal;
   if (value !== true || lines === null) {
-    errors.push({ path, message: "true, of a grid whose equal lines make a sum it does not tell" });
+    const w = words(figure).figure;
+    errors.push({ path, message: `true, of a ${w} whose equal lines make a sum it does not tell` });
     return undefined;
   }
   const variable = variablesOf(figure.places);
@@ -799,7 +811,7 @@ function readSum(value: unknown, figure: Figure, errors: SceneError[]): Goal | u
       path,
       message:
         loose && !none
-          ? "a grid that tells the sum of its lines: two fillings differ in it"
+          ? `a ${words(figure).figure} that tells the sum of its lines: two fillings differ in it`
           : valueFault(figure, none ? "none" : "undecided"),
     });
     return undefined;
@@ -817,7 +829,7 @@ function readSum(value: unknown, figure: Figure, errors: SceneError[]): Goal | u
 /** The names of the goals, one of which a scene's goal gives. */
 export const goalNames = ["value", "fill"] as const;
 
-/** The goal of a grid whose equal lines make a sum it does not tell. */
+/** The goal of a figure whose equal lines make a sum it does not tell. */
 export const equalGoal = "sum";
 
 /**

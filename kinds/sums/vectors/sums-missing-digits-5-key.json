@@ -1,0 +1,294 @@
+{
+  "description": "Two factors that share a letter make one digit three times, the first the smaller: 111 is 3 times 37, so one factor is 37 or 74, and 27 times 37, 999, is the one that ends both alike. The product is taken apart by a move of its own, and a 3 that begins the first factor only turns the two round.",
+  "scene": {
+    "product": {
+      "factors": [["A", "B"], ["C", "B"]],
+      "result": ["D", "D", "D"],
+      "apart": true,
+      "smaller": 1
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null,
+      "apart": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take-apart": true
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take-apart": true
+        },
+        "refused": "already-apart"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-3-2",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": false,
+          "supposed": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": false,
+          "supposed": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": false,
+          "supposed": {
+            "at": "cell-1-1",
+            "number": 5
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-3-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": false,
+          "supposed": {
+            "at": "cell-3-1",
+            "number": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take-apart": true
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [2, 7, 3, 7, 9, 9, 9],
+    "asks": "values",
+    "witness": {
+      "places": [
+        "cell-1-2",
+        "cell-1-1",
+        "cell-2-2",
+        "cell-2-1",
+        "cell-3-3",
+        "cell-3-2",
+        "cell-3-1"
+      ],
+      "steps": [
+        {
+          "place": "cell-1-2",
+          "lost": [1, 3, 4, 5, 6, 7, 8, 9],
+          "left": [2],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-2-2",
+          "lost": [1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-3",
+          "lost": [1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        }
+      ],
+      "ends": {
+        "cell-1-1": [2, 3, 4, 7, 8, 9],
+        "cell-2-1": [2, 3, 4, 7, 8, 9],
+        "cell-3-1": [1, 4, 6, 9]
+      }
+    }
+  }
+}

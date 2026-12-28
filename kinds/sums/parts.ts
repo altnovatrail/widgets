@@ -3,7 +3,9 @@
 // from the left; or each circle of a magic figure, by its place, each line, the band along its
 // circles, and each line's tag, where the scene gives each line its sum; or each carry place and
 // each cell of a column and each column, the band from its carry to its result's cell; or each
-// place of a number, by its column from the right, the sum of its digits and each of its tests; the row of
+// place of a number, by its column from the right, the sum of its digits, those taken by turns and
+// each of its tests; or each cell of a product, by its number and its column from the right, its two
+// factors and its result, the line that says which factor is the smaller, and the line under them; the row of
 // options and each of its
 // cards, a second card of one number by its count; or each board of a target, its rings from the
 // centre, its darts and its total, and the options. They follow the scene alone, never the layout,
@@ -14,7 +16,8 @@
 // where it stood; a box whose every card is hidden goes whole. No other part of sums hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { columnOf, columnPart, isCell } from "./column.js";
-import { DIGIT_SUM, type TestNumber, testPart } from "./number.js";
+import { ALTERNATING, DIGIT_SUM, type TestNumber, testPart } from "./number.js";
+import { factorPart, factors, hasWorking, RESULT, SMALLER, WORKING } from "./product.js";
 import type { Scene } from "./scene.js";
 import { boardPart, dartPart, optionPart, ringPart, totalPart } from "./targets.js";
 import type { Place } from "./wall.js";
@@ -33,6 +36,16 @@ export type Part =
   | { readonly id: string; readonly of: "carry"; readonly column: number }
   | { readonly id: string; readonly of: "place"; readonly column: number }
   | { readonly id: string; readonly of: "digit-sum" }
+  | { readonly id: string; readonly of: "alternating" }
+  | {
+      /** A factor of a product, from 1, or its result, null, and its cells from the first. */
+      readonly id: string;
+      readonly of: "number";
+      readonly factor: number | null;
+      readonly places: readonly string[];
+    }
+  | { readonly id: string; readonly of: "smaller"; readonly factor: number }
+  | { readonly id: string; readonly of: "working" }
   | { readonly id: string; readonly of: "test"; readonly by: TestNumber }
   | {
       readonly id: string;
@@ -110,7 +123,9 @@ function targetParts(
  * Every part of the scene, in its order: the bricks from the bottom row up, each row from the left;
  * or the circles, then the lines in the shape's order and their tags; or a column's carry places from
  * the left, its cells, the rows from the top, each from the left, then its columns from the left; or a
- * number's places from the first, the sum of its digits and its tests;
+ * number's places from the first, the sum of its digits, those taken by turns and its tests; or a
+ * product's cells, the factors' first, then its numbers, the line that says which factor is the
+ * smaller and the line under it;
  * then, where it has one, the row of
  * options and its cards in the order it shows them. A target's are its boards' and its options'. The
  * box, a card or an option that the step's hidden parts name is left out; any other name hides
@@ -119,7 +134,7 @@ function targetParts(
 export function parts(
   scene: Pick<
     Scene,
-    "places" | "magic" | "column" | "number" | "box" | "targets" | "options" | "throws"
+    "places" | "magic" | "column" | "product" | "number" | "box" | "targets" | "options" | "throws"
   >,
   hidden: readonly string[] = [],
 ): Part[] {
@@ -139,7 +154,21 @@ export function parts(
   } else if (scene.number !== null) {
     for (const spot of scene.places) all.push({ id: spot.id, of: "place", column: columnOf(spot) });
     if (scene.number.digitSum) all.push({ id: DIGIT_SUM, of: "digit-sum" });
+    if (scene.number.alternating) all.push({ id: ALTERNATING, of: "alternating" });
     for (const by of scene.number.by) all.push({ id: testPart(by), of: "test", by });
+  } else if (scene.product !== null) {
+    const cells = scene.places.filter(isCell);
+    for (const { id, row, column } of cells) all.push({ id, of: "cell", row, column });
+    for (let row = 1; row <= factors + 1; row++) {
+      const factor = row > factors ? null : row;
+      const places = cells.filter((cell) => cell.row === row).map((cell) => cell.id);
+      const id = factor === null ? RESULT : factorPart(factor);
+      all.push({ id, of: "number", factor, places });
+    }
+    if (scene.product.smaller !== null) {
+      all.push({ id: SMALLER, of: "smaller", factor: scene.product.smaller });
+    }
+    if (hasWorking(scene)) all.push({ id: WORKING, of: "working" });
   } else if (magic === null) {
     for (const { id, row, place } of scene.places as readonly Place[]) {
       all.push({ id, of: "brick", row, place });

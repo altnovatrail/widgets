@@ -65,7 +65,7 @@ const TOUCHING = 4;
 
 /** The parts whose marks are drawn further in. */
 const CLOSE =
-  /^((brick|box|cell|carry|column|place|test)-|digit-sum$|line-(row|column|diagonal)-\d)/;
+  /^((brick|box|cell|carry|column|place|test|factor)-|(digit-sum|alternating|result|smaller|working)$|line-(row|column|diagonal)-\d)/;
 
 /** Whether a part's marks are drawn further in: a box of a grid is a slot with an outline. */
 const isClose = (part: Pick<StagePart, "id" | "outline">): boolean =>

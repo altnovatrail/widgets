@@ -1,0 +1,138 @@
+{
+  "description": "The largest number the cards 2, 5, 7 and 0 make that can be shared by 25: 50 or 75 or 25 ends it, so 7250.",
+  "scene": {
+    "number": {
+      "places": 4,
+      "by": [25]
+    },
+    "box": [2, 5, 7, 0],
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "place-4",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-4",
+            "number": 7
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 7,
+            "place-3": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 7,
+            "place-3": 2,
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 7,
+            "place-3": 2,
+            "place-2": 5,
+            "place-1": 0
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7250,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-4",
+          "lost": [],
+          "left": [7]
+        },
+        {
+          "place": "place-3",
+          "lost": [7, 5],
+          "left": [2]
+        },
+        {
+          "place": "place-2",
+          "lost": [7],
+          "left": [5]
+        },
+        {
+          "place": "place-1",
+          "lost": [7, 5, 2],
+          "left": [0]
+        }
+      ]
+    }
+  }
+}

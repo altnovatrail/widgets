@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R308.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R309.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6165,11 +6165,12 @@
 
 ## The number of digits of `sums`
 
-**R271. A number laid from digit cards is the fifth figure of `sums`, `{"number": {"places": 3}, "box": [4, 1, 0, 7], "goal": {"smallest": true}}`, schema 1.8: 2 to 4 places, the parts `place-<column>`, the ones 1, beside a box of digits that is a pool, a card for each place at least; or, by 1.10, `places` a row of digits given, `null` and one "?", the box its digits, each as often as asked. `by` names one or two of 2, 3, 5, 9 and 10 that the number is to be shared by, `digit_sum` has the sum of its digits written under it. Its goals are `largest` and `smallest`, each `true`, `"even"` or `"odd"`, their key the whole number, and with digits given `{"value": "place-1"}`, the digit on the "?". A 0 is refused in the first place, `first-zero`; a supposition may lay it there.**
+**R271. A number laid from digit cards is the fifth figure of `sums`, `{"number": {"places": 3}, "box": [4, 1, 0, 7], "goal": {"smallest": true}}`, schema 1.8: 2 to 4 places, the parts `place-<column>`, the ones 1, beside a box of digits that is a pool, a card for each place at least; or, by 1.10, `places` a row of digits given, `null` and one "?", the box its digits, each as often as asked. `by` names one or two of 2, 3, 4, 5, 8, 9, 10, 11 and 25 that the number is to be shared by, 4, 8, 11 and 25 by 1.11, `digit_sum` has the sum of its digits written under it and `alternating` the sums of its digits taken by turns. Its goals are `largest` and `smallest`, each `true`, `"even"` or `"odd"`, their key the whole number, and with digits given `{"value": "place-1"}`, the digit on the "?". A 0 is refused in the first place, `first-zero`; a supposition may lay it there.**
 
 - **The number is found as a child lays it**, the first place first, at each the best card with which the core of constraints still fills the rest: the witness is the topic's way.
 - **A supposition lays the whole number.** A fork asks which card stands first and shows what comes of it: the rest of the goal's number round the card, and the place that breaks a condition ringed, a 0 first or ones of the other parity. The widget works it out, so the lesson writes no wrong number by hand.
 - **Tests on the figure, not in the goal.** `by` stands beside the places: the panel writes each test, a supposition answers it, and every goal, the digit asked, the largest and the smallest, is bound by the same tests. Even and odd stay in the goal, where a statement asks "the largest even number".
+- **A test by the end names the digits it reads.** By 4 and 25 the last two digits decide and by 8 the last three, so the answer to a supposition is of those alone, "538 shared by 8: no": the rule is what the lesson teaches. By 11 the digits are taken by turns, in two sums under the number, and the difference stands only once every place holds a digit.
 - **A test answered only for a supposition.** What the child fills is added up and not judged, for the verdict is the task's; a supposition is the lesson's question, so it says yes or no to each test and rings every one that fails: with one ringed, "half-checked" would look whole.
 - **The digit told of all ten.** The box may offer four options; the digit is still proven the one of ten, so a scene does not hide a second right answer.
 - **The 0 first** is refused where a child fills, with words on the panel, and laid where a fork supposes it: the refusal is a rule of numbers, the supposition a question about it.
@@ -6967,17 +6968,21 @@
 
 ## Lines of one untold sum, and a card for every place, of `sums`
 
-**R304. On a grid of three by three of `sums`, `"equal": true` in place of `sum` or `sums` says that every line makes one sum nobody tells, and the goal `{"sum": true}` asks what each makes. Where a pool of cards has a card for every place and the core is left undecided, the lines and the rule that all the places make all the cards are put together as equations. The schema of equal lines is 1.10.**
+**R304. On a grid of three by three, a triangle, a cross or a star of `sums`, `"equal": true` in place of `sum` or `sums` says that every line makes one sum nobody tells, and the goal `{"sum": true}` asks what each makes. Beside a pool with a card for every place, `{"largest": true}` and `{"smallest": true}` ask how large or how small that sum may be, met by any laying that reaches it. Where such a pool leaves the core undecided, the lines and the rule that all the places make all the cards are put together as equations. The schema of equal lines is 1.10, of the shapes beyond the grid, the star of five or six points and the two goals 1.11.**
 
 - **Lines equal, their sum untold.** Each two lines are a rule, the places they share crossed out, solved together as equations: so a verdict is a child's own way, and the witness names the two lines, what they share and what is left of each. A supposition is forced by two lines at a time, not by the box, which is the task's options, and writes the two sums out at the lines' ends, in place of a sum the scene could tell; it does so where they agree too, for a fork shows why the right number fits. The room for the sums is kept from the first, so no box moves. The sum itself is a count a child says, which no state meets, as a column's `hidden-sum` is.
 - **All the places against all the cards.** A cross of nine circles with none given has more fillings than the core's limit of work weighs, yet a child of grade 4 reads its middle off two sums: the lines count it twice, the cards once. So where a pool has a card for every place and the core is left undecided, the lines and that rule are put together as equations, and the core finds one filling round what they tell.
+- **The largest and the smallest sum.** A child of grade 5 reads the bound off what the lines count twice: all the cards and once more those in the corners. So the solver takes the sums from that bound and proves each by the core until one has a laying, and the witness keeps the bound, the sums tried in vain and one laying. The six ways to turn a triangle are all right, so the goal is met by the lines' sum and not by a filling.
+- **The sums off a grid are written** at the lines' ends once their circles are full, since there a child compares sums while trying cards; on a grid adding the line up is the task. A supposition beside a pool lays one filling whole, for two lines of a triangle share a corner and say nothing to a child apart.
 
-— *Why:* spec's map of the lessons of grade 4 builds the lesson of rows and columns on a square whose sum is not told, its step the place two lines share crossed out, and its fork two suppositions with both lines written out. A cross of nine circles of the same grade has none given, and its middle is read off two sums.
+— *Why:* spec's map of the lessons of grade 4 builds the lesson of rows and columns on a square whose sum is not told, its step the place two lines share crossed out, and its fork two suppositions with both lines written out. A cross of nine circles of the same grade has none given, and its middle is read off two sums. The map of grade 5 asks the largest side of a triangle of the numbers from 2 to 7, says of a cross only that its lines are equal, and leaves a star to the tasks a child solves alone.
 
 — *Rejected:*
-- equal lines on any shape or size — no lesson has them, and two lines of a triangle share a corner a child does not cross out; the row stays in the debt;
+- equal lines on grids of other sizes — no lesson has them;
+- the largest sum as a goal of one filling, `{"fill": true}` with the numbers of the author — a triangle turned round is as right, and the proof that no larger one goes in would be the author's word;
+- every laying of the pool listed and the best taken — twelve cards have too many, and the witness would not be a child's way;
 - a variable of the core for the untold sum — each line of thousands would be searched against it, past the limit of work, and no step would name the two lines a child compares;
-- the sum shown as "?" at each line's end from the start — nine marks for one unknown, beside the one "?" the task asks;
+- the sum shown as "?" at each line's end from the start — a mark at every line for one unknown, beside the one "?" the task asks;
 - the rule of the whole pool before the core, on every figure it tells — the steps of the figures released would change, and most are decided sooner by a circle's own cards;
 - the rule as one more `sum` of the core — the core weighs the cards of one rule at a time, and the middle follows from three together.
 
@@ -7063,3 +7068,24 @@
 - a list of divisors from the smallest — the first number in both would be 1.
 
 — *Consequence:* `kinds/line/steps.ts`; `kinds/line/step.ts`; `kinds/line/pairs.ts`; `kinds/line/lists.ts`; `kinds/line/pattern.ts`; `kinds/line/suppose.ts`; `kinds/line/line.schema.json`; `kinds/line/line.handles.json`; `drawing/line/steps.ts`; `drawing/line/signs.ts`; `drawing/line/pairs.ts`; `drawing/line/lists.ts`; their tests and vectors; `template/line-patterns-5.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A product in one line of `sums`
+
+**R308. Two factors of one to three cells and their result of one to four on one line are the sixth figure of `sums`, `{"product": {"factors", "result", "apart", "smaller"}}`, schema 1.11, a cell a column's, at most six hidden and letters together. The figure is one rule, the list of its fillings, made from whole numbers with the last digits first; the goals are a column's. `smaller` tells which factor is the smaller; `apart` lets the move `take-apart` write a result of one digit three times as 3 × 37 × the digit.**
+
+- **Not the column widened.** The column's product goes digit by digit with a carry the child writes, by one digit; here no digit of the result hangs on fewer than all the digits of both factors, the child writes no carry, and the reasoning is by last digits and by sharing. With three digits and the factor hidden the column's tables pass the core's limit of work, since the core knows no whole number.
+- **The bound is of pairs, not of the search.** Six cells hidden leave each factor at most 900 numbers, so the pairs are under a million whatever the scene, and by the last digits, or by sharing the result where that is fewer, a few thousand. No limit of the kind's own stands beside the core's.
+- **The smaller factor told.** The two factors of `AB × CB = DDD` change places and make two fillings. A line under the product says which is the smaller, a rule of the statement laid on the panel, and a supposition that only turns them round rings that line.
+- **Taken apart by a move.** 111 = 3 × 37 is the lesson's idea, and its step asks the child to see it before trying digits, so it is a state a step can expect; the state keeps it, for it is a thing found out, and only the shell's undo takes it back.
+- **The division written for a supposition alone.** What is left over says why 3 and 9 do not go in; as a test's answer, it is not given for what the child fills, whose verdict is the task's.
+
+— *Why:* spec's map of the lessons of grade 5 builds the lesson of missing digits on `AB × CB = DDD`, its fork on a hidden number times a hidden digit making 2359.
+
+— *Rejected:*
+- the first rows of a product by a number of two digits written under it — another picture, for the tasks a child solves alone; it stays in the debt;
+- an order of the letters, `A < C`, as a rule between cells — it says less than the statement, which compares the numbers, and has no place on the panel;
+- the fillings with the factors turned round taken as one — a child's two answers would both be right while the panel shows other digits;
+- any factoring as a move, `{"take-apart": [3, 37]}` — a lesson needs this one, and a free one is a game of its own;
+- the core taught to multiply two unknowns — every kind would pay for a rule one figure needs.
+
+— *Consequence:* `kinds/sums/product.ts`, `column.ts`, `columnGoals.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `suppose.ts`, `showings.ts`, `schema.ts`, `sums.schema.json`, `sums.handles.json`; `drawing/sums/productLayout.ts`, `layout.ts`, `shown.ts`, `gesture.ts`, `marks.ts`, `text.ts`, `handles.ts`, `sample.ts`, `style.css`; their tests; `docs/architecture.md`; `run/DEBT.md`.

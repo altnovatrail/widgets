@@ -1,5 +1,5 @@
 // The goals a column asks beside the figure's own, the digit on the "?" and the column, or one of
-// its columns, filled: the digit a letter stands for, the whole number of a row, what the hidden digits add up to, and how
+// its columns, filled, and a product in one line asks alike: the digit a letter stands for, the whole number of a row, what the hidden digits add up to, and how
 // many fillings make the column hold. Each is answered on the core of constraints, never by a
 // search of the kind's own: a letter by the core's tell, as the "?", and the others read off the
 // solutions the core's search lists, the same on every one of them, as an answer of a task of
@@ -18,6 +18,7 @@ import {
   stepJson,
   valueFault,
   valueOk,
+  words,
 } from "./goals.js";
 
 /** The most fillings the goal fillings counts: a count a child lists, within the numbers to 100. */
@@ -56,6 +57,9 @@ interface ColumnCount<Asks extends string> {
   readonly witness: { readonly [member: string]: Json };
 }
 
+/** What a figure that no digits fill lacks. */
+const someFill = (figure: Figure): string => `a ${words(figure).figure} some digits fill`;
+
 /** Every solution of the column's problem, or why not with its error added. */
 function solutionsOf(
   figure: Figure,
@@ -69,7 +73,7 @@ function solutionsOf(
     return undefined;
   }
   if (solved.solutions.length === 0) {
-    errors.push({ path, message: "a column some digits fill" });
+    errors.push({ path, message: someFill(figure) });
     return undefined;
   }
   return { all: solved.solutions, places: made.places };
@@ -77,6 +81,7 @@ function solutionsOf(
 
 /** The one value read gives on every solution, or undefined with its error added. */
 function oneOf(
+  figure: Figure,
   found: { readonly all: readonly Solution[] },
   read: (solution: Solution) => number,
   what: string,
@@ -87,7 +92,7 @@ function oneOf(
   if (values.length === 1) return values[0];
   errors.push({
     path,
-    message: `a column that tells ${what}: its fillings make ${values.join(" or ")}`,
+    message: `a ${words(figure).figure} that tells ${what}: its fillings make ${values.join(" or ")}`,
   });
   return undefined;
 }
@@ -103,7 +108,7 @@ function readLetter(
   const cells = figure.places.flatMap((spot, index) => (spot.holds === value ? [index] : []));
   const first = cells[0];
   if (typeof value !== "string" || !letterPattern.test(value) || first === undefined) {
-    errors.push({ path, message: "a letter the column holds" });
+    errors.push({ path, message: `a letter the ${words(figure).figure} holds` });
     return undefined;
   }
   const made = figureProblem(figure);
@@ -112,9 +117,9 @@ function readLetter(
     const outcome = "undecided" in told ? "undecided" : told.outcome;
     const message =
       outcome === "untold"
-        ? `a column that tells the letter ${value}: two fillings differ there`
+        ? `a ${words(figure).figure} that tells the letter ${value}: two fillings differ there`
         : valueFault(figure, outcome);
-    errors.push({ path, message: outcome === "none" ? "a column some digits fill" : message });
+    errors.push({ path, message: outcome === "none" ? someFill(figure) : message });
     return undefined;
   }
   if (!valueOk(told.value, box)) {
@@ -167,7 +172,7 @@ function readNumber(
   };
   const read = (solution: Solution): number =>
     cells.reduce((all, index) => all * 10 + digitOf(solution, index), 0);
-  const answer = oneOf(found, read, "the row's number", path, errors);
+  const answer = oneOf(figure, found, read, "the row's number", path, errors);
   if (answer === undefined) return undefined;
   const first = found.all[0] as Solution;
   const digits = new Map(open.map((index) => [index, digitOf(first, index)] as const));
@@ -198,14 +203,15 @@ function readHiddenSum(
   const path = "/goal/hidden-sum";
   const cells = hiddenCells(figure);
   if (value !== true || cells.length === 0) {
-    errors.push({ path, message: "true, on a column with an empty cell or a star" });
+    const w = words(figure).figure;
+    errors.push({ path, message: `true, on a ${w} with an empty cell or a star` });
     return undefined;
   }
   const found = solutionsOf(figure, path, errors);
   if (found === undefined) return undefined;
   const read = (solution: Solution): number =>
     cells.reduce((all, index) => all + (solution[found.places.indexOf(index)] as number), 0);
-  const answer = oneOf(found, read, "what the hidden digits add up to", path, errors);
+  const answer = oneOf(figure, found, read, "what the hidden digits add up to", path, errors);
   if (answer === undefined) return undefined;
   const ids = cells.map((index) => (figure.places[index] as Spot).id);
   return { asks: "hidden-sum", answer, witness: { cells: ids, fillings: found.all.length } };
@@ -227,12 +233,12 @@ function readFillings(
   if ("undecided" in solved || solved.solutions.length > maxFillings) {
     errors.push({
       path,
-      message: `a column of at most ${maxFillings} fillings, which a child lists`,
+      message: `a ${words(figure).figure} of at most ${maxFillings} fillings, which a child lists`,
     });
     return undefined;
   }
   if (solved.solutions.length === 0) {
-    errors.push({ path, message: "a column some digits fill" });
+    errors.push({ path, message: someFill(figure) });
     return undefined;
   }
   // The cells a filling gives, each letter once by its first cell: the carries follow from them.
@@ -251,12 +257,12 @@ function readFillings(
 
 /**
  * The digits the ones of a product alone leave each cell to fill of them, as a child lists them
- * before the front decides: 6 takes 2 and 7 to a number that ends in 2. Null on a sum and a
- * difference.
+ * before the front decides: 6 takes 2 and 7 to a number that ends in 2. Null on a sum, a
+ * difference and a product in one line, which keeps its own.
  */
 function endsOf(figure: Figure): { readonly [cell: string]: Json } | null {
   const ones = figure.rules.find((rule) => rule.rows !== undefined);
-  if (ones === undefined) return null;
+  if (ones === undefined || figure.form !== "column") return null;
   const holds = ones.terms.map(({ at }) => (figure.places[at] as Spot).holds);
   const rows = (ones.rows ?? []).filter((row) =>
     row.every((digit, i) => typeof holds[i] !== "number" || holds[i] === digit),
