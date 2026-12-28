@@ -46,19 +46,23 @@ describe.each(engines())("grade 5's lessons on line in %s", (engine) => {
         segment: {
           scenes: scenesOf(
             "patterns",
-            ...["riddle", "key-steps", "key-next", "key", "fork", "fork-next", "box"],
+            ...["riddle", "key-steps", "key-next", "key-less", "key-square", "key"],
+            ...["fork", "fork-sum", "box-steps", "box"],
           ),
           steps: [
             { scene: "riddle", moves: [] },
             { scene: "key_steps", moves: [] },
             { scene: "key_next", moves: [] },
+            { scene: "key_less", moves: [] },
+            { scene: "key_square", moves: [] },
             { scene: "key", moves: [] },
             {
               scene: "fork",
               moves: [],
-              fork: fork([{ number: 24 }, { number: 32 }, { number: 47 }]),
+              fork: fork([{ number: 24 }, { number: 47 }, { number: 32 }]),
             },
-            { scene: "fork_next", moves: [] },
+            { scene: "fork_sum", moves: [{ suppose: { number: 47 } }] },
+            { scene: "box_steps", moves: [] },
             { scene: "box", moves: [] },
           ],
         },
@@ -87,39 +91,48 @@ describe.each(engines())("grade 5's lessons on line in %s", (engine) => {
       expect(await drawn("path.step.next")).toBe(0);
       expect(await stepOf(5)).toEqual(row);
 
-      // What comes next, and the number far on: the same cards over the options of each.
+      // What comes next, the row less 3, and the number far on: the cards stay in their places.
       await learnerMoves(false);
       await view({ step: 2 });
       expect(await stepOf(5, ["box-c9", "box-c10", "box-c11"])).toEqual(row);
       expect(await drawn("path.step.asked.tile")).toBe(1);
       await view({ step: 3 });
-      expect(await stepOf(5, ["box-c103", "box-c121", "box-c124"])).toEqual(row);
+      expect(await stepOf(5)).toEqual(row);
+      await view({ step: 4 });
+      expect(await stepOf(5, ["box-q100", "box-q121", "box-q144"])).toEqual(row);
+      await view({ step: 5 });
+      expect(await stepOf(5, ["box-c103", "box-c121", "box-c124", "box-c147"])).toEqual(row);
       expect(await drawn("path.step.tile")).toBe(4);
 
       // The fork: 24 and 32 fall between two cards of the row gone on, 47 stands on the "?".
-      await view({ step: 4 });
+      await view({ step: 6 });
       const bare = await stepOf(10);
       for (const [option, [supposed, out, ringed]] of (
         [
           [2, 1, 0],
-          [3, 1, 0],
           [5, 0, 1],
+          [3, 1, 0],
         ] as const
       ).entries()) {
-        await view({ step: 4, option });
+        await view({ step: 6, option });
         expect(await drawn("path.step.supposed.tile"), String(option)).toBe(supposed);
         expect(await drawn("path.step.out.tile"), String(option)).toBe(out);
         expect(await drawn("circle.supposed-ring"), String(option)).toBe(ringed);
         expect(await stepOf(10)).toEqual(bare);
       }
-      await view({ step: 5 });
-      await stepOf(4, ["box-c36", "box-c45", "box-c55"]);
+      await view({ step: 7 });
+      expect(await stepOf(10, ["box-c36", "box-c45", "box-c55"])).toEqual(bare);
+      expect(await drawn("path.step.tile")).toBe(9);
 
-      // The last stage: the riddle's steps written, then its number chosen.
+      // The last stage: the riddle's steps written, then its number asked on the same row.
       await learnerMoves(true);
-      await view({ step: 6 });
-      for (const place of ["1", "2", "3", "4", "box-c18"]) await tapOn(place);
-      expect(await lastState()).toMatchObject({ steps: 4, chosen: "c18" });
+      await view({ step: 8 });
+      const piles = await stepOf(6);
+      for (const place of ["1", "2", "3", "4"]) await tapOn(place);
+      expect(await lastState()).toMatchObject({ steps: 4 });
+      await learnerMoves(false);
+      await view({ step: 9 });
+      expect(await stepOf(6, ["box-c17", "box-c18", "box-c22"])).toEqual(piles);
     },
   );
 

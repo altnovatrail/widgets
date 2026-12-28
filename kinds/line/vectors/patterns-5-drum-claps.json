@@ -1,0 +1,54 @@
+{
+  "description": "The second task of the stage solved alone in grade 5's lesson of patterns, the twin of patterns-claps-in-the-drum-game: 8, 9, 12, 17, 24 claps in the first five rounds; the goal asks round 18, 8 and seventeen odd steps, 17 × 17, 297.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n8": {
+          "card": 8
+        },
+        "n9": {
+          "card": 9
+        },
+        "n12": {
+          "card": 12
+        },
+        "n17": {
+          "card": 17
+        },
+        "n24": {
+          "card": 24
+        }
+      },
+      "holds": ["n8", "n9", "n12", "n17", "n24"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 18
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 297,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1,
+        "grows": 2
+      },
+      "row": [8, 9, 12, 17, 24]
+    }
+  }
+}

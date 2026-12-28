@@ -1,0 +1,54 @@
+{
+  "description": "The first task of the stage solved alone in grade 5's lesson of patterns, the twin of patterns-paper-dragon-scales: 8, 9, 11, 14, 18 scales at the end of the first five days; the goal asks day 13, 8 and the steps 1 to 12, 86.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n8": {
+          "card": 8
+        },
+        "n9": {
+          "card": 9
+        },
+        "n11": {
+          "card": 11
+        },
+        "n14": {
+          "card": 14
+        },
+        "n18": {
+          "card": 18
+        }
+      },
+      "holds": ["n8", "n9", "n11", "n14", "n18"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 13
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 86,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1,
+        "grows": 1
+      },
+      "row": [8, 9, 11, 14, 18]
+    }
+  }
+}

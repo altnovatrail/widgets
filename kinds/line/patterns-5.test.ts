@@ -366,8 +366,9 @@ describe("the three lessons", () => {
     for (const [name, key, among] of [
       ["patterns-5-riddle", 18, [17, 18, 22]],
       ["patterns-5-key-next", 11, [9, 10, 11]],
-      // The square of 10 and 3, the square itself, and the number.
-      ["patterns-5-key", 124, [10 * 10 + 3, 11 * 11, 11 * 11 + 3]],
+      // Without the 3 the place times itself; with it, and at the places beside.
+      ["patterns-5-key-square", 121, [10 * 10, 11 * 11, 12 * 12]],
+      ["patterns-5-key", 124, [10 * 10 + 3, 11 * 11, 11 * 11 + 3, 12 * 12 + 3]],
       // Twice place 5, by 4 more each time, and the nine steps on 2.
       ["patterns-5-fork-number", 47, [2 * 12, 12 + 5 * 4, 2 + 45]],
       ["patterns-5-fork-next", 45, [36, 45, 55]],
@@ -394,8 +395,9 @@ describe("the three lessons", () => {
       };
     };
     for (const [stage, ...steps] of [
-      ["patterns-5-key", "patterns-5-key-steps", "patterns-5-key-next"],
-      ["patterns-5-fork", "patterns-5-fork-number"],
+      ["patterns-5-key", "patterns-5-key-steps", "patterns-5-key-next", "patterns-5-key-less"],
+      ["patterns-5-fork", "patterns-5-fork-number", "patterns-5-fork-sum"],
+      ["patterns-5-box", "patterns-5-box-steps", "patterns-5-riddle"],
       [
         "clever-counting-5-key",
         "clever-counting-5-key-first",
@@ -417,5 +419,63 @@ describe("the three lessons", () => {
     const pairs = pairsAsked(nine).map((pair) => sumOf(nine, pair));
     expect(pairs).toEqual([2, 2, 2, 2]);
     expect(numberOf(nine.things.get(nine.holds?.[lone - 1] ?? ""))?.number).toBe(5);
+  });
+});
+
+describe("the lesson of the row of the steps", () => {
+  test("ends each step that writes on all four steps alone, with no option to tap", () => {
+    for (const [name, key] of [
+      ["patterns-5-key-steps", 11],
+      ["patterns-5-box-steps", 5],
+    ] as const) {
+      const scene = sceneOf(name);
+      expect(proofOf(given(name)), name).toMatchObject({ key });
+      const met = [0, 1, 2, 3, 4].map((count) => meets(scene, ...Array(count).fill(next)));
+      expect(met, name).toEqual([false, false, false, false, true]);
+      expect(options(name), name).toEqual([]);
+    }
+  });
+
+  test("gives the steps written wherever it asks by them, and takes no choice on the panel", () => {
+    for (const name of ["key-next", "key-less", "key-square", "key", "fork", "fork-sum", "box"]) {
+      const { line: of } = sceneOf(`patterns-5-${name}`);
+      expect(stepsWritten(of, { posts: [] } as unknown as State), name).toBe(4);
+    }
+    for (const name of ["key-steps", "key-less", "key-square", "key", "fork-sum", "box"]) {
+      const played = sceneOf(`patterns-5-${name}`).operations.map(({ op }) => op.name);
+      expect(played, name).not.toContain("choose");
+    }
+    // The riddle hints at no steps.
+    expect(sceneOf("patterns-5-riddle").line.steps).toBeNull();
+  });
+
+  test("takes 3 from each card of the key and finds each place times itself, by the same steps", () => {
+    const { line: key } = sceneOf("patterns-5-key-less");
+    const { line: less } = sceneOf("patterns-5-key-square");
+    const cards = (of: Scene["line"]) =>
+      (of.holds ?? []).map((id) => numberOf(of.things.get(id ?? ""))?.number ?? 0);
+    expect(cards(less)).toEqual([1, 2, 3, 4, 5].map((place) => place * place));
+    expect(cards(key).map((number) => number - 3)).toEqual(cards(less));
+    expect(stepGaps(less).map((place) => stepAfter(less, place))).toEqual([3, 5, 7, 9]);
+  });
+
+  test("lays all nine steps of the fork for its second question, which 45 answers", () => {
+    const scene = sceneOf("patterns-5-fork-sum");
+    const tried = rowTried(scene.line, patternOf(scene.line), 47);
+    expect(tried).toMatchObject({ at: 10, out: null });
+    expect(options("patterns-5-fork-sum")).toEqual([36, 45, 55]);
+    expect(proofOf(given("patterns-5-fork-sum"))).toEqual({ undecided: "no-goal" });
+    expect(proofOf(given("patterns-5-fork-next"))).toMatchObject({ key: 47 - 2 });
+  });
+
+  test.each([
+    ["dragon-scales", 86, [20, 74, 86, 78, 99]],
+    ["drum-claps", 297, [115, 264, 289, 332, 297]],
+    ["lamp-posts", 23, [22, 23, 24, 45, 61]],
+    ["paper-stars", 1029, [26, 952, 1008, 1029, 1109]],
+  ])("proves %s, solved alone, %i among its task's options once", (name, key, among) => {
+    expect(proofOf(given(`patterns-5-${name}`))).toMatchObject({ key });
+    expect(among.filter((option) => option === key)).toHaveLength(1);
+    expect(sceneOf(`patterns-5-${name}`).line.goesOn).toBe(true);
   });
 });

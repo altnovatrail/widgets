@@ -1,0 +1,43 @@
+{
+  "description": "The key's third step: the row 4, 7, 12, 19, 28 with its four steps written and three dots after it, nothing asked on the panel. What is left once 3 is taken from each card, 1, 4, 9, 16 and 25, is an option in the tutor's words, so the scene has no goal.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n12": {
+          "card": 12
+        },
+        "n19": {
+          "card": 19
+        },
+        "n28": {
+          "card": 28
+        }
+      },
+      "holds": ["n4", "n7", "n12", "n19", "n28"],
+      "goes_on": true,
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

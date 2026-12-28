@@ -1,0 +1,54 @@
+{
+  "description": "The fourth task of the stage solved alone in grade 5's lesson of patterns, the twin of patterns-garlands-of-paper-stars: 4, 9, 17, 28, 42 stars, the steps 5, 8, 11, 14; the goal asks the first number past 1000, 1029 on place 26, after 952.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n9": {
+          "card": 9
+        },
+        "n17": {
+          "card": 17
+        },
+        "n28": {
+          "card": 28
+        },
+        "n42": {
+          "card": 42
+        }
+      },
+      "holds": ["n4", "n9", "n17", "n28", "n42"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "past": 1000
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1029,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 5,
+        "grows": 3
+      },
+      "row": [4, 9, 17, 28, 42]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "description": "The fork's second question, on the fork's own row: 47 supposed by the step's view lays all nine steps, 1 to 9, over it. What they make, 45, is a mark of the step: 36 leaves the last one out, 55 takes a tenth. The panel says no answer of its own, so the scene has no goal; `patterns-5-fork-next` proves 45.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n2": {
+          "card": 2
+        },
+        "n3": {
+          "card": 3
+        },
+        "n5": {
+          "card": 5
+        },
+        "n8": {
+          "card": 8
+        },
+        "n12": {
+          "card": 12
+        },
+        "c36": {
+          "card": 36
+        },
+        "c45": {
+          "card": 45
+        },
+        "c55": {
+          "card": 55
+        }
+      },
+      "holds": ["n2", "n3", "n5", "n8", "n12", null, null, null, null, "?"],
+      "box": ["c36", "c45", "c55"],
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 47
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 47
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

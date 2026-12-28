@@ -1,5 +1,5 @@
 {
-  "description": "The key's last step: the number at place 11 of 4, 7, 12, 19, 28, each 3 more than a square: 124; 121 is the square itself, 103 the number at place 10.",
+  "description": "The key's last step: the number at place 11 of 4, 7, 12, 19, 28, each 3 more than a square: 124; 121 is the square itself, 103 the number at place 10, 147 the one at place 12.",
   "scene": {
     "line": {
       "places": 5,
@@ -28,10 +28,13 @@
         },
         "c124": {
           "card": 124
+        },
+        "c147": {
+          "card": 147
         }
       },
       "holds": ["n4", "n7", "n12", "n19", "n28"],
-      "box": ["c103", "c121", "c124"],
+      "box": ["c103", "c121", "c124", "c147"],
       "steps": {
         "given": 4
       }

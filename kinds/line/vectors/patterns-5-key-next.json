@@ -36,9 +36,7 @@
         "given": 4
       }
     },
-    "operations": {
-      "choose": {}
-    },
+    "operations": {},
     "goal": {
       "pattern": {
         "step": 5
@@ -48,35 +46,11 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "choose": "c9"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c9"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "c11"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c11"
-        },
-        "goal": true
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": 11,
     "asks": "value",
