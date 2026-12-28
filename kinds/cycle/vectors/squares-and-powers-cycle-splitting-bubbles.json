@@ -1,0 +1,266 @@
+{
+  "description": "The twin of the task squares-and-powers-splitting-bubbles: times 12 at every one of 300 minutes, the ring 2, 4, 8, 6, 75 whole rounds with nothing left over, which stop at 6.",
+  "scene": {
+    "ring": {
+      "times": 2,
+      "taken": 300
+    },
+    "operations": {
+      "times": {},
+      "jump": {},
+      "suppose": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 40,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 80,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 120,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 160,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 200,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 240,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 280,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 284,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 288,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 292,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 296,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 300,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 2
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 300,
+          "supposed": 2
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "digits": [2, 4, 8, 6],
+      "taken": 300,
+      "rounds": 75,
+      "left": 0
+    }
+  }
+}

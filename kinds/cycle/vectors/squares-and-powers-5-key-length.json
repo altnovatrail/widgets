@@ -1,0 +1,138 @@
+{
+  "description": "The second step of that key, the same ring by a goal of its own: how many last digits come before the first 3 comes again, four. It is met by the ring closed with nothing counted, the state the step expects, and by none of 0 to 4 digits written.",
+  "scene": {
+    "ring": {
+      "times": 3,
+      "taken": 34
+    },
+    "operations": {
+      "times": {},
+      "jump": {}
+    },
+    "goal": {
+      "length": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5,
+          "count": 0
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "refused": "not-closed"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "digits": [3, 9, 7, 1],
+      "taken": 34,
+      "rounds": 8,
+      "left": 2
+    }
+  }
+}

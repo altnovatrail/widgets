@@ -12,6 +12,8 @@ import { isObject } from "../../cores/json.ts";
 import { buttonPart, hourButtonPart, hourMinutes } from "../../kinds/cycle/dial.ts";
 import { headPart } from "../../kinds/cycle/page.ts";
 import { jumpPart, roundPart } from "../../kinds/cycle/parts.ts";
+import { roundsOffered } from "../../kinds/cycle/ringPlay.ts";
+import { readRingScene } from "../../kinds/cycle/ringScene.ts";
 import {
   conformance,
   parts as partsOf,
@@ -153,13 +155,22 @@ export function tapsOf(move: Move, scene?: unknown): string[] {
   ];
 }
 
-/** The button of a ring a jump taps, and how often: a size of its own, or rounds and places by one. */
+/** The rounds a scene's panel has a button for; none where the scene is no ring of digits. */
+function roundButtons(scene: unknown): readonly number[] {
+  const read = readRingScene(scene);
+  return read.ok && read.scene.mode === "digits" ? roundsOffered(read.scene) : [];
+}
+
+/**
+ * The button of a ring a jump taps, and how often: a size of its own, so many rounds where the panel
+ * has a button for them, or rounds and places by one.
+ */
 function jumpTaps(jump: { by: number } | { rounds: number }, scene: unknown): string[] {
   const rests = isObject(scene) && isObject(scene.ring) && "places" in scene.ring;
   if ("by" in jump) {
     return rests ? [jumpPart(jump.by)] : Array.from({ length: jump.by }, () => "on");
   }
-  return [1, 10, 100].includes(jump.rounds)
+  return roundButtons(scene).includes(jump.rounds)
     ? [roundPart(jump.rounds)]
     : Array.from({ length: jump.rounds }, () => roundPart(1));
 }

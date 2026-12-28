@@ -1,0 +1,153 @@
+{
+  "description": "The twin of the task squares-and-powers-list-of-fours: the 45th number of 4, 16, 64, 256, whose last digits are two, 4 and 6; 22 whole rounds and one more stop at 4.",
+  "scene": {
+    "ring": {
+      "times": 4,
+      "taken": 45
+    },
+    "operations": {
+      "times": {},
+      "jump": {},
+      "suppose": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 20,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 40,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 42,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 44,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 45,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 6
+          }
+        },
+        "state": {
+          "times": 3,
+          "count": 45,
+          "supposed": 6
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "digits": [4, 6],
+      "taken": 45,
+      "rounds": 22,
+      "left": 1
+    }
+  }
+}

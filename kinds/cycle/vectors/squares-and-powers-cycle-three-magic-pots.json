@@ -1,0 +1,162 @@
+{
+  "description": "The twin of the task squares-and-powers-three-magic-pots, its first pot alone: 13 taken 75 times, the ring 3, 9, 7, 1, eighteen whole rounds and three more, 7. The other two pots have the last digits 4 and 1, and 7 + 4 + 1 = 12 gives the sack 2: the task's option keys say which digit of the ring gives each option.",
+  "scene": {
+    "ring": {
+      "times": 3,
+      "taken": 75
+    },
+    "operations": {
+      "times": {},
+      "jump": {},
+      "suppose": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 18
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 72,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 73,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 74,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 75,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 75,
+          "supposed": 1
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "digits": [3, 9, 7, 1],
+      "taken": 75,
+      "rounds": 18,
+      "left": 3
+    }
+  }
+}
