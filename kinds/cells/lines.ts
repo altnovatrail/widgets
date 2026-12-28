@@ -222,6 +222,8 @@ export interface LinesCountOptions {
   readonly side?: number;
   /** The cell every rectangle counted holds, by its row and column. */
   readonly holding?: { readonly row: number; readonly col: number };
+  /** Whether those that leave the cell of holding out are counted, in place of those that hold it. */
+  readonly without?: true;
 }
 
 /** The pairs of a count of things. */
@@ -233,11 +235,26 @@ const places = (n: number, run: number, at?: number): number =>
     ? Math.max(0, n - run + 1)
     : Math.min(at, n - run) - Math.max(0, at - run + 1) + 1;
 
-/** The count asked, with what shows it: the factors of a product, or the squares of each side. */
-function counted(
-  sheet: Sheet,
-  goal: LinesCountOptions,
-): { readonly value: number; readonly witness: { readonly [member: string]: Json } } {
+/** A count, with what shows it. */
+interface Counted {
+  readonly value: number;
+  readonly witness: { readonly [member: string]: Json };
+}
+
+/**
+ * The count asked, with what shows it: the factors of a product, or the squares of each side; of
+ * those that leave a cell out, the whole count and the count of those that hold it.
+ */
+function counted(sheet: Sheet, { holding, without, ...rest }: LinesCountOptions): Counted {
+  if (holding === undefined) return countedOf(sheet, rest);
+  const held = countedOf(sheet, { ...rest, holding });
+  if (without !== true) return held;
+  const all = countedOf(sheet, rest);
+  return { value: all.value - held.value, witness: { all: all.witness, holding: held.witness } };
+}
+
+/** The count of all of a kind, or of those that hold a cell. */
+function countedOf(sheet: Sheet, goal: Omit<LinesCountOptions, "without">): Counted {
   const { rows, cols } = sheet;
   if (goal.of === "upright" || goal.of === "level") {
     const count = (goal.of === "upright" ? cols : rows) + 1;
@@ -287,13 +304,19 @@ export const linesCount: Goal<LinesCountOptions> = {
         type: "string",
         pattern: cellPattern.source,
       },
+      without: {
+        description:
+          "Counts those that leave the cell of holding out, in place of those that hold it.",
+        const: true,
+      },
     },
     required: ["of"],
+    dependentRequired: { without: ["holding"] },
     unevaluatedProperties: false,
   },
   read(value, sheet, path, errors: SceneError[], operations) {
     const before = errors.length;
-    const o = object(value, path, errors, ["of"], ["side", "holding"]);
+    const o = object(value, path, errors, ["of"], ["side", "holding", "without"]);
     if (!operations.has(LINES)) {
       errors.push({ path, message: "the scene allows no operation lines, so no line is chosen" });
     }
@@ -319,14 +342,24 @@ export const linesCount: Goal<LinesCountOptions> = {
         message: "a cell the sheet paints, so that the learner sees which one is held",
       });
     }
+    const withoutPath = pointer(path, "without");
+    if (o.without !== undefined && o.without !== true) {
+      errors.push({ path: withoutPath, message: "true, or left out" });
+    } else if (o.without === true && o.holding === undefined) {
+      errors.push({ path: withoutPath, message: "a cell left out, which holding names" });
+    }
     if (errors.length > before || of === undefined) return undefined;
-    return {
+    const goal: LinesCountOptions = {
       of: of as LinesCountOptions["of"],
       ...(side === undefined ? {} : { side }),
       ...(cell === undefined
         ? {}
         : { holding: { row: Math.floor(cell / sheet.cols), col: cell % sheet.cols } }),
+      ...(o.without === true ? { without: true } : {}),
     };
+    if (counted(sheet, goal).value > 0) return goal;
+    errors.push({ path: withoutPath, message: "a square of that side always holds the cell" });
+    return undefined;
   },
   meets(sheet, goal, state) {
     const chosen = linesChosen(sheet, state);
@@ -337,15 +370,15 @@ export const linesCount: Goal<LinesCountOptions> = {
     const found = rectangleOf(chosen);
     if (found === undefined) return false;
     const [wide, tall] = [found.right - found.left, found.bottom - found.top];
-    const { side = wide, holding } = goal;
+    const { side = wide, holding, without = false } = goal;
     const square = goal.of === "rectangles" || (wide === tall && wide === side);
+    if (!square || holding === undefined) return square;
     const holds =
-      holding === undefined ||
-      (found.left <= holding.col &&
-        holding.col < found.right &&
-        found.top <= holding.row &&
-        holding.row < found.bottom);
-    return square && holds;
+      found.left <= holding.col &&
+      holding.col < found.right &&
+      found.top <= holding.row &&
+      holding.row < found.bottom;
+    return holds !== without;
   },
   asks: (sheet, goal) => ({ key: "value", ...counted(sheet, goal) }),
 };

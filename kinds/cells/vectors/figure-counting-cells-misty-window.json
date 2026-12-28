@@ -1,0 +1,122 @@
+{
+  "description": "A task of grade 5's lesson of counting figures solved alone, the twin of the task misty-window: the squares of 3 rows by 6 panes, of every size, 18, 10 and 4, so 32. A row of three panes is no square; four panes, two by two, are.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "squares"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v2", "v5"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v2", "v5", "h1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v2", "v5", "h1", "h2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v2", "v4", "h1", "h2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v2", "v4", "h1", "h3"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 32,
+    "asks": "value",
+    "witness": {
+      "sides": [
+        {
+          "side": 1,
+          "count": 18
+        },
+        {
+          "side": 2,
+          "count": 10
+        },
+        {
+          "side": 3,
+          "count": 4
+        }
+      ]
+    }
+  }
+}

@@ -87,6 +87,13 @@ describe("the counts of a grid", () => {
         expect(key(rows, cols, { of: "squares", holding }, marks)).toBe(
           squares.filter(holds).length,
         );
+        const without = { holding, without: true };
+        expect(key(rows, cols, { of: "rectangles", ...without }, marks)).toBe(
+          each.filter((found) => !holds(found)).length,
+        );
+        expect(key(rows, cols, { of: "squares", ...without }, marks)).toBe(
+          squares.filter((found) => !holds(found)).length,
+        );
       }
     }
   });
@@ -119,6 +126,21 @@ describe("a state from outside the kind", () => {
   });
 });
 
+test("a rectangle that leaves the cell out meets a goal without it, and one round it does not", () => {
+  const marks = { marks: { B3: { color: "yellow" } } };
+  const goal = { of: "rectangles", holding: "B3", without: true };
+  const s = read(scene(5, 4, goal, marks));
+  const meets = (...lines: string[]) => cells.meets(s, { marks: {}, lines });
+  expect(meets("v1", "v3", "h2", "h4")).toBe(true);
+  expect(meets("v0", "v2", "h0", "h5")).toBe(true);
+  expect(meets("v1", "v3", "h1", "h4")).toBe(false);
+  expect(meets("v2", "v3", "h1", "h2")).toBe(false);
+  expect(meets("v1", "v3", "h2")).toBe(false);
+  const squares = read(scene(5, 4, { ...goal, of: "squares" }, marks));
+  expect(cells.meets(squares, { marks: {}, lines: ["v0", "v2", "h0", "h5"] })).toBe(false);
+  expect(cells.meets(squares, { marks: {}, lines: ["v0", "v2", "h0", "h2"] })).toBe(true);
+});
+
 describe("a scene of lines", () => {
   test("names its lines after its cells, and its tables", () => {
     const ids = parts(read(scene(1, 2, { of: "upright" }, {}, { table: true }))).map(
@@ -144,6 +166,14 @@ describe("a scene of lines", () => {
     expect(errors(scene(2, 2, { of: "rectangles", side: 1 }))[0]).toMatch(/only squares/);
     expect(errors(scene(2, 2, { of: "rectangles", holding: "A1" }))[0]).toMatch(/paints/);
     expect(errors(scene(2, 2, { of: "lines" }))[0]).toMatch(/one of upright/);
+    const marks = { marks: { B2: { color: "red" } } };
+    const left = (more: object) => scene(3, 3, { of: "squares", without: true, ...more }, marks);
+    expect(errors(left({ holding: "B2", without: false }))[0]).toMatch(/true, or left out/);
+    expect(errors(left({ holding: "B2", side: 2 }))[0]).toMatch(/always holds the cell/);
+    expect(errors(left({}))).toEqual([
+      "/goal/lines_count/without: a cell left out, which holding names",
+    ]);
+    expect(errors(left({ holding: "A1" }))).toHaveLength(1);
     const none = { sheet: { rows: 1, cols: 2 }, operations: { paint: { color: "red" } } };
     expect(errors({ ...none, goal: { lines_count: { of: "upright" } } })[0]).toMatch(
       /no operation/,

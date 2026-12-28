@@ -7136,7 +7136,7 @@
 **R310. `cells` splits a number into primes on a tree and gathers them in trays, `factors`; chooses two upright and two level lines of a grid, `lines`; and tells the fewest squares a sheet falls into, `squares_fewest`, off a cut that is a sketch. A state of the tree and the trays is sets, and the panel alone keeps the order for the eye. The schema is 3.44.**
 
 - **The tree.** One leaf is not prime at most, and a move splits a prime of the row 2 to 13 off it. The trays are the sheet's cells, their rule a bound, no number ending in 0, or numbers in a row; the goal is refused where not one way alone keeps it.
-- **The lines.** A third line of a kind takes the place of the nearer of the two chosen. The counts of rectangles, squares and pairs are read off the count of lines.
+- **The lines.** A third line of a kind takes the place of the nearer of the two chosen. The counts of rectangles, squares and pairs are read off the count of lines; those that leave a painted cell out are all of them less those that hold it.
 - **The squares.** Any way that takes the fewest meets the goal; the key is worked out by the size of the sheet, so the sketch goes along one side at a time and starts with none cut: any other could keep the fewest out of reach.
 - **The sieve** takes `primes`: a width leaves itself standing, and 1 is crossed out from the start.
 

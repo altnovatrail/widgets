@@ -1,0 +1,415 @@
+{
+  "description": "The first step of the key of grade 5's lesson of counting figures: the four lines round the yellow rectangle, the last three squares of the bottom row, so that two of them are edges of the grid. The first sequence taps them one by one, the state of the step. The second leaves the right edge out, and one tap mends it; the third takes the top edge for the line between the rows, which stands midway of the two level lines chosen, so the top one is let go before it is tapped.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4,
+      "marks": {
+        "B2": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "rectangles"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B2": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        }
+      },
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v4"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v4", "h1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v4", "h1", "h2"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v3"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3", "h1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3", "h1", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v4"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v4", "h1", "h2"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v0"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v4"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h0"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v4", "h0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v4", "h0", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v4", "h0", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h0"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v4", "h2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v4", "h1", "h2"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "upright": 10,
+      "level": 3
+    }
+  }
+}

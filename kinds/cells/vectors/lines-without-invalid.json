@@ -1,0 +1,30 @@
+{
+  "description": "A count of the squares that leave a cell out, with no cell named that they leave out.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "squares",
+        "without": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/lines_count/without",
+        "message": "a cell left out, which holding names"
+      }
+    ]
+  }
+}

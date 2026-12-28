@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the fifth year's lesson of counting figures: 3 rows by 3, 6 pairs by 6, 36 rectangles. One rectangle supposed by its lines in either order is one state: a pair counted twice.",
+  "description": "The fork of grade 5's lesson of counting figures: 3 rows by 3, 6 pairs by 6, 36 rectangles. Each option supposes the lines of what it counts: one small square, the whole screen, and a rectangle by its lines in the other order, which is the same state: a pair counted twice.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -28,7 +28,35 @@
       {
         "move": {
           "lines": {
-            "suppose": ["v0", "v2", "h0", "h1"]
+            "suppose": ["v0", "v1", "h0", "h1"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v1", "h0", "h1"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v3", "h0", "h3"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v3", "h0", "h3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v2", "v0", "h1", "h0"]
           }
         },
         "state": {
@@ -42,7 +70,7 @@
       {
         "move": {
           "lines": {
-            "suppose": ["h1", "v2", "v0", "h0"]
+            "suppose": ["v0", "v2", "h0", "h1"]
           }
         },
         "state": {

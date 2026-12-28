@@ -1,0 +1,151 @@
+{
+  "description": "A task of grade 5's lesson of counting figures solved alone, the twin of the task wall-lamp: the rectangles of 5 rows by 4 that leave the yellow tile out. Of all 150, 48 hold it, so 102 do not. A frame round it meets nothing; the same frame moved below it does.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 4,
+      "marks": {
+        "B3": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "rectangles",
+        "holding": "B3",
+        "without": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B3": {
+          "color": "yellow"
+        }
+      },
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v3"
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3", "h1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h4"
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3", "h1", "h4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3", "h4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B3": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3", "h2", "h4"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 102,
+    "asks": "value",
+    "witness": {
+      "all": {
+        "upright": 10,
+        "level": 15
+      },
+      "holding": {
+        "upright": 6,
+        "level": 8
+      }
+    }
+  }
+}
