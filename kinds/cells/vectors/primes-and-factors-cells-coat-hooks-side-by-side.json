@@ -1,0 +1,347 @@
+{
+  "description": "A task of grade 5's lesson of primes and factors solved alone, the twin of the task coat-hooks-side-by-side: two numbers in a row make 702, and their sum is asked: 26 and 27, 53. 13 put to a 3 makes 39, and 39 and 18 are not in a row, so both trays are crossed; 13 put to the 2 makes 26, and the three 3s 27.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "factors": {
+        "number": 702,
+        "in_row": true
+      }
+    },
+    "goal": {
+      "factors_gather": {
+        "number": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "factors": {
+        "leaves": [702],
+        "trays": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 351],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 3
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 117],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 3
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 39],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 3
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 13,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "to": [13]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[3, 13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[2], [3, 13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "to": [2]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[2, 3], [3, 13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "to": [2, 3]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[2, 3, 3], [3, 13]]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 13
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [13, 54],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 13, 27],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 3
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 9, 13],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 3
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 13,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": [13]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[2, 13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[3], [2, 13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "to": [3]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[3, 3], [2, 13]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "to": [3, 3]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 3, 3, 3, 13],
+            "trays": [[2, 13], [3, 3, 3]]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 53,
+    "asks": "value",
+    "witness": {
+      "trays": [[2, 13], [3, 3, 3]],
+      "numbers": [26, 27],
+      "ways": 7
+    }
+  }
+}

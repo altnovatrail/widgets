@@ -329,7 +329,7 @@ const framed = (look: string, b: Box, r: number): Drawn =>
 function primesSaid(primes: readonly number[], holds: number): readonly string[] {
   const lines = [""];
   primes.forEach((prime, i) => {
-    const said = `${prime}${i === primes.length - 1 ? "" : " · "}`;
+    const said = `${prime}${i === primes.length - 1 ? "" : " × "}`;
     const line = lines[lines.length - 1] as string;
     if (line !== "" && line.length + said.trimEnd().length > holds) lines.push(said);
     else lines[lines.length - 1] = line + said;
@@ -542,7 +542,7 @@ export function factorsParts(
         i + 1,
         primes.length === 0
           ? flatWords(lang).empty
-          : w.holds(productOf(primes), primes.join(" · ")),
+          : w.holds(productOf(primes), primes.join(" × ")),
       ),
       look: bad[i] === true ? w.broken : "",
       box,

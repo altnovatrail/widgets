@@ -276,6 +276,9 @@ export class FlatDrawing
         ? undefined
         : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
+    // Read before the move is played: after it, the parts of the view before would have the tree held
+    // as it stood then, and the order the tap told would be lost.
+    const parts = this.shown(view, l);
     // The tap tells which of two equal leaves or trays its move meant, once the move is taken.
     this.#aim =
       next.move !== undefined && ("plays" in target || "tray" in target)
@@ -306,7 +309,7 @@ export class FlatDrawing
           : refusalOn(view.scene, taken.reason, next.move);
     const chosen =
       next.about ?? next.blank ?? (next.arrow === null ? undefined : arrowPart(next.arrow));
-    const part = this.shown(view, l).find((p) => p.id === chosen);
+    const part = parts.find((p) => p.id === chosen);
     const piece = l.pieces?.slots.find((slot) => slot.piece.part === next.about)?.piece;
     const words = flatTapSaid(
       next,

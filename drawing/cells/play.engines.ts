@@ -326,9 +326,10 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     return trace(page, [from, beside.find((box) => box !== undefined), to]);
   }
   if (op === "sieve") {
-    // The cell that holds the width's number.
+    // The cell that holds the width's number; a width below a table begun late has none.
     const { cols, numbers } = scene.sheet as { cols: number; numbers: { first: number } };
     const index = (inner.by as number) - numbers.first;
+    if (index < 0) return byHandle(page, "sieve", inner);
     return click(page, at.get(`${letters[Math.floor(index / cols)]}${(index % cols) + 1}`));
   }
   if (op === "paper") {

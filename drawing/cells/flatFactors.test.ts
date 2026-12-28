@@ -7,11 +7,18 @@ import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
+import {
+  factorsMoved as moved,
+  named,
+  PANEL,
+  treeByTaps as played,
+  read,
+  stateAfter,
+  within,
+} from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
-import { aimOf, factorsMoveParts, type TreeHeld, treeHeld, treeOf } from "./flatFactors.ts";
+import { factorsMoveParts, type TreeHeld, treeHeld, treeOf } from "./flatFactors.ts";
 import { fills, gathers, refusesTap, tapOn, targets } from "./flatGesture.ts";
-import { HELD_NONE } from "./flatPieces.ts";
 import { moveParts } from "./flatShowing.ts";
 import { flatTapRefused, flatTapSaid, flatWords, refusal } from "./text.ts";
 
@@ -25,35 +32,6 @@ const tree = (cols: number, factors: object): Scene =>
 
 const key = named("primes-and-factors-5-key");
 const split = (prime: number): Move => ({ factors: { split: prime } });
-
-/** The panel played by taps on parts by their IDs, as the drawing plays them. */
-function played(scene: Scene, ...ids: readonly string[]) {
-  const l = flatLayout(scene, PANEL);
-  const options = treeOf(scene) as FactorsOptions;
-  let state = stateAfter(scene);
-  let held = treeHeld(options, state);
-  let blank: string | null = null;
-  for (const id of ids) {
-    const target = targets(scene, l, state, { ...HELD_NONE, tree: held }).find((t) => t.id === id);
-    if (target === undefined) throw new Error(`no target ${id}`);
-    const next = tapOn(target, null, undefined, blank);
-    if (next.move !== undefined) {
-      const aim = aimOf(target as never, blank, held);
-      state = moved(scene, state, next.move);
-      held = treeHeld(options, state, held, aim);
-    }
-    blank = next.blank ?? null;
-  }
-  const parts = flatParts(scene, state, l, "en", { ...HELD_NONE, tree: held });
-  return { state, held: held as TreeHeld, blank, parts };
-}
-
-function moved(scene: Scene, state: State, move: Move): State {
-  const operation = scene.operations.find(({ op }) => op.name === "factors");
-  const next = operation?.op.play(scene.sheet, operation.options, state, move.factors as never);
-  if (next?.ok !== true) throw new Error(JSON.stringify(next));
-  return next.state;
-}
 
 const boxes = (parts: readonly { readonly id: string; readonly box: Box }[]) =>
   new Map(parts.map(({ id, box }) => [id, box]));
@@ -132,8 +110,8 @@ describe("the taps", () => {
       [3, 7],
     ]);
     const label = (id: string) => shared.parts.find((p) => p.id === id)?.label;
-    expect(label("A1")).toBe("number 1: 26 = 2 · 13");
-    expect(label("A2")).toBe("number 2: 21 = 3 · 7");
+    expect(label("A1")).toBe("number 1: 26 = 2 × 13");
+    expect(label("A2")).toBe("number 2: 21 = 3 × 7");
     expect(label("factor-3")).toBe("3, prime, in the number 21");
     const back = played(key, "split-7", "split-2", "split-3", "factor-3", "A2", "factor-3");
     expect(back.held.trays).toEqual([[], []]);
@@ -249,7 +227,7 @@ describe("what a state draws", () => {
     expect(looks(fork, state).filter((d) => d.look === "flat-tray-cross")).toHaveLength(2);
     const said = flatParts(fork, state, flatLayout(fork, PANEL), "en");
     expect(said.filter(({ look }) => look === "breaks the rule").map(({ label }) => label)).toEqual(
-      ["number 2: 80 = 2 · 2 · 2 · 2 · 5"],
+      ["number 2: 80 = 2 × 2 × 2 × 2 × 5"],
     );
   });
 
@@ -260,7 +238,7 @@ describe("what a state draws", () => {
       d.el === "text" && d.look === "flat-tray-primes" ? [d.text] : [],
     );
     expect(lines.length).toBeGreaterThan(1);
-    expect(lines.join(" ")).toBe("2 · 2 · 2 · 3 · 5 · 7 · 11");
+    expect(lines.join(" ")).toBe("2 × 2 × 2 × 3 × 5 × 7 × 11");
   });
 
   test("is empty where the state holds no tree", () => {

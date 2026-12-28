@@ -63,14 +63,22 @@ export interface Showings extends SceneShowings<FlatShowing> {
 /**
  * The parts a move acts on: the line a fold follows, the cell painted, punched or gone to, the
  * cells a figure is laid on or the cell it is lifted off, the two cells either side of a side cut,
- * the cell whose number a sieve counts out by, which a tap on it plays, and a rectangle's two
- * corners.
+ * the cell whose number a sieve counts out by, which a tap on it plays, or, of a width below a table
+ * begun late, the cells whose numbers it goes into, and a rectangle's two corners.
  */
 export function moveParts(shown: Picture, move: Move): readonly string[] {
   const [name] = Object.keys(move);
   const inner = (move as Record<string, Record<string, unknown>>)[name as string] ?? {};
   if (typeof inner.by === "number") {
-    const width = shown.first === undefined ? undefined : shown.places[inner.by - shown.first];
+    const { by } = inner;
+    const { first } = shown;
+    if (first === undefined) return [];
+    if (by < first) {
+      return shown.places
+        .filter(({ number }) => number !== undefined && number % by === 0)
+        .map(({ name }) => name);
+    }
+    const width = shown.places[by - first];
     return width === undefined ? [] : [width.name];
   }
   const lay = inner.lay as { cells?: unknown } | undefined;

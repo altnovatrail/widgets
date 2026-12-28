@@ -394,6 +394,23 @@ describe("the sieve", () => {
     ]);
   });
 
+  test("of primes counts out by widths below a table begun late, and leaves its primes", () => {
+    const late = (by: number[], more: object = { primes: true }) =>
+      errorsOf({ sheet: table(3, 3, 91), operations: { sieve: { by, ...more } } });
+    expect(late([2, 3, 5, 7])).toEqual([]);
+    // Past the table's last number none is a width, nor below its first where any remainder is left.
+    expect(late([101]).map(({ path }) => path)).toEqual(["/operations/sieve/by/0"]);
+    expect(late([7], {}).map(({ path }) => path)).toEqual(["/operations/sieve/by/0"]);
+    const s = read({
+      sheet: table(3, 3, 91),
+      operations: { sieve: { by: [2, 3, 5, 7], primes: true } },
+      goal: { sieve_least: {} },
+    });
+    expect(
+      [[], [2], [2, 3], [2, 3, 5], [2, 3, 5, 7]].map((by) => measure(s, sieved(...by))),
+    ).toEqual([91, 91, 91, 91, 97]);
+  });
+
   test("counts out by numbers of the table alone, none on a hole", () => {
     expect(
       errorsOf({

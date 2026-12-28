@@ -1,0 +1,122 @@
+{
+  "description": "The riddle of grade 5's lesson of primes and factors: three brothers multiply their ages and get 110, none of them is 1, and a tap chooses how old the eldest is: 11. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "guess",
+        "values": [
+          {
+            "id": "ten",
+            "label": "10 years"
+          },
+          {
+            "id": "eleven",
+            "label": "11 years"
+          },
+          {
+            "id": "twenty-two",
+            "label": "22 years"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "ages",
+        "cards": [
+          {
+            "id": "a10",
+            "text": "10 years",
+            "signs": {
+              "says": "ten"
+            }
+          },
+          {
+            "id": "a11",
+            "text": "11 years",
+            "signs": {
+              "says": "eleven"
+            }
+          },
+          {
+            "id": "a22",
+            "text": "22 years",
+            "signs": {
+              "says": "twenty-two"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "eleven"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a10"
+        },
+        "state": {
+          "chosen": ["a10"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a22"
+        },
+        "state": {
+          "chosen": ["a22"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a11"
+        },
+        "state": {
+          "chosen": ["a11"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["a11"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "eleven"
+      },
+      "rows": [
+        {
+          "card": "a10",
+          "fits": [false]
+        },
+        {
+          "card": "a11",
+          "fits": [true]
+        },
+        {
+          "card": "a22",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@
 // at a state, a state from outside the kind, and the scenes a tree refuses. The moves and the proofs
 // of the lesson's scenes are in the vectors.
 import { describe, expect, test } from "vitest";
+import { proofJson, prove } from "../../cores/search.ts";
 import {
   brokenTrays,
   type FactorsOptions,
@@ -109,6 +110,13 @@ describe("a rule of the trays", () => {
     expect(broken({ inRow: true }, [[3], [2, 2]])).toEqual([]);
     expect(broken({ inRow: true }, [[3], [5]], [2, 3, 5])).toEqual([]);
   });
+  test("of a sum is broken by a number that is all of it, and by every one once shared out to another", () => {
+    // 3 and 10 add up to 13, 5 and 6 to 11.
+    expect(broken({ sum: 11 }, [[3], [2, 5]])).toEqual([0, 1]);
+    expect(broken({ sum: 11 }, [[5], [2, 3]])).toEqual([]);
+    expect(broken({ sum: 11 }, [[3], [5]], [2, 3, 5])).toEqual([]);
+    expect(broken({ sum: 10 }, [[2, 5]], [2, 3, 5])).toEqual([0]);
+  });
 });
 
 describe("a state from outside the kind", () => {
@@ -151,6 +159,26 @@ describe("a scene of a tree", () => {
     expect(errors(scene(1, { number: 12 }, gather))[0]).toMatch(/no tray/);
     const ways = errors(scene(2, { number: 360 }, gather))[0];
     expect(ways).toMatch(/more than one way.*, …$/);
+  });
+  test("reads a sum of the trays, and is refused with one that is no whole number or none can keep", () => {
+    const gather = { factors_gather: { number: "sum" } };
+    const at = (sum: unknown) => errors(scene(2, { number: 30, sum }, gather));
+    expect(at(11)).toEqual([]);
+    expect(at("11")[0]).toMatch(/^\/operations\/factors\/sum: /);
+    expect(at(3)[0]).toMatch(/^\/operations\/factors\/sum: /);
+    expect(at(12)[0]).toMatch(/no way to share/);
+    expect(errors(scene(2, { number: 30 }, { factors_gather: { number: "all" } }))[0]).toMatch(
+      /one of largest, smallest, sum/,
+    );
+  });
+  test("asks one of its numbers, or what they add up to", () => {
+    const asked = (number: string) =>
+      proofJson(
+        prove(cells, scene(2, { number: 30, sum: 11 }, { factors_gather: { number } }), "0"),
+      );
+    expect(asked("smallest")).toMatchObject({ key: 5, witness: { numbers: [5, 6], ways: 3 } });
+    expect(asked("largest")).toMatchObject({ key: 6 });
+    expect(asked("sum")).toMatchObject({ key: 11 });
   });
   test("is refused where a goal asks a tree the scene has none of", () => {
     const none = { sheet: { rows: 1, cols: 2 }, operations: { paint: { color: "red" } } };

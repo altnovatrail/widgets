@@ -41,7 +41,7 @@
       },
       {
         "path": "/goal/factors_gather/number",
-        "message": "one of largest, smallest"
+        "message": "one of largest, smallest, sum"
       }
     ]
   }

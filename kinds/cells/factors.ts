@@ -35,6 +35,8 @@ export interface FactorsOptions {
   readonly noZero?: true;
   /** Whether the numbers follow one another, as 14, 15, 16. */
   readonly inRow?: true;
+  /** What the numbers add up to, where the scene tells it. */
+  readonly sum?: number;
 }
 
 /** The tree and the trays of a state: every leaf, ascending, and each tray's primes. */
@@ -48,6 +50,10 @@ export interface Grown {
 /** The number a tray's primes make. */
 export const productOf = (primes: readonly number[]): number =>
   primes.reduce((product, prime) => product * prime, 1);
+
+/** What numbers add up to. */
+const sumOf = (numbers: readonly number[]): number =>
+  numbers.reduce((sum, number) => sum + number, 0);
 
 /** The primes of a whole number from 2 up, ascending, each as often as it divides it. */
 export function primesOf(number: number): readonly number[] {
@@ -139,20 +145,25 @@ export function grownOf(options: FactorsOptions, state: State): Grown | undefine
 
 /**
  * The places, among the trays as the state has them, of those whose number breaks the scene's rule:
- * one at its bound or past it, or one that ends in 0, which no further prime mends; and every one
- * where the primes are all shared out and the numbers do not follow one another.
+ * one at its bound or past it, one that ends in 0, or one that is the whole sum or more, which no
+ * further prime mends; and every one where the primes are all shared out and the numbers do not
+ * follow one another, or add up to another sum.
  */
 export function brokenTrays(options: FactorsOptions, grown: Grown): ReadonlySet<number> {
   const numbers = grown.trays.map(productOf);
   const broken = numbers.flatMap((number, i) =>
     (options.below !== undefined && number >= options.below) ||
-    (options.noZero === true && number % 10 === 0)
+    (options.noZero === true && number % 10 === 0) ||
+    (options.sum !== undefined && number >= options.sum)
       ? [i]
       : [],
   );
   const shared = numbers.length === options.trays && freeLeaves(grown).length === 0;
-  const apart = numbers.some((number, i) => i > 0 && number !== (numbers[i - 1] ?? 0) + 1);
-  return new Set(options.inRow === true && shared && apart ? numbers.keys() : broken);
+  const apart =
+    options.inRow === true &&
+    numbers.some((number, i) => i > 0 && number !== (numbers[i - 1] ?? 0) + 1);
+  const unequal = options.sum !== undefined && sumOf(numbers) !== options.sum;
+  return new Set(shared && (apart || unequal) ? numbers.keys() : broken);
 }
 
 /**
@@ -242,7 +253,7 @@ const primeList = (description: string, minItems: number): Schema => ({
   maxItems: maxTreeLeaves,
 });
 
-const rules = { below: "below", noZero: "no_zero", inRow: "in_row" } as const;
+const rules = { below: "below", noZero: "no_zero", inRow: "in_row", sum: "sum" } as const;
 
 /** Whether a sheet is cells alone: nothing cut out, laid, painted or numbered. */
 const bare = (sheet: Sheet): boolean => {
@@ -276,6 +287,12 @@ export const factors: Operation<FactorsOptions> = {
         [rules.inRow]: {
           description: "The rule of the trays: the numbers follow one another, as 14, 15 and 16.",
           const: true,
+        },
+        [rules.sum]: {
+          description: "The rule of the trays: the numbers add up to this.",
+          type: "integer",
+          minimum: minTree,
+          maximum: maxTree,
         },
       },
       required: ["number"],
@@ -374,6 +391,8 @@ export const factors: Operation<FactorsOptions> = {
     }
     const belowAt = pointer(path, rules.below);
     const below = o.below === undefined ? undefined : integer(o.below, belowAt, errors, 3, maxTree);
+    const sumAt = pointer(path, rules.sum);
+    const sum = o.sum === undefined ? undefined : integer(o.sum, sumAt, errors, minTree, maxTree);
     for (const flag of [rules.noZero, rules.inRow]) {
       if (o[flag] !== undefined && o[flag] !== true) {
         errors.push({ path: pointer(path, flag), message: "true, or left out" });
@@ -393,6 +412,7 @@ export const factors: Operation<FactorsOptions> = {
       ...(below === undefined ? {} : { below }),
       ...(o[rules.noZero] === true ? { noZero: true as const } : {}),
       ...(o[rules.inRow] === true ? { inRow: true as const } : {}),
+      ...(sum === undefined ? {} : { sum }),
     };
   },
 
@@ -482,7 +502,7 @@ export const factorsDone: Goal<{ readonly tree?: FactorsOptions }> = {
   },
 };
 
-const asked = ["largest", "smallest"] as const;
+const asked = ["largest", "smallest", "sum"] as const;
 
 export interface FactorsGatherOptions {
   readonly tree?: FactorsOptions;
@@ -495,16 +515,20 @@ export interface FactorsGatherOptions {
 
 /**
  * Every prime lies in a tray, none is empty and the numbers keep the scene's rule, which one way
- * alone does; the key is the fewest moves, or the largest or the smallest of the numbers.
+ * alone does; the key is the fewest moves, or the largest or the smallest of the numbers, or their
+ * sum.
  */
 export const factorsGather: Goal<FactorsGatherOptions> = {
   name: "factors_gather",
   schema: {
     description:
-      "Every prime of the tree lies in a tray, no tray is empty, so no number is 1, and the numbers keep the scene's rule; the scene is refused where no way to share the primes out keeps it, or more than one. The key is the fewest moves, or, where number asks one, the largest or the smallest of the numbers, read off the ways to share the primes out. The scene allows the operation factors.",
+      "Every prime of the tree lies in a tray, no tray is empty, so no number is 1, and the numbers keep the scene's rule; the scene is refused where no way to share the primes out keeps it, or more than one. The key is the fewest moves, or, where number asks one, the largest or the smallest of the numbers, or their sum, read off the ways to share the primes out. The scene allows the operation factors.",
     type: "object",
     properties: {
-      number: { description: "The number asked.", enum: [...asked] },
+      number: {
+        description: "The number asked: one of the numbers, or their sum.",
+        enum: [...asked],
+      },
     },
     unevaluatedProperties: false,
   },
@@ -560,9 +584,14 @@ export const factorsGather: Goal<FactorsGatherOptions> = {
   asks(_sheet, { trays, ways, number }) {
     if (number === undefined) return { key: "fewest" };
     const numbers = trays.map(productOf);
+    const asks = {
+      largest: numbers[numbers.length - 1] as number,
+      smallest: numbers[0] as number,
+      sum: sumOf(numbers),
+    };
     return {
       key: "value",
-      value: (number === "largest" ? numbers[numbers.length - 1] : numbers[0]) as number,
+      value: asks[number],
       witness: { trays: trays.map((tray) => [...tray]), numbers, ways },
     };
   },

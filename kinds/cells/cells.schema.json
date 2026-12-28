@@ -1155,14 +1155,15 @@
           "unevaluatedProperties": false
         },
         "factors_gather": {
-          "description": "Every prime of the tree lies in a tray, no tray is empty, so no number is 1, and the numbers keep the scene's rule; the scene is refused where no way to share the primes out keeps it, or more than one. The key is the fewest moves, or, where number asks one, the largest or the smallest of the numbers, read off the ways to share the primes out. The scene allows the operation factors.",
+          "description": "Every prime of the tree lies in a tray, no tray is empty, so no number is 1, and the numbers keep the scene's rule; the scene is refused where no way to share the primes out keeps it, or more than one. The key is the fewest moves, or, where number asks one, the largest or the smallest of the numbers, or their sum, read off the ways to share the primes out. The scene allows the operation factors.",
           "type": "object",
           "properties": {
             "number": {
-              "description": "The number asked.",
+              "description": "The number asked: one of the numbers, or their sum.",
               "enum": [
                 "largest",
-                "smallest"
+                "smallest",
+                "sum"
               ]
             }
           },
@@ -2656,7 +2657,7 @@
           "type": "object",
           "properties": {
             "by": {
-              "description": "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, none given twice.",
+              "description": "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, or, of a sieve of primes, one below the table's first, which has no cell to tap; none given twice.",
               "type": "array",
               "items": {
                 "description": "A width, a count of numbers.",
@@ -3580,6 +3581,12 @@
             "in_row": {
               "description": "The rule of the trays: the numbers follow one another, as 14, 15 and 16.",
               "const": true
+            },
+            "sum": {
+              "description": "The rule of the trays: the numbers add up to this.",
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 10000
             }
           },
           "required": [

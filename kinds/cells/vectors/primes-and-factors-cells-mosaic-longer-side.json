@@ -1,18 +1,21 @@
 {
-  "description": "The riddle of the fifth year's lesson of primes and factors: 110 in three numbers, none of them 1. The tree gives 2, 5 and 11, one to a tray. A third prime in a tray that has one leaves a tray empty, so the goal is not met; taken back and put apart it is.",
+  "description": "A task of grade 5's lesson of primes and factors solved alone, the twin of the task mosaic-longer-side: a rectangle of 1015 tiles, each side at least 20, which is each side below 51; the longer asked: 35 beside 29. 7 put to 29 makes 203, which breaks the rule.",
   "scene": {
     "sheet": {
       "rows": 1,
-      "cols": 3
+      "cols": 2
     },
     "view": "flat",
     "operations": {
       "factors": {
-        "number": 110
+        "number": 1015,
+        "below": 51
       }
     },
     "goal": {
-      "factors_gather": {}
+      "factors_gather": {
+        "number": "largest"
+      }
     }
   },
   "seed": "0",
@@ -20,7 +23,7 @@
     "state": {
       "marks": {},
       "factors": {
-        "leaves": [110],
+        "leaves": [1015],
         "trays": []
       }
     },
@@ -37,7 +40,7 @@
         "state": {
           "marks": {},
           "factors": {
-            "leaves": [5, 22],
+            "leaves": [5, 203],
             "trays": []
           }
         },
@@ -46,13 +49,13 @@
       {
         "move": {
           "factors": {
-            "split": 2
+            "split": 7
           }
         },
         "state": {
           "marks": {},
           "factors": {
-            "leaves": [2, 5, 11],
+            "leaves": [5, 7, 29],
             "trays": []
           }
         },
@@ -62,7 +65,7 @@
         "move": {
           "factors": {
             "gather": {
-              "prime": 2,
+              "prime": 29,
               "to": []
             }
           }
@@ -70,8 +73,8 @@
         "state": {
           "marks": {},
           "factors": {
-            "leaves": [2, 5, 11],
-            "trays": [[2]]
+            "leaves": [5, 7, 29],
+            "trays": [[29]]
           }
         },
         "goal": false
@@ -80,16 +83,16 @@
         "move": {
           "factors": {
             "gather": {
-              "prime": 5,
-              "to": [2]
+              "prime": 7,
+              "to": [29]
             }
           }
         },
         "state": {
           "marks": {},
           "factors": {
-            "leaves": [2, 5, 11],
-            "trays": [[2, 5]]
+            "leaves": [5, 7, 29],
+            "trays": [[7, 29]]
           }
         },
         "goal": false
@@ -98,34 +101,16 @@
         "move": {
           "factors": {
             "gather": {
-              "prime": 11,
-              "to": []
+              "prime": 7,
+              "from": [7, 29]
             }
           }
         },
         "state": {
           "marks": {},
           "factors": {
-            "leaves": [2, 5, 11],
-            "trays": [[2, 5], [11]]
-          }
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "factors": {
-            "gather": {
-              "prime": 5,
-              "from": [2, 5]
-            }
-          }
-        },
-        "state": {
-          "marks": {},
-          "factors": {
-            "leaves": [2, 5, 11],
-            "trays": [[2], [11]]
+            "leaves": [5, 7, 29],
+            "trays": [[29]]
           }
         },
         "goal": false
@@ -142,8 +127,26 @@
         "state": {
           "marks": {},
           "factors": {
-            "leaves": [2, 5, 11],
-            "trays": [[2], [5], [11]]
+            "leaves": [5, 7, 29],
+            "trays": [[5], [29]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 7,
+              "to": [5]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 7, 29],
+            "trays": [[29], [5, 7]]
           }
         },
         "goal": true
@@ -151,53 +154,12 @@
     ]
   ],
   "proof": {
-    "key": 5,
+    "key": 35,
+    "asks": "value",
     "witness": {
-      "path": [
-        {
-          "factors": {
-            "split": 2
-          }
-        },
-        {
-          "factors": {
-            "split": 5
-          }
-        },
-        {
-          "factors": {
-            "gather": {
-              "prime": 2,
-              "to": []
-            }
-          }
-        },
-        {
-          "factors": {
-            "gather": {
-              "prime": 5,
-              "to": []
-            }
-          }
-        },
-        {
-          "factors": {
-            "gather": {
-              "prime": 11,
-              "to": []
-            }
-          }
-        }
-      ]
-    },
-    "ends": [
-      {
-        "marks": {},
-        "factors": {
-          "leaves": [2, 5, 11],
-          "trays": [[2], [5], [11]]
-        }
-      }
-    ]
+      "trays": [[29], [5, 7]],
+      "numbers": [29, 35],
+      "ways": 3
+    }
   }
 }

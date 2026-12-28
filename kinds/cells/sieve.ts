@@ -61,7 +61,7 @@ export const sieve: Operation<SieveOptions> = {
       properties: {
         by: {
           description:
-            "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, none given twice.",
+            "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, or, of a sieve of primes, one below the table's first, which has no cell to tap; none given twice.",
           type: "array",
           items: {
             description: "A width, a count of numbers.",
@@ -129,9 +129,11 @@ export const sieve: Operation<SieveOptions> = {
     const first = readTable(sheet, path, errors, "a sieve counts them out");
     const byPath = pointer(path, "by");
     const by: number[] = [];
-    // The learner counts out by a width by a tap on its number, so the table holds it.
+    // The learner counts out by a width by a tap on its number, so the table holds it. The primes
+    // that sieve a table begun late, as 91 to 99, lie before it: such a table is read, not tapped.
     const onTable = (width: number) =>
       first === undefined ||
+      (o.primes === true && width < first) ||
       (width >= first &&
         width < first + sheet.rows * sheet.cols &&
         !sheet.holes.has(width - first));

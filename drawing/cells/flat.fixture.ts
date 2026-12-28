@@ -1,12 +1,15 @@
 // What the Node tests of the flat panel share: a scene read by the kind, a scene vector's by its
-// file, the state its moves lead to, the scenes of every vector seen flat, the widths the briefs
-// measure at, and how two boxes lie to each other.
+// file, the state its moves lead to, a tree of factors played by taps, the scenes of every vector
+// seen flat, the widths the briefs measure at, and how two boxes lie to each other.
 import { readdirSync, readFileSync } from "node:fs";
+import type { FactorsOptions } from "../../kinds/cells/factors.ts";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import { readCell, type State } from "../../kinds/cells/sheet.ts";
 import type { Box } from "../frame.ts";
-import { flatLayout } from "./flat.ts";
+import { flatLayout, flatParts } from "./flat.ts";
+import { aimOf, type TreeHeld, treeHeld, treeOf } from "./flatFactors.ts";
+import { tapOn, targets } from "./flatGesture.ts";
 import { HELD_NONE, layTaps, pieceTapped, placeTapped } from "./flatPieces.ts";
 
 /** The panel of the briefs' phone of 390 CSS px: the sheet of 306 less its sides. */
@@ -78,6 +81,36 @@ export function laidByTaps(
     held = { ...held, piece: null };
   }
   return state;
+}
+
+/** The state a move of the tree of factors leads to; throws at one the rules refuse. */
+export function factorsMoved(scene: Scene, state: State, move: Move): State {
+  const operation = scene.operations.find(({ op }) => op.name === "factors");
+  const next = operation?.op.play(scene.sheet, operation.options, state, move.factors as never);
+  if (next?.ok !== true) throw new Error(JSON.stringify(next));
+  return next.state;
+}
+
+/** A tree of factors played by taps on parts by their IDs, as the drawing plays them. */
+export function treeByTaps(scene: Scene, ...ids: readonly string[]) {
+  const l = flatLayout(scene, PANEL);
+  const options = treeOf(scene) as FactorsOptions;
+  let state = stateAfter(scene);
+  let held = treeHeld(options, state);
+  let blank: string | null = null;
+  for (const id of ids) {
+    const target = targets(scene, l, state, { ...HELD_NONE, tree: held }).find((t) => t.id === id);
+    if (target === undefined) throw new Error(`no target ${id}`);
+    const next = tapOn(target, null, undefined, blank);
+    if (next.move !== undefined) {
+      const aim = aimOf(target as never, blank, held);
+      state = factorsMoved(scene, state, next.move);
+      held = treeHeld(options, state, held, aim);
+    }
+    blank = next.blank ?? null;
+  }
+  const parts = flatParts(scene, state, l, "en", { ...HELD_NONE, tree: held });
+  return { state, held: held as TreeHeld, blank, parts };
 }
 
 /** Every scene vector seen flat that the kind reads, with its file's name. */
