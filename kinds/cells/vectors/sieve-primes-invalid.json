@@ -1,0 +1,33 @@
+{
+  "description": "A sieve of primes with a remainder left.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 5,
+      "numbers": {
+        "first": 1
+      }
+    },
+    "operations": {
+      "sieve": {
+        "by": [2],
+        "left": 1,
+        "primes": true
+      }
+    },
+    "goal": {
+      "sieve_least": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/sieve/primes",
+        "message": "no primes beside left: a prime leaves any remainder"
+      }
+    ]
+  }
+}

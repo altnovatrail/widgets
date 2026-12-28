@@ -1,0 +1,112 @@
+{
+  "description": "The rectangles of 3 rows by 3 that hold the middle cell: 16.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "B2": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "rectangles",
+        "holding": "B2"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B2": {
+          "color": "yellow"
+        }
+      },
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v1", "v2", "h0", "h2"]
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v2", "h0", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v3"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v1", "v3", "h0", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v0"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v3", "h0", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v2", "v3", "h0", "h2"]
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v2", "v3", "h0", "h2"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "upright": 4,
+      "level": 4
+    }
+  }
+}

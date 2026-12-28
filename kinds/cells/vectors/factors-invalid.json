@@ -1,0 +1,48 @@
+{
+  "description": "A tree on the table, of a number that is prime, with a rule left out by false, on a sheet of two rows that holds paint.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "factors": {
+        "number": 97,
+        "no_zero": false
+      }
+    },
+    "goal": {
+      "factors_gather": {
+        "number": "middle"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/factors/number",
+        "message": "a number that is not prime: the tree would split nothing"
+      },
+      {
+        "path": "/operations/factors/no_zero",
+        "message": "true, or left out"
+      },
+      {
+        "path": "/operations/factors",
+        "message": "the sheet is the row of trays: one row of 2 to 4 cells, with nothing on them, or one cell for no tray"
+      },
+      {
+        "path": "/goal/factors_gather/number",
+        "message": "one of largest, smallest"
+      }
+    ]
+  }
+}

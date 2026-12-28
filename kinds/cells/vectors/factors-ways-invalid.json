@@ -1,0 +1,29 @@
+{
+  "description": "Two trays and no rule that parts the ways 12 is shared out: 2 by 6 and 3 by 4.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "factors": {
+        "number": 12
+      }
+    },
+    "goal": {
+      "factors_gather": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/factors_gather",
+        "message": "more than one way to share the primes out keeps the rule: 3 × 4, 2 × 6"
+      }
+    ]
+  }
+}

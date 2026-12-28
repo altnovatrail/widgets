@@ -1,7 +1,9 @@
 // The sieve of a table of numbers: the numbers counted out by a width the scene gives, each number
 // that leaves another remainder than the one given crossed out, as a statement counts things out
-// in twos or in threes with one left over. What a state keeps is which widths were counted out,
-// since the numbers crossed out follow from them; the goal asks the least number left.
+// in twos or in threes with one left over; or, where the scene sieves primes, each number a width
+// goes into crossed out but the width itself, and 1 from the start. What a state keeps is which
+// widths were counted out, since the numbers crossed out follow from them; the goal asks the least
+// number left.
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, Played } from "../../cores/kind.js";
 import type { Goal, Operation } from "./operation.js";
@@ -12,6 +14,8 @@ export interface SieveOptions {
   readonly by: readonly number[];
   /** The remainder a number left keeps, less than every width. */
   readonly left: number;
+  /** Whether primes are sieved: a width stays itself, though it goes into itself. */
+  readonly primes?: true;
 }
 
 const member = "sieve";
@@ -41,6 +45,9 @@ export function countedOf(options: SieveOptions, state: State): readonly number[
 
 /** Whether a number is left, not crossed out by any width counted out. */
 export function isLeft(options: SieveOptions, counted: readonly number[], number: number): boolean {
+  if (options.primes === true) {
+    return number > 1 && counted.every((width) => number === width || number % width !== 0);
+  }
   return counted.every((width) => number % width === options.left);
 }
 
@@ -49,7 +56,7 @@ export const sieve: Operation<SieveOptions> = {
   schema: {
     options: {
       description:
-        "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out.",
+        "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out, or, of a sieve of primes, each the width goes into but itself.",
       type: "object",
       properties: {
         by: {
@@ -72,8 +79,20 @@ export const sieve: Operation<SieveOptions> = {
           minimum: 0,
           maximum: maxNumber,
         },
+        primes: {
+          description:
+            "Whether primes are sieved: a number a width counted out goes into is crossed out but the width itself, and 1 from the start; with no left.",
+          const: true,
+        },
       },
       required: ["by"],
+      not: {
+        properties: {
+          left: { description: "The remainder left." },
+          primes: { description: "Whether primes are sieved." },
+        },
+        required: ["left", "primes"],
+      },
       unevaluatedProperties: false,
     },
     move: {
@@ -103,7 +122,7 @@ export const sieve: Operation<SieveOptions> = {
 
   read(value, sheet, path, errors): SieveOptions | undefined {
     const before = errors.length;
-    const o = object(value, path, errors, ["by"], ["left"]);
+    const o = object(value, path, errors, ["by"], ["left", "primes"]);
     if (o === undefined) {
       return undefined;
     }
@@ -134,7 +153,18 @@ export const sieve: Operation<SieveOptions> = {
     if (left !== undefined && by.some((width) => left >= width)) {
       errors.push({ path: leftPath, message: "less than every width: no remainder reaches it" });
     }
-    return errors.length > before || left === undefined ? undefined : { by, left };
+    const primesPath = pointer(path, "primes");
+    const primes = o.primes === true;
+    if (o.primes !== undefined && !primes) {
+      errors.push({ path: primesPath, message: "true, or left out" });
+    } else if (primes && o.left !== undefined) {
+      errors.push({
+        path: primesPath,
+        message: "no primes beside left: a prime leaves any remainder",
+      });
+    }
+    if (errors.length > before || left === undefined) return undefined;
+    return { by, left, ...(primes ? { primes } : {}) };
   },
 
   start: (): Json => [],

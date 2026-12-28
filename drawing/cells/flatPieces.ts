@@ -36,6 +36,7 @@ import type { Device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
+import type { TreeHeld } from "./flatFactors.js";
 import { CHOSEN, optionLetters } from "./flatOptions.js";
 import { inLines, lineWidth } from "./flatStrip.js";
 import { flatWords, type Language } from "./text.js";
@@ -385,6 +386,8 @@ export function piecesFigures(
 export interface Held {
   readonly piece: number | null;
   readonly ways: readonly (number | undefined)[];
+  /** How a tree of factors and its trays stand, where the scene has one. */
+  readonly tree?: TreeHeld | undefined;
 }
 
 /** No piece chosen, each as the scene draws it. */

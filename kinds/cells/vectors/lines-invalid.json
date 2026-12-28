@@ -1,0 +1,44 @@
+{
+  "description": "Lines on the table, of a grid of 7 rows, with a table left out by false; the pairs of level lines that hold a cell with no paint, by a side of a square.",
+  "scene": {
+    "sheet": {
+      "rows": 7,
+      "cols": 2
+    },
+    "operations": {
+      "lines": {
+        "table": false
+      }
+    },
+    "goal": {
+      "lines_count": {
+        "of": "level",
+        "side": 2,
+        "holding": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/lines/table",
+        "message": "true, or left out"
+      },
+      {
+        "path": "/operations/lines",
+        "message": "a sheet of 1 to 6 rows and 2 to 6 columns, with nothing on it but paint"
+      },
+      {
+        "path": "/goal/lines_count/side",
+        "message": "a side, which only squares are counted by"
+      },
+      {
+        "path": "/goal/lines_count/holding",
+        "message": "a cell held, which a pair of lines holds none of"
+      }
+    ]
+  }
+}

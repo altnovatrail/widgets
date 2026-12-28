@@ -1,0 +1,203 @@
+{
+  "description": "The riddle of the fifth year's lesson of primes and factors: 110 in three numbers, none of them 1. The tree gives 2, 5 and 11, one to a tray. A third prime in a tray that has one leaves a tray empty, so the goal is not met; taken back and put apart it is.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "factors": {
+        "number": 110
+      }
+    },
+    "goal": {
+      "factors_gather": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "factors": {
+        "leaves": [110],
+        "trays": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 22],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": [2]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2, 5]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 11,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2, 5], [11]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "from": [2, 5]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2], [11]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2], [5], [11]]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "factors": {
+            "split": 2
+          }
+        },
+        {
+          "factors": {
+            "split": 5
+          }
+        },
+        {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": []
+            }
+          }
+        },
+        {
+          "factors": {
+            "gather": {
+              "prime": 11,
+              "to": []
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "factors": {
+          "leaves": [2, 5, 11],
+          "trays": [[2], [5], [11]]
+        }
+      }
+    ]
+  }
+}

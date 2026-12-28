@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.43/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.44/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1148,6 +1148,60 @@
           "description": "The thing that goes on the \"?\" of a latin square: the sheet a square of as many rows and columns as the box of fill has things, with no hole, each thing of the box once in every row and every column, the cells of a frame adding up to its sum. The key is read off the scene by the core of constraints with the derivation that tells it: the thing's part, thing-<id>, or its number where the things of the box are cards of numbers. A square no filling fits, or two fillings that differ on the \"?\", is refused. A state meets the goal where the \"?\" holds the thing, no row or column holds a thing twice and no frame filled whole adds up to another sum. The scene allows the operation fill; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "factors_done": {
+          "description": "Every leaf of the tree is prime; the key is the fewest splits. The scene allows the operation factors.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "factors_gather": {
+          "description": "Every prime of the tree lies in a tray, no tray is empty, so no number is 1, and the numbers keep the scene's rule; the scene is refused where no way to share the primes out keeps it, or more than one. The key is the fewest moves, or, where number asks one, the largest or the smallest of the numbers, read off the ways to share the primes out. The scene allows the operation factors.",
+          "type": "object",
+          "properties": {
+            "number": {
+              "description": "The number asked.",
+              "enum": [
+                "largest",
+                "smallest"
+              ]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "lines_count": {
+          "description": "How many pairs of upright or of level lines the grid has, how many rectangles, or how many squares; the key is the count, read off the count of lines, and a state meets it that shows one of the things counted: the pair alone, or the rectangle between four lines. The scene allows the operation lines.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is counted: the pairs of upright lines, of level ones, the rectangles, squares among them, or the squares.",
+              "enum": [
+                "upright",
+                "level",
+                "rectangles",
+                "squares"
+              ]
+            },
+            "side": {
+              "description": "The side of the squares counted, in cells; squares of every side where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "holding": {
+              "description": "A cell the sheet paints: only the rectangles, or the squares, that hold it are counted.",
+              "type": "string",
+              "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "squares_fewest": {
+          "description": "The sheet is cut into squares alone, as few as there can be, every side cut lying between two of them; the key is how many, told off the sheet's size. The scene allows a cut that is a sketch, along one side at a time and with none cut at the start, on a sheet of 10 rows and columns at most with no hole and no wall.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1199,7 +1253,9 @@
             "candidates",
             "count_from",
             "lay_on",
-            "walk_option"
+            "walk_option",
+            "factors",
+            "lines"
           ]
         },
         "allOf": [
@@ -1695,6 +1751,533 @@
                 "lay_on"
               ]
             }
+          },
+          {
+            "description": "Not factors and overlay together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "overlay": {
+                  "description": "The operation overlay."
+                }
+              },
+              "required": [
+                "factors",
+                "overlay"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and choose together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "factors",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and step together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "factors",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and path together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "path": {
+                  "description": "The operation path."
+                }
+              },
+              "required": [
+                "factors",
+                "path"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and cut together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "cut": {
+                  "description": "The operation cut."
+                }
+              },
+              "required": [
+                "factors",
+                "cut"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and paper together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "paper": {
+                  "description": "The operation paper."
+                }
+              },
+              "required": [
+                "factors",
+                "paper"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and polyomino together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "polyomino": {
+                  "description": "The operation polyomino."
+                }
+              },
+              "required": [
+                "factors",
+                "polyomino"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and strip together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "factors",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and card together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "card": {
+                  "description": "The operation card."
+                }
+              },
+              "required": [
+                "factors",
+                "card"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and pile together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "pile": {
+                  "description": "The operation pile."
+                }
+              },
+              "required": [
+                "factors",
+                "pile"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and fill together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "factors",
+                "fill"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and candidates together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "candidates": {
+                  "description": "The operation candidates."
+                }
+              },
+              "required": [
+                "factors",
+                "candidates"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and count_from together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "count_from": {
+                  "description": "The operation count_from."
+                }
+              },
+              "required": [
+                "factors",
+                "count_from"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and lay_on together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "lay_on": {
+                  "description": "The operation lay_on."
+                }
+              },
+              "required": [
+                "factors",
+                "lay_on"
+              ]
+            }
+          },
+          {
+            "description": "Not factors and walk_option together on a scene seen flat: the sheet is the row of trays under the tree, and the flat panel lays the tree alone.",
+            "not": {
+              "properties": {
+                "factors": {
+                  "description": "The operation factors."
+                },
+                "walk_option": {
+                  "description": "The operation walk_option."
+                }
+              },
+              "required": [
+                "factors",
+                "walk_option"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and overlay together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "overlay": {
+                  "description": "The operation overlay."
+                }
+              },
+              "required": [
+                "lines",
+                "overlay"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and choose together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "lines",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and step together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "lines",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and path together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "path": {
+                  "description": "The operation path."
+                }
+              },
+              "required": [
+                "lines",
+                "path"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and cut together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "cut": {
+                  "description": "The operation cut."
+                }
+              },
+              "required": [
+                "lines",
+                "cut"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and paper together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "paper": {
+                  "description": "The operation paper."
+                }
+              },
+              "required": [
+                "lines",
+                "paper"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and polyomino together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "polyomino": {
+                  "description": "The operation polyomino."
+                }
+              },
+              "required": [
+                "lines",
+                "polyomino"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and strip together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "lines",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and card together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "card": {
+                  "description": "The operation card."
+                }
+              },
+              "required": [
+                "lines",
+                "card"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and pile together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "pile": {
+                  "description": "The operation pile."
+                }
+              },
+              "required": [
+                "lines",
+                "pile"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and fill together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "lines",
+                "fill"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and candidates together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "candidates": {
+                  "description": "The operation candidates."
+                }
+              },
+              "required": [
+                "lines",
+                "candidates"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and count_from together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "count_from": {
+                  "description": "The operation count_from."
+                }
+              },
+              "required": [
+                "lines",
+                "count_from"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and lay_on together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "lay_on": {
+                  "description": "The operation lay_on."
+                }
+              },
+              "required": [
+                "lines",
+                "lay_on"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and walk_option together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "walk_option": {
+                  "description": "The operation walk_option."
+                }
+              },
+              "required": [
+                "lines",
+                "walk_option"
+              ]
+            }
+          },
+          {
+            "description": "Not lines and factors together on a scene seen flat: a tap chooses a line of the grid, and the flat panel lays the lines alone.",
+            "not": {
+              "properties": {
+                "lines": {
+                  "description": "The operation lines."
+                },
+                "factors": {
+                  "description": "The operation factors."
+                }
+              },
+              "required": [
+                "lines",
+                "factors"
+              ]
+            }
           }
         ]
       },
@@ -1724,7 +2307,9 @@
                       "candidates",
                       "count_from",
                       "lay_on",
-                      "walk_option"
+                      "walk_option",
+                      "factors",
+                      "lines"
                     ]
                   }
                 }
@@ -2058,7 +2643,7 @@
           "unevaluatedProperties": false
         },
         "sieve": {
-          "description": "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out.",
+          "description": "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out, or, of a sieve of primes, each the width goes into but itself.",
           "type": "object",
           "properties": {
             "by": {
@@ -2078,11 +2663,29 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10674
+            },
+            "primes": {
+              "description": "Whether primes are sieved: a number a width counted out goes into is crossed out but the width itself, and 1 from the start; with no left.",
+              "const": true
             }
           },
           "required": [
             "by"
           ],
+          "not": {
+            "properties": {
+              "left": {
+                "description": "The remainder left."
+              },
+              "primes": {
+                "description": "Whether primes are sieved."
+              }
+            },
+            "required": [
+              "left",
+              "primes"
+            ]
+          },
           "unevaluatedProperties": false
         },
         "path": {
@@ -2137,7 +2740,7 @@
               "uniqueItems": true
             },
             "sketch": {
-              "description": "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, a side cut again takes back the run a cut there cuts but for the sides the scene starts cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
+              "description": "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, a side cut again takes back the run a cut there cuts but for the sides the scene starts cut, no goal but squares_fewest reads them — another reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
               "const": true
             }
           },
@@ -2944,6 +3547,47 @@
           "description": "Play an option's strip: the move of a fork's option, which walks the options' figure along the strip of the option named, each run of a frame in turn, up to its end or to the last cell before an arrow it cannot do. It has no parameters, it changes nothing a goal reads and the search tries none. It stands on a scene whose every option sets a strip with no empty arrow, and alone among the scene's own operations, the strips starting from one cell, since the figure of the options is then the one walker.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "factors": {
+          "description": "A number split into its primes on a tree, one prime at a time, and the primes gathered into the numbers of the trays. The sheet is the row of trays: one row of 2 to 4 cells, with nothing on them, or a single cell for the tree alone, with no tray.",
+          "type": "object",
+          "properties": {
+            "number": {
+              "description": "The number at the top of the tree, not prime, of 7 primes at most; no two of them are past 13, the last prime a leaf is split by.",
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 10000
+            },
+            "below": {
+              "description": "The rule of the trays: each number is less than this.",
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 10000
+            },
+            "no_zero": {
+              "description": "The rule of the trays: no number ends in 0.",
+              "const": true
+            },
+            "in_row": {
+              "description": "The rule of the trays: the numbers follow one another, as 14, 15 and 16.",
+              "const": true
+            }
+          },
+          "required": [
+            "number"
+          ],
+          "unevaluatedProperties": false
+        },
+        "lines": {
+          "description": "The lines of the grid as parts, two upright and two level ones to choose, with the rectangle between them; on a sheet of 1 to 6 rows and 2 to 6 columns with nothing on it but paint.",
+          "type": "object",
+          "properties": {
+            "table": {
+              "description": "Whether the pairs of upright lines and the pairs of level ones stand under the grid as two small tables, the pair chosen marked in each.",
+              "const": true
+            }
+          },
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -3428,7 +4072,9 @@
               "description": "An operation of the scene's own.",
               "enum": [
                 "lay_on",
-                "walk_option"
+                "walk_option",
+                "factors",
+                "lines"
               ]
             }
           }
@@ -4939,6 +5585,105 @@
           ],
           "unevaluatedProperties": false
         },
+        "factors": {
+          "description": "One of three: the leaf that is not prime yet split into a prime and what is left; a prime put into a tray or taken back, once every leaf is prime; or the tree done and the trays filled at once, as a fork's option supposes them.",
+          "type": "object",
+          "properties": {
+            "split": {
+              "description": "The prime split off, one that goes in.",
+              "enum": [
+                2,
+                3,
+                5,
+                7,
+                11,
+                13
+              ]
+            },
+            "gather": {
+              "description": "A prime put into a tray, to, or taken back, from.",
+              "type": "object",
+              "properties": {
+                "prime": {
+                  "description": "The prime, a leaf of the tree.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 10000
+                },
+                "to": {
+                  "description": "The primes the tray holds before it, none for an empty tray.",
+                  "type": "array",
+                  "items": {
+                    "description": "A prime.",
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 10000
+                  },
+                  "minItems": 0,
+                  "maxItems": 7
+                },
+                "from": {
+                  "description": "The primes the tray holds, the one taken back among them.",
+                  "type": "array",
+                  "items": {
+                    "description": "A prime.",
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 10000
+                  },
+                  "minItems": 1,
+                  "maxItems": 7
+                }
+              },
+              "required": [
+                "prime"
+              ],
+              "minProperties": 2,
+              "maxProperties": 2,
+              "unevaluatedProperties": false
+            },
+            "suppose": {
+              "description": "The numbers in the trays, each made of primes of the tree; the primes over stay on the tree.",
+              "type": "array",
+              "items": {
+                "description": "A number.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10000
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "lines": {
+          "description": "One of two: a line tapped, chosen or let go, a third of a kind in place of the nearer of the two; or the lines chosen all at once, as a fork's option supposes them.",
+          "type": "object",
+          "properties": {
+            "line": {
+              "description": "The line, \"v0\" the left edge, \"h0\" the top one.",
+              "type": "string",
+              "pattern": "^[vh][0-6]$"
+            },
+            "suppose": {
+              "description": "The lines chosen, two upright and two level ones at most.",
+              "type": "array",
+              "items": {
+                "description": "A line.",
+                "type": "string",
+                "pattern": "^[vh][0-6]$"
+              },
+              "maxItems": 4,
+              "uniqueItems": true
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
         "option": {
           "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
           "type": "string",
@@ -5455,6 +6200,57 @@
               "type": "null"
             }
           ]
+        },
+        "factors": {
+          "description": "The tree and the trays, as sets: neither which prime was split off first nor which tray a number stands in is told.",
+          "type": "object",
+          "properties": {
+            "leaves": {
+              "description": "The leaves of the tree, ascending, those in a tray among them; one may be not prime yet.",
+              "type": "array",
+              "items": {
+                "description": "A prime.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10000
+              },
+              "minItems": 1,
+              "maxItems": 7
+            },
+            "trays": {
+              "description": "The primes of each tray that holds any, the trays by the numbers they make, the least first.",
+              "type": "array",
+              "items": {
+                "description": "The primes of a tray, ascending.",
+                "type": "array",
+                "items": {
+                  "description": "A prime.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 10000
+                },
+                "minItems": 1,
+                "maxItems": 7
+              },
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "leaves",
+            "trays"
+          ],
+          "unevaluatedProperties": false
+        },
+        "lines": {
+          "description": "The lines chosen, the upright ones from the left, then the level ones from the top, two of a kind at most.",
+          "type": "array",
+          "items": {
+            "description": "A line.",
+            "type": "string",
+            "pattern": "^[vh][0-6]$"
+          },
+          "maxItems": 4,
+          "uniqueItems": true
         },
         "option": {
           "description": "The option chosen, or null where none is; only where the scene has options.",

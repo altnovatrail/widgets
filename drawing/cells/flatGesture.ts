@@ -37,7 +37,9 @@ import type { Mark } from "../solver.js";
 import { type FlatLayout, RING } from "./flat.js";
 import { mirrorMove, turnMove } from "./flatCard.js";
 import { sidesAt } from "./flatCuts.js";
+import { type FactorsTarget, factorsTargets, gatherInto, treeOf } from "./flatFactors.js";
 import { pathOptionsOf, stepOf } from "./flatFigure.js";
+import { linesTargets } from "./flatLines.js";
 import { overlayOf, overlayTargets } from "./flatOverlay.js";
 import {
   foldTapped,
@@ -57,9 +59,12 @@ import { boxThingPart, fillOf } from "./flatSquare.js";
 import { arrowPart, boxArrowPart, PLAY_PART, stripOf } from "./flatStrip.js";
 import type { TapSaid } from "./text.js";
 
+/** What a target of the tree holds beside its part and its box. */
+type Unboxed<T> = T extends unknown ? Omit<T, "id" | "box"> : never;
+
 /**
  * What a tap lands on, by its part: a side a cut may part, by its name, a cell that holds a thing,
- * a cell the piece may step to, a cell of a square to fill, by its name, a thing among the options, by
+ * a leaf of a tree of factors to put in a tray, and the tray, a cell the piece may step to, a cell of a square to fill, by its name, a thing among the options, by
  * its ID, an arrow of the strip the learner writes, by its item's place from
  * 1, ▶, an arrow among the options, the row of an option, by the option's ID, a cell of a board that
  * pieces are laid on, by its index, a piece, by its place among the pieces, or a part whose move
@@ -84,7 +89,7 @@ export type Target = {
   | { readonly arrow: number }
   | { readonly play: true }
   | { readonly boxed: Arrow }
-  | { readonly plays: Move }
+  | Unboxed<FactorsTarget>
   | { readonly back: true }
 );
 
@@ -101,11 +106,21 @@ export type Target = {
  * letter. With no state the paper takes no tap. A thing of the row of options, an option or a piece a
  * lesson's step hides takes none.
  */
-export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Target[] {
+export function targets(
+  scene: Scene,
+  l: FlatLayout,
+  state?: State,
+  held?: Held,
+): readonly Target[] {
   const { sheet } = scene;
+  const tree = treeOf(scene);
+  if (tree !== undefined && l.factors !== null) {
+    return factorsTargets(scene, tree, l.factors, state, held?.tree);
+  }
+  if (l.lines !== null) return linesTargets(l.lines);
   const chooses = scene.operations.some(({ op }) => op.name === "choose");
-  const held = chooses ? [...(sheet.holds?.keys() ?? [])].sort((a, b) => a - b) : [];
-  const chosen = held.flatMap((at): Target[] => {
+  const filled = chooses ? [...(sheet.holds?.keys() ?? [])].sort((a, b) => a - b) : [];
+  const chosen = filled.flatMap((at): Target[] => {
     const box = l.cells[at];
     const cell = cellName(sheet, at);
     return box === undefined ? [] : [{ id: cell, box, cell }];
@@ -250,6 +265,7 @@ export const refusesTap = (scene: Scene, l: FlatLayout): boolean =>
   l.pieces?.lays === true ||
   l.strip !== null ||
   l.cards !== null ||
+  l.factors !== null ||
   (unfolds(scene) && !onlyShown(scene)) ||
   (l.pictures !== null && scene.options?.untapped === true) ||
   (l.pile !== null && (pileOf(scene)?.lift === true || pileOf(scene)?.row === true)) ||
@@ -264,17 +280,25 @@ export const writes = (scene: Scene, l: FlatLayout): boolean =>
 export const fills = (scene: Scene, l: FlatLayout): boolean =>
   targets(scene, l).some((t) => "blank" in t);
 
+/** Whether the scene has a leaf of a tree for the learner to put in a tray, which a tap chooses. */
+export const gathers = (scene: Scene): boolean => (treeOf(scene)?.trays ?? 0) > 0;
+
 /** Whether a point of the stage lies on a target: in its box, and in its shape where it has one. */
 export const onTarget = (target: Target, p: Point): boolean =>
   inBox(p, target.box) && (target.shape === undefined || inShape(target.shape, p));
 
 /** The target under a point of the stage, if any, at a state where one is given. */
-export const hit = (scene: Scene, l: FlatLayout, p: Point, state?: State): Target | undefined =>
-  targets(scene, l, state).find((target) => onTarget(target, p));
+export const hit = (
+  scene: Scene,
+  l: FlatLayout,
+  p: Point,
+  state?: State,
+  held?: Held,
+): Target | undefined => targets(scene, l, state, held).find((target) => onTarget(target, p));
 
 /**
  * What a tap does: the move it plays, if any, the arrow of the strip left chosen after it, by its
- * place, the cell of a square left chosen, by its name, and, where the tap plays nothing, what the
+ * place, the cell of a square left chosen, by its name, or the leaf of a tree, by its part, and, where the tap plays nothing, what the
  * panel says — that an arrow, a cell or a piece is
  * chosen, that one has to be chosen first, how a piece is turned, or that it passes the board —;
  * of a tap of the pieces, what the panel holds of them after it, and the part it speaks of.
@@ -321,6 +345,16 @@ export function tapOn(
       ? { arrow: null }
       : { arrow: null, blank: target.blank, said: "fill-picked" };
   }
+  if ("leaf" in target) {
+    return target.id === blank
+      ? { arrow: null }
+      : { arrow: null, blank: target.id, said: "leaf-picked" };
+  }
+  if ("tray" in target) {
+    return blank === null
+      ? { arrow: null, said: "leaf-first" }
+      : { move: gatherInto(blank, target.tray.primes), arrow: null };
+  }
   if ("put" in target) {
     return blank === null
       ? { arrow: null, said: "fill-first" }
@@ -357,7 +391,7 @@ export function tap(
   holding?: Holding,
   blank: string | null = null,
 ): Tap | undefined {
-  const target = tappedOn(targets(scene, l, holding?.state), from, to, onTarget);
+  const target = tappedOn(targets(scene, l, holding?.state, holding?.held), from, to, onTarget);
   return target === undefined
     ? undefined
     : tapOn(target, arrow, piecesAt(scene, l, holding), blank);

@@ -910,6 +910,94 @@ body {
   fill: var(--muted);
   pointer-events: none;
 }
+/* A number split into primes: its branches in the hairlines' tone, each number in the ink, a prime
+   in its frame, one that lies in a tray faint; the primes to split by as buttons, faint once there is
+   nothing to split; a tray dashed as a place is, its number large and its primes small under it, and
+   the red edge and the cross of a number that breaks the rule. */
+.flat-branch {
+  fill: var(--track);
+}
+.flat-factor,
+.flat-split-number,
+.flat-tray-number,
+.flat-end-number,
+.flat-pair-lines {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.flat-prime {
+  fill: var(--flat-cell);
+  stroke: var(--green);
+  stroke-width: 2px;
+}
+.flat-prime.gathered,
+.flat-factor.gathered,
+.flat-split.done,
+.flat-split-number.done {
+  opacity: 0.55;
+}
+.flat-split {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.flat-tray {
+  fill: var(--flat-cell);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.flat-tray-broken {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2px;
+}
+.flat-tray-cross {
+  fill: var(--red);
+}
+.flat-tray-primes {
+  fill: var(--muted);
+  pointer-events: none;
+}
+/* The lines of a grid: each ends in a knob with its number, one chosen drawn thick across the grid,
+   the rectangle between four lines tinted; the tables of the pairs, the pair chosen marked. */
+.flat-line {
+  fill: var(--track);
+  pointer-events: none;
+}
+.flat-line.chosen,
+.flat-end.chosen {
+  fill: var(--chosen);
+}
+.flat-between {
+  fill: var(--chosen);
+  fill-opacity: 0.24;
+  pointer-events: none;
+}
+.flat-end {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.flat-end.chosen {
+  stroke: var(--chosen);
+}
+.flat-end-number.chosen,
+.flat-pair-lines.chosen {
+  fill: var(--flat-cell);
+}
+.flat-pair-lines {
+  font-weight: 500;
+}
+.flat-pair.chosen {
+  fill: var(--chosen);
+}
+.flat-pairs-name {
+  fill: var(--muted);
+  pointer-events: none;
+}
 .flat-untold,
 .flat-unfold,
 .flat-undo {
@@ -936,7 +1024,15 @@ body {
 :is(.flat-unfold, .flat-unfold-words, .flat-undo, .flat-undo-arrow).off {
   opacity: 0.35;
 }
-[data-host-moves] :is(.flat-unfold, .flat-unfold-words, .flat-undo, .flat-undo-arrow) {
+[data-host-moves]
+  :is(
+    .flat-unfold,
+    .flat-unfold-words,
+    .flat-undo,
+    .flat-undo-arrow,
+    .flat-split,
+    .flat-split-number
+  ) {
   visibility: hidden;
 }
 /* Clear cards: a quarter of a square in its colour, a triangle from its side to its middle; a

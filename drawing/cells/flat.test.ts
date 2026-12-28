@@ -424,6 +424,8 @@ describe("the parts of the panel", () => {
             id !== "step" &&
             !(card && (id.startsWith("sign-") || /^[A-Z]\d+$/.test(id))) &&
             !(pile && id.startsWith("leaf-")) &&
+            // The leaves of a tree come with its splits.
+            !id.startsWith("factor-") &&
             !/^([vh]\d+|d[12])$/.test(id);
           expect(
             now.filter((p) => still(p.id)).map((p) => [p.id, p.box]),
@@ -458,9 +460,19 @@ describe("every scene vector seen flat", () => {
         // or 20 where only pieces two cells wide are tapped; one beside a strip's runs, 32. No cell of
         // a pile's table is tapped, only the leaves over them, whose own tests hold their least; nor
         // one of the sheet clear cards are laid on, where the cards take the taps.
+        // The cells of a grid of lines are no closer than its ends; a tree has no cell on the panel.
+        if (l.factors !== null) continue;
         const pieces = piecesOf(scene);
         const least =
-          l.pile !== null ? 1 : l.cards !== null ? 24 : stripOf(scene)?.runs === true ? 32 : 40;
+          l.pile !== null
+            ? 1
+            : l.cards !== null
+              ? 24
+              : l.lines !== null
+                ? 26
+                : stripOf(scene)?.runs === true
+                  ? 32
+                  : 40;
         expect(l.side, file).toBeGreaterThanOrEqual(
           pieces === undefined ? least : leastSide(scene, pieces),
         );

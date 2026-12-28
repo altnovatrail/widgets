@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R310.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R311.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7110,3 +7110,26 @@
 - a drawing in the document for each of the two — they would differ in nothing but what they lay.
 
 — *Consequence:* `kinds/bars/`; `drawing/bars/`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A tree of primes, a grid's lines and the fewest squares of `cells`
+
+**R310. `cells` splits a number into primes on a tree and gathers them in trays, `factors`; chooses two upright and two level lines of a grid, `lines`; and tells the fewest squares a sheet falls into, `squares_fewest`, off a cut that is a sketch. A state of the tree and the trays is sets, and the panel alone keeps the order for the eye. The schema is 3.44.**
+
+- **The tree.** One leaf is not prime at most, and a move splits a prime of the row 2 to 13 off it. The trays are the sheet's cells, their rule a bound, no number ending in 0, or numbers in a row; the goal is refused where not one way alone keeps it.
+- **The lines.** A third line of a kind takes the place of the nearer of the two chosen. The counts of rectangles, squares and pairs are read off the count of lines.
+- **The squares.** Any way that takes the fewest meets the goal; the key is worked out by the size of the sheet, so the sketch goes along one side at a time and starts with none cut: any other could keep the fewest out of reach.
+- **The sieve** takes `primes`: a width leaves itself standing, and 1 is crossed out from the start.
+
+— *Why:* spec's map of the lessons of grade 5 builds three keys on them. A lesson's step compares the state whole on the device, so a state that told which prime was split off first, or which tray holds 21, would call a right answer wrong; and the sets are few, 52 for 546 in two trays. But a child's eye needs the number to stay where it was written, so the panel keeps the places and the state does not.
+
+— *Rejected:*
+- a tree split into any two factors, as 546 into 21 and 26 at once — the answer would be on the tree before the primes are, and its states are every way to group them;
+- the order of the splits and the trays in the state — a lesson's step would accept one order of many;
+- the third line in place of the first chosen — the state would have to keep the order of the taps, and one pair would be two states;
+- a rectangle dragged from corner to corner for the count — it shows the rectangle and not the pairs of lines, which are the idea;
+- the squares laid as polyominoes of several sizes — the ways to lay them on 5 by 7 are past the search, and a square laid wrong tells the child so;
+- the fewest squares by the learner's cuts as moves of the search — 58 sides on 5 by 7;
+- the primes of the sieve by a remainder other than 0 — 2 itself leaves 0 by 2;
+- a scene of its own for a field covered with copies of one piece — `polyomino` with one shape and `polyomino_cover` does it.
+
+— *Consequence:* `kinds/cells/factors.ts`; `kinds/cells/lines.ts`; `kinds/cells/squares.ts`; `kinds/cells/sieve.ts`; `kinds/cells/cut.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `drawing/cells/flatFactors.ts`; `drawing/cells/flatLines.ts`; `drawing/cells/flat.ts`, `flatDrawing.ts`, `flatGesture.ts`, `flatPieces.ts`, `flatShowing.ts`, `handles.ts`, `text.ts`, `style.css`; their tests and vectors; `docs/architecture.md`; `run/DEBT.md`.

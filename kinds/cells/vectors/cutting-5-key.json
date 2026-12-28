@@ -1,0 +1,145 @@
+{
+  "description": "The key of the fifth year's lesson of cutting: the most pieces of 2 by 3 on 5 by 5 is 4, a pinwheel round the middle cell, which stays bare.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2", "A3", "B1", "B2", "B3"]],
+        "turn": true,
+        "flip": true,
+        "pieces": 4
+      }
+    },
+    "goal": {
+      "polyomino_most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "B1", "B2", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "B1", "B2", "B3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "A5", "B4", "B5", "C4", "C5"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "B1", "B2", "B3"], ["A4", "A5", "B4", "B5", "C4", "C5"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["D3", "D4", "D5", "E3", "E4", "E5"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "B1", "B2", "B3"],
+            ["A4", "A5", "B4", "B5", "C4", "C5"],
+            ["D3", "D4", "D5", "E3", "E4", "E5"]
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "D1", "D2", "E1", "E2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "B1", "B2", "B3"],
+            ["A4", "A5", "B4", "B5", "C4", "C5"],
+            ["C1", "C2", "D1", "D2", "E1", "E2"],
+            ["D3", "D4", "D5", "E3", "E4", "E5"]
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "B1", "B2", "B3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "A5", "B4", "B5", "C4", "C5"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "D1", "D2", "E1", "E2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["D3", "D4", "D5", "E3", "E4", "E5"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [
+          ["A1", "A2", "A3", "B1", "B2", "B3"],
+          ["A4", "A5", "B4", "B5", "C4", "C5"],
+          ["C1", "C2", "D1", "D2", "E1", "E2"],
+          ["D3", "D4", "D5", "E3", "E4", "E5"]
+        ]
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import { cells } from "./index.ts";
 import type { Scene } from "./kind.ts";
 import { registry } from "./registry.ts";
 import type { State } from "./sheet.ts";
+import { isLeft } from "./sieve.ts";
 
 function read(input: unknown): Scene {
   const r = cells.read(input);
@@ -317,6 +318,32 @@ describe("the sieve", () => {
     expect(play(sieved(3, 2), { by: 2 })).toEqual({ ok: false, reason: "no-sieve" });
     expect(play(sieved(5), { by: 2 })).toEqual({ ok: false, reason: "no-sieve" });
     expect(play({ marks: {}, sieve: ["2"] }, { by: 3 })).toEqual({ ok: false, reason: "no-sieve" });
+  });
+
+  test("of primes crosses out what a width goes into but itself, and 1 from the start", () => {
+    const s = read({
+      sheet: table(3, 4, 1),
+      operations: { sieve: { by: [2, 3], primes: true } },
+      goal: { sieve_least: {} },
+    });
+    expect(measure(s, sieved())).toBe(2);
+    expect(measure(s, sieved(2, 3))).toBe(2);
+    const after = { by: [2, 3], left: 0, primes: true } as const;
+    const left = Array.from({ length: 12 }, (_, i) => i + 1).filter((n) =>
+      isLeft(after, [2, 3], n),
+    );
+    expect(left).toEqual([2, 3, 5, 7, 11]);
+    expect(isLeft(after, [], 1)).toBe(false);
+    const op = (sieve: unknown) => errorsOf({ sheet: table(2, 2, 1), operations: { sieve } });
+    expect(op({ by: [2], primes: false })).toEqual([
+      { path: "/operations/sieve/primes", message: "true, or left out" },
+    ]);
+    expect(op({ by: [2], left: 0, primes: true })).toEqual([
+      {
+        path: "/operations/sieve/primes",
+        message: "no primes beside left: a prime leaves any remainder",
+      },
+    ]);
   });
 
   test("needs a table, widths none twice, and a remainder left below every width", () => {

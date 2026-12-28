@@ -1,0 +1,64 @@
+{
+  "description": "The fork of the fifth year's lesson of counting figures: 3 rows by 3, 6 pairs by 6, 36 rectangles. One rectangle supposed by its lines in either order is one state: a pair counted twice.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "rectangles"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v2", "h0", "h1"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v2", "h0", "h1"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["h1", "v2", "v0", "h0"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v2", "h0", "h1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "upright": 6,
+      "level": 6
+    }
+  }
+}

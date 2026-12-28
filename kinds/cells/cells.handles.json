@@ -187,7 +187,7 @@
     },
     {
       "name": "sieve",
-      "description": "Count out the numbers of a table of numbers by one of the scene's widths, crossing out each number whose remainder by it is not the one the scene leaves, as the learner would. Only where the scene has a sieve; refused where the width is not the scene's or was counted out already. The learner can undo it.",
+      "description": "Count out the numbers of a table of numbers by one of the scene's widths, crossing out each number whose remainder by it is not the one the scene leaves, or, of a scene that sieves primes, each number it goes into but itself, as the learner would. Only where the scene has a sieve; refused where the width is not the scene's or was counted out already. The learner can undo it.",
       "inputSchema": {
         "description": "The width counted out by.",
         "type": "object",
@@ -430,6 +430,102 @@
           }
         },
         "required": ["option"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "factors",
+      "description": "Split a leaf of the tree of factors, share its primes out among the trays, or suppose the trays filled, as the learner's taps and a lesson's fork do. split takes one prime out of the leaf that is not prime yet, part factor-rest, or the number at the top at the start; refused where the prime does not go in and once every leaf is prime. gather puts one prime of the tree into a tray, to the primes the tray holds, an empty list for an empty tray, or takes it back, from them; refused until every leaf is prime, on a prime all of whose leaves lie in trays, and on a tray that is not there. suppose does the tree and lays numbers in the trays at once, whatever stands there, the primes over left on the tree; refused where the tree lacks their primes. It gives no verdict: a number that breaks the scene's rule is only crossed. Only where the scene has a tree. The learner can undo it.",
+      "inputSchema": {
+        "description": "What is done: one of split, gather and suppose, the rules refusing two.",
+        "type": "object",
+        "properties": {
+          "split": {
+            "description": "The prime split off, 2, 3, 5, 7, 11 or 13.",
+            "type": "integer",
+            "enum": [2, 3, 5, 7, 11, 13]
+          },
+          "gather": {
+            "description": "The prime, and the tray it goes into or comes out of, by the primes that lie there.",
+            "type": "object",
+            "properties": {
+              "prime": {
+                "description": "The prime, a leaf of the tree.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10000
+              },
+              "to": {
+                "description": "The primes of the tray it goes into, in any order; none for an empty tray.",
+                "type": "array",
+                "items": {
+                  "description": "A prime.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 10000
+                },
+                "maxItems": 7
+              },
+              "from": {
+                "description": "The primes of the tray it is taken out of, itself among them.",
+                "type": "array",
+                "items": {
+                  "description": "A prime.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 10000
+                },
+                "minItems": 1,
+                "maxItems": 7
+              }
+            },
+            "required": ["prime"],
+            "minProperties": 2,
+            "unevaluatedProperties": false
+          },
+          "suppose": {
+            "description": "The numbers in the trays, as many as there are trays at most.",
+            "type": "array",
+            "items": {
+              "description": "A number past 1.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10000
+            },
+            "minItems": 1,
+            "maxItems": 4
+          }
+        },
+        "minProperties": 1,
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lines",
+      "description": "Choose a line of the grid whose rectangles are counted, or let it go, as the learner's tap on its end does; of a third upright line, or level one, the line takes the place of the nearer of the two chosen. Two upright lines and two level ones have the rectangle between them tinted. suppose chooses the lines named at once in place of those chosen, as a lesson's fork does. It gives no count. Only where the scene has the lines of a grid to choose; refused on a line the grid lacks and on more than two of a kind. The learner can undo it.",
+      "inputSchema": {
+        "description": "The line tapped, or the lines supposed: one of the two, the rules refusing both.",
+        "type": "object",
+        "properties": {
+          "line": {
+            "description": "The line, by its part: \"v0\" the grid's left edge, \"v1\" the next upright line, \"h0\" its top edge.",
+            "type": "string",
+            "pattern": "^[vh][0-6]$"
+          },
+          "suppose": {
+            "description": "The lines chosen, two upright and two level ones at most; none lets every line go.",
+            "type": "array",
+            "items": {
+              "description": "A line, by its part.",
+              "type": "string",
+              "pattern": "^[vh][0-6]$"
+            },
+            "maxItems": 4
+          }
+        },
+        "minProperties": 1,
         "unevaluatedProperties": false
       },
       "class": "solve"

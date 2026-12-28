@@ -1,0 +1,32 @@
+{
+  "description": "The fewest squares by a cut that is no sketch, on a sheet with a hole.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "holes": ["B2"]
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "squares_fewest": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/squares_fewest",
+        "message": "the scene allows no cut that is a sketch to cut the squares by"
+      },
+      {
+        "path": "/goal/squares_fewest",
+        "message": "a sheet of 10 rows and columns at most, with no hole and no wall"
+      }
+    ]
+  }
+}

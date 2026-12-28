@@ -6,13 +6,15 @@
 // the pieces hidden by a step.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
+import type { Scene } from "../../kinds/cells/kind.ts";
 import { parts } from "../../kinds/cells/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { flat, flatVectors, named, PANEL } from "./flat.fixture.ts";
 import { flatLayout, flatParts } from "./flat.ts";
 
-// The lines the paper folds along, which follow the state.
-const drawingOwn = /^[vh]\d+$/;
+// The lines the paper folds along, which follow the state; a grid's lines to choose are the kind's.
+const drawingOwn = (scene: Scene, id: string): boolean =>
+  /^[vh]\d+$/.test(id) && !scene.operations.some(({ op }) => op.name === "lines");
 
 describe("the parts of the kind", () => {
   test.each(flatVectors.map(({ file, scene }) => [file, scene] as const))(
@@ -23,7 +25,7 @@ describe("the parts of the kind", () => {
         const l = flatLayout(scene, width);
         const panel = flatParts(scene, kind.start(scene), l, "en")
           .map((p) => p.id)
-          .filter((id) => !drawingOwn.test(id));
+          .filter((id) => !drawingOwn(scene, id));
         expect(ids).toEqual(panel);
       }
     },

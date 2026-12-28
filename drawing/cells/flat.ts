@@ -18,7 +18,8 @@
 // through clear cards — and every part with its box and label are worked out here too; the strip's own in flatStrip.ts, the options' in flatOptions.ts,
 // the cuts' in flatCuts.ts, the card's in flatCard.ts, the pictures' in flatPictures.ts, the
 // paper's in flatPaper.ts, a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in
-// flatCount.ts, a pile's in flatPile.ts, the clear cards' in flatOverlay.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts, a square to fill's — the row of options
+// flatCount.ts, a tree's of factors, which has the whole panel, in flatFactors.ts, a grid's lines in
+// flatLines.ts, a pile's in flatPile.ts, the clear cards' in flatOverlay.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts, a square to fill's — the row of options
 // of things, the frames, the "?", the things put and a cell's candidates — in flatSquare.ts.
 import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
@@ -64,6 +65,14 @@ import {
   slitFigures,
 } from "./flatCuts.js";
 import {
+  type FactorsLaid,
+  factorsFigures,
+  factorsLayout,
+  factorsParts,
+  factorsShown,
+  treeOf,
+} from "./flatFactors.js";
+import {
   facesWay,
   type Gliding,
   givenWay,
@@ -74,6 +83,13 @@ import {
   walkersOf,
   wayFigures,
 } from "./flatFigure.js";
+import {
+  type LinesLaid,
+  linesParts as linesEndsParts,
+  linesIn,
+  linesLayout,
+  linesShown,
+} from "./flatLines.js";
 import {
   chosenRow,
   type OptionsLaid,
@@ -398,6 +414,10 @@ export interface FlatLayout {
   readonly card: CardLaid | null;
   /** The pile's leaves on the sheet, its row of places and "It cannot be told", where it has one. */
   readonly pile: PileLaid | null;
+  /** The tree with its row of primes and its trays, the cells of the sheet, where the scene has one. */
+  readonly factors: FactorsLaid | null;
+  /** The ends of the grid's lines and the tables of their pairs, where the scene has them chosen. */
+  readonly lines: LinesLaid | null;
   /** The clear cards to lay under the sheet, where the scene allows them. */
   readonly cards: CardsLaid | null;
   /** The button under the sheet that opens a fold, where the scene's paper opens fold by fold. */
@@ -462,6 +482,60 @@ function boxAsShown(
 }
 
 /**
+ * The panel of a scene whose one operation has it whole, a tree of factors or the lines of a grid:
+ * the kind allows no other beside them, and a lesson's step hides no part of them. Undefined for
+ * any other scene.
+ */
+function aloneLayout(scene: Scene, width: number): FlatLayout | undefined {
+  const on = device(width);
+  const s = FLAT_SIZES[on];
+  const tree = treeOf(scene);
+  const lined = linesIn(scene);
+  const factors = tree === undefined ? null : factorsLayout(tree, width, on, s);
+  const lines = lined === undefined ? null : linesLayout(lined, scene.sheet, width, on, s);
+  const laid = factors ?? lines;
+  if (laid === null) return undefined;
+  const { cols } = scene.sheet;
+  const grid = lines?.sheet;
+  const side = lines?.side ?? 0;
+  const cells =
+    grid === undefined
+      ? (factors?.trays ?? [])
+      : Array.from(
+          { length: scene.sheet.rows * cols },
+          (_, i): Box => ({
+            x: grid.x + (i % cols) * side,
+            y: grid.y + Math.floor(i / cols) * side,
+            width: side,
+            height: side,
+          }),
+        );
+  const ground =
+    grid === undefined ? [] : cells.map((c) => rect("flat-cell", c.x, c.y, c.width, c.height));
+  return {
+    device: on,
+    width,
+    height: laid.bottom + s.bottom,
+    side,
+    thing: thingSide(side),
+    sheet: grid ?? { x: 0, y: 0, width: 0, height: 0 },
+    cells,
+    ...{ strip: null, fillBox: null, options: null, copies: null, pictures: null, card: null },
+    ...{ pile: null, cards: null, unfold: null, pieces: null },
+    factors,
+    lines,
+    veiled: new Set(),
+    ground: ground.length,
+    figures: [
+      ...ground,
+      ...(lines === null ? [] : tileFigures(scene, cells)),
+      ...(factors === null ? [] : factorsFigures(factors)),
+    ],
+    stamps: [],
+  };
+}
+
+/**
  * The panel laid for a scene at a width, without the parts a lesson's step hides, by their IDs, of
  * the row of options, the options and the pieces: each part shown lies where it would with nothing hidden.
  */
@@ -470,6 +544,8 @@ export function flatLayout(
   width: number,
   hidden: readonly string[] = [],
 ): FlatLayout {
+  const alone = aloneLayout(scene, width);
+  if (alone !== undefined) return alone;
   const veiled = hiddenParts(scene, hidden);
   const shows = (id: string) => !veiled.ids.has(id);
   const on = device(width);
@@ -671,6 +747,7 @@ export function flatLayout(
     card: laidCard,
     pile,
     cards,
+    ...{ factors: null, lines: null },
     unfold,
     pieces: laid,
     veiled: veiled.ids,
@@ -739,7 +816,8 @@ export interface FlatShown {
   /**
    * What lies on the sheet over its cells, as the state has it, under the things and the marks: a
    * pile's leaves lying, from the bottom up, and each leaf of its row; what is seen through the
-   * clear cards laid, and each card still to lay. Empty where the scene has neither.
+   * clear cards laid, and each card still to lay; the tree of factors and what its trays hold; the
+   * lines chosen, with the rectangle between them. Empty where the scene has none of them.
    */
   readonly laid: SheetDrawn;
   /**
@@ -755,7 +833,8 @@ export interface FlatShown {
 /**
  * What a state of a scene lays over its panel, with what the panel holds of the pieces — the piece
  * chosen and how each lies in its slot —, what the tutor's showings of a square lay in its cells,
- * the share of an option's walk its motion has run, 0 to 1, and the walker that glides.
+ * the share of an option's walk its motion has run, 0 to 1, and the walker that glides, in the
+ * language of the few words it writes.
  */
 export function flatShown(
   scene: Scene,
@@ -765,6 +844,7 @@ export function flatShown(
   told: SquareTold = {},
   walked = 1,
   gliding?: Gliding,
+  lang: Language = "en",
 ): FlatShown {
   const { sheet } = scene;
   const strip = stripOn(scene, state, l);
@@ -777,12 +857,17 @@ export function flatShown(
   const cleared = overlayOf(scene);
   const pile = heaped === undefined || l.pile === null ? undefined : { heaped, laid: l.pile };
   const walkers = walkersOf(scene, state, walked);
+  const tree = treeOf(scene);
   const laid: SheetDrawn =
-    pile !== undefined
-      ? { figures: pileShown(pile.heaped, pile.laid, state), stamps: [] }
-      : cleared !== undefined && l.cards !== null
-        ? overlayShown(sheet, cleared, state, l.cells, l.cards)
-        : { figures: [], stamps: [] };
+    tree !== undefined && l.factors !== null
+      ? { figures: factorsShown(tree, l.factors, state, held.tree), stamps: [] }
+      : l.lines !== null
+        ? { figures: linesShown(sheet, l.lines, state, lang), stamps: [] }
+        : pile !== undefined
+          ? { figures: pileShown(pile.heaped, pile.laid, state), stamps: [] }
+          : cleared !== undefined && l.cards !== null
+            ? overlayShown(sheet, cleared, state, l.cells, l.cards)
+            : { figures: [], stamps: [] };
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
     way: wayFigures(scene, state, l.cells, walked, gliding),
@@ -848,6 +933,10 @@ export function flatParts(
   from?: State,
 ): readonly StagePart[] {
   const { sheet } = scene;
+  const tree = treeOf(scene);
+  if (tree !== undefined && l.factors !== null) {
+    return factorsParts(scene, tree, l.factors, state, lang, held.tree);
+  }
   const w = flatWords(lang);
   const named = (id: string): string => {
     const look = sheet.things?.get(id);
@@ -960,7 +1049,7 @@ export function flatParts(
 /**
  * The parts of a pile, its leaves, the places of its row and "It cannot be told", or of the clear
  * cards, each card to lay, with the part the tutor shows the answer; or, of paper that opens fold by
- * fold, its slanting lines, its button and its arrow back.
+ * fold, its slanting lines, its button and its arrow back; or the lines of a grid and their tables.
  */
 function layerParts(
   scene: Scene,
@@ -979,6 +1068,7 @@ function layerParts(
     ...(cleared === undefined || l.cards === null
       ? []
       : overlayParts(cleared, l.cards, state, lang)),
+    ...(l.lines === null ? [] : linesEndsParts(scene.sheet, l.lines, state, lang)),
     ...creaseParts(scene, state, l.cells, lang),
     ...unfoldParts(scene, state, l.unfold, lang, from),
   ];

@@ -35,6 +35,7 @@ import {
   lieIn,
 } from "./flatCard.js";
 import { bounced, type SideTapped } from "./flatCuts.js";
+import { aimOf, type TreeAim, type TreeHeld, treeHeld, treeOf } from "./flatFactors.js";
 import {
   belowFloor,
   type Glide,
@@ -48,6 +49,7 @@ import {
 import {
   fills,
   flatMarks,
+  gathers,
   markBox,
   onTarget,
   piecesAt,
@@ -70,7 +72,8 @@ type Seen = View<Scene, State, Move>;
 
 /**
  * The arrow of the strip chosen, by its place, the cell of a square chosen, by its name, or the
- * piece chosen, by its slot.
+ * piece chosen, by its slot; a leaf of a tree of factors chosen stands where the cell does, by its
+ * part.
  */
 type Chosen = {
   readonly arrow: number | null;
@@ -84,6 +87,10 @@ export class FlatDrawing
 {
   /** How each piece lies in its slot, until a new scene: the panel's own, which no state keeps. */
   #ways: Held["ways"] = HELD_NONE.ways;
+  /** How a tree of factors and its trays stand, until a new scene: the panel's own too. */
+  #tree: TreeHeld | undefined;
+  /** What the last tap told of the move it plays on the tree. */
+  #aim: TreeAim = {};
   /** The side the last tap cut or mended, whose bounce plays nothing. */
   #sideTapped: SideTapped | undefined;
   /** Whether each cell's name is written in it, until clear. */
@@ -166,7 +173,7 @@ export class FlatDrawing
 
   protected override buttons(scene: Scene): readonly string[] {
     return parts(scene).flatMap((part) =>
-      part.of === "play" || part.of === "turn" || part.of === "unfold" ? [part.id] : [],
+      ["play", "turn", "unfold", "split"].includes(part.of) ? [part.id] : [],
     );
   }
 
@@ -181,14 +188,14 @@ export class FlatDrawing
       view.state,
       l,
       this.lang,
-      this.#held(),
+      this.#held(view),
       this.showing(view),
       this.#laidBy(view),
     );
   }
 
   protected reach(view: Seen, l: FlatLayout): readonly Target[] {
-    return targets(view.scene, l, view.state);
+    return targets(view.scene, l, view.state, this.#held(view));
   }
 
   // A leaf of a pile takes a touch within its shape, not its box.
@@ -200,6 +207,8 @@ export class FlatDrawing
   protected turned(scene: boolean): void {
     if (!scene) return;
     this.#ways = HELD_NONE.ways;
+    this.#tree = undefined;
+    this.#aim = {};
     this.#sideTapped = undefined;
   }
 
@@ -228,9 +237,16 @@ export class FlatDrawing
     this.lay();
   }
 
-  // What the panel holds of the pieces: the piece chosen and how each lies in its slot.
-  #held(): Held {
-    return { piece: this.chosen?.piece ?? null, ways: this.#ways };
+  // What the panel holds of the pieces: the piece chosen and how each lies in its slot; and how the
+  // tree of factors stands, which follows the state from how it stood.
+  #held({ scene, state }: Seen): Held {
+    const piece = { piece: this.chosen?.piece ?? null, ways: this.#ways };
+    const tree = treeOf(scene);
+    if (tree === undefined) return piece;
+    const before = this.#tree;
+    this.#tree = treeHeld(tree, state, before, this.#aim);
+    if (this.#tree !== before) this.#aim = {};
+    return { ...piece, tree: this.#tree };
   }
 
   // A tap on a target: its move played, or the arrow, the cell or the piece it chooses, or the piece turned
@@ -244,12 +260,13 @@ export class FlatDrawing
     const now = performance.now();
     if ("side" in target && bounced(this.#sideTapped, target.side, now)) return;
     this.#sideTapped = undefined;
-    const holding = { state: view.state, held: this.#held() };
+    const holding = { state: view.state, held: this.#held(view) };
+    const before = this.chosen?.blank ?? null;
     const next = tapOn(
       target,
       this.chosen?.arrow ?? null,
       piecesAt(view.scene, l, holding),
-      this.chosen?.blank ?? null,
+      before,
     );
     const slot = next.held === undefined ? holding.held.piece : next.held.piece;
     const blank = next.blank ?? null;
@@ -259,6 +276,11 @@ export class FlatDrawing
         ? undefined
         : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
+    // The tap tells which of two equal leaves or trays its move meant, once the move is taken.
+    this.#aim =
+      next.move !== undefined && ("plays" in target || "tray" in target)
+        ? aimOf(target, before, holding.held.tree)
+        : {};
     // A step back past the way the lesson's step laid is refused here: the tutor's handle is not.
     const laid = this.#laidBy(view);
     const floored = next.move !== undefined && belowFloor(view.scene, view.state, laid, next.move);
@@ -268,6 +290,7 @@ export class FlatDrawing
         : floored
           ? { ok: false as const, reason: "trail-start" }
           : this.surface.play(next.move);
+    if (taken?.ok !== true) this.#aim = {};
     if ("side" in target && taken?.ok === true) this.#sideTapped = { side: target.side, at: now };
     // Where the step's walk is the whole trail, a step on and a step back would send to each other.
     const ended =
@@ -300,7 +323,8 @@ export class FlatDrawing
   protected draw(view: Seen, l: FlatLayout, cursor: string | undefined): Laid {
     const w = flatWords(this.lang);
     const { scene, state } = view;
-    const held = this.#held();
+    const tree = treeOf(scene);
+    const held = this.#held(view);
     const showing = this.showing(view);
     const walked = this.#walking ? (this.moving ?? 1) : 1;
     const share = this.moving;
@@ -308,13 +332,14 @@ export class FlatDrawing
       this.#glide === undefined || share === undefined
         ? undefined
         : { ...this.#glide, share: eased(share) };
-    const over = flatShown(scene, state, l, held, showing, walked, gliding);
+    const over = flatShown(scene, state, l, held, showing, walked, gliding, this.lang);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
     const asked = {
       lesson: view.lesson,
       showing,
       highlights: this.highlights,
       names: this.#names,
+      tree: held.tree,
       given: new Set(givenWay(walkersOf(scene, state, walked)).keys()),
       ...(l.pile !== null && typeof state[PILE] === "string"
         ? { chosen: leafPart(state[PILE]) }
@@ -338,13 +363,16 @@ export class FlatDrawing
       ...over.card.stamps.map((stamp) => this.stamp(stamp)),
     );
     return {
-      label: flatPanelSaid(
-        l.cells.length === 0 ? null : scene.sheet,
-        l.pieces?.slots.length ?? 0,
-        this.lang,
-        l.pile?.leaves.length ?? 0,
-      ),
-      keys: w.keys(writes(scene, l), l.pieces?.lays === true, fills(scene, l)),
+      label:
+        tree === undefined
+          ? flatPanelSaid(
+              l.cells.length === 0 ? null : scene.sheet,
+              l.pieces?.slots.length ?? 0,
+              this.lang,
+              l.pile?.leaves.length ?? 0,
+            )
+          : w.factors.panel(tree.number, tree.trays),
+      keys: w.keys(writes(scene, l), l.pieces?.lays === true, fills(scene, l), gathers(scene)),
       figures: [
         card,
         // The tutor's tints of the parts lie on the cells' squares, under the walls and the things.

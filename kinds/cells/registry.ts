@@ -8,6 +8,7 @@ import { thingCount } from "./count.js";
 import { countFrom } from "./counted.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutAs, cutWays, nodes, parts, sides } from "./cut.js";
+import { factors, factorsDone, factorsGather } from "./factors.js";
 import { area, cellsBeside, perimeter } from "./figure.js";
 import { candidates, fill } from "./fill.js";
 import { shapeFills } from "./fills.js";
@@ -16,6 +17,7 @@ import { paperHoles } from "./holes.js";
 import { knight, knightOn } from "./knight.js";
 import { latin } from "./latin.js";
 import { layOn } from "./lay.js";
+import { lines, linesCount } from "./lines.js";
 import { numberAt } from "./number.js";
 import { oddShape } from "./odd.js";
 import type { Registry } from "./operation.js";
@@ -43,6 +45,7 @@ import { polyominoFill } from "./set.js";
 import { colorMore } from "./share.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { shapeLeft } from "./spare.js";
+import { squaresFewest } from "./squares.js";
 import { step, stepOn, stepReach, stepReachThing } from "./step.js";
 import { strip, stripDone, stripEnd, stripFaces, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
@@ -50,7 +53,7 @@ import { tangram, tangramFill } from "./tangram.js";
 import { walkOption } from "./walk.js";
 
 export const registry: Registry = {
-  version: "3.43",
+  version: "3.44",
   operations: [
     fold,
     paint,
@@ -75,6 +78,8 @@ export const registry: Registry = {
     countFrom,
     layOn,
     walkOption,
+    factors,
+    lines,
   ],
   goals: [
     allPainted,
@@ -133,5 +138,9 @@ export const registry: Registry = {
     pileAt,
     paperAs,
     latin,
+    factorsDone,
+    factorsGather,
+    linesCount,
+    squaresFewest,
   ],
 };
