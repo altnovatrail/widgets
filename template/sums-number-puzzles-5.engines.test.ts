@@ -8,20 +8,11 @@
 // the child says what a line makes. Every state is held to what the kind's rules give in Node, and
 // every message to the protocol.
 import { describe, expect, test } from "vitest";
-import { frameWidth } from "../drawing/play.engines.ts";
 import { sums } from "../kinds/sums/index.ts";
-import type { Move, State } from "../kinds/sums/kind.ts";
+import type { Move } from "../kinds/sums/kind.ts";
 import { engines, parts, quiet, widgetFrame } from "./harness.ts";
-import {
-  longest,
-  type Reported,
-  reports,
-  scenarios,
-  sceneOf,
-  slow,
-  statesOf,
-  vectorScene,
-} from "./scenarios.engines.ts";
+import { type Step, solved, walked } from "./lessons.engines.ts";
+import { longest, scenarios, slow, vectorScene } from "./scenarios.engines.ts";
 
 const given = {
   riddle: vectorScene("sums", "number-puzzles-5-riddle"),
@@ -37,12 +28,7 @@ const lay = (cards: Readonly<Record<number, number>>): Tapped[] =>
   Object.entries(cards).map(([slot, number]) => ({ fill: { at: `slot-${slot}`, number } }));
 const suppose = (number: number): Move => ({ suppose: { at: "slot-3", number } });
 
-interface Step {
-  readonly scene: Name;
-  readonly hidden?: readonly string[];
-  readonly options?: readonly Move[];
-}
-const steps: readonly Step[] = [
+const steps: readonly Step<Name, Move>[] = [
   { scene: "riddle" },
   { scene: "key" },
   { scene: "key", hidden: ["box"] },
@@ -100,7 +86,8 @@ const tapsOf = (moves: readonly Tapped[]): string[] =>
   moves.flatMap(({ fill }) => [fill.at, `box-${fill.number}`]);
 
 describe.each(engines())("grade 5's lesson of number figures on sums in %s", (engine) => {
-  const { tab, open, states, view, hint, drawn, words, tapOn } = scenarios("sums", engine, "keys");
+  const host = scenarios("sums", engine, "keys");
+  const { tab, states, drawn, words } = host;
   /** Where each circle stands. */
   const circles = async () =>
     [...(await parts(tab()))]
@@ -114,50 +101,8 @@ describe.each(engines())("grade 5's lesson of number figures on sums in %s", (en
   };
 
   test("lays the lesson's stages by view and its triangle by taps", longest, async () => {
-    const ready = await open({
-      mode: "child",
-      segment: {
-        scenes: given,
-        steps: steps.map(({ options, ...step }) => ({
-          moves: [],
-          ...step,
-          ...(options === undefined
-            ? {}
-            : { fork: options.map((move, option) => ({ option, move })) }),
-        })),
-      },
-    });
-    expect(ready.result).toMatchObject({ kind: "sums", version: 0 });
-
-    // What the widget must report, and where it stands: a view that changes nothing reports nothing.
-    const told: Reported<State>[] = [];
-    let name: Name = "riddle";
-    let state = sums.start(sceneOf(sums, given.riddle));
-    const version = () => told.at(-1)?.version ?? 0;
-    const go = async (step: number, option?: number) => {
-      const { scene, options } = steps[step] as Step;
-      const read = sceneOf(sums, given[scene]);
-      const moves = option === undefined ? [] : [options?.[option] as Move];
-      const next = statesOf(sums, read, moves).at(-1) ?? sums.start(read);
-      const event = { by: "walkthrough", step, ...(option === undefined ? {} : { option }) };
-      if (scene !== name || JSON.stringify(next) !== JSON.stringify(state)) {
-        told.push({ version: version() + 1, state: next, event });
-      }
-      [name, state] = [scene, next];
-      await view(option === undefined ? { step } : { step, option });
-    };
-    const taps = async (ids: readonly string[], moves: readonly Move[]) => {
-      await tapOn(...ids);
-      const now = reports(sums, sceneOf(sums, given[name]), state, version(), moves);
-      told.push(...now);
-      state = now.at(-1)?.state ?? state;
-    };
-    let hints = 0;
-    const hinted = async (...at: string[]) => {
-      hints += 1;
-      expect(await hint(at, version(), hints)).toEqual({ outcome: "done", version: version() });
-    };
-    const met = () => sums.meets(sceneOf(sums, given[name]), state);
+    const lesson = await walked(sums, "sums", host, given, steps);
+    const { told, held, met, go, taps, hinted } = lesson;
 
     // Загадка: the guess 4, then 6.
     await hinted("slot-1", "slot-3");
@@ -184,10 +129,10 @@ describe.each(engines())("grade 5's lesson of number figures on sums in %s", (en
     await hinted("line-right", "line-bottom", "line-left");
     for (const [[right, bottom, left], sides] of orders) {
       const moves = lay({ 2: right, 4: bottom, 6: left }).filter(
-        ({ fill }) => state.filled?.[fill.at] !== fill.number,
+        ({ fill }) => held().filled?.[fill.at] !== fill.number,
       );
       await taps(tapsOf(moves), moves);
-      expect(state.filled).toEqual({ "slot-2": right, "slot-4": bottom, "slot-6": left });
+      expect(held().filled).toEqual({ "slot-2": right, "slot-4": bottom, "slot-6": left });
       expect(await written()).toEqual(sides.map(String));
       expect(met(), String(sides)).toBe(sides.every((side) => side === 15));
     }
@@ -219,17 +164,7 @@ describe.each(engines())("grade 5's lesson of number figures on sums in %s", (en
   test("fills each task of Сам by taps on a phone's panel, in Russian", slow, async () => {
     for (const [task, moves, meets] of own) {
       const scene = vectorScene("sums", `number-puzzles-5-${task}`);
-      await open({ scene, mode: "child", language: "ru" });
-      await frameWidth(tab(), "298px");
-      await quiet(tab());
-      await tapOn(...tapsOf(moves));
-      const read = sceneOf(sums, scene);
-      const expected = reports(sums, read, sums.start(read), 0, moves);
-      expect(
-        (await states()).map((m) => m.params),
-        task,
-      ).toEqual(expected);
-      expect(sums.meets(read, (expected.at(-1) as Reported<State>).state), task).toBe(meets);
+      await solved(sums, host, scene, tapsOf(moves), moves, meets, task);
     }
   });
 });

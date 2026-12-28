@@ -9,9 +9,9 @@
 // their bars cut already. Every state is held to what the kind's rules give in Node, and every
 // message to the protocol.
 import { describe, expect, test } from "vitest";
-import { frameWidth } from "../drawing/play.engines.ts";
 import type { StripsMove, StripsState } from "../kinds/bars/stripsKind.ts";
-import { engines, parts, quiet } from "./harness.ts";
+import { engines } from "./harness.ts";
+import { phone } from "./lessons.engines.ts";
 import { scenarios, slow, vectorScene } from "./scenarios.engines.ts";
 
 const lesson = (name: string) => vectorScene("bars", `fractions-5-${name}`);
@@ -68,39 +68,11 @@ const segment = {
 };
 
 describe.each(engines())("the lesson of a part of the rest on strips in %s", (engine) => {
-  const { tab, open, states, view, hint, drawn, tapOn } = scenarios("bars", engine, "keys");
-  const newest = async () =>
-    ((await states()).at(-1)?.params ?? { version: 0 }) as { version: number; state?: StripsState };
-  const last = async () => (await newest()).state;
-  let batch = 0;
-  const hinted = async (part: string) => {
-    const { version } = await newest();
-    batch += 1;
-    expect(await hint([part], version, batch), part).toEqual({ outcome: "done", version });
-    expect(await drawn("rect.mark.highlight"), part).toBe(1);
-  };
-  // The panel of a phone, 298 CSS px wide.
-  const narrowed = async () => {
-    await frameWidth(tab(), "298px");
-    await quiet(tab());
-  };
-  const opened = async () => {
-    batch = 0;
-    await open({ mode: "child", segment });
-    await narrowed();
-  };
-  /** Where the parts named lie, those a step hides or no cut has made as none. */
-  const places = async (...ids: readonly string[]) => {
-    const all = await parts(tab());
-    return ids.map((id) => {
-      const p = all.get(id);
-      return p === undefined ? undefined : [p.x, p.y, p.width, p.height];
-    });
-  };
+  const host = scenarios("bars", engine, "keys");
+  const { open, states, view, drawn, tapOn } = host;
+  const { last, hinted, narrowed, opened, places, stand } = phone<StripsState>(host, segment);
   /** Where a bar begins and how high it stands: one with buttons ends 8 px short of one without. */
-  const corner = async (bar: string) => (await places(bar))[0]?.slice(0, 2);
-  const stand = async (...ids: readonly string[]) =>
-    (await places(...ids)).map((place) => place !== undefined);
+  const corner = async (bar: string) => (await places([bar]))[0]?.slice(0, 2);
   /** Taps the parts named in turn, each to the parts taken at every cut it leaves. */
   const taps = async (bar: string, ...each: readonly (readonly [string, readonly number[]])[]) => {
     for (const [part, taken] of each) {
@@ -127,7 +99,7 @@ describe.each(engines())("the lesson of a part of the rest on strips in %s", (en
   test("crosses out three eighths, whichever are tapped", slow, async () => {
     await opened();
     await view({ step: 1 });
-    const laid = await places("tickets", ...scissors);
+    const laid = await places(["tickets", ...scissors]);
     expect(await stand("brace-1", "brace-2", "brace-3", "brace-4")).toEqual([
       false,
       false,
@@ -145,13 +117,13 @@ describe.each(engines())("the lesson of a part of the rest on strips in %s", (en
       ["tickets-1-1", [3]],
     );
     expect(await drawn(".strip-cross")).toBe(3);
-    expect(await places("tickets", ...scissors)).toEqual(laid);
+    expect(await places(["tickets", ...scissors])).toEqual(laid);
   });
 
   test("cuts only the rest the second time, and says its braces at the end", slow, async () => {
     await opened();
     await view({ step: 2 });
-    const laid = await places("tickets", ...scissors);
+    const laid = await places(["tickets", ...scissors]);
     await hinted("cut-tickets");
     expect(await stand("brace-1", "brace-2", "brace-3")).toEqual([true, false, false]);
     // The first cut changed, given back by the arrow, and then the rest cut in 3.
@@ -166,7 +138,7 @@ describe.each(engines())("the lesson of a part of the rest on strips in %s", (en
     await taps("tickets", ["tickets-2-3", [3, 2]]);
     expect(await stand("brace-2", "brace-3")).toEqual([false, false]);
     await taps("tickets", ["tickets-2-1", [3, 1]]);
-    expect(await places("tickets", ...scissors)).toEqual(laid);
+    expect(await places(["tickets", ...scissors])).toEqual(laid);
   });
 
   test("asks the key's four numbers on the bar cut already, each step's own", slow, async () => {
@@ -195,14 +167,16 @@ describe.each(engines())("the lesson of a part of the rest on strips in %s", (en
     async () => {
       await opened();
       await view({ step: 7 });
-      const laid = await places("balloons", "brace-1", "brace-2", "brace-3", "brace-5");
+      const laid = await places(["balloons", "brace-1", "brace-2", "brace-3", "brace-5"]);
       expect(laid).not.toContain(undefined);
       await hinted("brace-3");
       for (const [option, broken] of [1, 1, 0].entries()) {
         await view({ step: 7, option });
         expect(await last()).toEqual({ supposed: { asked: tries[option] } });
         expect(await drawn("rect.strip-broken")).toBe(broken);
-        expect(await places("balloons", "brace-1", "brace-2", "brace-3", "brace-5")).toEqual(laid);
+        expect(await places(["balloons", "brace-1", "brace-2", "brace-3", "brace-5"])).toEqual(
+          laid,
+        );
         expect(await stand("brace-4")).toEqual([false]);
       }
       await view({ step: 8 });
@@ -240,7 +214,7 @@ describe.each(engines())("the lesson of a part of the rest on strips in %s", (en
   test.each(own)("lays the task of Сам %s, whose strips take no tap", slow, async (name, laid) => {
     await open({ scene: vectorScene("bars", name), mode: "child" });
     await narrowed();
-    expect(await places(...laid)).not.toContain(undefined);
+    expect(await places(laid)).not.toContain(undefined);
     expect(await drawn("text.brace-number.asked")).toBe(1);
     await tapOn(...laid);
     expect(await states()).toEqual([]);

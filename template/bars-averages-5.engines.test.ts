@@ -8,9 +8,9 @@
 // the tasks of Сам laid. Every state is held to what the kind's rules give in Node, and every
 // message to the protocol.
 import { describe, expect, test } from "vitest";
-import { frameWidth } from "../drawing/play.engines.ts";
 import type { StripsState } from "../kinds/bars/stripsKind.ts";
-import { engines, parts, quiet } from "./harness.ts";
+import { engines } from "./harness.ts";
+import { phone } from "./lessons.engines.ts";
 import { scenarios, slow, vectorScene } from "./scenarios.engines.ts";
 
 const lesson = (name: string) => vectorScene("bars", `averages-5-${name}`);
@@ -61,43 +61,12 @@ const segment = {
 };
 
 describe.each(engines())("the lesson of the mean on strips in %s", (engine) => {
-  const { tab, open, states, view, hint, drawn, tapOn } = scenarios("bars", engine, "keys");
-  const newest = async () =>
-    ((await states()).at(-1)?.params ?? { version: 0 }) as { version: number; state?: StripsState };
-  const last = async () => (await newest()).state;
-  let batch = 0;
-  const hinted = async (...ids: readonly string[]) => {
-    const { version } = await newest();
-    batch += 1;
-    expect(await hint(ids, version, batch), ids.join()).toEqual({ outcome: "done", version });
-    expect(await drawn("rect.mark.highlight"), ids.join()).toBe(ids.length);
-  };
-  // The panel of a phone, 298 CSS px wide.
-  const narrowed = async () => {
-    await frameWidth(tab(), "298px");
-    await quiet(tab());
-  };
-  const opened = async () => {
-    batch = 0;
-    await open({ mode: "child", segment });
-    await narrowed();
-  };
-  /** Where the parts named lie, those a step hides as none. */
-  const places = async (ids: readonly string[]) => {
-    const all = await parts(tab());
-    return ids.map((id) => {
-      const p = all.get(id);
-      return p === undefined ? undefined : [p.x, p.y, p.width, p.height];
-    });
-  };
-  const none = (ids: readonly string[]) => ids.map(() => undefined);
-  /** That each part named is there, a finger wide and high. */
-  const fingers = async (ids: readonly string[]) => {
-    for (const [i, box] of (await places(ids)).entries()) {
-      expect(box?.[2], ids[i]).toBeGreaterThanOrEqual(24);
-      expect(box?.[3], ids[i]).toBeGreaterThanOrEqual(24);
-    }
-  };
+  const host = scenarios("bars", engine, "keys");
+  const { open, states, view, drawn, tapOn } = host;
+  const { last, hinted, narrowed, opened, places, none, fingers } = phone<StripsState>(
+    host,
+    segment,
+  );
 
   test("chooses the riddle's guess by a tap, and lets it go", slow, async () => {
     await opened();

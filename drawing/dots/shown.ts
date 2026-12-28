@@ -258,6 +258,9 @@ export interface Seen {
   readonly lang: Language;
 }
 
+/** A sheet laid whole, in English. */
+const WHOLE: Seen = { apart: false, lang: "en" };
+
 /** What a showing lays within the drawing, under the sticks and over all the state lays there. */
 function withinDrawing(
   l: Layout,
@@ -303,7 +306,7 @@ export function shownLaid(
   l: Layout,
   height: number,
   showing: Showing,
-  seen: Seen = { apart: false, lang: "en" },
+  seen: Seen = WHOLE,
 ): ShownLaid {
   const marks: Mark[] = [
     ...(showing.framed === null ? [] : [{ id: boxPart(showing.framed), kind: "answer" }]),

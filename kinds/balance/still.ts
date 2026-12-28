@@ -34,7 +34,7 @@ export function stillOf(
     light: odd === "heavier" ? [] : all,
     heavy: odd === "lighter" ? [] : all,
   };
-  return log.reduce(after, start);
+  return log.reduce((still, weighing) => after(still, weighing), start);
 }
 
 /** The things that can still be the one, whichever way it differs, in order. */

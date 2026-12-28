@@ -870,7 +870,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
       await import(new URL(`./${kind}/sample.ts`, import.meta.url).href);
     const drawn = playable<Played<Scene, Move>>(folder).filter(({ vector }) => isDrawn(vector));
     const played = dealt(vectors, opened).flatMap((list) => list.map(({ file }) => file));
-    expect(played.sort()).toEqual(drawn.map(({ file }) => file));
+    expect(played.sort((a, b) => (a < b ? -1 : 1))).toEqual(drawn.map(({ file }) => file));
   });
 
   let built: Bundle;

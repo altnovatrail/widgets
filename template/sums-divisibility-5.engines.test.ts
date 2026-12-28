@@ -8,20 +8,11 @@
 // that meets each one's goal. Every state is held to what the kind's rules give in Node, and every
 // message to the protocol.
 import { describe, expect, test } from "vitest";
-import { frameWidth } from "../drawing/play.engines.ts";
 import { sums } from "../kinds/sums/index.ts";
-import type { Move, State } from "../kinds/sums/kind.ts";
-import { engines, parts, quiet } from "./harness.ts";
-import {
-  longest,
-  type Reported,
-  reports,
-  scenarios,
-  sceneOf,
-  slow,
-  statesOf,
-  vectorScene,
-} from "./scenarios.engines.ts";
+import type { Move } from "../kinds/sums/kind.ts";
+import { engines, parts } from "./harness.ts";
+import { type Step, solved, walked } from "./lessons.engines.ts";
+import { longest, scenarios, slow, vectorScene } from "./scenarios.engines.ts";
 
 const given = {
   riddle: vectorScene("sums", "divisibility-5-riddle"),
@@ -38,13 +29,7 @@ const suppose = (place: number, number: number): Move => ({
 });
 const choose = (number: number): Move => ({ choose: number });
 
-interface Step {
-  readonly scene: Name;
-  readonly moves: readonly Move[];
-  readonly options?: readonly Move[];
-}
-
-const steps: readonly Step[] = [
+const steps: readonly Step<Name, Move>[] = [
   { scene: "riddle", moves: [] },
   { scene: "key", moves: [] },
   { scene: "key", moves: [suppose(1, 0)] },
@@ -71,7 +56,8 @@ const tapsOf = (moves: readonly Fill[]): string[] =>
   moves.flatMap(({ fill: { at, number } }) => [at, `box-${number}`]);
 
 describe.each(engines())("grade 5's lesson of divisibility on sums in %s", (engine) => {
-  const { tab, open, states, view, hint, drawn, words, tapOn } = scenarios("sums", engine, "keys");
+  const host = scenarios("sums", engine, "keys");
+  const { tab, states, drawn, words } = host;
   const placed = async () => {
     const all = [...(await parts(tab()))];
     return all.filter(([id]) => /^(place|box|alternating|test)-/.test(id));
@@ -81,49 +67,8 @@ describe.each(engines())("grade 5's lesson of divisibility on sums in %s", (engi
     "lays the lesson's stages by view, its number by taps and its suppositions",
     longest,
     async () => {
-      const ready = await open({
-        mode: "child",
-        segment: {
-          scenes: given,
-          steps: steps.map(({ scene, moves, options }) => ({
-            scene,
-            moves,
-            ...(options === undefined
-              ? {}
-              : { fork: options.map((move, option) => ({ option, move })) }),
-          })),
-        },
-      });
-      expect(ready.result).toMatchObject({ kind: "sums", version: 0 });
-
-      // What the widget must report, and where it stands: a view that changes nothing reports nothing.
-      const told: Reported<State>[] = [];
-      let name: Name = "riddle";
-      let state = sums.start(sceneOf(sums, given.riddle));
-      const version = () => told.at(-1)?.version ?? 0;
-      const go = async (step: number, option?: number) => {
-        const { scene, moves, options } = steps[step] as Step;
-        const read = sceneOf(sums, given[scene]);
-        const all = [...moves, ...(option === undefined ? [] : [options?.[option] as Move])];
-        const next = statesOf(sums, read, all).at(-1) ?? sums.start(read);
-        const event = { by: "walkthrough", step, ...(option === undefined ? {} : { option }) };
-        if (scene !== name || JSON.stringify(next) !== JSON.stringify(state)) {
-          told.push({ version: version() + 1, state: next, event });
-        }
-        [name, state] = [scene, next];
-        await view(option === undefined ? { step } : { step, option });
-      };
-      const taps = async (parts: readonly string[], moves: readonly Move[]) => {
-        await tapOn(...parts);
-        const now = reports(sums, sceneOf(sums, given[name]), state, version(), moves);
-        told.push(...now);
-        state = now.at(-1)?.state ?? state;
-      };
-      let hints = 0;
-      const hinted = async (...at: string[]) => {
-        hints += 1;
-        expect(await hint(at, version(), hints)).toEqual({ outcome: "done", version: version() });
-      };
+      const lesson = await walked(sums, "sums", host, given, steps);
+      const { told, held, met, go, taps, hinted } = lesson;
 
       // Загадка: the guess 4 chosen and let go, then 2.
       await hinted("test-4");
@@ -142,10 +87,10 @@ describe.each(engines())("grade 5's lesson of divisibility on sums in %s", (engi
       for (const number of tried) {
         const move = fill(1, number);
         await taps(tapsOf([move]), [move]);
-        expect(state.filled).toEqual({ "place-1": number });
+        expect(held().filled).toEqual({ "place-1": number });
         expect(await drawn("rect.mark.break"), String(number)).toBe(0);
       }
-      expect(sums.meets(sceneOf(sums, given.key), state)).toBe(true);
+      expect(met()).toBe(true);
 
       // Step 4: 520 supposed, which 4 shares and 11 does not: one test ringed, no part moved.
       await go(2);
@@ -172,7 +117,7 @@ describe.each(engines())("grade 5's lesson of divisibility on sums in %s", (engi
       await hinted("place-2", "place-1");
       await go(6);
       await hinted("test-4");
-      expect(sums.meets(sceneOf(sums, given.box), state)).toBe(true);
+      expect(met()).toBe(true);
 
       expect((await states()).map((m) => m.params)).toEqual(told);
     },
@@ -183,18 +128,7 @@ describe.each(engines())("grade 5's lesson of divisibility on sums in %s", (engi
     slow,
     async () => {
       for (const [name, moves] of own) {
-        const scene = vectorScene("sums", name);
-        await open({ scene, mode: "child", language: "ru" });
-        await frameWidth(tab(), "298px");
-        await quiet(tab());
-        await tapOn(...tapsOf(moves));
-        const read = sceneOf(sums, scene);
-        const expected = reports(sums, read, sums.start(read), 0, moves);
-        expect(
-          (await states()).map((m) => m.params),
-          name,
-        ).toEqual(expected);
-        expect(sums.meets(read, (expected.at(-1) as Reported<State>).state), name).toBe(true);
+        await solved(sums, host, vectorScene("sums", name), tapsOf(moves), moves, true, name);
       }
     },
   );

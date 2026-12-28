@@ -8,8 +8,8 @@
 // laid, where nothing takes a tap. Every state is held to what the kind's rules give in Node, and
 // every message to the protocol.
 import { describe, expect, test } from "vitest";
-import { frameWidth } from "../drawing/play.engines.ts";
-import { engines, parts, quiet, widgetFrame } from "./harness.ts";
+import { engines, widgetFrame } from "./harness.ts";
+import { phone } from "./lessons.engines.ts";
 import { scenarios, slow, vectorScene } from "./scenarios.engines.ts";
 
 const lesson = (name: string) => vectorScene("bars", `excess-deficit-5-${name}`);
@@ -53,37 +53,9 @@ const segment = {
 };
 
 describe.each(engines())("the lesson of two plans in %s", (engine) => {
-  const { tab, open, states, view, hint, drawn, tapOn } = scenarios("bars", engine, "keys");
-  const newest = async () =>
-    ((await states()).at(-1)?.params ?? { version: 0 }) as { version: number; state?: unknown };
-  const last = async () => (await newest()).state;
-  let batch = 0;
-  const hinted = async (...ids: readonly string[]) => {
-    const { version } = await newest();
-    batch += 1;
-    expect(await hint(ids, version, batch), ids.join()).toEqual({ outcome: "done", version });
-    expect(await drawn("rect.mark.highlight"), ids.join()).toBe(ids.length);
-  };
-  // The panel of a phone, 298 CSS px wide.
-  const narrowed = async () => {
-    await frameWidth(tab(), "298px");
-    await quiet(tab());
-  };
-  const opened = async () => {
-    batch = 0;
-    await open({ mode: "child", segment });
-    await narrowed();
-  };
-  /** Where the parts named lie, those a step hides as none. */
-  const places = async (...ids: readonly string[]) => {
-    const all = await parts(tab());
-    return ids.map((id) => {
-      const p = all.get(id);
-      return p === undefined ? undefined : [p.x, p.y, p.width, p.height];
-    });
-  };
-  const stand = async (...ids: readonly string[]) =>
-    (await places(...ids)).map((place) => place !== undefined);
+  const host = scenarios("bars", engine, "keys");
+  const { tab, open, states, view, drawn, tapOn } = host;
+  const { last, hinted, narrowed, opened, places, stand } = phone<unknown>(host, segment);
   /** Taps the options by their numbers in turn, each to the state with it chosen beside the rest. */
   const chooses = async (rest: object, ...each: readonly number[]) => {
     for (const n of each) {
@@ -106,16 +78,16 @@ describe.each(engines())("the lesson of two plans in %s", (engine) => {
     await opened();
     const pieces = ["plan-1", "plan-1-1", "plan-1-2", "left-1", "plan-2-1", "plan-2-2", "short-2"];
     await view({ step: 1 });
-    const laid = await places(...pieces);
+    const laid = await places(pieces);
     expect(laid).not.toContain(undefined);
     await hinted("plan-1", "plan-2");
     await chooses({}, 6, 10, 2);
     await view({ step: 2 });
-    expect(await places(...pieces)).toEqual(laid);
+    expect(await places(pieces)).toEqual(laid);
     expect(await stand("option-2", "option-6", "option-10")).toEqual([true, false, false]);
     await hinted("plan-2");
     await view({ step: 3 });
-    expect(await places(...pieces)).toEqual(laid);
+    expect(await places(pieces)).toEqual(laid);
     await hinted("left-1", "short-2");
     await chooses({}, 8, 11, 14);
   });
@@ -135,7 +107,7 @@ describe.each(engines())("the lesson of two plans in %s", (engine) => {
     await hinted("short-2");
     // The frame stands 2 out of the piece at either side, not out of the finger it is tapped by.
     expect(await wide("rect.mark.highlight")).toBeCloseTo((await wide("rect.strip-missing")) + 4);
-    expect((await places("short-2"))[0]?.[2]).toBeCloseTo(24, 0);
+    expect((await places(["short-2"]))[0]?.[2]).toBeCloseTo(24, 0);
   });
 
   test("asks the sweets with the seven children laid", slow, async () => {
@@ -166,12 +138,12 @@ describe.each(engines())("the lesson of two plans in %s", (engine) => {
     await opened();
     await view({ step: 8 });
     const pieces = ["plan-1", "plan-1-1", "left-1", "plan-2", "plan-2-1", "short-2"];
-    const laid = await places(...pieces);
+    const laid = await places(pieces);
     expect(laid).not.toContain(undefined);
     expect(await stand("option-1", "option-5")).toEqual([false, false]);
     await hinted("plan-2");
     await view({ step: 9 });
-    expect(await places(...pieces)).toEqual(laid);
+    expect(await places(pieces)).toEqual(laid);
     await hinted("left-1", "short-2");
     await chooses({}, 1, 3, 7, 5);
   });
@@ -179,7 +151,7 @@ describe.each(engines())("the lesson of two plans in %s", (engine) => {
   test.each(own)("lays the task of Сам %s, where nothing takes a tap", slow, async (name, laid) => {
     await open({ scene: vectorScene("bars", name), mode: "child" });
     await narrowed();
-    expect(await places(...laid)).not.toContain(undefined);
+    expect(await places(laid)).not.toContain(undefined);
     expect(await drawn("text.brace-number.asked")).toBe(1);
     await tapOn(...laid);
     expect(await states()).toEqual([]);

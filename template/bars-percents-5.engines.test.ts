@@ -8,9 +8,9 @@
 // the tasks of Сам laid, the first strip alone. Every state is held to what the kind's rules give
 // in Node, and every message to the protocol.
 import { describe, expect, test } from "vitest";
-import { frameWidth } from "../drawing/play.engines.ts";
 import type { PercentMove, PercentState } from "../kinds/bars/percent.ts";
-import { engines, parts, quiet } from "./harness.ts";
+import { engines } from "./harness.ts";
+import { phone } from "./lessons.engines.ts";
 import { scenarios, slow, vectorScene } from "./scenarios.engines.ts";
 
 const lesson = (name: string) => vectorScene("bars", `percents-5-${name}`);
@@ -64,40 +64,12 @@ const segment = {
 type Cuts = readonly (readonly [number, number])[];
 
 describe.each(engines())("the lesson of percents on their strips in %s", (engine) => {
-  const { tab, open, states, view, hint, drawn, tapOn } = scenarios("bars", engine, "keys");
-  const newest = async () =>
-    ((await states()).at(-1)?.params ?? { version: 0 }) as {
-      version: number;
-      state?: PercentState;
-    };
-  const last = async () => (await newest()).state;
-  let batch = 0;
-  const hinted = async (part: string) => {
-    const { version } = await newest();
-    batch += 1;
-    expect(await hint([part], version, batch), part).toEqual({ outcome: "done", version });
-    expect(await drawn("rect.mark.highlight"), part).toBe(1);
-  };
-  // The panel of a phone, 298 CSS px wide.
-  const narrowed = async () => {
-    await frameWidth(tab(), "298px");
-    await quiet(tab());
-  };
-  const opened = async () => {
-    batch = 0;
-    await open({ mode: "child", segment });
-    await narrowed();
-  };
-  /** Where the parts named lie, those a step hides or no move has laid as none. */
-  const places = async (...ids: readonly string[]) => {
-    const all = await parts(tab());
-    return ids.map((id) => {
-      const p = all.get(id);
-      return p === undefined ? undefined : [p.x, p.y, p.width, p.height];
-    });
-  };
-  const stand = async (...ids: readonly string[]) =>
-    (await places(...ids)).map((place) => place !== undefined);
+  const host = scenarios("bars", engine, "keys");
+  const { open, states, view, drawn, tapOn } = host;
+  const { newest, last, hinted, narrowed, opened, places, stand } = phone<PercentState>(
+    host,
+    segment,
+  );
   /** Taps the buttons named in turn, each to the cuts it leaves. */
   const taps = async (...each: readonly (readonly [string, Cuts])[]) => {
     for (const [part, cuts] of each) {
@@ -127,7 +99,7 @@ describe.each(engines())("the lesson of percents on their strips in %s", (engine
     await view({ step: 1 });
     expect(await stand(...buttons)).toEqual([true, true, true, false, true, true]);
     const shown = ["divide-2", "divide-4", "divide-5", "shift", "undo"];
-    const stood = await places(...shown);
+    const stood = await places(shown);
     await hinted("divide-5");
     await taps(["divide-5", [[5, 0]]]);
     expect(await stand("strip-1-5", "strip-1-6", "strip-2")).toEqual([true, false, false]);
@@ -149,19 +121,19 @@ describe.each(engines())("the lesson of percents on their strips in %s", (engine
       ],
     ]);
     // No move moves the buttons; the first strip is drawn shorter where the next one is longer.
-    expect(await places(...shown)).toEqual(stood);
+    expect(await places(shown)).toEqual(stood);
   });
 
   test("lowers the new strip by one part of ten, past every wrong cut", slow, async () => {
     await opened();
     await view({ step: 2 });
     const strips = ["strip-1", "strip-2", "number-1", "number-2", "number-3"];
-    const stood = await places(...strips);
+    const stood = await places(strips);
     expect(stood).not.toContain(undefined);
     expect(await stand(...buttons)).toEqual(buttons.map(() => false));
     await hinted("number-2");
     await view({ step: 3 });
-    expect(await places(...strips)).toEqual(stood);
+    expect(await places(strips)).toEqual(stood);
     expect(await stand("strip-3")).toEqual([false]);
     await hinted("divide-10");
     // Nothing the step's view laid is taken back by the arrow.
@@ -190,19 +162,19 @@ describe.each(engines())("the lesson of percents on their strips in %s", (engine
     await taps(["divide-10", first([10, 0])], ["shift", first([10, 1])]);
     expect(await stand("strip-3")).toEqual([true]);
     for (let off = 2; off < 10; off += 1) await taps(["shift", first([10, off])]);
-    expect(await places(...strips)).toEqual(stood);
+    expect(await places(strips)).toEqual(stood);
   });
 
   test("asks the coins and the price on the strips laid already", slow, async () => {
     await opened();
     await view({ step: 3 });
-    const strips = await places("strip-1", "strip-2");
+    const strips = await places(["strip-1", "strip-2"]);
     for (const [step, part, each] of [
       [4, "strip-2-7", [60, 10, 120, 72]],
       [5, "strip-3", [660, 710, 792, 648]],
     ] as const) {
       await view({ step });
-      expect(await places("strip-1", "strip-2"), String(step)).toEqual(strips);
+      expect(await places(["strip-1", "strip-2"]), String(step)).toEqual(strips);
       expect(await stand("strip-2-10", "strip-3", "shift", "undo")).toEqual([
         true,
         true,
@@ -238,16 +210,16 @@ describe.each(engines())("the lesson of percents on their strips in %s", (engine
     await opened();
     await view({ step: 8 });
     expect(await stand(...buttons)).toEqual([true, false, true, false, true, true]);
-    const stood = await places("strip-1", "number-1", "number-3");
+    const stood = await places(["strip-1", "number-1", "number-3"]);
     await hinted("divide-2");
     const half = [2, 1] as const;
     await taps(["divide-5", [[5, 0]]], ["shift", [[5, 1]]], ["undo", [[5, 0]]], ["undo", []]);
     await taps(["divide-2", [[2, 0]]], ["shift", [half]], ["divide-2", [half, [2, 0]]]);
     await taps(["shift", [half, half]]);
     expect(await stand("strip-3")).toEqual([true]);
-    expect(await places("strip-1", "number-1", "number-3")).toEqual(stood);
+    expect(await places(["strip-1", "number-1", "number-3"])).toEqual(stood);
     await view({ step: 9 });
-    expect(await places("strip-1", "number-1", "number-3")).toEqual(stood);
+    expect(await places(["strip-1", "number-1", "number-3"])).toEqual(stood);
     await hinted("strip-2");
     await chooses(0, 20, 30, 10);
   });
@@ -258,7 +230,7 @@ describe.each(engines())("the lesson of percents on their strips in %s", (engine
     async (name, laid) => {
       await open({ scene: vectorScene("bars", name), mode: "child" });
       await narrowed();
-      expect(await places(...laid)).not.toContain(undefined);
+      expect(await places(laid)).not.toContain(undefined);
       expect(await stand("strip-1-1", "strip-2", "strip-3")).toEqual([false, false, false]);
       await tapOn(...laid);
       expect(await states()).toEqual([]);
