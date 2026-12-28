@@ -1,0 +1,97 @@
+{
+  "description": "Step 5 of the key of the lesson percents, grade 5: the price now, 648, the 72 taken off 720. 660 takes 60 off, 10 percent of the old price, 710 takes 10 coins off, 792 puts the 72 on.",
+  "scene": {
+    "percent": {
+      "label": "Price",
+      "changes": [
+        {
+          "up": 20
+        },
+        {
+          "down": 10
+        }
+      ],
+      "first": 600,
+      "found": [2],
+      "options": [
+        {
+          "id": "648",
+          "label": "648"
+        },
+        {
+          "id": "660",
+          "label": "660"
+        },
+        {
+          "id": "710",
+          "label": "710"
+        },
+        {
+          "id": "792",
+          "label": "792"
+        }
+      ]
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "660"
+        },
+        "state": {
+          "chosen": "660"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "710"
+        },
+        "state": {
+          "chosen": "710"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "792"
+        },
+        "state": {
+          "chosen": "792"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "648"
+        },
+        "state": {
+          "chosen": "648"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 648,
+    "asks": "value",
+    "witness": {
+      "numbers": [600, 720, 648],
+      "worth": [120, 72]
+    }
+  }
+}

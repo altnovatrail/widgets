@@ -1,0 +1,141 @@
+{
+  "description": "The task percents-bicycle-park, difficulty 3, in the lesson percents of grade 5: 500 bicycles, 40 percent more, 700, then 40 percent fewer, of the 700: 420, not 500 again.",
+  "scene": {
+    "percent": {
+      "label": "Morning",
+      "changes": [
+        {
+          "up": 40
+        },
+        {
+          "down": 40
+        }
+      ],
+      "first": 500
+    },
+    "operations": {
+      "divide": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 2
+            },
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 2
+            },
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 2
+            },
+            {
+              "into": 5,
+              "parts": 2
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 420,
+    "asks": "value",
+    "witness": {
+      "numbers": [500, 700, 420],
+      "worth": [200, 280]
+    }
+  }
+}

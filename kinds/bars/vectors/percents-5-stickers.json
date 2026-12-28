@@ -1,0 +1,357 @@
+{
+  "description": "Step 1 of the last stage of the lesson percents, grade 5, the riddle's stickers again: 50 percent of 40, then 50 percent of the 20 left, each one part of two, each of a strip of its own. Two parts of four and five of ten make 50 percent too, so the step's view hides the buttons 4 and 10.",
+  "scene": {
+    "percent": {
+      "label": "Stickers",
+      "changes": [
+        {
+          "down": 50
+        },
+        {
+          "down": 50
+        }
+      ],
+      "first": 40
+    },
+    "operations": {
+      "divide": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "divide": 2
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 2
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 1
+            },
+            {
+              "into": 2,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 1
+            },
+            {
+              "into": 2,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 4
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 10
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 3
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 4
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 4,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 5
+            }
+          ]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 2
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 1
+            },
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 1
+            },
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "numbers": [40, 20, 10],
+      "worth": [20, 10]
+    }
+  }
+}

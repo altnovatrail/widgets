@@ -1,0 +1,98 @@
+{
+  "description": "The task percents-lemon-tree-sale, difficulty 3, in the lesson percents of grade 5: 30 percent less, 140 coins now; the 140 is seven parts of ten, so the three that went off are 60.",
+  "scene": {
+    "percent": {
+      "label": "Before",
+      "changes": [
+        {
+          "down": 30
+        }
+      ],
+      "last": 140
+    },
+    "operations": {
+      "divide": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "change",
+        "at": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "divide": 10
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 10,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 10,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 10,
+              "parts": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 10,
+              "parts": 3
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "numbers": [200, 140],
+      "worth": [60]
+    }
+  }
+}

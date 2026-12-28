@@ -1,0 +1,109 @@
+{
+  "description": "The task percents-potter-three-months, difficulty 4, in the lesson percents of grade 5: 20 percent fewer bowls, then 50 percent more, 360 in the end; back from it 240 and then 300.",
+  "scene": {
+    "percent": {
+      "label": "April",
+      "changes": [
+        {
+          "down": 20
+        },
+        {
+          "up": 50
+        }
+      ],
+      "last": 360
+    },
+    "operations": {
+      "divide": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 2
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 2,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 2,
+              "parts": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 300,
+    "asks": "value",
+    "witness": {
+      "numbers": [300, 240, 360],
+      "worth": [60, 120]
+    }
+  }
+}

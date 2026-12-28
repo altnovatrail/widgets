@@ -2,8 +2,9 @@
 // the key against a count in hundredths of the first number; the cuts, the parts moved, their
 // refusals and what a state from outside reads as; a number supposed and what it breaks; the
 // graph's count of states and its work; and the parts with what a step hides of them.
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { prove, stateGraph } from "../../cores/search.ts";
+import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { bars, limit, workLimit } from "./index.ts";
 import { type AnyMove, type AnyState, isPercent } from "./modes.ts";
 import { offered, parts } from "./parts.ts";
@@ -214,6 +215,21 @@ describe("the key of percents", () => {
     expect(keyOf(asking("part", 2))).toMatchObject({ key: 72 });
     expect(keyOf(asking("strip", 2))).toMatchObject({ key: 720 });
     expect(keyOf(asking("strip", 3))).toMatchObject({ key: 648 });
+  });
+});
+
+describe("the tasks of Сам of the lesson of percents, grade 5", () => {
+  test.each([
+    ["percents-puzzle-still-to-do", 350],
+    ["percents-lemon-tree-sale", 60],
+    ["percents-bicycle-park", 420],
+    ["percents-potter-three-months", 300],
+  ])("%s proves the task's key, %i", (task, key) => {
+    const file = new URL(`./vectors/${task}.json`, import.meta.url);
+    const vector = JSON.parse(readFileSync(file, "utf8")) as { scene: unknown };
+    expect(proofJson(prove(bars, vector.scene, "0"))).toMatchObject({ key, asks: "value" });
+    // The first strip alone is laid: the child draws the next, whose length would tell its number.
+    expect(read(vector.scene).divides).toBe(true);
   });
 });
 
