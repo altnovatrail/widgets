@@ -15,7 +15,7 @@ import {
   type Truth,
   tellerCases,
 } from "../../kinds/logic/truth.js";
-import type { Device } from "../cards/picture.js";
+import { BREAKS, type Device, partsOf } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { type Drawn, path, rect } from "../line/shapes.js";
@@ -133,16 +133,24 @@ export interface Sheet {
   readonly written: Written[];
 }
 
+/** Between two words, but where the second is a dash. */
+const WORDS = new RegExp(`${BREAKS.source}(?![—–](?:\\s|$))`);
+const DASH = /^[—–]$/;
+
 /**
  * Words broken into lines of a width, by the widths the layout reckons a name's by: the drawing
  * squeezes a line whose face runs wider. A word wider than a line has one of its own. A dash stays
- * on the line of the word before it, as Russian sets it.
+ * on the line of the word before it, as Russian sets it. `room`: the widest a line may be, by which a
+ * word is too wide for any and is cut at the spaces that hold it.
  */
-export function wordLines(text: string, width: number, size: number): string[] {
+export function wordLines(text: string, width: number, size: number, room = width): string[] {
   const lines: string[] = [];
-  for (const word of text.split(/\s+(?![—–](?:\s|$))/).filter((w) => w !== "")) {
+  const words = text.split(WORDS).filter((w) => w !== "");
+  for (const word of words.flatMap((w) => partsOf(w, (part) => wordsWidth(part, size) <= room))) {
     const last = lines[lines.length - 1];
-    if (last !== undefined && wordsWidth(`${last} ${word}`, size) <= width) {
+    // A dash cut from the word before it stays with it, however wide the two are.
+    const kept = DASH.test(word);
+    if (last !== undefined && (kept || wordsWidth(`${last} ${word}`, size) <= width)) {
       lines[lines.length - 1] = `${last} ${word}`;
     } else lines.push(word);
   }
@@ -156,7 +164,7 @@ export function wordLines(text: string, width: number, size: number): string[] {
 export function evenLines(text: string, width: number, size: number): string[] {
   let lines = wordLines(text, width, size);
   for (let narrower = width - EVEN; narrower > 0; narrower -= EVEN) {
-    const next = wordLines(text, narrower, size);
+    const next = wordLines(text, narrower, size, width);
     if (next.length > lines.length) break;
     lines = next;
   }

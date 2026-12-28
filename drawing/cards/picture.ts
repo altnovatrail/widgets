@@ -286,11 +286,27 @@ export const TYPE_CLASSES: readonly TypeClass[] = [
   { name: "past the basic plane", characters: "🍎🐱🎈🌟", reckoned: 1.5 },
 ];
 
+/** The spaces that hold what stands on both sides of them on one line, as a number and its unit. */
+export const HOLDING = "\u00a0\u2007\u202f\ufeff";
+/** The spaces a line may break at: every other. */
+export const BREAKS = new RegExp(`[^\\S${HOLDING}]+`);
+const HOLDS = new RegExp(`[${HOLDING}]+`);
+
+/** The words of a text, between the spaces a line may break at. */
+export const wordsOf = (text: string): string[] => text.split(BREAKS).filter((w) => w !== "");
+
+/** A word as a line takes it: whole, or where it is too wide for any, cut at the spaces that hold it. */
+export const partsOf = (word: string, fits: (part: string) => boolean): string[] =>
+  fits(word) ? [word] : word.split(HOLDS).filter((part) => part !== "");
+
 const LISTED = TYPE_CLASSES.length - 2;
-/** The listed characters, each with its width. */
+/** The listed characters, each with its width; a space that holds two words together is as wide as any. */
 export const RECKONED: ReadonlyMap<string, number> = new Map(
   TYPE_CLASSES.slice(0, LISTED).flatMap((c) =>
-    Array.from(c.characters, (character) => [character, c.reckoned] as const),
+    Array.from(
+      c.name === "space" ? c.characters + HOLDING : c.characters,
+      (character) => [character, c.reckoned] as const,
+    ),
   ),
 );
 
@@ -328,16 +344,13 @@ export interface CardBox {
   readonly lines: readonly TextLine[];
 }
 
-/** The words of a text, between its spaces. */
-export const wordsOf = (text: string): string[] => text.split(/\s+/).filter((w) => w !== "");
-
 /** A line of marks alone, a "?" or a "." with no letter beside it. */
 const MARKS = /^\p{P}+$/u;
 
 /**
  * A text broken into lines no wider than a width at a type's size, by words, a word wider than a
- * line by characters, never inside one: each character reckoned at the widest of its class keeps
- * a line within its width in every engine. A character wider than a line takes a line alone, and
+ * line at the spaces that hold it, or by characters, never inside one: each character reckoned at the
+ * widest of its class keeps a line within its width in every engine. A character wider than a line takes a line alone, and
  * the marks a broken word ends with take its last letter with them where the line holds both. A
  * drawing that keeps its lines to their room may reckon them by another measure, in the type's size.
  */
@@ -354,7 +367,8 @@ export function wrap(
     if (line !== "") lines.push(line);
     line = "";
   };
-  for (const word of wordsOf(text)) {
+  const words = wordsOf(text).flatMap((word) => partsOf(word, (part) => measure(part) <= room));
+  for (const word of words) {
     const joined = line === "" ? word : `${line} ${word}`;
     if (measure(joined) <= room) {
       line = joined;

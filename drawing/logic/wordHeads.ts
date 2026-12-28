@@ -2,6 +2,7 @@
 // a column's width: written across where every one of a list fits its column in two lines at a size
 // a child reads, else every one of the list turned, read from the bottom up, so that a phone's
 // column of 29 holds a day whole and the heads of one list look alike. Nothing here names the DOM.
+import { partsOf, wordsOf } from "../cards/picture.js";
 import { LEAST_NAME, wordsWidth } from "../line/words.js";
 import type { Written } from "./layout.js";
 import { evenLines, writeLines } from "./tellers.js";
@@ -17,9 +18,14 @@ export interface WordHead {
   readonly lines: readonly Written[];
 }
 
-/** Words in two lines, split at the space that leaves the longer line shortest, or whole. */
-function halved(text: string, size: number): readonly string[] {
-  const parts = text.split(/\s+/).filter((w) => w !== "");
+/**
+ * Words in two lines, split at the space that leaves the longer line shortest, or whole; a word longer
+ * than `most` splits at the spaces that hold it too.
+ */
+function halved(text: string, size: number, most: number): readonly string[] {
+  const parts = wordsOf(text).flatMap((word) =>
+    partsOf(word, (part) => wordsWidth(part, size) <= most),
+  );
   let best: readonly string[] = [parts.join(" ")];
   let longest = Number.POSITIVE_INFINITY;
   for (let i = 1; i < parts.length; i++) {
@@ -62,7 +68,7 @@ export function wordHeads(
   if (flat !== undefined) return flat;
   const size = Math.max(LEAST_NAME, Math.min(type, Math.floor(column / LINES) - 2));
   return texts.map((text) => {
-    const of = wordsWidth(text, size) <= most ? [text] : halved(text, size);
+    const of = wordsWidth(text, size) <= most ? [text] : halved(text, size, most);
     const room = Math.min(most, Math.ceil(Math.max(...of.map((line) => wordsWidth(line, size)))));
     const height = room + 2 * EDGE;
     const first = column / 2 - ((of.length - 1) * (size + 1)) / 2;

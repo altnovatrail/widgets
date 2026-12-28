@@ -46,6 +46,19 @@ describe("words in lines", () => {
     expect(wordLines(text, 1000, 14)).toEqual([text]);
   });
 
+  test("hold together what a no-break space joins, evened too, till it is wider than the widest line", () => {
+    const wide = (text: string) => wordsWidth(text, 12);
+    expect(wordLines("weighs 10\u00a0kg now", wide("weighs 10") + 1, 12)).toEqual([
+      "weighs",
+      "10\u00a0kg now",
+    ]);
+    expect(wordLines("a 10\u00a0— b", wide("a 10 — b"), 12)).toEqual(["a 10\u00a0— b"]);
+    expect(wordLines("abc\u00a0def", wide("abc d"), 12)).toEqual(["abc", "def"]);
+    expect(wordLines("abc\u00a0— def", wide("abc") + 1, 12)).toEqual(["abc —", "def"]);
+    // Narrower lines are tried by the width given: what fits that is not cut in them.
+    expect(evenLines("abc\u00a0def g h", wide("abc def g"), 12)).toEqual(["abc\u00a0def", "g h"]);
+  });
+
   test("are evened in as few lines, so that no word is left alone on the last", () => {
     const text = "One chest hides the medal. Exactly one sign is true.";
     const width = wordsWidth("One chest hides the medal. Exactly one sign", 15) + 1;

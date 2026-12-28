@@ -28,6 +28,14 @@ describe("the heads of a list in words", () => {
     expect(long?.lines.every((l) => l.turned === undefined)).toBe(true);
   });
 
+  test("are broken at no no-break space, turned too", () => {
+    const [head] = wordHeads(["over 10\u00a0kg"], 29, 12, 40);
+    expect(head?.lines.map(({ text }) => text)).toEqual(["over", "10\u00a0kg"]);
+    // But where what it holds is longer than the most.
+    const [held] = wordHeads(["понедельник\u00a0вечером"], 29, 12, 90);
+    expect(held?.lines.map(({ text }) => text)).toEqual(["понедельник", "вечером"]);
+  });
+
   test("are all turned where one of them does not fit, none longer than the most", () => {
     const heads = wordHeads(days, 39, 12, 72);
     for (const [i, head] of heads.entries()) {

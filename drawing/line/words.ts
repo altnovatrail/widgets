@@ -3,6 +3,7 @@
 // layout knows no face, so it reckons a text's width from its characters at the shares of an em
 // the system's sans-serif faces give them; the module with the document squeezes a text whose face
 // runs wider than the reckoning into the same room, so no word ever passes it.
+import { HOLDING } from "../cards/picture.js";
 
 /** The size of a name under its picture, and the least it shrinks to where its slot is narrow. */
 export const NAME = 12;
@@ -15,7 +16,7 @@ export const NAME_AFTER = 3;
 export const UNTOLD = { size: 12, pad: 8, most: 112 } as const;
 
 // Shares of an em: the narrow letters, the wide ones, the other capitals and every other character.
-const NARROW = new Set([..."iljI.,:;'!| -()[]"]);
+const NARROW = new Set([..."iljI.,:;'!| -()[]", ...HOLDING]);
 const SLIM = new Set([..."frt"]);
 const WIDE = new Set([..."mwMWмшщжюыМШЩЖЮЫ@%"]);
 const share = (c: string): number => {

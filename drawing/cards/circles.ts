@@ -21,7 +21,7 @@ import {
   type Total,
 } from "../../kinds/cards/scene.js";
 import type { Box, Point } from "../frame.js";
-import { type Device, LEADING, reckon, wrap } from "./picture.js";
+import { type Device, LEADING, reckon, wordsOf, wrap } from "./picture.js";
 
 /** The sizes of circles and what they hold, in CSS px, on one device. */
 export interface CircleSize {
@@ -342,7 +342,7 @@ export const countSize = (count: number | "?", size: number): number =>
 
 /** The widest word of the labels, as wide as reckoned at a size of 1. */
 export const widestWord = (labels: readonly string[]) =>
-  Math.max(...labels.flatMap((label) => label.split(/\s+/).map(reckon)));
+  Math.max(...labels.flatMap((label) => wordsOf(label).map(reckon)));
 
 /** The box round boxes. */
 export function round(boxes: readonly Box[]): Box {

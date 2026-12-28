@@ -21,6 +21,7 @@ import {
   TYPE_CLASSES,
   typeSizes,
   VIEW,
+  wordsOf,
   wrap,
 } from "./picture.ts";
 
@@ -350,6 +351,16 @@ describe("wrapping", () => {
     ]);
     expect(wrap("  two   words ", 600, 10)).toEqual(["two words"]);
     expect(wrap("", 60, 10)).toEqual([]);
+  });
+
+  test("keeps on one line what no-break spaces hold together, till it is wider than a line", () => {
+    expect(wrap("it is 72\u00a0cm", 50, 10)).toEqual(["it is", "72\u00a0cm"]);
+    expect(wrap("so x\u202f+\u202fy = 7", 47, 10)).toEqual(["so", "x\u202f+\u202fy =", "7"]);
+    // Cut at those spaces then, and not inside a word.
+    expect(wrap("a\u00a0bcde\u00a0fghi", 36, 10)).toEqual(["a", "bcde", "fghi"]);
+    // Each as wide as a plain space.
+    expect(reckon("a\u00a0b")).toBe(reckon("a b"));
+    expect(wordsOf(" one\u00a0two\tthree\n")).toEqual(["one\u00a0two", "three"]);
   });
 
   test("breaks a word wider than a line by its characters, never inside one", () => {
