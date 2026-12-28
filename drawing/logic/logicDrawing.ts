@@ -91,7 +91,7 @@ export class LogicDrawing
     this.chosen = next.slot ?? undefined;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
     const refused = taken === undefined || taken.ok ? undefined : taken.reason;
-    const line = tapSaid(next, scene, refused, this.lang);
+    const line = tapSaid(next, scene, refused, this.lang, l.button !== null);
     this.refuse(line);
     if (next.said === "picked") {
       const chosen = slotPart(next.slot ?? "");

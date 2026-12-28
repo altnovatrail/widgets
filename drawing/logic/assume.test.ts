@@ -110,6 +110,16 @@ describe("a tap", () => {
     expect(tapSaid({}, key, "assumed", "en")).toBe("Take the supposition back first.");
     expect(tapSaid({}, key, "assumed", "ru")).toBe("Сначала убери предположение.");
   });
+
+  test("where a step hides the button, sends a fill that would move the name to the other places", () => {
+    expect(tapSaid({}, key, "assumed", "en", false)).toBe(
+      "Ana stays: we supposed it. Fill the others.",
+    );
+    expect(tapSaid({}, key, "assumed", "ru", false)).toBe(
+      "Ana: место предположили. Заполни другие.",
+    );
+    expect(tapSaid({}, key, "no-slot", "en", false)).toBe("That tap is not allowed.");
+  });
 });
 
 describe("a supposition of the learner", () => {

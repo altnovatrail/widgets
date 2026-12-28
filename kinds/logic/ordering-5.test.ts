@@ -311,6 +311,69 @@ describe("the learner's supposition", () => {
   });
 });
 
+describe("the lesson's Key on its two scenes, the button of the supposition hidden", () => {
+  /** Every row the learner's taps can fill from a view, each by the text of its state. */
+  const reached = (scene: Scene, from: State): Map<string, State> => {
+    const found = new Map([[JSON.stringify(from), from]]);
+    for (const state of found.values()) {
+      for (const place of ["1", "2", "3", "4"]) {
+        for (const thing of scene.box) {
+          const next = logic.play(scene, state, fill(place, thing), at);
+          if (next.ok) found.set(JSON.stringify(next.state), next.state);
+        }
+      }
+    }
+    return found;
+  };
+  const guess = readOf(given("ordering-5-guess"));
+  const rest = readOf(given("ordering-5-rest"));
+  const row = (state: State) =>
+    Object.entries((state as { pairs: Record<string, string> }).pairs)
+      .map(([name, place]) => `${place}${name}`)
+      .sort()
+      .join(" ");
+
+  test.each([
+    ["Ana supposed first", guess, [assume("1")], { ana: "1", ben: "2", cy: "3", dot: "4" }],
+    ["Ana second for certain", rest, [], { ben: "3", cy: "4", dot: "1" }],
+  ] as const)(
+    "with %s has one state a row, and one row that is right",
+    (_, scene, moves, pairs) => {
+      const found = [...reached(scene, played(scene, ...moves)).values()];
+      // The ways to put some of three names in three places: 1 + 9 + 18 + 6.
+      expect(found).toHaveLength(34);
+      expect(new Set(found.map(row)).size).toBe(34);
+      const right = found.filter((state) => logic.meets(scene, state));
+      expect(right).toHaveLength(1);
+      expect(right[0]).toMatchObject({ pairs, chosen: null });
+    },
+  );
+
+  test("goes from the case supposed to the one left by its options' moves", () => {
+    const full = played(guess, assume("1"), fill("2", "ben"), fill("3", "cy"), fill("4", "dot"));
+    expect(full).toMatchObject({ assumed: ["ana", "ben", "cy", "dot"], crossed: [] });
+    expect(
+      played(guess, assume("1"), fill("2", "ben"), fill("3", "cy"), fill("4", "dot"), drop),
+    ).toEqual({
+      pairs: {},
+      chosen: null,
+      assumed: null,
+      crossed: ["1"],
+    });
+  });
+
+  test("needs each of the statement's four clues to tell who is first", () => {
+    const { given: _, goal: __, operations: ___, ...scene } = given("ordering-5-rest");
+    const clues = scene.clues as Node[];
+    const firsts = (kept: Node[]) =>
+      new Set(matches({ ...scene, clues: kept }).map((places) => places.indexOf(0)));
+    expect(firsts(clues)).toEqual(new Set([3]));
+    for (const clue of clues) {
+      expect(firsts(clues.filter((c) => c !== clue)).size, String(clue.id)).toBeGreaterThan(1);
+    }
+  });
+});
+
 describe("the solver on the most the kind takes", { timeout: 60_000 }, () => {
   test("walks a row of five filled by taps, its choices apart from its pairs", () => {
     const five = given("ordering-5-row-of-five");

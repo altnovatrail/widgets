@@ -5,7 +5,8 @@
 // fork's two suppositions that both hold and the option that it cannot be told; the tutor's own
 // handles of the supposition; and a child's task whose touches the host takes, with no button. Every
 // state is held to what the kind's rules give in Node, and every message the widget sends to the
-// protocol.
+// protocol. The lesson as it was built hides the button and gives its options the supposition's two moves:
+// its Key is played whole, and the four tasks of Сам with their options.
 import { describe, expect, test } from "vitest";
 import { frameWidth } from "../drawing/play.engines.ts";
 import { logic } from "../kinds/logic/index.ts";
@@ -26,6 +27,8 @@ const given = {
   key: vectorScene("logic", "ordering-5-key"),
   fork: vectorScene("logic", "ordering-5-fork"),
   untold: vectorScene("logic", "ordering-5-fork-untold"),
+  guess: vectorScene("logic", "ordering-5-guess"),
+  rest: vectorScene("logic", "ordering-5-rest"),
 };
 const read = (name: keyof typeof given): Scene => sceneOf(logic, given[name]);
 const start = (name: keyof typeof given): State => logic.start(read(name));
@@ -140,6 +143,104 @@ describe.each(engines())("grade 5's lesson of a supposition on logic in %s", (en
         { version: 14, state: start("untold"), event: walk(3) },
         ...reports(logic, read("untold"), start("untold"), 14, [choose("kite"), choose("untold")]),
       ]);
+    },
+  );
+
+  test(
+    "plays the Key with the button hidden: the option supposes, the learner fills round it, the option takes it back, and the row is filled again",
+    longest,
+    async () => {
+      const row = (...names: string[]) => names.map((name, i) => fill(String(i + 2), name));
+      const lost = [assume("1"), ...row("ben", "cy", "dot")];
+      const button = ["assume"];
+      await open({
+        language: "ru",
+        mode: "child",
+        segment: {
+          scenes: given,
+          steps: [
+            { scene: "guess", moves: [], hidden: ["assume", "box"] },
+            { scene: "guess", moves: [assume("1")], hidden: button },
+            {
+              scene: "guess",
+              moves: lost,
+              hidden: ["assume", "box"],
+              fork: [{ option: 0, move: drop }],
+            },
+            { scene: "rest", moves: [] },
+          ],
+        },
+      });
+      await narrowed();
+      const slots = async () => (await panel()).filter(([id]) => /^slot/.test(id));
+      const stood = await slots();
+      expect(stood).toHaveLength(4);
+      expect(await items()).toEqual([]);
+
+      await view({ step: 1 });
+      expect(await slots()).toEqual(stood);
+      expect((await parts(tab())).has("assume")).toBe(false);
+      for (const [id, box] of await panel()) {
+        if (!/^(slot:|box-)/.test(id)) continue;
+        expect(Math.min(box.width, box.height), id).toBeGreaterThanOrEqual(24);
+      }
+      // Ana stays where the option put her, and the words name no button.
+      await tapOn("slot:1", "box-dot");
+      expect(await words("p.bar-said")).toBe("Ana: место предположили. Заполни другие.");
+      await tapOn("slot:2", "box-ben", "slot:3", "box-dot", "slot:4", "box-cy");
+      await tapOn("slot:3", "box-cy", "slot:4", "box-dot");
+      expect(await drawn("rect.slot.assumed.after")).toBe(3);
+      const last = (await states()).at(-1)?.params?.state as State;
+      expect(last).toEqual(
+        lost.reduce(
+          (state, move) => played(logic, read("guess"), state, move, at(1)),
+          start("guess"),
+        ),
+      );
+      expect(logic.meets(read("guess"), last)).toBe(true);
+
+      await view({ step: 2 });
+      expect(await slots()).toEqual(stood);
+      expect(await drawn("rect.slot.assumed.after")).toBe(3);
+      await view({ step: 2, option: 0 });
+      expect(await words("text.crossed-name")).toBe("Ana");
+      expect(await drawn("text.held")).toBe(0);
+
+      await view({ step: 3 });
+      expect(await drawn("text.crossed-name")).toBe(0);
+      expect(await words("text.held")).toBe("Ana");
+      expect(await slots()).toEqual(stood);
+      await tapOn("slot:1", "box-dot", "slot:3", "box-ben", "slot:4", "box-cy");
+      expect(logic.meets(read("rest"), (await states()).at(-1)?.params?.state as State)).toBe(true);
+    },
+  );
+
+  test(
+    "lays the tasks of Сам with their options, and takes the learner's answer",
+    slow,
+    async () => {
+      for (const [name, wrong, right] of [
+        ["paper-crown-line-last", "tia", "cal"],
+        ["five-kites-joel-colour", "untold", "white"],
+        ["masks-ribbons-fox", "rui", "esme"],
+        ["water-bucket-goat-place", "3", "4"],
+      ] as const) {
+        const task = vectorScene("logic", `ordering-${name}`);
+        await open({ scene: task, mode: "child" });
+        await narrowed();
+        const scene = sceneOf(logic, task);
+        expect(await items(), name).toEqual(scene.box.map((item) => `box-${item}`));
+        await tapOn(`box-${wrong}`, `box-${right}`);
+        const reported = reports(logic, scene, logic.start(scene), 0, [
+          choose(wrong),
+          choose(right),
+        ]);
+        expect(
+          (await states()).map((m) => m.params),
+          name,
+        ).toEqual(reported);
+        expect(reported.map(({ state }) => logic.meets(scene, state))).toEqual([false, true]);
+      }
     },
   );
 

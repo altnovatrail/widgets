@@ -1,0 +1,218 @@
+{
+  "description": "The task ordering-masks-ribbons-fox of olympiad-tasks-5 with its options in order: four friends, a mask and a ribbon each; the owl has the white ribbon, the blue one is on the fox or the owl, Kwame's and Lia's are green or red, and if Esme's is white, the fox has the white one, told as what Esme then has, the fox. Four matches fit, and in each Esme makes the fox.",
+  "scene": {
+    "who": [
+      {
+        "id": "esme",
+        "name": "Esme"
+      },
+      {
+        "id": "kwame",
+        "name": "Kwame"
+      },
+      {
+        "id": "lia",
+        "name": "Lia"
+      },
+      {
+        "id": "rui",
+        "name": "Rui"
+      }
+    ],
+    "what": [
+      {
+        "id": "bear",
+        "picture": "bear"
+      },
+      {
+        "id": "fox",
+        "picture": "fox"
+      },
+      {
+        "id": "owl",
+        "picture": "owl"
+      },
+      {
+        "id": "tiger",
+        "picture": "tiger"
+      }
+    ],
+    "second": [
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "owl-white",
+        "thing": "owl",
+        "with": "white"
+      },
+      {
+        "id": "blue-fox-owl",
+        "thing": "blue",
+        "with-one-of": ["fox", "owl"]
+      },
+      {
+        "id": "kwame-two",
+        "who": "kwame",
+        "one-of": ["green", "red"]
+      },
+      {
+        "id": "lia-two",
+        "who": "lia",
+        "one-of": ["green", "red"]
+      },
+      {
+        "id": "if-esme-white",
+        "if": {
+          "who": "esme",
+          "has": "white"
+        },
+        "then": {
+          "who": "esme",
+          "has": "fox"
+        }
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["kwame", "esme", "lia", "rui", "untold"],
+    "goal": {
+      "match": {
+        "whose": "fox"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rui"
+        },
+        "state": {
+          "chosen": "rui"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "esme"
+        },
+        "state": {
+          "chosen": "esme"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-esme"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "kwame",
+          "lost": ["blue", "white"],
+          "left": ["green", "red"],
+          "by": ["kwame-two"]
+        },
+        {
+          "name": "kwame",
+          "lost": ["owl"],
+          "left": ["bear", "fox", "tiger"],
+          "by": ["owl-white"]
+        },
+        {
+          "name": "lia",
+          "lost": ["blue", "white"],
+          "left": ["green", "red"],
+          "by": ["lia-two"]
+        },
+        {
+          "name": "lia",
+          "lost": ["owl"],
+          "left": ["bear", "fox", "tiger"],
+          "by": ["owl-white"]
+        },
+        {
+          "name": "esme",
+          "lost": ["green", "red"],
+          "left": ["blue", "white"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "rui",
+          "lost": ["green", "red"],
+          "left": ["blue", "white"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "esme",
+          "lost": ["white"],
+          "left": ["blue"],
+          "tried": [
+            {
+              "name": "esme",
+              "lost": ["bear", "fox", "owl", "tiger"],
+              "left": [],
+              "by": ["owl-white", "if-esme-white"]
+            }
+          ]
+        },
+        {
+          "name": "esme",
+          "lost": ["bear", "owl", "tiger"],
+          "left": ["fox"],
+          "by": ["owl-white", "blue-fox-owl"]
+        },
+        {
+          "name": "kwame",
+          "lost": ["fox"],
+          "left": ["bear", "tiger"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "lia",
+          "lost": ["fox"],
+          "left": ["bear", "tiger"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "rui",
+          "lost": ["bear", "fox", "tiger"],
+          "left": ["owl"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "rui",
+          "lost": ["blue"],
+          "left": ["white"],
+          "by": ["owl-white"]
+        }
+      ]
+    }
+  }
+}

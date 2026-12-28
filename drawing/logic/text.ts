@@ -66,6 +66,7 @@ const words = {
     drop: "Take it back",
     assumePlace: (name: string) => `Tap a place for ${name}.`,
     stands: "Take the supposition back first.",
+    stays: (name: string) => `${name} stays: we supposed it. Fill the others.`,
     after: "put after the supposition",
     crossed: (name: string) => `${name}: crossed out`,
     lying: "Lying",
@@ -114,6 +115,7 @@ const words = {
     drop: "Убрать предположение",
     assumePlace: (name: string) => `${name}: нажми на место.`,
     stands: "Сначала убери предположение.",
+    stays: (name: string) => `${name}: место предположили. Заполни другие.`,
     after: "поставлено после предположения",
     crossed: (name: string) => `${name}: зачёркнуто`,
     lying: "Лгут",
@@ -358,17 +360,20 @@ export const assumedName = (scene: Pick<Scene, "who" | "assume">): string =>
  * What the panel says after a tap, on the line under it: that a slot is chosen and which group's
  * member of the row of options goes there, that a place is to be tapped for the name supposed, why
  * the item tapped goes in no slot, that a slot comes first, why the rules refused its move, by
- * their reason, or nothing.
+ * their reason, or nothing. A move that would shift the name supposed is sent to the button that
+ * takes the supposition back only where the panel lays it; where a step hides it, to the other places.
  */
 export function tapSaid(
   tap: { readonly said?: "picked" | "words" | "given" | "first" | "assume" },
   scene: Pick<Scene, "boxGroup" | "who" | "assume">,
   refused: string | undefined,
   lang: Language,
+  button = true,
 ): string {
   const w = words[lang];
   const box = scene.boxGroup;
-  if (refused !== undefined) return refused === "assumed" ? w.stands : w.refused;
+  if (refused === "assumed") return button ? w.stands : w.stays(assumedName(scene));
+  if (refused !== undefined) return w.refused;
   if (tap.said === "assume") return w.assumePlace(assumedName(scene));
   if (tap.said === "picked") return box === "what" ? w.pickedThing : w.pickedName;
   if (tap.said === "words") return w.words;

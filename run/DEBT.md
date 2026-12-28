@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д152.
+Numbers are not reused: next — Д153.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -72,3 +72,4 @@ Numbers are not reused: next — Д152.
 | Д149 | On a sheet of `dots` cut apart no length is written on an edge or on a part by a tap, and cuts run from side to side alone (`kinds/dots/sheet.ts`): a rectangle put together of squares is a plane figure with `measure` | T1221 of spec's E63 | a task of `lengths` whose cut stops at another cut, or whose parts' lengths a child fills in, is laid as a plane figure and is not drawn apart | a lesson that writes lengths on the parts or cuts a part once more |
 | Д150 | `games` lays two heaps with no table, no marks and no goal of the bad pairs, and no third heap (`kinds/games/scene.ts`) | T1232 of spec's E63 | a lesson's step that asks which pairs are bad asks it beside the panel | when a brief asks it on the panel: a goal that chooses among pairs told, as `give` does among numbers; a third heap needs a larger limit of the core of games |
 | Д151 | The places of `tree` (`kinds/tree/choices.ts`) fill one row of places by multiplying: no scene adds two cases, each with places of its own, and none frames the orders of a set of four places, twenty-four of them; and the table of matches (`kinds/tree/matches.ts`) is of each against each alone, with no knock-out, a match for every team that goes home | T1230 of spec's E63 | tasks of Сам of `enumeration` and of `tournaments` of grade 5 that ask either stay words with an answer beside the sheet | when a lesson's Key or Fork asks one: two rows of places under one sum; a mode of rounds whose matches are the teams that went home |
+| Д152 | A condition of `logic` speaks of one name's place or thing in each part (`readConditional` of `kinds/logic/scene.ts`): neither "if Eda is somewhere in front of Ravi", the order of two names, nor "the fox has the white ribbon", two things, is a part; and no goal says that a learner's supposition is made, or taken back (`assume` and `drop` of `kinds/logic/kind.ts`) | T1281 of spec's E63 | the lesson `ordering` of grade 5 has no task of difficulty 4 in Сам — the canoes stay out —, and its Key gives the two moves to the step's options, not to the button | when a lesson asks either: a part of two names is a `together` of three variables, its ring and its stranded name in `kinds/logic/suppose.ts`; a goal of a supposition compares no path |
