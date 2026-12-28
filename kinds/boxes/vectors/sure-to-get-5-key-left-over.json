@@ -1,0 +1,75 @@
+{
+  "description": "The key's third step: from the three rounds laid, the two balls left over put into two boxes, all 20 as even as can be, so some box holds 4; no third ball.",
+  "scene": {
+    "spread": {
+      "things": 20,
+      "boxes": 6
+    },
+    "round": {
+      "label": "One into every box"
+    },
+    "put": {
+      "label": "One more"
+    },
+    "moves": ["round", "put"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "round": 3
+        },
+        "state": {
+          "rounds": 3,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "state": {
+          "rounds": 3,
+          "more": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "state": {
+          "rounds": 3,
+          "more": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "refused": "none-left"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "rounds": 3,
+      "more": 2
+    }
+  }
+}

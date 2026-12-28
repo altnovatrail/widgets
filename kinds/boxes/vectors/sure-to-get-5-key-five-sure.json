@@ -1,0 +1,128 @@
+{
+  "description": "The key's last step, by the buttons alone: the fewest balls that make 5 in one of 6 boxes sure, four rounds and one ball, 25; the states the step has words for: 5 balls in 5 boxes, 24 with no box of 5, 30 with 5 in every box.",
+  "scene": {
+    "spread": {
+      "boxes": 6
+    },
+    "round": {
+      "label": "One into every box"
+    },
+    "put": {
+      "label": "One more"
+    },
+    "moves": ["round", "put"],
+    "goal": {
+      "enough": 5
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": 5
+        },
+        "state": {
+          "rounds": 0,
+          "more": 5
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "round": 1
+        },
+        "state": {
+          "rounds": 1,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "round": 1
+        },
+        "state": {
+          "rounds": 2,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "round": 1
+        },
+        "state": {
+          "rounds": 3,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "round": 1
+        },
+        "state": {
+          "rounds": 4,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "state": {
+          "rounds": 4,
+          "more": 1
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "state": {
+          "rounds": 4,
+          "more": 2
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "round": 5
+        },
+        "state": {
+          "rounds": 5,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "refused": "none-left"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "rounds": 4,
+      "more": 1
+    }
+  }
+}
