@@ -1,0 +1,134 @@
+{
+  "description": "A lunch of four courses with a count of choices each, none used up: 4 × 5 × 3 × 2 = 120.",
+  "scene": {
+    "choices": {
+      "places": [
+        {
+          "label": "Soup",
+          "count": 4
+        },
+        {
+          "label": "Main",
+          "count": 5
+        },
+        {
+          "label": "Drink",
+          "count": 3
+        },
+        {
+          "label": "Cake",
+          "count": 2
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "14",
+        "label": "14"
+      },
+      {
+        "id": "120",
+        "label": "120"
+      }
+    ],
+    "moves": ["open", "suppose", "choose"],
+    "goal": {
+      "choices": {
+        "ask": "ends"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "open": 1,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 3,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 4,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "added"
+        },
+        "state": {
+          "open": 4,
+          "supposed": "added",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "ends"
+        },
+        "state": {
+          "open": 4,
+          "supposed": "ends",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "sets"
+        },
+        "refused": "no-claim"
+      },
+      {
+        "move": {
+          "choose": "120"
+        },
+        "state": {
+          "open": 4,
+          "supposed": "ends",
+          "chosen": "120"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 120,
+    "asks": "value",
+    "witness": {
+      "choices": [4, 5, 3, 2],
+      "orders": 1
+    }
+  }
+}

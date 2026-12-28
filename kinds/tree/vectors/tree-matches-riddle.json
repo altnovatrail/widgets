@@ -1,0 +1,85 @@
+{
+  "description": "The lesson's Разминка: three teams, each against each, and no match drawn: three matches of 3 points, 9 in all.",
+  "scene": {
+    "things": {
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      }
+    },
+    "matches": {
+      "teams": ["bees", "cats", "dogs"],
+      "win": 3,
+      "told": {
+        "draws": 0
+      }
+    },
+    "options": [
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "matches": {
+        "ask": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": "9"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": "bees.cats"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "matches": 3,
+      "win": 3,
+      "draws": 0
+    }
+  }
+}

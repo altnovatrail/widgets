@@ -196,13 +196,13 @@
     },
     {
       "name": "suppose",
-      "description": "Lay a line on the tray in place of the coins there, as a fork's option does: how many coins of each kind a way would take, whether or not the holders have them; a coin they lack is dashed, and a line of the table that is the same way is ringed. The line on the tray already, supposed again, is let go, and the learner's next coin takes it away. Refused for a line that has not a number for each kind of the scene, that takes no coin or more than the tray has slots for, and on a scene that does not play suppose. The learner can undo it.",
+      "description": "Lay a line on the tray in place of the coins there, as a fork's option does: how many coins of each kind a way would take, whether or not the holders have them; a coin they lack is dashed, and a line of the table that is the same way is ringed. Or, on a scene of places, count their ends as a fork's option does: the choices added, every end a way, or the ends of one set framed as one way, its working written, as \"60 ÷ 6 = 10\". What is supposed already, supposed again, is let go, and the learner's next move on the coins or the places takes it away. Refused for a line that has not a number for each kind of the scene, that takes no coin or more than the tray has slots for, for sets where the places do not share their choices or are more than three, and on a scene that does not play suppose. The learner can undo it.",
       "inputSchema": {
-        "description": "The line to lay.",
+        "description": "The line to lay, or how to count the ends of the places: one of them.",
         "type": "object",
         "properties": {
           "line": {
-            "description": "How many coins of each kind, the kinds biggest first, 0 where it takes none: [3, 2] for three coins of 10 and two of 5.",
+            "description": "On coins, how many coins of each kind, the kinds biggest first, 0 where it takes none: [3, 2] for three coins of 10 and two of 5.",
             "type": "array",
             "items": {
               "description": "How many coins of the kind.",
@@ -212,9 +212,99 @@
             },
             "minItems": 1,
             "maxItems": 4
+          },
+          "count": {
+            "description": "On places: added, the choices of the places put together; ends, every end a way; sets, the ends of one set one way.",
+            "enum": ["added", "ends", "sets"]
           }
         },
-        "required": ["line"],
+        "oneOf": [
+          {
+            "description": "A line.",
+            "properties": {
+              "line": {
+                "description": "line."
+              }
+            },
+            "required": ["line"]
+          },
+          {
+            "description": "A count.",
+            "properties": {
+              "count": {
+                "description": "count."
+              }
+            },
+            "required": ["count"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "open",
+      "description": "Open the next place of a scene of places, as the learner does by a tap on its button: one branch is drawn on from the choice taken to each choice left there, one branch for all the branches like it, and the count of the place before is written at its right. Refused where every place stands open and on a scene that does not play open. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "same",
+      "description": "Frame the ends that hold one set, in every order, as the learner does by a tap on the button of places; the frame laid already is taken off. Refused while a place is still to open and on a scene that does not play same. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "turn",
+      "description": "Give a match of the table its next result, as the learner does by a tap on a cell of it: won by the team named first in the scene, drawn, won by the other, and none again — or won by the first again, on a table that begins with every match won. Refused for no match of the table, for one whose result the statement tells, and on a scene that does not play turn. The learner can undo it.",
+      "inputSchema": {
+        "description": "The match to turn.",
+        "type": "object",
+        "properties": {
+          "match": {
+            "description": "The match, by the part of either of its cells: its two teams' IDs joined by a dot, as \"bee.cat\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 25
+          }
+        },
+        "required": ["match"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lay",
+      "description": "Lay a whole table of matches at once, in place of the learner's results, as a fork's option does; a match left out stands as the scene begins it, and a number told that a full table does not keep is ringed in red. Refused for no match of the table, for a result neither of its teams gives, for a match whose result the statement tells, and on a scene that does not play lay. The learner can undo it.",
+      "inputSchema": {
+        "description": "The table to lay.",
+        "type": "object",
+        "properties": {
+          "results": {
+            "description": "The results, by the matches: each match its two teams' IDs in the scene's order joined by a dot, as \"bee.cat\", with the ID of the team that won, or draw.",
+            "type": "object",
+            "propertyNames": {
+              "description": "A match.",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*\\.[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 25
+            },
+            "additionalProperties": {
+              "description": "The winner's ID, or draw.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          }
+        },
+        "required": ["results"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -239,7 +329,7 @@
     },
     {
       "name": "show_ways",
-      "description": "Show the ways, in green. Of a tree, whatever its goal: the whole tree laid, faded where not grown; each way numbered from 1 at its leaf, top to bottom; each branch all of whose ends a rule takes away cut off, struck out at its first node, with nothing more laid from it; each other leaf that is no way struck out — one a rule takes away, or a walk that ends short or misses the place to pass; a leaf that repeats a way faded with its \"=\". Of coins with a price to pay: every way to pay it exactly, a row of coins each under the options, those of the fewest coins ringed where the goal asks the fewest; or, on a table of ways, each way it lacks, on its lines under those kept. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused in the order \"after\" of ways that are lists, which lays fewer than it counts: grow the order \"any\" first; on coins with no price, no way to pay it, none the table lacks, or more than six rows.",
+      "description": "Show the ways, in green. Of a tree: the whole tree laid, faded where not grown; each way numbered from 1 at its leaf, top to bottom; each branch all of whose ends a rule takes away struck out at its first node, nothing laid from it; each other leaf that is no way struck out; a leaf that repeats a way faded with its \"=\". Of coins with a price to pay: every way to pay it exactly, a row of coins each under the options, those of the fewest coins ringed where the goal asks the fewest; or, on a table of ways, each way it lacks, on its lines under those kept. Of places, the count of the choices at each place and their working at the panel's foot, as \"5 × 4 × 3 = 60\". It changes nothing, and stays until clear, your next reply or the next change of the state. Refused in the order \"after\" of ways that are lists: grow the order \"any\" first; on coins with no price, no way to pay it, none the table lacks, or more than six rows; and on a table of matches.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -249,7 +339,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the goal, in green, and ring the option that answers. Of how many ways, the ways as show_ways lays them; of the way a picture misses, the tree whole, faded where not grown, and the way's leaf ringed; of the tree grown whole, the same, each node still to grow ringed. Of the fewest coins, the payment of the fewest faded in the tray past the coins taken, each slot's badge the money so far, or, with no tray, its coins to take ringed; of the hidden coins, their value on each; of a total, a difference or change, the counting on of the holders read, and of change a tray gives, its coins faded there too, counted on from the price; of the most or the least, every holder's counting on and the holder ringed. It changes nothing, and stays until clear, your next reply or a change of the state. Refused with no goal, in the order \"after\" of lists, on a tree grown whole the goal asks grown, where no way pays the price, and where the coins taken lead to no answer: undo first.",
+      "description": "Show the answer of the goal, in green, and ring the option that answers. Of how many ways, the ways as show_ways lays them; of the way a picture misses, the tree whole and the way's leaf ringed; of the tree grown whole, each node still to grow ringed. Of the fewest coins, their payment faded in the tray past the coins taken, or, with no tray, ringed; of the hidden coins, their value on each; of a total, a difference or change, the counting on of the holders read; of the most or the least, the holder ringed. Of places and matches, a number's working at the panel's foot and of a team's points the table that gives them; of places to open, a set to frame or a table to fill, the button or the matches still to tap ringed. It changes nothing and stays until clear, your next reply or a change of the state. Refused with no goal, in the order \"after\" of lists, where the widget stands as the goal asks already, where no way pays the price, and where the coins taken lead to no answer: undo first.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

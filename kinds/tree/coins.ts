@@ -165,6 +165,8 @@ export interface CoinsGoal {
   readonly holders: readonly string[];
   readonly ways?: undefined;
   readonly shown?: undefined;
+  readonly choices?: undefined;
+  readonly matches?: undefined;
 }
 
 /** The coins taken, by their holder's ID, each list biggest first. */

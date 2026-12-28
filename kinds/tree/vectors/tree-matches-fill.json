@@ -1,0 +1,189 @@
+{
+  "description": "A table to fill from the points told of three teams of four, one match told besides: the solver taps toward the nearest table that keeps it all.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs"],
+      "win": 3,
+      "results": {
+        "ants.bees": "ants"
+      },
+      "told": {
+        "draws": 2,
+        "points": {
+          "ants": 9,
+          "bees": 4,
+          "cats": 2
+        }
+      }
+    },
+    "moves": ["turn"],
+    "goal": {
+      "matches": {
+        "ask": "fill"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "results": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": "ants.bees"
+        },
+        "refused": "told"
+      },
+      {
+        "move": {
+          "turn": "ants.cats"
+        },
+        "state": {
+          "results": {
+            "ants.cats": "ants"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "ants.dogs"
+        },
+        "state": {
+          "results": {
+            "ants.cats": "ants",
+            "ants.dogs": "ants"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "bees.cats"
+        },
+        "state": {
+          "results": {
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "bees.cats": "bees"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "bees.cats"
+        },
+        "state": {
+          "results": {
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "bees.cats": "draw"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "bees.dogs"
+        },
+        "state": {
+          "results": {
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "bees.cats": "draw",
+            "bees.dogs": "bees"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "cats.dogs"
+        },
+        "state": {
+          "results": {
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "bees.cats": "draw",
+            "bees.dogs": "bees",
+            "cats.dogs": "cats"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "cats.dogs"
+        },
+        "state": {
+          "results": {
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "bees.cats": "draw",
+            "bees.dogs": "bees",
+            "cats.dogs": "draw"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "turn": "ants.cats"
+        },
+        {
+          "turn": "ants.dogs"
+        },
+        {
+          "turn": "bees.cats"
+        },
+        {
+          "turn": "bees.cats"
+        },
+        {
+          "turn": "bees.dogs"
+        },
+        {
+          "turn": "cats.dogs"
+        },
+        {
+          "turn": "cats.dogs"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "results": {
+          "ants.cats": "ants",
+          "ants.dogs": "ants",
+          "bees.cats": "draw",
+          "bees.dogs": "bees",
+          "cats.dogs": "draw"
+        }
+      }
+    ]
+  }
+}

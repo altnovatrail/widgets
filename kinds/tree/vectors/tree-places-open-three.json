@@ -1,0 +1,96 @@
+{
+  "description": "The third step of the lesson's Ключ: every place of the flag opened, by two taps.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "white": {
+        "shape": "square",
+        "color": "white"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "yellow": {
+        "shape": "square",
+        "color": "yellow"
+      }
+    },
+    "choices": {
+      "from": ["red", "white", "green", "blue", "yellow"],
+      "once": true,
+      "places": [
+        {
+          "label": "Top"
+        },
+        {
+          "label": "Middle"
+        },
+        {
+          "label": "Bottom"
+        }
+      ]
+    },
+    "moves": ["open"],
+    "goal": {
+      "choices": {
+        "ask": "open",
+        "places": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "open": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "open": true
+        },
+        {
+          "open": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "open": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "A count of the ends none of the options is.",
+  "scene": {
+    "choices": {
+      "count": 4,
+      "places": [{}, {}]
+    },
+    "options": [
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "15",
+        "label": "15"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "choices": {
+        "ask": "ends"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options",
+        "message": "an option whose ID is the answer, in figures"
+      }
+    ]
+  }
+}

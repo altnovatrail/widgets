@@ -7,10 +7,17 @@
 // tag, "good-kite" and "tag-kite"; each holder, "holder-purse", and its coins, "purse.3"; each kind
 // of the strip, "strip-5"; the tray and its slots, "tray.1"; the button that keeps its payment,
 // "keep", and the table of ways, "ways", and its lines, "way-1", laid from the start; and each
-// option. A node not laid has no part, so the parts of ways follow the state as well as the scene;
+// option. In the mode of places: each place, "place-1", and once it stands open its choices,
+// "place-1.red" or "place-1.3"; the one button that stands there, "open" until every place is open,
+// or "same"; and the orders of one set, "set" and "order-1", while they are shown. In the mode of
+// matches: each team, "team-bee", its cells, "bee.cat", its points and those told of it,
+// "points-bee" and "told-bee"; the points of all, "total" and "told"; the draws told, "draws"; and
+// each option. A node not laid has no part, so the parts of ways follow the state as well as the scene;
 // never the layout, so a part keeps its ID on an iPad and on a phone. A lesson's step may hide an
 // option, by its ID, and every option once each is named; nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
+import { choiceOfPlace, mayFrame, OPEN, orderPart, placePart, SAME, SET } from "./choices.js";
+import { allOpen, type ChoicesScene, claimOf, inPlaces, isFramed, openOf } from "./choicesPlay.js";
 import {
   type Coins,
   coinPart,
@@ -22,6 +29,16 @@ import {
   tagPart,
 } from "./coins.js";
 import { grownOf, orderOf, type Scene, type State } from "./kind.js";
+import {
+  cellPart,
+  DRAWS,
+  type Matches,
+  pointsPart,
+  TOLD_TOTAL,
+  TOTAL,
+  teamPart,
+  toldPart,
+} from "./matches.js";
 import { choicePart, choicesOf, optionPart, ROOT, tickPart, waysOf } from "./scene.js";
 import { KEEP, TABLE, wayPart } from "./table.js";
 
@@ -43,6 +60,15 @@ export type Part = {
     | "keep"
     | "table"
     | "way"
+    | "place"
+    | "open"
+    | "same"
+    | "set"
+    | "order"
+    | "team"
+    | "match"
+    | "points"
+    | "told"
     | "option";
 };
 
@@ -100,6 +126,67 @@ function coinsParts(coins: Coins, keep: boolean): Part[] {
   return out;
 }
 
+/** Which button of the places stands at a state: one place for both, none where neither is played. */
+export function buttonOf(scene: ChoicesScene, state: State): typeof OPEN | typeof SAME | null {
+  if (scene.same && allOpen(scene, state)) return SAME;
+  return scene.open ? OPEN : null;
+}
+
+/** Whether a state lays the orders of one set: framed, or each an end or all one way by a claim. */
+export function ordersLaid(scene: ChoicesScene, state: State): boolean {
+  const claim = claimOf(scene, state);
+  return isFramed(scene, state) || (mayFrame(scene.choices) && claim !== null && claim !== "added");
+}
+
+/** The parts of places at a state: the places and the choices of those open, the button, the orders. */
+function placesParts(scene: ChoicesScene, state: State): Part[] {
+  const { places, orders } = scene.choices;
+  const open = openOf(scene, state);
+  const button = buttonOf(scene, state);
+  return [
+    ...places.flatMap((place, i): Part[] => [
+      { id: placePart(i + 1), of: "place" },
+      ...(i < open ? place.row : []).map(
+        (choice): Part => ({ id: choiceOfPlace(i + 1, choice), of: "choice" }),
+      ),
+    ]),
+    ...(button === null ? [] : [{ id: button, of: button }]),
+    ...(ordersLaid(scene, state)
+      ? [
+          { id: SET, of: "set" as const },
+          ...Array.from(
+            { length: orders },
+            (_, i): Part => ({ id: orderPart(i + 1), of: "order" }),
+          ),
+        ]
+      : []),
+  ];
+}
+
+/** The parts of matches, whatever the state: each team's row, the points of all and what is told. */
+function matchesParts({ teams, told }: Matches): Part[] {
+  return [
+    ...teams.flatMap((team): Part[] => [
+      { id: teamPart(team), of: "team" },
+      ...teams
+        .filter((other) => other !== team)
+        .map((other): Part => ({ id: cellPart(team, other), of: "match" })),
+      { id: pointsPart(team), of: "points" },
+      ...(told.points.has(team) ? [{ id: toldPart(team), of: "told" as const }] : []),
+    ]),
+    { id: TOTAL, of: "points" },
+    ...(told.total !== null ? [{ id: TOLD_TOTAL, of: "told" as const }] : []),
+    ...(told.draws === null ? [] : [{ id: DRAWS, of: "told" as const }]),
+  ];
+}
+
+/** The parts of a scene but its options, in its mode. */
+function ownParts(scene: Scene, state: State): Part[] {
+  if (inPlaces(scene)) return placesParts(scene, state);
+  if (scene.matches !== null) return matchesParts(scene.matches);
+  return scene.coins === null ? waysParts(scene, state) : coinsParts(scene.coins, scene.keep);
+}
+
 /** The options a lesson's step hides, by their parts: each one named, every one where all are. */
 export const hiddenOptions = (
   scene: Pick<Scene, "options">,
@@ -114,14 +201,15 @@ export const hiddenOptions = (
 /**
  * Every part of the scene at a state, the scene's start where none is given, in the order the panel
  * reports them: of ways the groups and their things, the root, the nodes laid and their tick cells;
- * of coins the goods, the holders, the strip, the tray and the table; then the options but those
+ * of coins the goods, the holders, the strip, the tray and the table; of places the places, the
+ * button and the orders of one set; of matches the teams' rows and the points of all; then the options but those
  * the step's hidden parts hide. Any other ID hides nothing. A module's gate passes the state a
  * step's view lays: without it the parts are the start's, which lack the nodes the view grows.
  */
 export function parts(scene: Scene, hidden: readonly string[] = [], state: State = {}): Part[] {
   const gone = hiddenOptions(scene, hidden);
   return [
-    ...(scene.coins === null ? waysParts(scene, state) : coinsParts(scene.coins, scene.keep)),
+    ...ownParts(scene, state),
     ...(scene.options ?? []).flatMap((option): Part[] => {
       const id = optionPart(option.id);
       return gone.has(id) ? [] : [{ id, of: "option" }];

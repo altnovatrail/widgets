@@ -1,0 +1,58 @@
+{
+  "description": "Places the kind refuses, with every error at its place: a colour named twice, one the scene lacks, a place of no choices, and one of both choices and their count.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "white": {
+        "shape": "square",
+        "color": "white"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "choices": {
+      "ways": "sets",
+      "places": [
+        {
+          "from": ["red", "red"]
+        },
+        {
+          "from": ["red", "blue"]
+        },
+        {},
+        {
+          "from": ["white"],
+          "count": 2
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/choices/places/0/from/1",
+        "message": "a thing named once"
+      },
+      {
+        "path": "/choices/places/1/from/1",
+        "message": "a thing of the scene"
+      },
+      {
+        "path": "/choices/places/2",
+        "message": "choices, its own or the scene's for every place"
+      },
+      {
+        "path": "/choices/places/3",
+        "message": "the choices from or their count, one of them"
+      }
+    ]
+  }
+}

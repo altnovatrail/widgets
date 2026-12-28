@@ -1,0 +1,120 @@
+{
+  "description": "The frame of the ends of one set as a step's position: two places to open and then the frame, three taps the fewest; before every place stands open there is nothing to frame.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      },
+      "white": {
+        "bead": "white"
+      },
+      "green": {
+        "bead": "green"
+      },
+      "blue": {
+        "bead": "blue"
+      },
+      "yellow": {
+        "bead": "yellow"
+      }
+    },
+    "choices": {
+      "from": ["red", "white", "green", "blue", "yellow"],
+      "once": true,
+      "ways": "sets",
+      "places": [{}, {}, {}]
+    },
+    "moves": ["open", "same"],
+    "goal": {
+      "choices": {
+        "ask": "same"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "open": 1,
+      "same": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "same": true
+        },
+        "refused": "not-open"
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 2,
+          "same": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "same": true
+        },
+        "refused": "not-open"
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 3,
+          "same": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "same": true
+        },
+        "state": {
+          "open": 3,
+          "same": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "same": true
+        },
+        "state": {
+          "open": 3,
+          "same": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "open": true
+        },
+        {
+          "open": true
+        },
+        {
+          "same": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "open": 3,
+        "same": true
+      }
+    ]
+  }
+}

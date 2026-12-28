@@ -1,0 +1,121 @@
+{
+  "description": "Four-figure numbers of the cards 0, 1, 2, 3 and 4 with no 0 in front, so that the first place, which has a rule of its own, is filled first: 4 × 4 × 3 × 2 = 96, never 5 × 4 × 3 × 2.",
+  "scene": {
+    "things": {
+      "c0": {
+        "card": 0
+      },
+      "c1": {
+        "card": 1
+      },
+      "c2": {
+        "card": 2
+      },
+      "c3": {
+        "card": 3
+      },
+      "c4": {
+        "card": 4
+      }
+    },
+    "choices": {
+      "from": ["c0", "c1", "c2", "c3", "c4"],
+      "once": true,
+      "places": [
+        {
+          "label": "First",
+          "from": ["c1", "c2", "c3", "c4"]
+        },
+        {},
+        {},
+        {}
+      ]
+    },
+    "options": [
+      {
+        "id": "96",
+        "label": "96"
+      },
+      {
+        "id": "120",
+        "label": "120"
+      }
+    ],
+    "moves": ["open", "choose"],
+    "goal": {
+      "choices": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "open": 1,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 3,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 4,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "120"
+        },
+        "state": {
+          "open": 4,
+          "chosen": "120"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "96"
+        },
+        "state": {
+          "open": 4,
+          "chosen": "96"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 96,
+    "asks": "value",
+    "witness": {
+      "choices": [4, 4, 3, 2],
+      "orders": 1
+    }
+  }
+}

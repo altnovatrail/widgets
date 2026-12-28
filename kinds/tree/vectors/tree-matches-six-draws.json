@@ -1,0 +1,138 @@
+{
+  "description": "Six teams, the widest table, with 41 points of all told: 15 × 3 − 41 = 4 draws.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      },
+      "foxes": {
+        "picture": "fox"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs", "ducks", "foxes"],
+      "win": 3,
+      "won": true,
+      "told": {
+        "total": 41
+      }
+    },
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "11",
+        "label": "11"
+      }
+    ],
+    "moves": ["turn", "choose"],
+    "goal": {
+      "matches": {
+        "ask": "draws"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "results": {
+        "ants.bees": "ants",
+        "ants.cats": "ants",
+        "ants.dogs": "ants",
+        "ants.ducks": "ants",
+        "ants.foxes": "ants",
+        "bees.cats": "bees",
+        "bees.dogs": "bees",
+        "bees.ducks": "bees",
+        "bees.foxes": "bees",
+        "cats.dogs": "cats",
+        "cats.ducks": "cats",
+        "cats.foxes": "cats",
+        "dogs.ducks": "dogs",
+        "dogs.foxes": "dogs",
+        "ducks.foxes": "ducks"
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": "ants.bees"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "ants.foxes": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "bees.foxes": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "cats.foxes": "cats",
+            "dogs.ducks": "dogs",
+            "dogs.foxes": "dogs",
+            "ducks.foxes": "ducks"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "ants.foxes": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "bees.foxes": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "cats.foxes": "cats",
+            "dogs.ducks": "dogs",
+            "dogs.foxes": "dogs",
+            "ducks.foxes": "ducks"
+          },
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "matches": 15,
+      "all": 45,
+      "total": 41
+    }
+  }
+}

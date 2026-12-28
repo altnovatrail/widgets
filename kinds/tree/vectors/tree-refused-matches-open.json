@@ -1,0 +1,53 @@
+{
+  "description": "Points asked of a team that what is told leaves open: two tables give it different ones.",
+  "scene": {
+    "things": {
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      }
+    },
+    "matches": {
+      "teams": ["bees", "cats", "dogs"],
+      "win": 3,
+      "told": {
+        "points": {
+          "bees": 3
+        }
+      }
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "matches": {
+        "ask": "points",
+        "team": "dogs"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/matches",
+        "message": "a team whose points are the same on every table that keeps what is told"
+      }
+    ]
+  }
+}

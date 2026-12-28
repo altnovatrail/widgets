@@ -4,9 +4,11 @@
 // fraction of the time. What a vector draws is read from its scene and the taps it plays, so a new
 // member of the scene counts here with no change.
 import { isObject } from "../../cores/json.js";
+import type { Choices } from "../../kinds/tree/choices.js";
 import { type Coins, HIDDEN } from "../../kinds/tree/coins.js";
 import { tree } from "../../kinds/tree/index.js";
 import type { Scene } from "../../kinds/tree/kind.js";
+import type { Matches } from "../../kinds/tree/matches.js";
 import { isTag } from "./layout.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -31,6 +33,10 @@ export const SAMPLE: readonly string[] = [
   "tree-guess-cases.json",
   "tree-lock-repeats.json",
   "tree-look.json",
+  "tree-matches-fill.json",
+  "tree-matches-fork.json",
+  "tree-matches-key.json",
+  "tree-places-eleven.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -65,7 +71,14 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
   }
   if ("guess" in move) return now.guess === null ? "a guess let go" : "guess";
   if ("keep" in move) return "keep";
-  if ("suppose" in move) return now.supposed === null ? "a line let go" : "suppose";
+  if ("suppose" in move) {
+    const what = typeof move.suppose === "string" ? "claim" : "line";
+    return now.supposed === null ? `a ${what} let go` : `a ${what} supposed`;
+  }
+  if ("open" in move) return "a place opened";
+  if ("same" in move) return now.same === true ? "a set framed" : "a frame let go";
+  if ("turn" in move) return "a match turned";
+  if ("lay" in move) return "a table laid";
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
 }
@@ -80,6 +93,14 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
 function laid(scene: Scene, found: Set<string>): void {
   if (scene.coins !== null) {
     laidCoins(scene, scene.coins, found);
+    return;
+  }
+  if (scene.choices !== null) {
+    laidPlaces(scene, scene.choices, found);
+    return;
+  }
+  if (scene.matches !== null) {
+    laidMatches(scene, scene.matches, found);
     return;
   }
   if (scene.roads !== null) found.add("a map's roads");
@@ -125,11 +146,35 @@ function laidCoins(scene: Scene, coins: Coins, found: Set<string>): void {
   if (scene.options?.some((option) => ids.has(option.id))) found.add("an option names a holder");
 }
 
+/** What a scene of places lays: its labels, choices by numbers, those used up, the button, the orders. */
+function laidPlaces(scene: Scene, { places, named, orders }: Choices, found: Set<string>): void {
+  found.add("places");
+  if (places.some((place) => place.label !== null)) found.add("a place's label");
+  if (!named) found.add("choices by numbers");
+  if (places.some((place) => place.gone.length > 0)) found.add("a choice used up");
+  if (scene.open || scene.same) found.add("a button of the places");
+  if (orders > 1 && (scene.same || scene.suppose)) found.add("the orders of one set");
+  if (scene.options !== null) found.add("options");
+}
+
+/** What a table of matches lays: teams by names, matches won at the start, and each thing told. */
+function laidMatches(scene: Scene, matches: Matches, found: Set<string>): void {
+  found.add("a table of matches");
+  if ([...scene.things.values()].some(isTag)) found.add("a team by its name");
+  if (matches.won) found.add("every match won");
+  if (matches.results.size > 0) found.add("a result told");
+  if (matches.told.points.size > 0) found.add("points told");
+  if (matches.told.total !== null) found.add("a total told");
+  if (matches.told.draws !== null) found.add("draws told");
+  if (scene.options !== null) found.add("options");
+}
+
 /**
  * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move
  * it plays to a state — a grow, a fork's grow-all, a choice, one in place of another and one let
  * go, a take from a holder or from the strip, a guess and one let go, a payment kept, a line
- * supposed and one let go. A vector the kind does not take, with no start, or whose scene the panel
+ * or a claim supposed and one let go, a place opened, a set framed and one let go, a match turned, a
+ * table laid. A vector the kind does not take, with no start, or whose scene the panel
  * does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {

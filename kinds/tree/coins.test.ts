@@ -297,7 +297,7 @@ describe("the hidden coins", () => {
     expect(
       errorsOf({ ...strip, moves: [], goal: { coins: { ask: "missing", total: 7 } } }),
     ).toEqual([
-      { path: "/moves", message: "an array of 1 to 7 items" },
+      { path: "/moves", message: "an array of 1 to 11 items" },
       { path: "/goal/coins", message: "missing only where a holder has a hidden coin" },
     ]);
     expect(errorsOf({ coins: chosen.coins, moves: ["take"], goal: chosen.goal })).toEqual([

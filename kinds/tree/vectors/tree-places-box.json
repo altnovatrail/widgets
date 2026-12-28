@@ -1,0 +1,90 @@
+{
+  "description": "The lesson's Шкатулка: the flag with every place open, as a step's marks point at it; no tap of the widget plays, and nothing is asked of it.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "white": {
+        "shape": "square",
+        "color": "white"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "yellow": {
+        "shape": "square",
+        "color": "yellow"
+      }
+    },
+    "choices": {
+      "from": ["red", "white", "green", "blue", "yellow"],
+      "once": true,
+      "places": [
+        {
+          "label": "Top"
+        },
+        {
+          "label": "Middle"
+        },
+        {
+          "label": "Bottom"
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "60",
+        "label": "60"
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "same": true
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "60"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

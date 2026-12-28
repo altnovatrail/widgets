@@ -1,0 +1,39 @@
+{
+  "description": "Ways that are sets where nothing is used up, and a thing no place may take.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "white": {
+        "shape": "square",
+        "color": "white"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "choices": {
+      "from": ["red", "white"],
+      "ways": "sets",
+      "places": [{}, {}]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/things/green",
+        "message": "a thing some place may take"
+      },
+      {
+        "path": "/choices/ways",
+        "message": "sets only where every place has the same choices, each used up once taken"
+      }
+    ]
+  }
+}

@@ -11,6 +11,7 @@
 // The parts laid under a showing say it.
 
 import { grownOf, orderOf, type Scene, type State, wholeIn } from "../../kinds/tree/kind.js";
+import type { Results } from "../../kinds/tree/matches.js";
 import { optionPart, waysOf } from "../../kinds/tree/scene.js";
 import type { Line } from "../../kinds/tree/table.js";
 import { BADGE, badgeOf } from "../badge.js";
@@ -30,7 +31,9 @@ import { type Language, shownLook } from "./text.js";
  * row of coins. Of coins besides: the holders whose counting on is laid, by their IDs; the value
  * laid on the hidden coins; the coins laid faded in the tray's slots past those taken, and whether
  * the slots count the money on; the ways to pay, a row of coins each; and the ways the table lacks,
- * in its lines under those kept. Each is empty where a mode lays none.
+ * in its lines under those kept. Of places and of matches: whether the count of every place is laid;
+ * the working of the answer at the panel's foot; and the table that answers. Each is empty where a
+ * mode lays none.
  */
 export interface Showing {
   readonly whole: boolean;
@@ -43,6 +46,9 @@ export interface Showing {
   readonly tally: boolean;
   readonly rows: readonly (readonly number[])[];
   readonly lines: readonly Line[];
+  readonly counts: boolean;
+  readonly line: string | null;
+  readonly results: Results | null;
 }
 
 /** A showing that lays nothing, which each showing fills in. */
@@ -57,6 +63,9 @@ export const NOTHING: Showing = {
   tally: false,
   rows: [],
   lines: [],
+  counts: false,
+  line: null,
+  results: null,
 };
 
 /** Whether the tree the state lays has every node named. */
@@ -141,7 +150,7 @@ const later = <T>(before: readonly T[], showing: readonly T[]): readonly T[] =>
 /**
  * Two showings of one version together: the tree whole where either lays it, each part once; of
  * coins, every holder counted, and the later's value, faded coins, rows and lines where it lays
- * them.
+ * them; and the later's working and table.
  */
 export const joined = (before: Showing, showing: Showing): Showing => ({
   whole: before.whole || showing.whole,
@@ -154,6 +163,9 @@ export const joined = (before: Showing, showing: Showing): Showing => ({
   tally: before.tally || showing.tally,
   rows: later(before.rows, showing.rows),
   lines: later(before.lines, showing.lines),
+  counts: before.counts || showing.counts,
+  line: showing.line ?? before.line,
+  results: showing.results ?? before.results,
 });
 
 /** How far a stroke lies out past its thing. */

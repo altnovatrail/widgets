@@ -1,0 +1,43 @@
+{
+  "description": "A place with a rule of its own after the places whose choices hold its own: it has one choice fewer on some branches than on others, so one branch does not stand for them all.",
+  "scene": {
+    "things": {
+      "c0": {
+        "card": 0
+      },
+      "c1": {
+        "card": 1
+      },
+      "c2": {
+        "card": 2
+      },
+      "c3": {
+        "card": 3
+      },
+      "c4": {
+        "card": 4
+      }
+    },
+    "choices": {
+      "from": ["c0", "c1", "c2", "c3", "c4"],
+      "once": true,
+      "places": [
+        {},
+        {
+          "from": ["c1", "c2"]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/choices/places/1",
+        "message": "as many choices whatever the places before it took: a place with a rule of its own comes first"
+      }
+    ]
+  }
+}

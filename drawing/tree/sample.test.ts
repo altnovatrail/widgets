@@ -100,6 +100,45 @@ describe("what a vector draws", () => {
   });
 });
 
+describe("what a vector of places or of matches draws", () => {
+  const drawn = (file: string) => [...things(vectorOf(file))];
+
+  test("reads the labels, the numbers, the button and the orders of places, and their taps", () => {
+    expect(drawn("tree-places-eleven")).toEqual([
+      "places",
+      "a place's label",
+      "choices by numbers",
+      "a choice used up",
+      "a button of the places",
+      "the orders of one set",
+      "options",
+      "a place opened",
+      "a set framed",
+      "a claim supposed",
+      "a claim let go",
+      "a frame let go",
+      "choose",
+    ]);
+    expect(drawn("tree-places-same")).toContain("a frame let go");
+  });
+
+  test("reads the teams, what is told of a table and its taps", () => {
+    expect(drawn("tree-matches-fork")).toEqual([
+      "a table of matches",
+      "a team by its name",
+      "points told",
+      "draws told",
+      "options",
+      "a table laid",
+      "choose",
+    ]);
+    expect(drawn("tree-matches-key")).toEqual(
+      expect.arrayContaining(["every match won", "a total told", "a match turned"]),
+    );
+    expect(drawn("tree-matches-fill")).toContain("a result told");
+  });
+});
+
 describe("what waits for its own task", () => {
   test("leaves out no scene: the panel draws both modes", () => {
     expect(UNDRAWN_SCENE).toEqual([]);

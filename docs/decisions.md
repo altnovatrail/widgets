@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R317.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R318.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7304,3 +7304,25 @@
 - a button "One more child" — the name is the scene's own, and Russian would have to decline it; the count stands between a minus and a plus beside the name.
 
 — *Consequence:* `kinds/bars/`; `drawing/bars/`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Places filled by multiplying, and a table of matches, of `tree`
+
+**R317. Two more modes of `tree` answer what grade 5 asks and no whole tree can hold: `choices`, two to four places filled one after another with one branch drawn for all the branches like it, and `matches`, a square table of three to six teams, each against each. The schema is 1.13.**
+
+- **One branch may stand for the others only where every branch has as many choices**, so a place with a rule of its own, as a number's first digit, is filled first, and a scene that has it later is refused.
+- **Which choice the branch takes is the scene's, not the child's**: the state holds how many places are open and whether one set is framed.
+- **Order that does not matter is a division the panel shows**: the ends of one set, in every order, are framed as one; up to three places, whose six orders a panel holds. Four places ask the number alone.
+- **A result of a match is a tap round its cell**, and both cells turn together. The number a goal asks is read off the scene, whatever the table holds; a table to fill is met by any that keeps what is asked, and the solver tries only the taps to the nearest one.
+- **The points of one team are asked only where every table that keeps what is told gives the same**, which the core of constraints finds; a scene that leaves them open is refused.
+- **A fork's option is played as its own mistake**: the choices added or every order counted; a whole table laid, with a red ring round each number told that it does not keep.
+
+— *Why:* the lesson of counting teaches that alike branches are multiplied and not listed, and the picture must show that they are alike; the lesson of tournaments counts matches, then the points of all, then what a draw takes off, and the table is where a child sees that a draw gives two points in place of three. A result tried in the table is the technique of the fourth step, and its proof is that no other table fits.
+
+— *Rejected:*
+- the child choosing which thing the branch takes — many states of one position, and the counts would be the same in each;
+- the whole tree with its branches folded — a flag has 60 ends, and a fold hides what the count needs to say, that they are alike;
+- every table of a goal to fill in the solver's graph — four to the power of ten of them for five teams;
+- a key of points left open, as "cannot be told" — no task asks it, and an author's slip would read as an answer;
+- the frame of twenty-four orders for four places — a phone has no room for them, and the division is the same.
+
+— *Consequence:* `kinds/tree/choices.ts`; `kinds/tree/choicesPlay.ts`; `kinds/tree/matches.ts`; `kinds/tree/matchesPlay.ts`; `kinds/tree/otherScenes.ts`; `kinds/tree/otherSchema.ts`; `kinds/tree/scene.ts`; `kinds/tree/kind.ts`; `kinds/tree/coins.ts`; `kinds/tree/parts.ts`; `kinds/tree/schema.ts`; `kinds/tree/tree.schema.json`; `kinds/tree/tree.handles.json`; the vectors `tree-places-…`, `tree-matches-…` and `tree-refused-places…`, `tree-refused-matches…` of `kinds/tree/vectors/`; `drawing/tree/board.ts`; `drawing/tree/boardText.ts`; `drawing/tree/boardShowings.ts`; `drawing/tree/placesLayout.ts`; `drawing/tree/placesShown.ts`; `drawing/tree/matchesLayout.ts`; `drawing/tree/matchesShown.ts`; `drawing/tree/modes.ts`; `drawing/tree/gesture.ts`; `drawing/tree/handles.ts`; `drawing/tree/showings.ts`; `drawing/tree/layout.ts`; `drawing/tree/treeDrawing.ts`; `drawing/tree/sample.ts`; `drawing/tree/style.css`; `drawing/tree/play.engines.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.

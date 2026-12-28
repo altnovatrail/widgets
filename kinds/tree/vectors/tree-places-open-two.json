@@ -1,0 +1,93 @@
+{
+  "description": "The second step of the lesson's Ключ: the flag's second place opened by one tap, the first colour used up there.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "white": {
+        "shape": "square",
+        "color": "white"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "yellow": {
+        "shape": "square",
+        "color": "yellow"
+      }
+    },
+    "choices": {
+      "from": ["red", "white", "green", "blue", "yellow"],
+      "once": true,
+      "places": [
+        {
+          "label": "Top"
+        },
+        {
+          "label": "Middle"
+        },
+        {
+          "label": "Bottom"
+        }
+      ]
+    },
+    "moves": ["open"],
+    "goal": {
+      "choices": {
+        "ask": "open",
+        "places": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "open": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "open": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "open": 2
+      }
+    ]
+  }
+}
