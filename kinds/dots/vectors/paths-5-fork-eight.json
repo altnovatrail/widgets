@@ -1,0 +1,369 @@
+{
+  "description": "The Fork's second step: eight children, each of whom shakes hands with exactly 3 others, 24 ends and 12 lines; one option lays twelve lines, another 24, six at each child.",
+  "scene": {
+    "degrees": [3, 3, 3, 3, 3, 3, 3, 3],
+    "operations": {
+      "link": {},
+      "suppose": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "D"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["D", "E"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["E", "F"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["F", "G"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["G", "H"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G", "seg:G-H"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "H"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:C-D",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "E"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:C-D",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "F"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:B-F",
+            "seg:C-D",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "G"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:B-F",
+            "seg:C-D",
+            "seg:C-G",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["D", "H"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:B-F",
+            "seg:C-D",
+            "seg:C-G",
+            "seg:D-E",
+            "seg:D-H",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ],
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "links": [
+              ["A", "B"],
+              ["B", "C"],
+              ["C", "D"],
+              ["D", "E"],
+              ["E", "F"],
+              ["F", "G"],
+              ["G", "H"],
+              ["A", "H"],
+              ["A", "E"],
+              ["B", "F"],
+              ["C", "G"],
+              ["D", "H"]
+            ]
+          }
+        },
+        "state": {
+          "links": [],
+          "supposed": {
+            "links": [
+              ["A", "B"],
+              ["A", "E"],
+              ["A", "H"],
+              ["B", "C"],
+              ["B", "F"],
+              ["C", "D"],
+              ["C", "G"],
+              ["D", "E"],
+              ["D", "H"],
+              ["E", "F"],
+              ["F", "G"],
+              ["G", "H"]
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "links": [
+              ["A", "B"],
+              ["A", "C"],
+              ["A", "D"],
+              ["A", "F"],
+              ["A", "G"],
+              ["A", "H"],
+              ["B", "C"],
+              ["B", "D"],
+              ["B", "E"],
+              ["B", "G"],
+              ["B", "H"],
+              ["C", "D"],
+              ["C", "E"],
+              ["C", "F"],
+              ["C", "H"],
+              ["D", "E"],
+              ["D", "F"],
+              ["D", "G"],
+              ["E", "F"],
+              ["E", "G"],
+              ["E", "H"],
+              ["F", "G"],
+              ["F", "H"],
+              ["G", "H"]
+            ]
+          }
+        },
+        "state": {
+          "links": [],
+          "supposed": {
+            "links": [
+              ["A", "B"],
+              ["A", "C"],
+              ["A", "D"],
+              ["A", "F"],
+              ["A", "G"],
+              ["A", "H"],
+              ["B", "C"],
+              ["B", "D"],
+              ["B", "E"],
+              ["B", "G"],
+              ["B", "H"],
+              ["C", "D"],
+              ["C", "E"],
+              ["C", "F"],
+              ["C", "H"],
+              ["D", "E"],
+              ["D", "F"],
+              ["D", "G"],
+              ["E", "F"],
+              ["E", "G"],
+              ["E", "H"],
+              ["F", "G"],
+              ["F", "H"],
+              ["G", "H"]
+            ]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "link": ["A", "B"]
+        },
+        {
+          "link": ["A", "C"]
+        },
+        {
+          "link": ["A", "D"]
+        },
+        {
+          "link": ["E", "F"]
+        },
+        {
+          "link": ["E", "G"]
+        },
+        {
+          "link": ["E", "H"]
+        },
+        {
+          "link": ["B", "C"]
+        },
+        {
+          "link": ["B", "D"]
+        },
+        {
+          "link": ["F", "G"]
+        },
+        {
+          "link": ["F", "H"]
+        },
+        {
+          "link": ["C", "D"]
+        },
+        {
+          "link": ["G", "H"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "links": [
+          "seg:A-B",
+          "seg:A-C",
+          "seg:A-D",
+          "seg:B-C",
+          "seg:B-D",
+          "seg:C-D",
+          "seg:E-F",
+          "seg:E-G",
+          "seg:E-H",
+          "seg:F-G",
+          "seg:F-H",
+          "seg:G-H"
+        ],
+        "supposed": null
+      }
+    ]
+  }
+}

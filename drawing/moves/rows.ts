@@ -3,7 +3,8 @@
 // the trail starts from, then one for each move with what every jug holds after it; past them, while
 // the learner keeps to the moves the goal tells, those still to make, their numbers blank. On a road
 // a line for each minute from 0, with the metres each has gone and what is left between them; of a
-// train one for each second, with the metres its front has gone and those of it not off yet. A way
+// train one for each second, with the metres its front has gone and those of it not off yet, or
+// beside another train with those each has gone and how much of the two is past the other. A way
 // the scene tells has a log of its own, filled once the way is laid. A line whose numbers stand in
 // the log already is found here, since the move that led to it stands and the panel only says so.
 import { type Line, sameLine, type Water } from "../../kinds/moves/jugs.js";
@@ -18,7 +19,7 @@ import {
 import type { Told } from "../../kinds/moves/reading.js";
 import { gapAt, gone } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene, TrainScene } from "../../kinds/moves/scene.js";
-import { frontAt, restAt } from "../../kinds/moves/train.js";
+import { frontAt, passedAt, restAt } from "../../kinds/moves/train.js";
 import type { Trail, View } from "../../shell/widget.js";
 
 /** A scene whose log has a line for each minute of a road, or for each second of a train. */
@@ -107,10 +108,16 @@ export function toldRows(scene: JugScene, from: number, made: Exclude<Made, "mad
   }));
 }
 
-const timedCells = (scene: Timed, n: number): Line =>
-  scene.mode === "train"
-    ? [frontAt(scene.train, n), restAt(scene.train, n)]
-    : [...scene.road.movers.map((mover) => gone(mover, n)), gapAt(scene.road, n)];
+function timedCells(scene: Timed, n: number): Line {
+  if (scene.mode === "road") {
+    return [...scene.road.movers.map((mover) => gone(mover, n)), gapAt(scene.road, n)];
+  }
+  const { train } = scene;
+  const front = frontAt(train, n);
+  return train.other === null
+    ? [front, restAt(train, n)]
+    : [front, train.other.speed * n, passedAt(train, n)];
+}
 
 /** The lines of the minutes or of the seconds from one to another, both among them. */
 export const timedRows = (scene: Timed, from: number, to: number, made: Made): Row[] =>

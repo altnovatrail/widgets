@@ -1,0 +1,116 @@
+{
+  "description": "Two diggers, 10 days alone and 15; the second joins 5 days later: 15 of 30 parts done by the first, then 5 a day, 8 days in all.",
+  "scene": {
+    "job": {
+      "label": "Ditch",
+      "unit": "day",
+      "workers": [
+        {
+          "label": "First digger",
+          "alone": 10
+        },
+        {
+          "label": "Second digger",
+          "alone": 15,
+          "late": 5
+        }
+      ],
+      "into": 30,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        },
+        {
+          "id": "25",
+          "label": "25"
+        }
+      ]
+    },
+    "operations": {
+      "hour": {}
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hours": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hour": 5
+        },
+        "state": {
+          "hours": 5,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "hours": 6,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 2
+        },
+        "state": {
+          "hours": 8,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "hours": 8,
+          "chosen": "11"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "hours": 8,
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "into": 30,
+      "each": [3, 2],
+      "time": 8
+    }
+  }
+}

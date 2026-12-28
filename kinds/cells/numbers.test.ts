@@ -7,6 +7,7 @@ import { cells } from "./index.ts";
 import type { Scene } from "./kind.ts";
 import { registry } from "./registry.ts";
 import type { State } from "./sheet.ts";
+import { isLeft } from "./sieve.ts";
 
 function read(input: unknown): Scene {
   const r = cells.read(input);
@@ -319,6 +320,32 @@ describe("the sieve", () => {
     expect(play({ marks: {}, sieve: ["2"] }, { by: 3 })).toEqual({ ok: false, reason: "no-sieve" });
   });
 
+  test("of primes crosses out what a width goes into but itself, and 1 from the start", () => {
+    const s = read({
+      sheet: table(3, 4, 1),
+      operations: { sieve: { by: [2, 3], primes: true } },
+      goal: { sieve_least: {} },
+    });
+    expect(measure(s, sieved())).toBe(2);
+    expect(measure(s, sieved(2, 3))).toBe(2);
+    const after = { by: [2, 3], left: 0, primes: true } as const;
+    const left = Array.from({ length: 12 }, (_, i) => i + 1).filter((n) =>
+      isLeft(after, [2, 3], n),
+    );
+    expect(left).toEqual([2, 3, 5, 7, 11]);
+    expect(isLeft(after, [], 1)).toBe(false);
+    const op = (sieve: unknown) => errorsOf({ sheet: table(2, 2, 1), operations: { sieve } });
+    expect(op({ by: [2], primes: false })).toEqual([
+      { path: "/operations/sieve/primes", message: "true, or left out" },
+    ]);
+    expect(op({ by: [2], left: 0, primes: true })).toEqual([
+      {
+        path: "/operations/sieve/primes",
+        message: "no primes beside left: a prime leaves any remainder",
+      },
+    ]);
+  });
+
   test("needs a table, widths none twice, and a remainder left below every width", () => {
     const op = (sheet: object, sieve: unknown) => errorsOf({ sheet, operations: { sieve } });
     expect(op({ rows: 2, cols: 2 }, { by: [2] })).toEqual([
@@ -365,6 +392,23 @@ describe("the sieve", () => {
         message: "no number of the table above it is left once every width is counted out",
       },
     ]);
+  });
+
+  test("of primes counts out by widths below a table begun late, and leaves its primes", () => {
+    const late = (by: number[], more: object = { primes: true }) =>
+      errorsOf({ sheet: table(3, 3, 91), operations: { sieve: { by, ...more } } });
+    expect(late([2, 3, 5, 7])).toEqual([]);
+    // Past the table's last number none is a width, nor below its first where any remainder is left.
+    expect(late([101]).map(({ path }) => path)).toEqual(["/operations/sieve/by/0"]);
+    expect(late([7], {}).map(({ path }) => path)).toEqual(["/operations/sieve/by/0"]);
+    const s = read({
+      sheet: table(3, 3, 91),
+      operations: { sieve: { by: [2, 3, 5, 7], primes: true } },
+      goal: { sieve_least: {} },
+    });
+    expect(
+      [[], [2], [2, 3], [2, 3, 5], [2, 3, 5, 7]].map((by) => measure(s, sieved(...by))),
+    ).toEqual([91, 91, 91, 91, 97]);
   });
 
   test("counts out by numbers of the table alone, none on a hole", () => {

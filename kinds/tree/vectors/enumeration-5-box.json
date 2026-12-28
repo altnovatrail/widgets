@@ -1,0 +1,92 @@
+{
+  "description": "The Box: the Riddle's covers again, the answer pointed at by the step's marks and no tap of the widget played.",
+  "scene": {
+    "things": {
+      "fox": {
+        "picture": "fox"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "bear": {
+        "picture": "bear"
+      },
+      "rose": {
+        "picture": "rose"
+      },
+      "tulip": {
+        "picture": "tulip"
+      },
+      "sunflower": {
+        "picture": "sunflower"
+      },
+      "cactus": {
+        "picture": "cactus"
+      }
+    },
+    "choices": {
+      "places": [
+        {
+          "label": "Animal",
+          "from": ["fox", "owl", "bear"]
+        },
+        {
+          "label": "Plant",
+          "from": ["rose", "tulip", "sunflower", "cactus"]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "24",
+        "label": "24"
+      }
+    ],
+    "goal": {
+      "choices": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "choices": [3, 4],
+      "orders": 1
+    }
+  }
+}

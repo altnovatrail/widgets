@@ -1,0 +1,133 @@
+{
+  "description": "A bag of left and right balls that gives the one that keeps a pair away: both hands of green and two red left ones wanted as a green pair, the red ones and one hand first.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "green",
+          "hand": "left",
+          "count": 2
+        },
+        {
+          "color": "green",
+          "hand": "right",
+          "count": 3
+        },
+        {
+          "color": "red",
+          "hand": "left",
+          "count": 2
+        }
+      ]
+    },
+    "draw": {
+      "label": "Взять один не глядя"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "pair": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "green-right": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 4
+        },
+        "state": {
+          "out": {
+            "green-right": 3,
+            "red-left": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "green-left": 1,
+            "green-right": 3,
+            "red-left": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green-right"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green-right"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green-right"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red-left"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red-left"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green-left"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "green-left": 1,
+          "green-right": 3,
+          "red-left": 2
+        }
+      }
+    ]
+  }
+}

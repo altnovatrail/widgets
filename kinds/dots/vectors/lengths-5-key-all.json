@@ -1,0 +1,57 @@
+{
+  "description": "The Key's last step: all the ways round, 102, marked among the numbers, where 72 counts each cut once, 60 the new edges alone and 252 six whole sheets.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 8
+        },
+        {
+          "across": 4
+        }
+      ]
+    },
+    "box": [60, 72, 102, 252],
+    "operations": {
+      "apart": {}
+    },
+    "goal": {
+      "perimeters": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 102,
+    "asks": "value",
+    "witness": {
+      "sheet": 42,
+      "cuts": [9, 9, 12],
+      "parts": [16, 16, 16, 18, 18, 18]
+    }
+  }
+}

@@ -4,13 +4,15 @@
    start's faded, the hub over them; each hop's number out from the rim, in violet; the wheel of
    days with its sheets, the peg and the strip; a month's page or a strip of dates, its headings,
    its cells, a colour, a mark's picture of the line's things and an ink blot; two clocks that part
-   over their table of hours; the ring round the
+   over their table of hours; a ring of places with its arcs, its strip and its token; the ring round the
    clock or the day chosen; the solver's showings in green; the marks over them — a lesson's parts
    and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that
    says why a tap was refused; and the skeleton the document shows before its first frame. The
    light theme and the dark one are chosen by data-theme on the root, which init and settings set.
    No font is fetched: the system's own faces serve. */
 @import "../things.css";
+@import "../undo.css";
+@import "../bar.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -31,6 +33,9 @@
   --off: #ff9f0a;
   --off-tag: #c93400;
   --on-off: #ffffff;
+  --jump-0: #0067d6;
+  --jump-1: #b81f75;
+  --jump-2: #00756c;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -55,6 +60,9 @@
   --off: #ffb04a;
   --off-tag: #ffb04a;
   --on-off: #1a201d;
+  --jump-0: #4f9bff;
+  --jump-1: #ff86c2;
+  --jump-2: #3cc8bd;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -335,6 +343,99 @@ body {
   fill: var(--ink);
   font-weight: 600;
 }
+/* A ring of places: each a disc on the ring, dashed while no digit is written there, filled in the
+   violet of a count where the count stands; the token on its way, a ring of that violet. */
+.place {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.place.empty {
+  stroke-dasharray: 4 3;
+}
+.place.now {
+  fill: var(--violet);
+  stroke: none;
+}
+.place-text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.place-text.now {
+  fill: var(--on-violet);
+}
+.token {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3px;
+}
+.count-now {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+/* The words over the buttons of the rounds go with them while the host takes every touch. */
+[data-host-moves] .rounds-caption {
+  visibility: hidden;
+}
+/* A jump's arc, its arrow and its words, in the colour of its size; and the digits' arcs. */
+.jump-arc,
+.round-arc {
+  fill: none;
+  stroke-width: 2.5px;
+}
+.round-arc {
+  stroke: var(--violet);
+}
+.round-head {
+  fill: var(--violet);
+}
+.jump-arc.jump-0 {
+  stroke: var(--jump-0);
+}
+.jump-arc.jump-1 {
+  stroke: var(--jump-1);
+}
+.jump-arc.jump-2 {
+  stroke: var(--jump-2);
+}
+.jump-head.jump-0,
+.jump-text.jump-0,
+.button-face.jump-0 {
+  fill: var(--jump-0);
+}
+.jump-head.jump-1,
+.jump-text.jump-1,
+.button-face.jump-1 {
+  fill: var(--jump-1);
+}
+.jump-head.jump-2,
+.jump-text.jump-2,
+.button-face.jump-2 {
+  fill: var(--jump-2);
+}
+/* The strip of the jumps: a dashed room for each, and once made the jump over what it leaves over. */
+.jump-room {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+.jump-cell {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.jump-text {
+  font-weight: 600;
+}
+.jump-land {
+  fill: var(--ink);
+  font-weight: 700;
+}
 /* The ring round the clock or the day chosen. */
 .chosen {
   fill: none;
@@ -386,7 +487,8 @@ body {
   opacity: 0.55;
 }
 /* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
-.bar-said {
+.bar-said,
+.bar-room {
   min-height: calc(1.3em + 6px);
   margin: 0;
   padding: 0 12px 6px;

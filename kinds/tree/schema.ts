@@ -16,7 +16,8 @@
 // the hidden coins alike makes with the coins shown, a strip a guess cannot give that value from,
 // options none of which is it, a goal's holder the scene lacks, a and b one holder, two holders
 // tied for the most or the least, a with no more money than b, coins paid short of the price,
-// options none of which answers a goal read off the holders — may still match it.
+// options none of which answers a goal read off the holders — may still match it. What the schema says
+// of places and of a table of matches is of kinds/tree/otherSchema.ts.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForm, lookForms, maxIdLength, maxName, pictures } from "../line/things.js";
@@ -41,6 +42,17 @@ import {
   reservedHolders,
   STRIP,
 } from "./coins.js";
+import {
+  besideNeither,
+  choicesGoalSchema,
+  choicesSchema,
+  matchesGoalSchema,
+  matchesSchema,
+  otherConditions,
+  otherDefs,
+  otherMovesSchema,
+  otherState,
+} from "./otherSchema.js";
 import { maxPlaceId, maxRoads, maxRoute } from "./roads.js";
 import { ends, maxRules, ofIs, placeIs } from "./rules.js";
 import {
@@ -68,7 +80,7 @@ import {
 import { maxColumns, maxTable, maxWays, minTable, TABLE } from "./table.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.12";
+export const version = "1.13";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -461,7 +473,7 @@ const coinsSchema: Schema = {
  */
 const keySchema: Schema = {
   description:
-    "The key of a scene, the form of the kind solver's proof: a whole number from 0 — the count of ways, the fewest taps, or a number read off the coins — or unreachable; or the leaf of the one way a picture misses, by its ID, or the holder of the most or the least money, by its part.",
+    "The key of a scene, the form of the kind solver's proof: a whole number from 0 — the count of ways, the fewest taps, or a number read off the coins, the places or the matches — or unreachable; or the leaf of the one way a picture misses, by its ID, or the holder of the most or the least money, by its part.",
   oneOf: [
     ...((searchKeySchema as Schema).oneOf as Json[]),
     {
@@ -495,7 +507,7 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two to four of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start, and those that grow, where not every one does; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and the tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
+      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two to four of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start, and those that grow, where not every one does; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and the tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. Or the mode of places: two to four places filled one after another, one branch drawn for all like it, a tap opening the next place and framing the ends of one set. Or the mode of a table of matches: each team against each, a tap turning a match to its next result. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -630,9 +642,11 @@ export function treeSchema(): Schema {
         maxItems: maxOptions,
       },
       coins: coinsSchema,
+      choices: choicesSchema,
+      matches: matchesSchema,
       moves: {
         description:
-          "What a tap plays: grow, a tap on a node laid lays its children, of the nodes grows names alone where the scene gives it; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin or a kind of the strip takes one of its value to the tray; guess, only with a strip and a hidden coin, never beside take, a tap on a kind of the strip puts its value on every hidden coin; keep, only with the table, the tray and take, a tap on its button keeps the tray's payment as a line of the table and empties the tray; suppose, only with the tray, at most four kinds of coins and a goal of the ways to pay, a line laid on the tray as a fork's option has it, whether or not the holders have its coins; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
+          "What a tap plays: grow, a tap on a node laid lays its children, of the nodes grows names alone where the scene gives it; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin or a kind of the strip takes one of its value to the tray; guess, only with a strip and a hidden coin, never beside take, a tap on a kind of the strip puts its value on every hidden coin; keep, only with the table, the tray and take, a tap on its button keeps the tray's payment as a line of the table and empties the tray; suppose, only with the tray, at most four kinds of coins and a goal of the ways to pay, a line laid on the tray as a fork's option has it, whether or not the holders have its coins; open, only with choices, a tap on the button opens the next place; same, only with choices where every one of two or three places has the same, each used up, a tap on the button frames the ends of one set; suppose beside choices, the ends counted as a fork's option has it; turn, only with matches, a tap on a match gives it its next result; lay, only with matches, a whole table laid as a fork's option has it; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
         type: "array",
         items: { description: "A move.", enum: [...moveNames] },
         minItems: 1,
@@ -644,6 +658,8 @@ export function treeSchema(): Schema {
           "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown, whole or every node grows names, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, how many ways pay it, the hidden coins' value, or, read off the holders' coins, their money, the holder of the most or the least, a difference or change.",
         type: "object",
         properties: {
+          choices: choicesGoalSchema,
+          matches: matchesGoalSchema,
           coins: {
             description:
               "What the goal asks of the coins, and what it names: of fewest, ways and missing a good's price, or of fewest and ways a price of its own, of missing a total, one; of total the holder it counts, or none for all; of difference a and b; of change the good and the holder that pays.",
@@ -726,7 +742,12 @@ export function treeSchema(): Schema {
             unevaluatedProperties: false,
           },
         },
-        oneOf: [naming("Of ways.", ["ways"]), naming("Of coins.", ["coins"])],
+        oneOf: [
+          naming("Of ways.", ["ways"]),
+          naming("Of coins.", ["coins"]),
+          naming("Of places.", ["choices"]),
+          naming("Of matches.", ["matches"]),
+        ],
         unevaluatedProperties: false,
       },
     },
@@ -735,6 +756,8 @@ export function treeSchema(): Schema {
       naming("A scene of one group.", ["things", "from", "pick", "ways"]),
       naming("A scene of roads.", ["things", "roads", "start", "end"]),
       naming("A scene of coins.", ["coins"]),
+      naming("A scene of places.", ["choices"]),
+      naming("A scene of matches.", ["things", "matches"]),
     ],
     not: {
       description: "Two of the choices together.",
@@ -743,6 +766,11 @@ export function treeSchema(): Schema {
         naming("The levels and the roads.", ["levels", "roads"]),
         naming("One group and the roads.", ["from", "roads"]),
         naming("The things and the coins.", ["things", "coins"]),
+        naming("The places and the matches.", ["choices", "matches"]),
+        ...besideNeither.flatMap((name) => [
+          naming(`The places and ${name}.`, ["choices", name]),
+          naming(`The matches and ${name}.`, ["matches", name]),
+        ]),
       ],
     },
     dependentRequired: {
@@ -867,8 +895,12 @@ export function treeSchema(): Schema {
         },
       },
       {
-        description: "suppose only beside the tray, where the goal asks the ways.",
-        if: playing("A scene that plays suppose.", ["suppose"]),
+        description:
+          "suppose only beside the tray, where the goal asks the ways, or beside places.",
+        if: {
+          ...playing("A scene that plays suppose.", ["suppose"]),
+          not: naming("Places.", ["choices"]),
+        },
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: {
           description: "The tray and a goal of the ways to pay.",
@@ -966,6 +998,7 @@ export function treeSchema(): Schema {
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: playing("A scene that plays grow or grow-all.", ["grow", "grow-all"]),
       },
+      ...otherConditions,
     ],
     unevaluatedProperties: false,
     $defs: {
@@ -1040,9 +1073,10 @@ export function treeSchema(): Schema {
         maxLength: STRIP.length + 1 + String(maxCoin).length,
       },
       line: lineSchema,
+      ...otherDefs,
       move: {
         description:
-          "A tap on a node, which grows it; every node of one group grown in an order; a tap on a coin or a kind of the strip, which takes one of its value; a kind put on the hidden coins; the tray's payment kept as a line of the table; a line supposed on the tray; or a tap on an option, which chooses it.",
+          "A tap on a node, which grows it; every node of one group grown in an order; a tap on a coin or a kind of the strip, which takes one of its value; a kind put on the hidden coins; the tray's payment kept as a line of the table; a line supposed on the tray, or a way to count the ends of the places; the next place opened; the ends of one set framed; a match given its next result; a table of matches laid whole; or a tap on an option, which chooses it.",
         oneOf: [
           {
             description:
@@ -1075,11 +1109,17 @@ export function treeSchema(): Schema {
           },
           {
             description:
-              "A line laid on the tray in place of the coins there, as a fork's option has it; the line on it already let go.",
+              "A line laid on the tray in place of the coins there, or the ends of the places counted, as a fork's option has it; the one there already let go.",
             type: "object",
-            properties: { suppose: ref("The line.", "line") },
+            properties: {
+              suppose: {
+                description: "The line, or on places the way the ends are counted.",
+                anyOf: [ref("The line.", "line"), ref("The way they are counted.", "claim")],
+              },
+            },
             required: ["suppose"],
           },
+          ...otherMovesSchema,
           {
             description: "A tap on a node laid and not grown: its children are laid.",
             type: "object",
@@ -1155,9 +1195,14 @@ export function treeSchema(): Schema {
           },
           supposed: {
             description:
-              "On a scene that plays suppose, the line supposed on the tray, or null; none beside coins taken.",
-            anyOf: [ref("The line.", "line"), { description: "None.", type: "null" }],
+              "On a scene that plays suppose, the line supposed on the tray, none beside coins taken, or on places the way the ends are counted; or null.",
+            anyOf: [
+              ref("The line.", "line"),
+              ref("The way the ends are counted.", "claim"),
+              { description: "None.", type: "null" },
+            ],
           },
+          ...otherState,
           guess: {
             description: "On a scene that plays guess, the value on the hidden coins, or null.",
             anyOf: [coinValue, { description: "None.", type: "null" }],

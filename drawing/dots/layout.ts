@@ -2,7 +2,8 @@
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
 // lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure
-// plane.ts's, a figure on squared paper squares.ts's, and over a figure to draw in one stroke its
+// plane.ts's, a figure on squared paper squares.ts's, a sheet cut apart sheet.ts's, a triangle in
+// its rectangle triangle.ts's, a ring of points ring.ts's, and over a figure to draw in one stroke its
 // points stroke.ts's; past a hairline, the row of options of numbers, laid as line's box is, or of
 // sums, each in a cell as wide as its words; and under it the room of the line of copies, where the
 // scene keeps them. A lesson's step may hide the box or its things: a thing hidden leaves its cell
@@ -37,9 +38,11 @@ import {
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import { wordsWidth } from "../line/words.js";
-import { band, innerSquare, withinCorners } from "./geometry.js";
+import { band, innerSquare, pathOf, withinCorners } from "./geometry.js";
 import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
 import { type LaidPlane, layPlane } from "./plane.js";
+import { type LaidRing, layRing } from "./ring.js";
+import { type LaidSheet, laySheet } from "./sheet.js";
 import { type LaidSquares, laySquares } from "./squares.js";
 import { type LaidSticks, laySticks, laysOn, placeFigures, STICK_SIZES } from "./sticks.js";
 import { type LaidStroke, layStroke, NODE, spacing } from "./stroke.js";
@@ -52,6 +55,7 @@ import {
   insideLabel,
   itemLabel,
   type Language,
+  painted,
   pieceLabel,
   placeLabel,
   pointLabel,
@@ -63,7 +67,10 @@ import {
   stripLabel,
   symbolLabel,
 } from "./text.js";
+import { type LaidTriangles, layTriangles } from "./triangle.js";
 import type { LaidWithin } from "./withinPlane.js";
+
+export { pathOf } from "./geometry.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -224,6 +231,10 @@ export interface Layout {
   readonly squares: LaidSquares | null;
   /** The points and lines of a figure to draw in one stroke; null on any other scene. */
   readonly stroke: LaidStroke | null;
+  /** The sheet cut apart, the triangles in their rectangles and the ring of points; null on others. */
+  readonly sheet: LaidSheet | null;
+  readonly triangles: LaidTriangles | null;
+  readonly ring: LaidRing | null;
   /**
    * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
@@ -242,13 +253,6 @@ export interface Layout {
   /** The numbers of the row of options, each a card in the square it is scaled to. */
   readonly stamps: readonly Stamp[];
 }
-
-// A hundredth of a pixel is finer than the screen shows, and keeps a path short.
-const r = (value: number): string => String(Math.round(value * 100) / 100);
-
-/** The path through points, closed where it is a shape. */
-export const pathOf = (points: readonly Point[], closed: boolean): string =>
-  `M${points.map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")}${closed ? " Z" : ""}`;
 
 /** The box round polygons. */
 const boxOf = (polygons: readonly (readonly Point[])[]): Box => boxAround(polygons.flat(), 0);
@@ -362,9 +366,15 @@ export function copiesRoom(s: Sizes, width: number, top: number): CopiesRoom {
 
 /**
  * The panel laid for the scene at a width, without the box or the things of it that a lesson's
- * step hides by their parts: each part shown lies where it would with nothing hidden.
+ * step hides by their parts: each part shown lies where it would with nothing hidden. `hosted`, on a
+ * child's task whose touches the host takes, no button that makes a move is laid, nor its room.
  */
-export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
+export function layout(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[] = [],
+  hosted = false,
+): Layout {
   const on = device(width);
   const s = SIZES[on];
   const drawing = layDrawing(scene, s, width, s.top, scene.stroke ? NODE[on].radius : 0);
@@ -407,17 +417,17 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   if (plane !== null) figures.push(...plane.figures);
   const squares = laySquares(scene, on, { room: s.room, edge: EDGE, target: TARGET }, width, s.top);
   if (squares !== null) figures.push(...squares.figures);
-  let bottom =
-    lattice?.bottom ??
-    sticks?.bottom ??
-    text?.bottom ??
-    plane?.bottom ??
-    squares?.bottom ??
-    (drawn === null ? 0 : drawn.y + drawn.height);
+  const sheet = laySheet(scene, on, EDGE, width, s.top, hosted);
+  const triangles = layTriangles(scene, on, EDGE, width, s.top, hosted);
+  const ring = layRing(scene, on, EDGE, width, s.top);
+  // A scene has one picture: the drawing of its lines, or one of the others.
+  const picture = [lattice, sticks, text, plane, squares, sheet, triangles, ring].find(
+    (one) => one !== null,
+  );
+  let bottom = picture?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
   // keeps its own.
-  const draws = [drawn, lattice, sticks, text, plane, squares].some((one) => one !== null);
-  const under = draws ? s.gap : 0;
+  const under = drawn !== null || picture ? s.gap : 0;
   let after = s.top;
   let box: BoxLaid | null = null;
   const items: LaidItem[] = [];
@@ -504,6 +514,9 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     plane,
     squares,
     stroke,
+    sheet,
+    triangles,
+    ring,
     box,
     items,
     sums,
@@ -522,7 +535,7 @@ const copiesRule = (y: number, width: number): Drawn =>
   rect("hair", BOX_EDGE + 7, y - 0.5, width - 2 * (BOX_EDGE + 7), 1);
 
 /** How a thing of the box is said: a number as it is, a sum as its cell writes it. */
-function itemShown(l: Layout, thing: number | string): number | string {
+function itemShown(l: Pick<Layout, "items" | "sums">, thing: number | string): number | string {
   const i = l.items.findIndex((item) => item.thing === thing);
   const sum = typeof thing === "string" ? l.sums[i] : undefined;
   return sum?.words.el === "text" ? sum.words.text : thing;
@@ -576,9 +589,17 @@ const withinParts = (within: LaidWithin, lang: Language): PanelPart[] => [
  * sides with its length, the part of it the scene names, the rectangles inside it and the strips of
  * the path; each figure on squared paper with its shape, each cell of its sheet, one the figure
  * takes half of with that half as its outline, and the tray of the squares made; the row of options
- * and its things. The line of copies and its places are copies.ts's.
+ * and its things. The line of copies and its places are copies.ts's; the parts of a sheet, a triangle
+ * and a ring, which move or say more with the state, come between the picture's and the row's, by
+ * showing.ts.
  */
-export function panelParts(l: Layout, lang: Language): PanelPart[] {
+export const panelParts = (l: Layout, lang: Language): PanelPart[] => [
+  ...pictureParts(l, lang),
+  ...boxParts(l, lang),
+];
+
+/** Those of them the picture lays. */
+export function pictureParts(l: Layout, lang: Language): PanelPart[] {
   const look = l.lattice?.look ?? "pegs";
   return [
     ...l.pieces.map((piece) => ({
@@ -667,7 +688,7 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
       : [
           ...l.squares.shapes.map((shape) => ({
             id: figurePart(shape.number),
-            label: `${said(lang).figure} ${shape.number}`,
+            label: painted(`${said(lang).figure} ${shape.number}`, shape.color, lang),
             box: shape.box,
             outline: [shape.corners],
           })),
@@ -681,6 +702,12 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
             ? []
             : [{ id: JOINED_PART, label: said(lang).tray, box: l.squares.tray.box }]),
         ]),
+  ];
+}
+
+/** The row of options and its things, the last of the parts no state adds. */
+export function boxParts(l: Pick<Layout, "box" | "items" | "sums">, lang: Language): PanelPart[] {
+  return [
     ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).options, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.thing),

@@ -1,0 +1,21 @@
+{
+  "description": "Sums less six of 2, 3 and 9, refused: 2 and 3 would become less than nought.",
+  "scene": {
+    "board": {
+      "numbers": [2, 3, 9],
+      "sum": -6
+    },
+    "moves": ["wipe"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/board/sum",
+        "message": "sums from 0 to 99"
+      }
+    ]
+  }
+}

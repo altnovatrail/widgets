@@ -1,0 +1,25 @@
+{
+  "description": "A last digit asked of a number whose times taken the scene does not say.",
+  "scene": {
+    "ring": {
+      "times": 3
+    },
+    "operations": {
+      "times": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ring",
+        "message": "the times taken, which the jumps or the goal count"
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "description": "Сам, task 3: the number of draws is not told, but follows: 9 points are three wins, so the two teams of 1 point drew with each other, 18 − 1 = 17, and the last team has 6.",
+  "scene": {
+    "things": {
+      "crabs": {
+        "name": "Crabs"
+      },
+      "toads": {
+        "name": "Toads"
+      },
+      "wasps": {
+        "name": "Wasps"
+      },
+      "goats": {
+        "name": "Goats"
+      }
+    },
+    "matches": {
+      "teams": ["crabs", "toads", "wasps", "goats"],
+      "win": 3,
+      "told": {
+        "points": {
+          "crabs": 1,
+          "wasps": 9,
+          "goats": 1
+        }
+      }
+    },
+    "goal": {
+      "matches": {
+        "ask": "points",
+        "team": "toads"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": "crabs.toads"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "results": {
+        "crabs.toads": "toads",
+        "crabs.wasps": "wasps",
+        "crabs.goats": "draw",
+        "toads.wasps": "wasps",
+        "toads.goats": "toads",
+        "wasps.goats": "wasps"
+      }
+    }
+  }
+}

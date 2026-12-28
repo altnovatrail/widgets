@@ -5,18 +5,29 @@
 // is read from its scene and the taps it plays, so a new member of the scene counts here with no
 // change.
 import { isObject } from "../../cores/json.js";
+import { isStandsSuppose } from "../../kinds/solids/build.js";
 import { hiddenOf } from "../../kinds/solids/count.js";
 import { solids } from "../../kinds/solids/index.js";
 import { type State, supposition } from "../../kinds/solids/kind.js";
-import { isPaintSuppose, plainPaint } from "../../kinds/solids/paint.js";
+import { isEdgesSuppose, isPaintSuppose, plainPaint } from "../../kinds/solids/paint.js";
+import { isCopiesSuppose } from "../../kinds/solids/pair.js";
 import type { Goal } from "../../kinds/solids/scene.js";
 import { isDieSuppose } from "../../kinds/solids/track.js";
 
+/** The goals of a tank's numbers and of two blocks', and of the steps a move alone meets. */
+const alike: Readonly<Record<string, readonly string[]>> = {
+  "of a tank": ["water", "stone", "rises", "depth"],
+  "of two blocks": ["cubes", "fits"],
+  "of a step": ["wrapped", "built", "sunk", "out", "apart", "laid"],
+};
+
 /**
  * What a goal asks, by the member that names it; the goals of dice as one, on a track and in a
- * tower too, since the panel lays them alike, a card chosen.
+ * tower too, since the panel lays them alike, a card chosen, and so the others that it lays alike.
  */
 const goalName = (goal: Goal, net: boolean): string => {
+  const kin = Object.entries(alike).find(([, names]) => names.some((name) => name in goal));
+  if (kin !== undefined) return kin[0];
   const own = ["view", "side", "building", "count", "plan", "complete"];
   const more = [
     "left",
@@ -29,6 +40,9 @@ const goalName = (goal: Goal, net: boolean): string => {
     "painted",
     "sawn",
     "square",
+    "edge",
+    "fewest",
+    "layer",
     ...(net ? ["opposite"] : []),
   ];
   const name = [...own, ...more].find((k) => k in goal);
@@ -69,9 +83,19 @@ export const SAMPLE: readonly string[] = [
   "views-3-most-cubes.json",
   "views-4-block-on-the-grass.json",
   "views-4-key-sawn.json",
+  "views-5-fork.json",
+  "views-5-key-sawn.json",
+  "views-5-key-whole.json",
+  "views-5-key-wrapped.json",
   "views-building-from-two-sides.json",
   "views-felipe-draws-nells-towers.json",
   "views-front-and-above-cubes.json",
+  "volume-5-bricks.json",
+  "volume-5-fork.json",
+  "volume-5-key-layer.json",
+  "volume-5-key-out.json",
+  "volume-5-key-sunk.json",
+  "volume-5-water-alone.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -83,12 +107,15 @@ export const PLAYED_AT = 640;
  * room kept; each sort of view and each sort of thing of the row of options; a die in view or from
  * above and a flat face of "?" or of dots; a track, its prints and the row of dice under it; a
  * tower of dice; a block of cubes, its cuts, its glass box, its paint, blue or of a colour the scene names, and that it is to saw; a net
- * and the cube beside it; the goal; and each tap it plays to a state — a square painted or emptied,
+ * and the cube beside it; cubes without paint; a floor to build on; a tank, its stone, and two
+ * blocks, the first a brick or not; the goal; and each tap it plays to a state — a square painted or emptied,
  * a choice, a choice in place of another and one let go, a number written and another in its place,
  * a cube put on, a cut taken or put back, a layer lifted or laid back, a square folded or unfolded,
- * a block sawn apart or put together, a die rolled on or back; and a look and a supposition, of
- * dots one that a face in sight breaks and one that none does, of cubes tinted and of a die, which
- * the tutor's handles play. A vector the kind does not take, or with no start, draws nothing.
+ * a block sawn apart or put together, a die rolled on or back, a layer laid round or taken off, a
+ * cube put on a place or taken off, a stone let down or taken out, a layer of water lifted out or
+ * laid back, a block of two apart or together and bricks laid or taken off; and a look and a
+ * supposition, of dots one that a face in sight breaks and one that none does, of cubes tinted, of
+ * edges, of a die, of a building and of copies, which the tutor's handles play. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -149,7 +176,11 @@ export function things(vector: Sampled): ReadonlySet<string> {
     add("paint on a block", scene.block.paint.length > 0);
     add("paint of a colour named", scene.block.color !== plainPaint);
     add("a block to saw", scene.block.saw);
+    add("cubes without paint", scene.block.bare !== null);
   }
+  add("a floor to build on", scene.build !== null);
+  if (scene.tank !== null) found.add(scene.tank.after === null ? "a tank" : "a tank and a stone");
+  if (scene.pair !== null) found.add(scene.pair.brick ? "a brick and a box" : "two blocks");
   if (scene.track !== null) {
     found.add("a track");
     add("prints on a track", scene.track.prints);
@@ -168,6 +199,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     let filled: Readonly<Record<string, unknown>> = {};
     let painted: Readonly<Record<string, unknown>> = {};
     let square = 1;
+    let laid = 0;
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;
       const move = step.move;
@@ -203,8 +235,25 @@ export function things(vector: Sampled): ReadonlySet<string> {
         found.add(move.roll > square ? "a die rolled on" : "a die rolled back");
         square = move.roll;
       }
+      const { wrapped, sunk, out, apart } = step.state;
+      if ("wrap" in move) found.add(wrapped === true ? "a layer laid round" : "a layer taken off");
+      if ("put" in move) found.add("a cube put on a place");
+      if ("remove" in move) found.add("a cube taken off a place");
+      if ("sink" in move) found.add(sunk === true ? "a stone let down" : "a stone taken out");
+      if ("layer" in move) found.add(out === true ? "water lifted out" : "water laid back");
+      if ("apart" in move && Array.isArray(apart)) {
+        found.add(apart.includes(move.apart) ? "a block taken apart" : "a block of two together");
+      }
+      if (typeof move.lay === "number") {
+        found.add(move.lay > laid ? "bricks laid" : "bricks taken off");
+        laid = move.lay;
+      }
       if ("look" in move) found.add("a look");
-      if (isPaintSuppose(move.suppose)) found.add("cubes tinted by a supposition");
+      if (isEdgesSuppose(move.suppose)) found.add("edges tinted by a supposition");
+      else if (isCopiesSuppose(move.suppose)) found.add("copies supposed");
+      else if (isObject(move.suppose) && isStandsSuppose(move.suppose)) {
+        found.add("a building supposed");
+      } else if (isPaintSuppose(move.suppose)) found.add("cubes tinted by a supposition");
       else if (isDieSuppose(move.suppose)) found.add("a die supposed");
       else if ("suppose" in move) {
         const broken = supposition(scene, step.state as State)?.breaks.length ?? 0;

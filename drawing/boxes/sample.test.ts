@@ -81,6 +81,7 @@ describe("the moves a tap plays", () => {
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
     expect(UNHANDLED).toEqual([]);
-    for (const move of ["out", "draw", "choose"]) expect(names, move).toContain(move);
+    for (const move of ["out", "draw", "round", "put", "give", "take", "suppose", "choose"])
+      expect(names, move).toContain(move);
   });
 });

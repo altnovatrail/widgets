@@ -27,14 +27,19 @@ export const SAMPLE: readonly string[] = [
   "number-puzzles-kai-two-darts.json",
   "number-puzzles-most-points.json",
   "number-puzzles-nadia-two-darts.json",
-  "number-puzzles-triangle-own-sums.json",
   "rows-and-columns-4-key-sum.json",
   "sums-column-number.json",
   "sums-column-stars.json",
   "sums-cross-two.json",
+  "sums-divisibility-5-key.json",
   "sums-magic-square.json",
+  "sums-missing-digits-5-fork.json",
+  "sums-missing-digits-5-key.json",
+  "sums-number-puzzles-5-key.json",
   "sums-pool-cases.json",
   "sums-riddle.json",
+  "sums-star-five.json",
+  "sums-star-six.json",
   "sums-targets-look.json",
   "sums-triangle-four.json",
   "sums-wall-four.json",
@@ -92,7 +97,7 @@ function laidTarget(scene: Scene, found: Set<string>): void {
 
 /**
  * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle by its
- * side, a cross by its arm, a grid, of equal lines or not, and its diagonals, a column by its sign, with a star and a letter where it holds one, or a number of digit cards or with digits given, its sum and its tests —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
+ * side, a cross by its arm, a star by its points, a grid, of equal lines or not, and its diagonals, a column by its sign or a product, with a star and a letter where it holds one, or a number of digit cards or with digits given, its sums and its tests —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
  * number twice in it, and the goal by what it asks, a column's own alike; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
@@ -102,13 +107,16 @@ function laid(scene: Scene, found: Set<string>): void {
   }
   const magic = scene.magic;
   const column = scene.column;
-  if (column !== null) {
-    found.add(`a column ${column.sign}`);
+  if (column !== null || scene.product !== null) {
+    found.add(column === null ? "a product" : `a column ${column.sign}`);
+    if (scene.product?.smaller != null) found.add("the smaller factor told");
+    if (scene.product?.apart === true) found.add("a result to take apart");
     if (scene.places.some((p) => p.holds === STAR)) found.add("a star");
     if (scene.places.some((p) => isLetter(p.holds))) found.add("a letter");
   } else if (scene.number !== null) {
     found.add(scene.number.given ? "a number with digits given" : "a number of digit cards");
     if (scene.number.digitSum) found.add("a sum of digits");
+    if (scene.number.alternating) found.add("digits taken by turns");
     if (scene.number.by.length > 0) found.add("a test of a number");
   } else if (magic === null) {
     const rows = Math.max(0, ...scene.places.map((p) => Number(p.id.split("-")[1])));
@@ -116,7 +124,10 @@ function laid(scene: Scene, found: Set<string>): void {
   } else if (magic.shape === "grid") {
     found.add(magic.equal ? "a grid of equal lines" : "a grid");
     if (magic.lines.length > magic.size + magic.columns) found.add("a grid's diagonals");
-  } else found.add(`a magic ${magic.shape} of ${magic.size}`);
+  } else {
+    found.add(`a magic ${magic.shape} of ${magic.size}`);
+    if (magic.equal) found.add("equal lines off a grid");
+  }
   if (scene.asked !== null) found.add("a place asked");
   if (scene.places.some((p) => p.holds === null)) found.add("an empty place");
   if (magic?.lines.some((line) => line.tag !== null)) found.add("a sum's tag");
@@ -129,7 +140,7 @@ function laid(scene: Scene, found: Set<string>): void {
     found.add("a goal of a column");
   } else if (asks !== undefined && (numberGoalNames as readonly string[]).includes(asks)) {
     found.add("a goal of a number");
-  } else if (asks !== undefined) found.add(`goal ${asks}`);
+  } else if (asks !== undefined && asks !== "apart") found.add(`goal ${asks}`);
 }
 
 /**
@@ -155,6 +166,7 @@ function played(
   if (isObject(move.take)) return "a place emptied";
   if (isObject(move.suppose)) return "a supposition";
   if (isObject(move.throw)) return "a throw";
+  if (move["take-apart"] === true) return "a result taken apart";
   if (now.chosen === null) return "a choice let go";
   // A target's state holds no places: its choice is of an option, which a tap on its pill makes.
   if (!("filled" in now)) return "an option chosen";
@@ -164,7 +176,7 @@ function played(
 /**
  * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
  * plays to a state — a fill, one in place of another, one that moves a card of a pool, a place emptied, a choice,
- * one in place of another and one let go, a supposition, a throw, an option chosen. A vector the kind does not take, with no
+ * one in place of another and one let go, a supposition, a result taken apart, a throw, an option chosen. A vector the kind does not take, with no
  * start, or whose scene the panel does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -183,6 +195,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
       // A supposition writes out two equal lines' sums, and answers a number's tests.
       if (plays === "a supposition" && read.scene.magic?.equal === true) {
         found.add("two equal lines written out");
+      }
+      if (plays === "a supposition" && read.scene.product?.whole != null) {
+        found.add("a result shared by a factor");
       }
       if (plays === "a supposition" && (read.scene.number?.by.length ?? 0) > 0) {
         found.add("a test answered");

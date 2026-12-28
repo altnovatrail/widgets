@@ -1,0 +1,86 @@
+{
+  "description": "The fork of the lesson: four different numbers make 26, the most the emptiest can hold: from 4 they leave some, from 5 they come out, from 6 they make 30, past the total.",
+  "scene": {
+    "heaps": {
+      "total": 26,
+      "boxes": 4
+    },
+    "moves": ["suppose"],
+    "goal": {
+      "emptiest": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heaps": [0, 0, 0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "emptiest": 4
+          }
+        },
+        "state": {
+          "heaps": [4, 5, 6, 7]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "emptiest": 5
+          }
+        },
+        "state": {
+          "heaps": [5, 6, 7, 8]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "emptiest": 6
+          }
+        },
+        "state": {
+          "heaps": [6, 7, 8, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "fullest": 3
+          }
+        },
+        "refused": "too-few"
+      },
+      {
+        "move": {
+          "suppose": {
+            "fullest": 27
+          }
+        },
+        "refused": "too-many"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "heaps": [5, 6, 7, 8],
+      "past": [6, 7, 8, 9],
+      "makes": 30
+    }
+  }
+}

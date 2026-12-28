@@ -9,7 +9,7 @@
 import { viewGrid, viewPart } from "../../kinds/solids/parts.js";
 import type { View } from "../../kinds/solids/scene.js";
 import { type Rows, squareName } from "../../kinds/solids/views.js";
-import { LEADING, reckon, wrap } from "../cards/picture.js";
+import { LEADING, reckon, wordsOf, wrap } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { bar, type Drawn, rect, words } from "../line/shapes.js";
 import type { Sizes } from "./sizes.js";
@@ -147,7 +147,7 @@ export interface LaidView {
  * than its longest word up to the most one widens it, so that a word is not broken before that.
  */
 export function captionLines(caption: string, width: number, s: Sizes): string[] {
-  const word = Math.max(0, ...caption.split(/\s+/).map((w) => reckon(w) * s.caption));
+  const word = Math.max(0, ...wordsOf(caption).map((w) => reckon(w) * s.caption));
   return wrap(caption, Math.max(width, s.captionLeast, Math.min(word, s.captionWord)), s.caption);
 }
 

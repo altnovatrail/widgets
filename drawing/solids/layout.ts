@@ -4,7 +4,8 @@
 // room the scene keeps for a grid another step lays, and the plan or its room; or the dice and
 // their flat faces in centred lines; or a die on its track, its flat faces beside it and the row of
 // dice it was under them; or a tower of dice; or a block of cubes; or a net and beside it the cube
-// it folds into; under them the buttons that make a move, but on a child's task whose touches the
+// it folds into; or the views told abreast and under them the building a learner builds beside its
+// floor; or a tank and the column right of it; or two blocks; under them the buttons that make a move, but on a child's task whose touches the
 // host takes; and past a hairline, the row of options. The figures stand in lines, each centred in
 // the panel, a line broken before a figure that would pass it, the figures of a line standing on
 // one middle. The state changes no place here: a grid painted, a plan written on, a cube put on or
@@ -16,6 +17,7 @@
 
 import type { Block } from "../../kinds/solids/block.js";
 import type { Die, Face } from "../../kinds/solids/dice.js";
+import { solids } from "../../kinds/solids/index.js";
 import type { Net } from "../../kinds/solids/net.js";
 import { buttonLaid, lookLevels } from "../../kinds/solids/parts.js";
 import type { Scene, View } from "../../kinds/solids/scene.js";
@@ -26,15 +28,29 @@ import { type From, gridOf, type Rows } from "../../kinds/solids/views.js";
 import type { Box, Point } from "../frame.js";
 import { type BlockOptions, blockEdge, type LaidBlock, layBlock } from "./block.js";
 import { type LaidBox, layBox } from "./box.js";
+import { laySite, standing } from "./build.js";
 import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building.js";
 import { buttonsOf, type PlacedButton, placeButtons } from "./buttons.js";
 import { outRoom } from "./counting.js";
 import { layDice, layFlat, ringOff } from "./die.js";
 import { captionUnder, type LaidView, layView } from "./grid.js";
 import { foldSize, type LaidNet, layNet, netSize } from "./net.js";
+import { layPair } from "./pair.js";
 import { type LaidGivenPlan, type LaidPlan, layGivenPlan, layPlan } from "./plan.js";
 import { laySawn } from "./sawn.js";
-import { COMPACT, COMPACT_LOOK, type Device, device, SIZES, type Sizes } from "./sizes.js";
+import {
+  BUILD,
+  BUILD_LARGE,
+  COMPACT,
+  COMPACT_LOOK,
+  type Device,
+  device,
+  pairSizes,
+  SIZES,
+  type Sizes,
+  tankSizes,
+} from "./sizes.js";
+import { layTank } from "./tank.js";
 import type { Language } from "./text.js";
 import { layDiceTower } from "./tower.js";
 import { logSize, trackEdge, trackSize } from "./track.js";
@@ -130,6 +146,12 @@ export interface NetFrame {
   readonly fold: Point | null;
 }
 
+/** Where a figure that the state is laid in anew stands: its corner and its width. */
+export interface PlacedFigure {
+  readonly at: Point;
+  readonly width: number;
+}
+
 export interface Layout {
   readonly device: Device;
   readonly width: number;
@@ -151,6 +173,10 @@ export interface Layout {
   /** The die on its track, or the tower of dice. */
   readonly track: TrackFrame | null;
   readonly tower: TowerFrame | null;
+  /** The building a learner builds beside its floor, the tank, or the two blocks. */
+  readonly site: PlacedFigure | null;
+  readonly tank: PlacedFigure | null;
+  readonly pair: PlacedFigure | null;
   /** The buttons that make a move, but those a step hides; none on a child's task whose touches the host takes. */
   readonly buttons: readonly PlacedButton[];
   /** The top of the dice's lines, where the scene lays dice that stand still. */
@@ -400,7 +426,10 @@ type Laid = {
     | "block"
     | "net"
     | "track"
-    | "tower"]: Layout[part];
+    | "tower"
+    | "site"
+    | "tank"
+    | "pair"]: Layout[part];
 } & { readonly beside: BuildingFrame[]; readonly views: ViewFrame[] };
 
 /** One way to lay the figures: the sizes, the panel's room and whether the views stand abreast. */
@@ -420,8 +449,18 @@ const isLarge = (rows: Rows): boolean =>
  * passing a tablet's sheet; on a phone a plan given and a large building take the compact sizes
  * where the phone's break the line, but never a wall, whose places take the taps.
  */
-function waysOf(scene: Scene, on: Device): [Way, ...Way[]] {
+function waysOf(scene: Scene, on: Device, width: number): [Way, ...Way[]] {
   const usual = { s: SIZES[on], p: PANEL[on], abreast: false };
+  if (scene.build !== null) {
+    const way = { s: BUILD[on], p: PANEL[on], abreast: true };
+    // Two views on a phone have the room for a caption in one line.
+    if (on === "phone" && scene.views.length === 2) {
+      return [{ ...way, s: { ...BUILD.phone, captionLeast: SIZES.phone.captionLeast } }];
+    }
+    return on === "phone" ? [way] : [way, { ...way, s: BUILD_LARGE }];
+  }
+  if (scene.pair !== null) return [{ ...usual, s: pairSizes(on) }];
+  if (scene.tank !== null) return [{ ...usual, s: tankSizes(on, width) }];
   const { rows, planGiven, wall } = scene;
   if (rows === null || wall !== null || !(planGiven || (on === "phone" && isLarge(rows)))) {
     return [usual];
@@ -536,6 +575,34 @@ function netFigures(net: Net, s: Sizes, out: Laid): Figure[] {
   return net.bottom === null ? [sheet] : [sheet, cube];
 }
 
+/** The building a learner builds, a tank or two blocks as one figure, its room the state's never. */
+function modeFigure(
+  scene: Scene,
+  { s, p }: Way,
+  width: number,
+  lang: Language,
+  out: Laid,
+): Figure[] {
+  const start = solids.start(scene);
+  const across = width - 2 * p.side;
+  const none = { x: 0, y: 0 };
+  const { build, tank, pair } = scene;
+  const own: ["site" | "tank" | "pair", Box] | null =
+    build !== null
+      ? ["site", laySite(build, standing(scene, start), s, p.gap, none, lang).box]
+      : tank !== null
+        ? ["tank", layTank(tank, scene.goal, start, s, none, lang).box]
+        : pair !== null
+          ? ["pair", layPair(pair, start, s, across, none, lang).box]
+          : null;
+  if (own === null) return [];
+  const [name, box] = own;
+  const place = (at: Point) => {
+    out[name] = { at, width: across };
+  };
+  return [{ width: box.width, height: box.height, place }];
+}
+
 /** The figures of a scene laid one way, in the order they stand; what they lay goes to `out`. */
 function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: Laid): Figure[] {
   const { s, p, abreast } = way;
@@ -599,7 +666,7 @@ function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: L
   }
   const col = column(scene, s, p, lang, abreast, out);
   if (col !== null) figures.push(col);
-  return figures;
+  return [...figures, ...modeFigure(scene, way, width, lang, out)];
 }
 
 /**
@@ -628,8 +695,11 @@ export function layout(
     net: null,
     track: null,
     tower: null,
+    site: null,
+    tank: null,
+    pair: null,
   };
-  let [way, ...others] = waysOf(scene, on);
+  let [way, ...others] = waysOf(scene, on, width);
   let figures = figuresOf(scene, way, width, lang, out);
   for (const other of others) {
     if (linesOf(figures, width, way.p).length <= 1) break;
@@ -644,7 +714,7 @@ export function layout(
     out.track = { ...out.track, log: { at, edge } };
     bottom = at.y + height;
   }
-  const buttons = hosted ? [] : placeButtons(buttonsOf(scene), s, width, bottom + p.row);
+  const buttons = hosted ? [] : placeButtons(buttonsOf(scene), s, width, bottom + p.row, lang);
   if (buttons.length > 0) bottom += p.row + s.button.height;
   let dice: number | null = null;
   if (scene.dice.length > 0 && scene.track === null) {
@@ -669,6 +739,9 @@ export function layout(
     net: out.net,
     track: out.track,
     tower: out.tower,
+    site: out.site,
+    tank: out.tank,
+    pair: out.pair,
     buttons: buttons.filter(({ id }) => buttonLaid(id, hidden)),
     dice,
     box,

@@ -1,0 +1,93 @@
+{
+  "description": "The task averages-thinner-book-on-the-shelf, difficulty 3, in the lesson averages of grade 5: eight books of a mean of 35 pages, 280 together, and the eight after one is swapped for a book of 24 pages fewer, 256; one of eight equal parts is asked, 32.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "8 books at first",
+          "units": 8
+        },
+        {
+          "id": "after",
+          "label": "8 books now",
+          "into": [
+            {
+              "parts": 8
+            }
+          ]
+        }
+      ],
+      "unit": 35,
+      "braces": [
+        {
+          "more": "before",
+          "than": "after",
+          "number": 24
+        },
+        {
+          "one": "after",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "after": [0]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [1]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "after",
+            "count": -1
+          }
+        },
+        "state": {
+          "cuts": {
+            "after": [0]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 32,
+    "asks": "value",
+    "witness": {
+      "unit": 35,
+      "bars": {
+        "before": 280,
+        "after": 256
+      }
+    }
+  }
+}

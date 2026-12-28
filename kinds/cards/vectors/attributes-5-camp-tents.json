@@ -1,0 +1,58 @@
+{
+  "description": "A task of grade 5's topic attributes, 40 tents, 31 with a lamp, 29 with a rug, 7 with a flag and 3 with none of these: the fewest that have a lamp and a rug, but no flag. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "lamp",
+          "total": 31
+        },
+        {
+          "label": "rug",
+          "total": 29
+        },
+        {
+          "label": "flag",
+          "total": 7
+        }
+      ],
+      "outside": {
+        "label": "40 tents",
+        "total": 40
+      },
+      "regions": {
+        "in-1-2": "?",
+        "out": 3
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"],
+      "bound": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 8,
+        "in-1-2": 16,
+        "in-2": 6,
+        "in-1-3": 0,
+        "in-1-2-3": 7,
+        "in-2-3": 0,
+        "in-3": 0,
+        "out": 3
+      },
+      "bound": "least"
+    }
+  }
+}

@@ -12,7 +12,7 @@ import type { Over } from "./items.js";
 import type { Seen } from "./rows.js";
 import { moveOf, type SidesScene, type Stage } from "./sides.js";
 import { placeParts, placesOf, stageNow } from "./sidesShown.js";
-import { chosenSaid, exactlySaid, hasRoom, sidesSaid } from "./sidesText.js";
+import { chosenSaid, exactlySaid, hasRoom, vesselSaid } from "./sidesText.js";
 import type { Language } from "./text.js";
 
 /** What a tap does: makes a move, those it takes by their places; or chooses parts. */
@@ -27,7 +27,7 @@ function seat(
   chosen: readonly string[],
   lang: Language,
 ): SidesAct {
-  const w = sidesSaid(lang);
+  const w = vesselSaid(scene.boat, lang);
   const id = placeParts(scene)[place] as string;
   if (stage.sides[place] !== (stage.boat === "far")) return { choose: chosen, says: w.elsewhere };
   const aboard = (moveOf(scene, stage, placesOf(scene, chosen)) as { cross: Aboard }).cross;

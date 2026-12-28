@@ -1,0 +1,38 @@
+{
+  "description": "A scene refused: who get are supposed where the things are asked.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8
+        },
+        {
+          "each": 7,
+          "short": 6
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "what"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "a goal that asks who beside it"
+      }
+    ]
+  }
+}

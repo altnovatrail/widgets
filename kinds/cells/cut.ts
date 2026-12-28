@@ -6,7 +6,8 @@
 // give sides cut before the first move, as a task's option draws its cut with thick lines. The state
 // keeps the sides cut, so a goal reads the parts; and the goals that count the nodes and sides of
 // the grid read the cuts as edges. A cut may be a sketch, the learner's own drawing on the sheet as
-// in a notebook: the state keeps it all the same, no goal reads it and the search tries none of it.
+// in a notebook: the state keeps it all the same, no goal reads it but that of the fewest squares,
+// whose key asks no search, and the search tries none of it.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -32,8 +33,9 @@ export interface CutOptions {
   /** The sides cut before the first move, by their index among the sheet's sides between cells. */
   readonly sides?: readonly number[];
   /**
-   * Whether the cut is a sketch: the learner's own drawing, which no goal reads and the search
-   * never tries, so a state that holds one is no state of the scene's graph.
+   * Whether the cut is a sketch: the learner's own drawing, which no goal reads but that of the
+   * fewest squares and the search never tries, so a state that holds one is no state of the scene's
+   * graph.
    */
   readonly sketch?: true;
 }
@@ -291,7 +293,7 @@ export const cut: Operation<CutOptions> = {
         },
         sketch: {
           description:
-            "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, a side cut again takes back the run a cut there cuts but for the sides the scene starts cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
+            "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, a side cut again takes back the run a cut there cuts but for the sides the scene starts cut, no goal but squares_fewest reads them — another reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
           const: true,
         },
       },

@@ -1,0 +1,69 @@
+{
+  "description": "The fork: a lighthouse blinks every 12 seconds, another every 20: which number is it when they next blink together? A wrong option is held against both lists: 240, 12 times 20, stands in both far on, and 4, which goes into 12 and 20, before the first of both.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "lists": [
+        {
+          "label": "First: every 12 seconds",
+          "first": 12,
+          "step": 12,
+          "given": 1
+        },
+        {
+          "label": "Second: every 20 seconds",
+          "first": 20,
+          "step": 20,
+          "given": 1
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 240
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 240
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 4
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

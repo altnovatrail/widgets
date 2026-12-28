@@ -1,0 +1,336 @@
+{
+  "description": "The box of the fifth year's lesson of primes and factors, its riddle again: 110 in three numbers, none of them 1, the largest asked: 11. The tree gives 2, 5 and 11, one to a tray. A third prime in a tray that has one leaves a tray empty, so the goal is not met; taken back and put apart it is. The second and the third sequence make 110 of two numbers alone, 5 and 22, and 2 and 55.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "factors": {
+        "number": 110
+      }
+    },
+    "goal": {
+      "factors_gather": {
+        "number": "largest"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "factors": {
+        "leaves": [110],
+        "trays": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 22],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": [2]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2, 5]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 11,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2, 5], [11]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "from": [2, 5]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2], [11]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2], [5], [11]]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 55],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 11,
+              "to": [2]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2, 11]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[5], [2, 11]]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 11
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [10, 11],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[5]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 11,
+              "to": [5]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[5, 11]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 5, 11],
+            "trays": [[2], [5, 11]]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "trays": [[2], [5], [11]],
+      "numbers": [2, 5, 11],
+      "ways": 1
+    }
+  }
+}

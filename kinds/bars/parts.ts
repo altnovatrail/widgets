@@ -13,12 +13,18 @@
 // with the state and are the panel's alone. A lesson's step may hide an option, by its ID, every
 // option once each is named, the button of deal or of pack, "undo" with it, and the button that
 // grows a fence's heads or passes a year, "year-back" with it; nothing else of the kind hides. The
-// parts of a scene of strips are stripsParts.ts's, those of one of points pointsParts.ts's.
+// parts of a scene of strips are stripsParts.ts's, those of one of points pointsParts.ts's, of a
+// ratio ratioParts.ts's, of percents percentParts.ts's, of two plans plansParts.ts's, of a job
+// jobParts.ts's.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
+import { type JobPart, jobParts } from "./jobParts.js";
 import type { Scene } from "./kind.js";
-import { type AnyScene, isPoints, isStrips } from "./modes.js";
+import { type AnyScene, isJob, isPercent, isPlans, isPoints, isRatio, isStrips } from "./modes.js";
+import { type PercentPart, percentParts } from "./percentParts.js";
+import { type PlansPart, plansParts } from "./plansParts.js";
 import { type PointsPart, pointsParts } from "./pointsParts.js";
+import { type RatioPart, ratioParts } from "./ratioParts.js";
 import { type Group, maxHeld, maxItems, packOf, packPart, thingPart } from "./scene.js";
 import { type StripsPart, stripsParts } from "./stripsParts.js";
 
@@ -34,6 +40,10 @@ export type Part =
   | { readonly id: string; readonly of: "gap"; readonly cells: readonly [number, number] }
   | { readonly id: string; readonly of: "button" }
   | { readonly id: string; readonly of: "option"; readonly option: string };
+
+/** A part of a scene of any mode. */
+export type AnyPart =
+  Part | StripsPart | PointsPart | RatioPart | PercentPart | PlansPart | JobPart;
 
 /** The part of the button that puts a thing into a group, and of the one that grows its heads. */
 export const addPart = (to: string, thing: string): string => `add-${to}-${thing}`;
@@ -190,15 +200,13 @@ function rowKinds(scene: Scene): string[] {
  * ID hides nothing.
  */
 export function parts(scene: Scene, hidden?: readonly string[]): Part[];
-export function parts(
-  scene: AnyScene,
-  hidden?: readonly string[],
-): (Part | StripsPart | PointsPart)[];
-export function parts(
-  scene: AnyScene,
-  hidden: readonly string[] = [],
-): (Part | StripsPart | PointsPart)[] {
+export function parts(scene: AnyScene, hidden?: readonly string[]): AnyPart[];
+export function parts(scene: AnyScene, hidden: readonly string[] = []): AnyPart[] {
   if (isStrips(scene)) return stripsParts(scene, hidden);
+  if (isRatio(scene)) return ratioParts(scene, hidden);
+  if (isPercent(scene)) return percentParts(scene, hidden);
+  if (isPlans(scene)) return plansParts(scene, hidden);
+  if (isJob(scene)) return jobParts(scene, hidden);
   return isPoints(scene) ? pointsParts(scene, hidden) : thingsParts(scene, hidden);
 }
 

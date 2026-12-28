@@ -1,0 +1,91 @@
+{
+  "description": "The riddle of grade 5's lesson of working together: two pumps alike, 4 hours each alone; both together fill the pool in 2.",
+  "scene": {
+    "job": {
+      "label": "Pool",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 4
+        }
+      ],
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        }
+      ]
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "into": 4,
+      "each": [1, 1],
+      "time": 2
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "description": "The last step of the same Key: the stone is worth the 5 layers the water rose by, 4000; 5600 is the water alone and 9600 all that stands under the new line.",
+  "scene": {
+    "tank": {
+      "size": [40, 20, 20],
+      "water": 7,
+      "after": 12
+    },
+    "box": [
+      {
+        "number": 800
+      },
+      {
+        "number": 4000
+      },
+      {
+        "number": 5600
+      },
+      {
+        "number": 9600
+      }
+    ],
+    "goal": {
+      "stone": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sunk": false,
+      "out": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "800"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "800",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5600"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5600",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9600"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9600",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4000"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4000",
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4000,
+    "asks": "value",
+    "witness": {
+      "layer": 800,
+      "water": 7,
+      "rises": 5
+    }
+  }
+}

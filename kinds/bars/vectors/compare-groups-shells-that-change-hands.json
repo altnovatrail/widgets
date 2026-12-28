@@ -1,0 +1,77 @@
+{
+  "description": "The task compare-groups-shells-that-change-hands, difficulty 4, in the lesson compare-groups of grade 5, undone from the end, where each child has 16 shells: Taro had 6 more before he gave them, two equal parts, for Noam had doubled his; Noam had one such part and his 16 before that gift, and 5 fewer at first, before Siti's: 22.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "first",
+          "label": "Noam at first",
+          "more": "same"
+        },
+        {
+          "id": "gives",
+          "label": "Noam after Siti’s gift",
+          "units": 1,
+          "more": 16
+        },
+        {
+          "id": "taro",
+          "label": "Taro after Noam’s gift",
+          "units": 2
+        },
+        {
+          "id": "now",
+          "label": "Taro now",
+          "more": 16
+        }
+      ],
+      "braces": [
+        {
+          "over": "first",
+          "number": "?"
+        },
+        {
+          "more": "gives",
+          "than": "first",
+          "number": 5
+        },
+        {
+          "more": "taro",
+          "than": "now",
+          "number": 6
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "22"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "unit": 11,
+      "bars": {
+        "first": 22,
+        "gives": 27,
+        "taro": 22,
+        "now": 16
+      }
+    }
+  }
+}

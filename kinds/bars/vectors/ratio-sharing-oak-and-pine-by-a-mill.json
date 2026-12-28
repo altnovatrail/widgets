@@ -1,0 +1,55 @@
+{
+  "description": "The task ratio-sharing-oak-and-pine-by-a-mill, difficulty 5, in the lesson ratio-sharing of grade 5: the ages of the oak and the pine 3 : 1 when the mill was built, 8 : 5 today, 35 years later. The gap stays, 2 parts and 3, so 6 small ones: the oak grows from 9 to 16, a small part is 5 years, and the oak is 80. The panel plays no move: the cut is the child's to find.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "oak",
+          "label": "Oak"
+        },
+        {
+          "id": "pine",
+          "label": "Pine"
+        }
+      ],
+      "before": [3, 1],
+      "after": [8, 5],
+      "stays": "gap",
+      "change": 35
+    },
+    "goal": {
+      "amount": {
+        "of": "oak",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 80,
+    "asks": "value",
+    "witness": {
+      "before": [9, 3],
+      "after": [16, 10],
+      "moved": 7,
+      "part": 5
+    }
+  }
+}

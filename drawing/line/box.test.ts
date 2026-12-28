@@ -24,6 +24,7 @@ import {
 } from "./box.ts";
 import { GAP_LEAST, gapFrame, layout, perch, placeBox, RING_THING, TARGET } from "./layout.ts";
 import { picture, raised, stageParts } from "./picture.ts";
+import { STEPS } from "./steps.ts";
 import { BOX_THING } from "./thing.ts";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell, wordsWidth } from "./words.ts";
 
@@ -372,7 +373,13 @@ describe("the frame of a gap between places", () => {
           const frame = gapFrame(l, i);
           expect(frame.along, `${file} ${i} at ${width}`).toBeGreaterThanOrEqual(GAP_LEAST);
           expect(frame.across).toBe(
-            l.strides ? Math.max(TARGET, l.thing) : l.thing > 0 ? l.thing : l.post,
+            l.tiles
+              ? STEPS.high
+              : l.strides
+                ? Math.max(TARGET, l.thing)
+                : l.thing > 0
+                  ? l.thing
+                  : l.post,
           );
         }
       }

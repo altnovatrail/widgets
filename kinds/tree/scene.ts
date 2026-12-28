@@ -20,7 +20,9 @@ import {
   readLook,
   type Shape,
 } from "../line/things.js";
+import type { Choices, ChoicesGoal } from "./choices.js";
 import { type Coins, type CoinsGoal, hasHidden, readCoins, readCoinsGoal } from "./coins.js";
+import type { Matches, MatchesGoal } from "./matches.js";
 import {
   type Missed,
   maxRoute,
@@ -82,7 +84,9 @@ export const optionPattern = /^([A-Z]|[a-z0-9]+(-[a-z0-9]+)*)$/;
 /**
  * What a tap may play: grow a node, grow every node in an order, or choose an option; of coins,
  * take a coin to the tray, guess the value of the hidden coins, keep the tray's payment as a line
- * of the table of ways, or suppose a line on the tray, as a fork's option does.
+ * of the table of ways, or suppose a line on the tray, as a fork's option does; of places, open the
+ * next, frame the ends that are the same, or suppose how the ends are counted; of matches, turn one
+ * to its next result, or lay a whole table, as a fork's option does.
  */
 export const moveNames = [
   "grow",
@@ -92,6 +96,10 @@ export const moveNames = [
   "guess",
   "keep",
   "suppose",
+  "open",
+  "same",
+  "turn",
+  "lay",
 ] as const;
 export type MoveName = (typeof moveNames)[number];
 
@@ -163,10 +171,12 @@ export type WaysGoal = {
   readonly ways: AskName;
   readonly shown?: readonly string[];
   readonly coins?: undefined;
+  readonly choices?: undefined;
+  readonly matches?: undefined;
 };
 
-/** A goal: of ways, or of coins. */
-export type Goal = WaysGoal | CoinsGoal;
+/** A goal: of ways, of coins, of places or of matches. */
+export type Goal = WaysGoal | CoinsGoal | ChoicesGoal | MatchesGoal;
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
@@ -205,8 +215,16 @@ export interface Scene {
   readonly guess: boolean;
   readonly keep: boolean;
   readonly suppose: boolean;
+  readonly open: boolean;
+  readonly same: boolean;
+  readonly turn: boolean;
+  readonly lay: boolean;
   /** The mode of coins, null where the scene has the ways' choices. */
   readonly coins: Coins | null;
+  /** The mode of places, one branch drawn for all like it; null where the scene has none. */
+  readonly choices: Choices | null;
+  /** The mode of a table of matches; null where the scene has none. */
+  readonly matches: Matches | null;
   readonly goal: Goal | null;
 }
 
@@ -309,7 +327,7 @@ export function waysOf(scene: Pick<Scene, "trees" | "group" | "roads" | "depth" 
 }
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
-function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
+export function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
   const length = typeof value === "string" ? [...value].length : 0;
   if (typeof value !== "string" || length < 1 || length > maxLabel) {
     errors.push({ path, message: `a text of 1 to ${maxLabel} characters` });
@@ -347,7 +365,7 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
   return look === undefined || errors.length > before ? undefined : look;
 }
 
-function readThings(value: unknown, errors: SceneError[]): Map<string, Thing> | undefined {
+export function readThings(value: unknown, errors: SceneError[]): Map<string, Thing> | undefined {
   const path = "/things";
   const members = map(value, path, errors);
   if (members === undefined) return undefined;
@@ -587,7 +605,7 @@ function readShows(
   return ids.length < items.length ? undefined : ids;
 }
 
-function readOptions(
+export function readOptions(
   value: unknown,
   errors: SceneError[],
   things: ReadonlyMap<string, Thing> | undefined,
@@ -624,7 +642,7 @@ function readOptions(
 }
 
 /** What a tap plays, each named once; none where left out. */
-function readMoves(value: unknown, errors: SceneError[]): Set<MoveName> | undefined {
+export function readMoves(value: unknown, errors: SceneError[]): Set<MoveName> | undefined {
   if (value === undefined) return new Set();
   const path = "/moves";
   const items = array(value, path, errors, 1, moveNames.length);
@@ -831,6 +849,7 @@ export function readScene(input: unknown): Read<Scene> {
       errors.push({ path: "/moves", message: `${name} only where the scene has coins` });
     }
   }
+  refuseOthers(moves, errors);
   if (roads && goal?.ways === "missing") {
     errors.push({ path: "/goal/ways/ask", message: "missing only beside the levels or one group" });
   }
@@ -881,14 +900,65 @@ export function readScene(input: unknown): Read<Scene> {
       guess: false,
       keep: false,
       suppose: false,
+      open: false,
+      same: false,
+      turn: false,
+      lay: false,
       coins: null,
+      choices: null,
+      matches: null,
       goal,
     },
   };
 }
 
+/** The moves of the modes that have no tree and no coins, each with what a scene of its mode has. */
+const otherMoves = { open: "places", same: "places", turn: "matches", lay: "matches" } as const;
+
+/** Refuses the moves of places and of matches on a scene of ways or of coins. */
+function refuseOthers(moves: ReadonlySet<MoveName> | undefined, errors: SceneError[]): void {
+  for (const [name, of] of Object.entries(otherMoves)) {
+    if (moves?.has(name as MoveName) === true) {
+      errors.push({ path: "/moves", message: `${name} only where the scene has ${of}` });
+    }
+  }
+}
+
 /** The tree of a scene of coins: the root alone, which no move grows. */
 const rootAlone = layTree(() => []);
+
+/**
+ * A scene with none of the ways' choices, whose tree is the root alone, that plays the moves given:
+ * what a scene of coins, of places or of matches starts from.
+ */
+export const treeless = (moves: ReadonlySet<MoveName>): Omit<Scene, "options" | "goal"> => ({
+  things: new Map(),
+  levels: [],
+  group: null,
+  roads: null,
+  depth: 0,
+  order: "any",
+  trees: { any: rootAlone, after: rootAlone },
+  nodes: rootAlone,
+  grown: [],
+  grows: null,
+  ticks: false,
+  rules: [],
+  grow: false,
+  growAll: false,
+  choose: moves.has("choose"),
+  take: moves.has("take"),
+  guess: moves.has("guess"),
+  keep: moves.has("keep"),
+  suppose: moves.has("suppose"),
+  open: moves.has("open"),
+  same: moves.has("same"),
+  turn: moves.has("turn"),
+  lay: moves.has("lay"),
+  coins: null,
+  choices: null,
+  matches: null,
+});
 
 /**
  * What a scene of coins may not hold of the strip and the hidden coins: missing asked with no hidden
@@ -987,6 +1057,7 @@ function readCoinsScene(input: { readonly [member: string]: unknown }): Read<Sce
   if (moves?.has("grow") === true || moves?.has("grow-all") === true) {
     errors.push({ path: "/moves", message: "grow and grow-all only beside the ways' choices" });
   }
+  refuseOthers(moves, errors);
   if (moves?.has("choose") === true && root.options === undefined) {
     errors.push({ path: "/moves", message: "choose only where the scene lays options" });
   }
@@ -1005,29 +1076,6 @@ function readCoinsScene(input: { readonly [member: string]: unknown }): Read<Sce
   }
   return {
     ok: true,
-    scene: {
-      things: new Map(),
-      levels: [],
-      group: null,
-      roads: null,
-      depth: 0,
-      order: "any",
-      trees: { any: rootAlone, after: rootAlone },
-      nodes: rootAlone,
-      grown: [],
-      grows: null,
-      ticks: false,
-      rules: [],
-      options,
-      grow: false,
-      growAll: false,
-      choose: moves.has("choose"),
-      take: moves.has("take"),
-      guess: moves.has("guess"),
-      keep: moves.has("keep"),
-      suppose: moves.has("suppose"),
-      coins,
-      goal,
-    },
+    scene: { ...treeless(moves), options, coins, goal },
   };
 }

@@ -1,0 +1,123 @@
+{
+  "description": "The second and the third step of the key of grade 5's lesson of counting figures: 5 upright lines of 2 rows by 4 make 10 pairs. Line 1 stays while its four pairs are gone through by a tap each; a level line beside them is no pair of upright ones.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "upright"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v1"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v3"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v4"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v1", "v3"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h0"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v1", "v3", "h0"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "lines": 5
+    }
+  }
+}

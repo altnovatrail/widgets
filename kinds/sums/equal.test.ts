@@ -278,10 +278,9 @@ describe("the solver's showings of a grid of equal lines", () => {
 });
 
 describe("what the kind refuses of equal lines", () => {
-  test("another shape or size, a sum beside them, false, and lines unlike already", () => {
-    const only = { path: "/magic/equal", message: "equal lines only of a grid of three by three" };
-    const slots = ["?", 1, 2, 3, 4, 5];
-    expect(errorsOf({ magic: { shape: "triangle", slots, equal: true } })).toEqual([only]);
+  test("a smaller grid, a sum beside them, false, and lines unlike already", () => {
+    const message = "equal lines of a grid only of three by three";
+    const only = { path: "/magic/equal", message };
     expect(
       errorsOf({
         magic: {

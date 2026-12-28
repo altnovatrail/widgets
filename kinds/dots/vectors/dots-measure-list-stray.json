@@ -1,0 +1,33 @@
+{
+  "description": "The numbers said of sides are numbers of the box.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
+    },
+    "box": [1, 3, 8],
+    "operations": {
+      "measure": {
+        "shorts": [1, 4]
+      },
+      "choose": {}
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/measure/shorts",
+        "message": "numbers of the box: it holds no 4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "description": "Two rows by turns, one of which keeps no step: 12, 16, 21 grows by more, so what stands farther on is told by neither.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n12": {
+          "card": 12
+        },
+        "n78": {
+          "card": 78
+        },
+        "n16": {
+          "card": 16
+        },
+        "n74": {
+          "card": 74
+        },
+        "n21": {
+          "card": 21
+        },
+        "n70": {
+          "card": 70
+        }
+      },
+      "holds": ["n12", "n78", "n16", "n74", "n21", "n70"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 25
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "a part of 1 to 6 things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, or each so many times the one before, four in a row, or two rows by turns that keep a step each"
+      }
+    ]
+  }
+}

@@ -25,16 +25,19 @@ export const SAMPLE: readonly string[] = [
   "cut-cases.json",
   "cut-gaps-56-d2-1.json",
   "cut-grid-56-d4-1.json",
+  "cutting-5-fork.json",
   "cutting-cells-kennel-roof-sheets.json",
   "cutting-cells-letter-i-four-parts.json",
   "cutting-key.json",
   "cutting-key-cut.json",
   "cutting-paper-three-parts.json",
+  "cutting-squares-5-by-7.json",
   "cutting-toffee-tray-biggest.json",
   "cutting-ways-zigzag-shape.json",
   "domino-grid-56-d3-2.json",
   "domino-par-56-d3-2.json",
   "domino-par-56-d4-3.json",
+  "figure-counting-5-key.json",
   "fold-4x4-a1.json",
   "garden-enum-56-d3-4.json",
   "goal-some-cells.json",
@@ -75,6 +78,8 @@ export const SAMPLE: readonly string[] = [
   "positions-key.json",
   "positions-key-way.json",
   "positions-riddle.json",
+  "primes-and-factors-5-key.json",
+  "primes-and-factors-tree-alone.json",
   "rectangle-grid-56-d5-1.json",
   "rows-and-columns-fork.json",
   "rows-and-columns-frame-of-five.json",
@@ -113,7 +118,7 @@ interface Laid {
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
  * from an end, a piece or a part of the sheet laid over another, an option's strip walked and a cell's candidates, which no
  * tap makes, by its handle alone, as a lesson's fork plays them —, the card, a square's fill, a
- * pile and clear cards among them, and the members of the sheet beyond those both lay, a square's
+ * pile, clear cards, a tree of factors and the lines of a grid among them, and the members of the sheet beyond those both lay, a square's
  * "?" and frames, the shapes in squares and a quarter's paint among them. A scene seen flat is
  * drawn where it allows and names nothing but these and what both lay; a scene on the table, where
  * it has none of them.
@@ -121,7 +126,7 @@ interface Laid {
 export const FLAT_ALONE: Laid = {
   operations: [
     ...["choose", "strip", "count_from", "lay_on", "card"],
-    ...["fill", "candidates", "pile", "overlay", "walk_option"],
+    ...["fill", "candidates", "pile", "overlay", "walk_option", "factors", "lines"],
   ],
   members: ["things", "holds", "asked", "frames", "signs", "quarter_colors"],
 };

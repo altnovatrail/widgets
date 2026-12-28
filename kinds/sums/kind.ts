@@ -12,14 +12,18 @@
 // fillings hold, which no state meets: the task's option answers them, outside the widget. A letter
 // of a column is one digit, so a fill or a take of one cell of it is of every one. On a number laid
 // from digits the goals largest and smallest are met by the places' digits, value by the "?", and a 0 goes into
-// no first place; the sum of a grid's equal lines is the task's option too. On a
+// no first place; the sum of equal lines is the task's option too, but the largest or the smallest
+// sum a pool's cards make, met by any laying of them that reaches it. In a product in one line,
+// whose digits go as a column's, a result of one digit three times is taken apart, take-apart. On a
 // target, a dart is thrown into a ring, throw, and an option chosen, choose; its goals ask a
 // board's score, the total the darts cannot make, or the board that scores the most or the fewest.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { columnOf, isLetter } from "./column.js";
 import { optionOf, playTarget, targetMoves, targetState } from "./darts.js";
+import { numbersGiven } from "./equal.js";
 import { type Spot, toFill } from "./figure.js";
+import { reachesSum } from "./lineSum.js";
 import { readScene, type Scene } from "./scene.js";
 
 export type { Scene } from "./scene.js";
@@ -35,26 +39,29 @@ export type Supposed = {
  * order, so that two orders of the same fills are one JSON; the card chosen, by its number, or
  * null; and the number supposed, only while a supposition stands. On a target: the rings of the
  * darts thrown, by the board's ID, ascending, where the scene throws any; and the option chosen,
- * where it has options. A scene that plays nothing has the state {}.
+ * where it has options. Of a product whose result may be taken apart, whether it is. A scene that
+ * plays nothing has the state {}.
  */
 export type State = {
   readonly filled?: { readonly [place: string]: number };
   readonly darts?: { readonly [board: string]: readonly number[] };
   readonly chosen?: number | null;
+  readonly apart?: boolean;
   readonly supposed?: Supposed;
 };
 
 /**
  * A number of the box put into a place, by the place's part; the number a place holds taken out of
  * it, named so that the move alone tells the two taps that make it; a card, or an option of a
- * target, chosen by its number; a number supposed in a place, a fork's option; or a dart thrown
- * into a ring of a board, by its ID, the ring from 1, the centre.
+ * target, chosen by its number; a number supposed in a place, a fork's option; a product's result
+ * taken apart; or a dart thrown into a ring of a board, by its ID, the ring from 1, the centre.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly number: number } }
   | { readonly take: { readonly at: string; readonly number: number } }
   | { readonly choose: number }
   | { readonly suppose: Supposed }
+  | { readonly "take-apart": true }
   | { readonly throw: { readonly board: string; readonly ring: number } };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
@@ -63,10 +70,10 @@ const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 const cardsOf = (scene: Scene, number: number): number =>
   scene.box?.filter((card) => card === number).length ?? 0;
 
-/** The places a digit goes into together: each cell of a column's letter; any other place alone. */
+/** The places a digit goes into together: each cell of a column's or a product's letter; any other place alone. */
 export function togetherWith(scene: Scene, index: number): readonly number[] {
   const holds = (scene.places[index] as Spot).holds;
-  if (scene.column === null || !isLetter(holds)) return [index];
+  if ((scene.column === null && scene.product === null) || !isLetter(holds)) return [index];
   return scene.places.flatMap((spot, i) => (spot.holds === holds ? [i] : []));
 }
 
@@ -129,11 +136,19 @@ function spent(scene: Scene, filled: ReadonlyMap<number, number>, number: number
   return scene.once && elsewhere >= cardsOf(scene, number);
 }
 
-/** A state of the scene: the fills in the places' order, the card chosen, the number supposed. */
+/** Whether a state holds a product's result taken apart. */
+export const isApart = (scene: Scene, state: State): boolean =>
+  scene.product?.apart === true && isObject(state) && state.apart === true;
+
+/**
+ * A state of the scene: the fills in the places' order, the card chosen, whether a product's result
+ * is taken apart, the number supposed.
+ */
 function stateOf(
   scene: Scene,
   filled: ReadonlyMap<number, number>,
   chosen: number | null,
+  apart: boolean,
   supposed: Supposed | null = null,
 ): State {
   if (scene.box === null) return {};
@@ -144,9 +159,12 @@ function stateOf(
   });
   // A fill that spends the card chosen in a pool lets the choice go.
   const kept = chosen !== null && spent(scene, filled, chosen) ? null : chosen;
-  return supposed === null
-    ? { filled: fills, chosen: kept }
-    : { filled: fills, chosen: kept, supposed };
+  return {
+    filled: fills,
+    chosen: kept,
+    ...(scene.product?.apart === true ? { apart } : {}),
+    ...(supposed === null ? {} : { supposed }),
+  };
 }
 
 /**
@@ -202,7 +220,7 @@ function fill(scene: Scene, state: State, value: unknown): Played<State> {
     filled.delete(first as number);
   }
   for (const index of togetherWith(scene, at.index)) filled.set(index, at.number);
-  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state)) };
+  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), isApart(scene, state)) };
 }
 
 function take(scene: Scene, state: State, value: unknown): Played<State> {
@@ -211,7 +229,7 @@ function take(scene: Scene, state: State, value: unknown): Played<State> {
   const filled = new Map(filledOf(scene, state));
   if (filled.get(at.index) !== at.number) return refuse("not-there");
   for (const index of togetherWith(scene, at.index)) filled.delete(index);
-  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state)) };
+  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), isApart(scene, state)) };
 }
 
 /**
@@ -232,10 +250,18 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
   const filled = filledOf(scene, state);
   if (spent(scene, filled, at.number, at.index)) return refuse("used");
   const supposed = { at: (scene.places[at.index] as Spot).id, number: at.number };
-  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), supposed) };
+  const apart = isApart(scene, state);
+  return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), apart, supposed) };
 }
 
-const moveNames = ["fill", "take", "choose", "suppose", "throw"] as const;
+function takeApart(scene: Scene, state: State, value: unknown): Played<State> {
+  if (value !== true) return refuse("not-a-move");
+  if (scene.product?.apart !== true) return refuse("op-not-in-scene");
+  if (isApart(scene, state)) return refuse("already-apart");
+  return { ok: true, state: stateOf(scene, filledOf(scene, state), chosenOf(scene, state), true) };
+}
+
+const moveNames = ["fill", "take", "choose", "suppose", "take-apart", "throw"] as const;
 
 function play(scene: Scene, state: State, played: Move): Played<State> {
   const m: unknown = played;
@@ -247,26 +273,42 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   if (named === "fill") return fill(scene, state, m.fill);
   if (named === "take") return take(scene, state, m.take);
   if (named === "suppose") return suppose(scene, state, m.suppose);
+  if (named === "take-apart") return takeApart(scene, state, m["take-apart"]);
   if (!scene.chooses) return refuse("op-not-in-scene");
   if (typeof m.choose !== "number") return refuse("not-a-move");
   if (!scene.box.includes(m.choose)) return refuse("not-in-box");
   const filled = filledOf(scene, state);
-  if (chosenOf(scene, state) === m.choose) return { ok: true, state: stateOf(scene, filled, null) };
-  if (spent(scene, filled, m.choose)) return refuse("used");
-  return { ok: true, state: stateOf(scene, filled, m.choose) };
+  const lets = chosenOf(scene, state) === m.choose;
+  if (!lets && spent(scene, filled, m.choose)) return refuse("used");
+  const chosen = lets ? null : m.choose;
+  return { ok: true, state: stateOf(scene, filled, chosen, isApart(scene, state)) };
+}
+
+/** The number of each place that a state meets the goal with, where the goal names its places. */
+function laidBy(goal: Scene["goal"]): readonly (readonly [index: number, number: number])[] {
+  if (goal === null) return [];
+  if ("digits" in goal) return [...goal.digits];
+  return goal.asks === "letter" ? goal.cells.map((index) => [index, goal.answer] as const) : [];
 }
 
 /**
  * The one fill towards a row's number or a letter's digit, as a child writes them from the ones:
  * the goal's cell nearest the ones that does not hold its digit, with the digit, but the "?", whose
- * every fill the moves list; or towards a number of digit cards, from its first place; none for any
- * other goal, or once every place of it holds its own.
+ * every fill the moves list; or towards a number of digit cards, from its first place, or the
+ * laying that reaches the largest or the smallest sum, in the order of its steps; none for any other
+ * goal, or once every place of it holds its own.
  */
 function towards(scene: Scene, filled: ReadonlyMap<number, number>): readonly Move[] {
-  const goal = scene.goal;
-  if (goal === null || !("digits" in goal || goal.asks === "letter")) return [];
-  const digits =
-    "digits" in goal ? [...goal.digits] : goal.cells.map((index) => [index, goal.answer] as const);
+  const { goal } = scene;
+  if (goal?.asks === "line-sum") {
+    const open = goal.laying.find(
+      ({ at }) => at !== scene.asked && filled.get(at) !== goal.example.get(at),
+    );
+    if (open === undefined) return [];
+    const number = goal.example.get(open.at) as number;
+    return [{ fill: { at: (scene.places[open.at] as Spot).id, number } }];
+  }
+  const digits = laidBy(goal);
   const order = (index: number): number =>
     scene.number === null ? columnOf(scene.places[index] as Spot) : index;
   const next = digits
@@ -295,7 +337,11 @@ function meets(scene: Scene, state: State): boolean {
   if (goal.asks === "score" || goal.asks === "impossible") {
     return optionOf(scene, state) === goal.answer;
   }
+  if (goal.asks === "apart") return isApart(scene, state);
   const filled = filledOf(scene, state);
+  if (goal.asks === "line-sum") {
+    return reachesSum(goal, new Map([...numbersGiven(scene.places), ...filled]));
+  }
   if (goal.asks === "fill") {
     // A carry place with no ten carried holds nothing, as the child writes none, or 0.
     return [...goal.filling].every(
@@ -319,7 +365,8 @@ function meets(scene: Scene, state: State): boolean {
 
 /**
  * The kind sums with its limits of states and of work. It refuses what is no move, not-a-move; a
- * move on a scene with no box, and a choice on a scene that takes none, op-not-in-scene; a place
+ * move on a scene with no box, a choice on a scene that takes none, and a result taken apart where
+ * the scene lets none be, op-not-in-scene, and once it is, already-apart; a place
  * the figure lacks, no-place, or one it gives a number, given; a number the box lacks, not-in-box; a
  * number to take out of a place that does not hold it, not-there; and, in a pool, a choice or a
  * supposition of a number whose every card is in another place, used;
@@ -334,7 +381,9 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
     read: (input: unknown): Read<Scene> => readScene(input),
 
     start: (scene: Scene): State =>
-      scene.targets === null ? stateOf(scene, new Map(), null) : targetState(scene, [], null),
+      scene.targets === null
+        ? stateOf(scene, new Map(), null, false)
+        : targetState(scene, [], null),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
@@ -358,7 +407,9 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
         .filter((number) => !spent(scene, filled, number))
         .map((number): Move => ({ choose: number }));
       const asked = scene.asked;
-      const steps = [...towards(scene, filled), ...choices];
+      const parts: Move[] =
+        scene.product?.apart === true && !isApart(scene, state) ? [{ "take-apart": true }] : [];
+      const steps = [...towards(scene, filled), ...choices, ...parts];
       if (scene.number !== null && asked === null) {
         // A fork plays the first place to fill, a 0 too, from the scene's start.
         const at = scene.places.find(toFill)?.id;
@@ -390,7 +441,7 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     asks: (scene: Scene): Ask<State> => {
       const goal = scene.goal;
-      if (goal === null) return { key: "fewest" };
+      if (goal === null || goal.asks === "apart") return { key: "fewest" };
       if (goal.asks === "most" || goal.asks === "fewest") {
         return { key: "parts", parts: [goal.board], witness: goal.witness };
       }

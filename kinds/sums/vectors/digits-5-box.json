@@ -1,0 +1,129 @@
+{
+  "description": "The riddle of grade 5's lesson of digits again, for its last stage, with no choice of a digit: 4 in both places of A, 43 − 34, wrong by the kind's rules, then the 6, as the stage's last question lays it.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [["A", 3], [3, "A"]],
+      "result": [2, 7]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "letter": "A"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 4,
+            "cell-2-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6,
+            "cell-2-1": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6,
+            "cell-2-1": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 6,
+            "cell-2-1": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "at": "cell-1-2",
+      "steps": [
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [1, 2, 3, 4, 5, 7, 8, 9],
+          "left": [6],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 7, 8, 9],
+          "left": [6],
+          "by": ["column-1"]
+        }
+      ]
+    }
+  }
+}

@@ -23,6 +23,7 @@ import {
   maxGroups,
   maxJoined,
   maxLabel,
+  maxMissLabel,
   maxNumber,
   maxOptions,
   maxSigns,
@@ -37,7 +38,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.5";
+export const version = "1.6";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -454,17 +455,26 @@ export function cardsSchema(): Schema {
               "For a goal of parts, the least or the most count the parts can hold together where the givens leave it open; the key is that count.",
             enum: ["least", "most"],
           },
+          misses: {
+            description:
+              "A goal of how many are outside some circles, added up: the circles, each once, in any order; the key is their count together, one outside two circles counted twice. A state meets it once a tap has written how many are outside each of them. Only where a tap writes them.",
+            type: "array",
+            items: { description: "A circle, by its ID.", enum: [...circleIds] },
+            minItems: 1,
+            maxItems: circleIds.length,
+            uniqueItems: true,
+          },
           among: groupIds(
             "The groups whose cards the goal ranges over; where left out, every group but the one it learns from, and for a goal of tiles every group, or for fits every row of tiles.",
           ),
         },
-        oneOf: (["signs", "like", "differs", ...countForms, "domino", "regions"] as const).map(
-          (form) => ({
-            description: `A goal of the form ${form}.`,
-            properties: { [form]: { description: `The goal's ${form}.` } },
-            required: [form],
-          }),
-        ),
+        oneOf: (
+          ["signs", "like", "differs", ...countForms, "domino", "regions", "misses"] as const
+        ).map((form) => ({
+          description: `A goal of the form ${form}.`,
+          properties: { [form]: { description: `The goal's ${form}.` } },
+          required: [form],
+        })),
         dependentRequired: {
           total: ["domino"],
           same: ["total"],
@@ -486,6 +496,7 @@ export function cardsSchema(): Schema {
             "group-holds",
             "domino",
             "regions",
+            "misses",
           ] as const
         )
           .map(
@@ -498,6 +509,10 @@ export function cardsSchema(): Schema {
             {
               description: "A goal of parts ranges over no groups.",
               not: has("among", "regions"),
+            },
+            {
+              description: "A goal of those outside the circles ranges over no groups.",
+              not: has("among", "misses"),
             },
             {
               description: "A goal of a cloud names its total.",
@@ -658,8 +673,19 @@ export function cardsSchema(): Schema {
             maxItems: maxWays,
             uniqueItems: true,
           },
+          miss: {
+            description:
+              "A tap on a circle's name writes beside it how many are outside it, the box's total less the circle's; none where left out. Only where the box's total and every circle's are told, no circle's more than the box's.",
+            type: "object",
+            properties: {
+              label: label("The words before the count, as cannot in cannot: 6.", maxMissLabel),
+            },
+            required: ["label"],
+            unevaluatedProperties: false,
+          },
         },
         required: ["sets"],
+        dependentRequired: { miss: ["outside"] },
         unevaluatedProperties: false,
       },
     },
@@ -863,7 +889,7 @@ export function cardsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; or their parts supposed.",
+          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; a tap on a circle's name, which writes how many are outside it; or the circles' parts supposed.",
         type: "object",
         properties: {
           choose: { description: "The card or the option, by its ID.", $ref: "#/$defs/id" },
@@ -912,6 +938,11 @@ export function cardsSchema(): Schema {
             required: ["at", "number"],
             unevaluatedProperties: false,
           },
+          miss: {
+            description:
+              "The circle beside which how many are outside it is written; written already, it stays.",
+            enum: [...circleIds],
+          },
           suppose: way(
             "The parts of the circles supposed, by a way of the scene, in place of the way before; the same way again takes it back.",
           ),
@@ -923,12 +954,13 @@ export function cardsSchema(): Schema {
           { description: "A tap that turns a tile.", ...has("turn") },
           { description: "A tap that tries a tile.", ...has("try") },
           { description: "A tap that fills a slot.", ...has("fill") },
+          { description: "A tap on a circle's name.", ...has("miss") },
           { description: "A fork's option that supposes.", ...has("suppose") },
         ],
       },
       state: {
         description:
-          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; and the way their parts are supposed where one is.",
+          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; the circles beside which how many are outside them is written, where any is; and the way their parts are supposed where one is.",
         type: "object",
         properties: {
           chosen: {
@@ -979,6 +1011,15 @@ export function cardsSchema(): Schema {
             },
             minProperties: 1,
           },
+          missed: {
+            description:
+              "The circles beside which how many are outside them is written, in their order; left out where none is.",
+            type: "array",
+            items: { description: "A circle.", enum: [...circleIds] },
+            minItems: 1,
+            maxItems: circleIds.length,
+            uniqueItems: true,
+          },
           supposed: way(
             "The way the parts of the circles are supposed, as the scene names it; left out where none is.",
           ),
@@ -987,7 +1028,7 @@ export function cardsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold.",
+          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold; for a goal of those outside some circles, their count.",
         oneOf: [
           {
             description: "The cards that meet the goal, or the option that names the answer.",

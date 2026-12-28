@@ -1,0 +1,192 @@
+{
+  "description": "The Fork's second step, one pencil asked beside a pencil and a notebook for 50: row 1 has a pencil more, 20. The numbers 50, the two together, 30, the notebook, and 35, half of a row, are wrong.",
+  "scene": {
+    "things": {
+      "pencil": {
+        "picture": "pencil"
+      },
+      "notebook": {
+        "picture": "notebook"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "pencil",
+            "count": 2
+          },
+          {
+            "thing": "notebook"
+          }
+        ],
+        "right": [
+          {
+            "number": 70
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pencil"
+          },
+          {
+            "thing": "notebook",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 80
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [20, 30, 35, 50],
+    "join": "share",
+    "goal": {
+      "weight": [
+        {
+          "thing": "pencil"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "chosen": 50,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 35
+        },
+        "state": {
+          "chosen": 35,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "chosen": 20,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2],
+          "shared": 3,
+          "from": 1,
+          "thing": "pencil",
+          "number": 20
+        },
+        {
+          "row": 1,
+          "thing": "notebook",
+          "number": 30
+        }
+      ]
+    }
+  }
+}

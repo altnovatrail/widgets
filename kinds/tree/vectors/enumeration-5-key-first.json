@@ -1,0 +1,80 @@
+{
+  "description": "The Key, step 1: a flag of three stripes of five colours, all different, its top stripe alone open; how many colours are left for the middle one is asked by the options and judged by the step's marks, for no goal of the kind asks the count of one place.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "yellow": {
+        "shape": "square",
+        "color": "yellow"
+      },
+      "white": {
+        "shape": "square",
+        "color": "white"
+      }
+    },
+    "choices": {
+      "from": ["red", "green", "blue", "yellow", "white"],
+      "once": true,
+      "places": [
+        {
+          "label": "Top"
+        },
+        {
+          "label": "Middle"
+        },
+        {
+          "label": "Bottom"
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      }
+    ],
+    "moves": ["open"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "open": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 2
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

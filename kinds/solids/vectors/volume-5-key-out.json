@@ -1,0 +1,100 @@
+{
+  "description": "The Key's next move: one layer of the water lifted out beside the tank, and laid back.",
+  "scene": {
+    "tank": {
+      "size": [40, 20, 20],
+      "water": 7,
+      "after": 12
+    },
+    "box": [
+      {
+        "number": 60
+      },
+      {
+        "number": 120
+      },
+      {
+        "number": 800
+      },
+      {
+        "number": 8000
+      }
+    ],
+    "goal": {
+      "out": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sunk": false,
+      "out": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "layer": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "layer": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "sunk": false,
+        "out": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "description": "The twin of the task squares-and-powers-one-digit-lock, its second product alone: 28 taken 35 times, the ring 8, 4, 2, 6, eight whole rounds and three more, 2. The first product, 17 taken 42 times, has the last digit 9, and 9 × 2 = 18 opens the lock with 8: the task's option keys say which digit of the ring gives each option.",
+  "scene": {
+    "ring": {
+      "times": 8,
+      "taken": 35
+    },
+    "operations": {
+      "times": {},
+      "jump": {},
+      "suppose": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 4,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 8,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 12,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 16,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 20,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 24,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 28,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 32,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 33,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 34,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 35,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 8
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 35,
+          "supposed": 8
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "digits": [8, 4, 2, 6],
+      "taken": 35,
+      "rounds": 8,
+      "left": 3
+    }
+  }
+}

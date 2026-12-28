@@ -1,0 +1,138 @@
+{
+  "description": "The box asks the riddle again with no options: cut in 2, 6 or 10 parts a pump fills no whole number an hour, in 4 one part, and the pool is full after 2 hours.",
+  "scene": {
+    "job": {
+      "label": "Pool",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 4
+        }
+      ]
+    },
+    "operations": {
+      "slice": {
+        "into": [2, 4, 6, 10]
+      },
+      "hour": {}
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cut": null,
+      "hours": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "slice": 2
+        },
+        "state": {
+          "cut": 2,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-1"
+      },
+      {
+        "move": {
+          "slice": 6
+        },
+        "state": {
+          "cut": 6,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-1"
+      },
+      {
+        "move": {
+          "slice": 10
+        },
+        "state": {
+          "cut": 10,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-1"
+      },
+      {
+        "move": {
+          "slice": 4
+        },
+        "state": {
+          "cut": 4,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 4,
+          "hours": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 4,
+          "hours": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "all-done"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "into": 4,
+      "each": [1, 1],
+      "time": 2
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "A goal of a ring that lays more jumps than the scene takes: 7 where six is the most of three sizes.",
+  "scene": {
+    "ring": {
+      "places": 9
+    },
+    "operations": {
+      "jump": {
+        "by": [2, 3, 4]
+      }
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 2,
+            "times": 3
+          },
+          {
+            "by": 3,
+            "times": 3
+          },
+          {
+            "by": 4
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rest/jumps",
+        "message": "6 jumps together at most"
+      }
+    ]
+  }
+}

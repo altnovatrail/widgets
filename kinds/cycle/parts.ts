@@ -9,8 +9,11 @@
 // hop. On a month's page or a strip of
 // dates: each date by its number, "12", a page's headings, "head-mon", and rows of weeks,
 // "week-2", the peg where the page gives a start, and the buttons. On two clocks that part: the
-// clocks, "right" and "wrong", each with its hands, "wrong-long", the lines of their table by the
-// hours gone, "line-0" to the last, and the buttons "back" and "on". They follow the scene alone,
+// clocks, "right" and "wrong" or "first" and "second", each with its hands, "wrong-long", the lines
+// of their table by the hours gone, "line-0" to the last, and the buttons "back" and "on". On a
+// ring: its places, "place-0" of rests by what is left over, "place-1" of last digits by their
+// order, the strip of the jumps, "jumps", and the buttons, one a jump, "jump-6", or "times",
+// "round", "round-10", "round-100" and "on". They follow the scene alone,
 // never the layout, so a part keeps its ID on an iPad and on a phone. The cells of a wheel's strip
 // of the days counted come with the state and are the panel's alone; and
 // the dates of a page whose 1st a learner lays stand on the panel once it is laid.
@@ -31,11 +34,14 @@ import {
   hourButtonPart,
   hourPart,
 } from "./dial.js";
-import { driftClocks, linePart } from "./drift.js";
+import { linePart } from "./drift.js";
 import type { DriftScene } from "./driftScene.js";
-import { type DialScene, onDrift, onPage, onWheel, type Scene } from "./kind.js";
+import { type DialScene, onDrift, onPage, onRing, onWheel, type Scene } from "./kind.js";
 import { datePart, headPart, weekPart } from "./page.js";
 import type { PageScene } from "./pageScene.js";
+import { placePart } from "./ring.js";
+import { roundsOffered } from "./ringPlay.js";
+import type { RingScene } from "./ringScene.js";
 import {
   buttonParts as dayButtons,
   gapPart as dayGapPart,
@@ -65,7 +71,18 @@ export type Part =
   | { readonly id: string; readonly of: "button"; readonly clock?: string; readonly button: string }
   | {
       readonly id: string;
-      readonly of: "day" | "month" | "sheet" | "mark" | "peg" | "date" | "head" | "week" | "line";
+      readonly of:
+        | "day"
+        | "month"
+        | "sheet"
+        | "mark"
+        | "peg"
+        | "date"
+        | "head"
+        | "week"
+        | "line"
+        | "place"
+        | "jumps";
     };
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -152,7 +169,7 @@ function pageParts(scene: PageScene): Part[] {
 function driftParts(scene: DriftScene): Part[] {
   const lines = Array.from({ length: scene.drift.within + 1 }, (_, hours) => linePart(hours));
   return [
-    ...driftClocks.flatMap((clock): Part[] => [
+    ...scene.drift.clocks.flatMap(({ id: clock }): Part[] => [
       { id: clockPart(clock), of: "clock", clock },
       ...(["short", "long"] as const).map(
         (hand): Part => ({ id: handPart(clock, hand), of: "hand", clock, hand }),
@@ -160,6 +177,36 @@ function driftParts(scene: DriftScene): Part[] {
     ]),
     ...lines.map((id): Part => ({ id, of: "line" })),
     ...hopButtons(scene.hops ? { week: false } : null),
+  ];
+}
+
+/** The part of the strip of the jumps made, over the places they land on. */
+export const jumpsPart = "jumps";
+
+/** The parts of the buttons of a ring: a jump by its size, whole rounds by their number. */
+export const jumpPart = (by: number): string => `jump-${by}`;
+export const roundPart = (rounds: number): string => (rounds === 1 ? "round" : `round-${rounds}`);
+
+/** The buttons of a ring, in their order: a jump of each size, or the next digit, the rounds and one on. */
+export function ringButtons(scene: RingScene): string[] {
+  if (scene.mode === "rests") return (scene.jump?.by ?? []).map(jumpPart);
+  return [
+    ...(scene.writes ? ["times"] : []),
+    ...roundsOffered(scene).map(roundPart),
+    ...(scene.counts ? ["on"] : []),
+  ];
+}
+
+/** A ring's parts: its places, the strip of its jumps where it takes any, its buttons. */
+function ringParts(scene: RingScene): Part[] {
+  const rests = scene.mode === "rests";
+  const places = rests
+    ? Array.from({ length: scene.ring.places }, (_, place) => place)
+    : scene.ring.digits.map((_, i) => i + 1);
+  return [
+    ...places.map((place): Part => ({ id: placePart(place), of: "place" })),
+    ...(rests && scene.jump !== null ? [{ id: jumpsPart, of: "jumps" } as const] : []),
+    ...ringButtons(scene).map((button): Part => ({ id: button, of: "button", button })),
   ];
 }
 
@@ -176,12 +223,14 @@ export const hiddenClocks = (scene: DialScene, hidden: readonly string[]): Hidde
  * name; on a wheel the days, the gaps, the sheets, the marks of dates reached but one the step
  * hides, the peg and the buttons; on a page or a strip
  * the dates, the headings, the rows of weeks, the peg and the buttons; of two clocks that part the
- * clocks with their hands, the lines of the table and the buttons. Any other name hides nothing.
+ * clocks with their hands, the lines of the table and the buttons; of a ring the places, the strip
+ * of the jumps and the buttons. Any other name hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   if (onWheel(scene)) return wheelParts(scene, hidden);
   if (onPage(scene)) return pageParts(scene);
   if (onDrift(scene)) return driftParts(scene);
+  if (onRing(scene)) return ringParts(scene);
   const gone = hiddenClocks(scene, hidden).members;
   return scene.dial.rows
     .flat()

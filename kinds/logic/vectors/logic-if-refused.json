@@ -1,0 +1,130 @@
+{
+  "description": "Clues the kind cannot read: a condition of a form of a row on a table, one with no name of who, one that its name always meets, a thing with one of several of its own list, and with one alone.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "ball",
+        "picture": "football"
+      }
+    ],
+    "second": [
+      {
+        "id": "mon",
+        "words": "Monday"
+      },
+      {
+        "id": "tue",
+        "words": "Tuesday"
+      },
+      {
+        "id": "fri",
+        "words": "Friday"
+      }
+    ],
+    "clues": [
+      {
+        "id": "a",
+        "if": {
+          "who": "ida",
+          "at": ["1"]
+        },
+        "then": {
+          "who": "jo",
+          "has": "drum"
+        }
+      },
+      {
+        "id": "b",
+        "if": {
+          "who": "zed",
+          "has": "kite"
+        },
+        "then": {
+          "who": "jo",
+          "has": "drum"
+        }
+      },
+      {
+        "id": "c",
+        "if": {
+          "who": "ida",
+          "has": "drum"
+        },
+        "then": {
+          "who": "ida",
+          "has": "drum"
+        }
+      },
+      {
+        "id": "d",
+        "thing": "drum",
+        "with-one-of": ["ball", "kite"]
+      },
+      {
+        "id": "e",
+        "thing": "drum",
+        "with-one-of": ["mon"]
+      }
+    ],
+    "table": true,
+    "box": ["mon", "tue", "fri"],
+    "goal": {
+      "match": {
+        "what": "ida"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0/if",
+        "message": "a name and one of has, not, one-of"
+      },
+      {
+        "path": "/clues/1/if/who",
+        "message": "the ID of a name of who"
+      },
+      {
+        "path": "/clues/2",
+        "message": "a condition its name can meet, and can fail"
+      },
+      {
+        "path": "/clues/3/with-one-of/0",
+        "message": "the ID of a thing of the other list"
+      },
+      {
+        "path": "/clues/3/with-one-of/1",
+        "message": "the ID of a thing of the other list"
+      },
+      {
+        "path": "/clues/4/with-one-of",
+        "message": "an array of exactly 2 items"
+      }
+    ]
+  }
+}

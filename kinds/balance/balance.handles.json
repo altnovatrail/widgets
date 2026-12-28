@@ -280,7 +280,7 @@
     },
     {
       "name": "share",
-      "description": "On a scene of moves on the balances, share every count on both pans of a balance by a whole number, as \"share the 8 strawberries between the 2 pineapples\", which the learner does by a tap on a thing of that balance and then on its share button, by that thing's count. On rows where a row comes off a row in the new one, with no arguments, share what is left of the new row, one shape, among its copies, as the learner would by a tap on its button, part \"share\": four circles together 48 become one circle, 12; once more gives the share back. Refused where a count would leave a part, on a balance the scene lacks, and on a scene with no move share; on the new row, while it is empty, holds two different shapes or one shape alone, while the lesson's step hides the button, and on any other scene of rows. The learner can undo it.",
+      "description": "On a scene of moves on the balances, share every count on both pans of a balance by a whole number, as \"share the 8 strawberries between the 2 pineapples\", which the learner does by a tap on a thing of that balance and then on its share button, by that thing's count. On rows with the new row's button \"Share\", part \"share\", with no arguments, share the new row, as by a tap on it: where a row comes off a row, the one shape left among its copies, four circles together 48 into one, 12; where rows are added, by how often each shape stands there, all equally often, three of each together 252 into one of each, 84. Once more gives the share back. Refused where a count would leave a part, on a balance the scene lacks, with no move share; on the new row, while it is empty, holds nothing to share so or, a sum shared, has a row off it, while the lesson's step hides the button, and on any other scene of rows. The learner can undo it.",
       "inputSchema": {
         "description": "The whole number and the balance, or nothing for the new row.",
         "type": "object",
@@ -321,7 +321,7 @@
     },
     {
       "name": "join",
-      "description": "On rows with the place of a new row under them, add a row into the new row, as the learner would by a tap on the row: its shapes and its number go beside those there; the same row again comes out. Once half of the new row is taken, take the row off that half instead, its shapes and its number, or, taken off already, put it back. Where a row comes off a row — the button under the rows is \"Share\", not \"Half\" —, the first row put there is the one the new row begins as, and the same again empties the new row; any other row is taken off it, with no half before, or, taken off already, put back. The rows of the task stay as they are. Refused on a row the scene lacks, a row the half or the new row does not hold whole or is all of, any row while the new row is shared, and on a scene with no place for a new row. The learner can undo it.",
+      "description": "On rows with the place of a new row under them, add a row into the new row, as the learner would by a tap on the row: its shapes and its number go beside those there; the same row again comes out. Once half of the new row is taken, take the row off that half instead, its shapes and its number, or, taken off already, put it back; the same once the sum of the rows is shared, where the scene shares it. Where a row comes off a row, one row less another, the first row put there is the one the new row begins as, and the same again empties the new row; any other row is taken off it, with no half before, or, taken off already, put back. The rows of the task stay as they are. Refused on a row the scene lacks, a row the half or the new row does not hold whole or is all of, any row while the new row is shared, and on a scene with no place for a new row. The learner can undo it.",
       "inputSchema": {
         "description": "The row.",
         "type": "object",
@@ -340,7 +340,7 @@
     },
     {
       "name": "halve",
-      "description": "Take half of the new row under the task's rows, its shapes and its number, as the learner would by a tap on its button, part \"halve\": two of each shape together 50 become one of each together 25. Once more takes half again where every count and the number are still even, and else gives back every half taken. Refused while the new row is empty, while a count or the number is odd, while a row is off the half, while the lesson's step hides the button, and on a scene with no place for a new row or where a row comes off a row in it. The learner can undo it.",
+      "description": "Take half of the new row under the task's rows, its shapes and its number, as the learner would by a tap on its button, part \"halve\": two of each shape together 50 become one of each together 25. Once more takes half again where every count and the number are still even, and else gives back every half taken. Refused while the new row is empty, while a count or the number is odd, while a row is off the half, while the lesson's step hides the button, and on a scene with no place for a new row or whose button shares it. The learner can undo it.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -350,9 +350,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option. Beside options: a thing the heaviest, or the lightest, as the question asks: its option marked, and each balance that breaks the supposition ringed. Beside rows: a shape or a number taken off one side of a row: faded, the row's beam tipped and its \"=\" ringed. Beside rows where the scene supposes a number: a number of the box, hidden or not, in every copy of a shape, and the \"=\" of each row it does not keep level ringed. Beside moves on the balances: some of a thing taken off one pan of a level balance, faded, or put on it, drawn there; the balance tips to the heavier pan and is ringed, and the next move lets the supposition go. It changes nothing else, and the next supposition takes its place. Refused where the scene lets nothing be supposed, on a thing, a row or a balance the scene lacks, a balance tipped already, what the side or the pan does not hold, and a pan past twenty of a thing. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does by its option. Beside options: a thing the heaviest, or the lightest, as asked: its option marked, each balance that breaks the supposition ringed. Beside rows: a shape or a number off one side of a row: faded, the row tipped, its \"=\" ringed. Where the scene supposes a number: a number of the box, hidden or not, in each copy of a shape, the \"=\" of each row it does not keep level ringed; or what one of each shape comes to together, written at the \"?\", with what the new row then comes to, its \"=\" ringed where that is not its number. Beside moves on the balances: some of a thing off one pan of a level balance, faded, or put on it; the balance tips and is ringed, and the next move lets it go. The next supposition takes its place. Refused where the scene lets nothing be supposed so, on a thing, a row, a balance or a number the scene lacks, a balance tipped already, what the side or pan does not hold, a pan past twenty of a thing. The learner can undo it.",
       "inputSchema": {
-        "description": "The thing supposed, what is supposed taken off a side of a row or a pan, or put on a pan, or a shape's number.",
+        "description": "The thing supposed, what is supposed taken off a side of a row or a pan, or put on a pan, a shape's number, or what one of each comes to.",
         "type": "object",
         "properties": {
           "thing": {
@@ -397,6 +397,12 @@
           },
           "number": {
             "description": "A number of the row of options.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "together": {
+            "description": "What one of each shape comes to together, a number of the row of options.",
             "type": "integer",
             "minimum": 1,
             "maximum": 10000
@@ -461,6 +467,14 @@
           },
           {
             "properties": {
+              "together": {
+                "description": "One of each together."
+              }
+            },
+            "required": ["together"]
+          },
+          {
+            "properties": {
               "take": {
                 "description": "The thing supposed off the pan.",
                 "type": "string"
@@ -501,7 +515,7 @@
     },
     {
       "name": "put",
-      "description": "Where the learner weighs things alike to find the one that is heavier or lighter, put a thing on a pan of the balance or beside it, from wherever it lies. The learner does it by a tap: a thing beside the balance goes on the pan with fewer things, the left where both hold as many, and a thing on a pan comes off. After a weighing the pans are emptied first, so the thing put begins the next. Refused on a thing the scene lacks, where it lies already, on a pan that holds half of the things, and on any other scene. The learner can undo it.",
+      "description": "Where the learner weighs things alike to find the one of another weight, or which way it differs, put a thing on a pan of the balance or beside it, from wherever it lies. The learner does it by a tap: a thing beside the balance goes on the pan with fewer things, the left where both hold as many, and a thing on a pan comes off. After a weighing the pans are emptied first, so the thing put begins the next. Refused on a thing the scene lacks, where it lies already, on a pan that holds half of the things, and on any other scene. The learner can undo it.",
       "inputSchema": {
         "description": "The thing and where it goes.",
         "type": "object",
@@ -525,7 +539,7 @@
     },
     {
       "name": "weigh",
-      "description": "Where the learner weighs things alike, weigh what lies on the pans, as the learner would by a tap on the button, part \"weigh\"; or, with left and right, lay those things on the pans, all others off, and weigh them at once. The balance answers against the learner: of level, the left pan lower and the right pan lower, the answer after which the most weighings are still needed, then the one that leaves the most things that can still be the one, so a lucky weighing finds nothing. The log writes the weighing down. Refused with nothing on the pans, with more things on one than on the other, on what was weighed last, once the log is full, while the lesson's step hides the button, and on any other scene. The learner can undo it.",
+      "description": "Where the learner weighs things alike, weigh what lies on the pans, as the learner would by a tap on the button, part \"weigh\"; or, with left and right, lay those things on the pans, all others off, and weigh them at once. The balance answers against the learner: of level, the left pan lower and the right pan lower, the answer after which the most weighings are still needed, then the one that leaves the most possible, a thing that may be lighter or heavier two of them, so a lucky weighing finds nothing. The log writes the weighing down. Refused with nothing on the pans, with more things on one than on the other, on what was weighed last, once the log is full, which may hold weighings given from the start, while the lesson's step hides the button, and on any other scene. The learner can undo it.",
       "inputSchema": {
         "description": "The things on each pan, or nothing for what lies there.",
         "type": "object",

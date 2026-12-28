@@ -1,0 +1,143 @@
+{
+  "description": "The same product with no factor told the smaller: 27 times 37 and 37 times 27 are two fillings, and both make the letter 9.",
+  "scene": {
+    "product": {
+      "factors": [["A", "B"], ["C", "B"]],
+      "result": ["D", "D", "D"]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "letter": "D"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "filled": {
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": 9
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "filled": {},
+          "chosen": 9
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "at": "cell-3-3",
+      "steps": [
+        {
+          "place": "cell-1-2",
+          "lost": [1, 4, 5, 6, 7, 8, 9],
+          "left": [2, 3],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-2-2",
+          "lost": [1, 4, 5, 6, 7, 8, 9],
+          "left": [2, 3],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-3",
+          "lost": [1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        }
+      ],
+      "ends": {
+        "cell-1-1": [2, 3, 4, 7, 8, 9],
+        "cell-2-1": [2, 3, 4, 7, 8, 9],
+        "cell-3-1": [1, 4, 6, 9]
+      }
+    }
+  }
+}

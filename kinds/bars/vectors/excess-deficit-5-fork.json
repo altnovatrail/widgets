@@ -1,0 +1,90 @@
+{
+  "description": "Both steps of the fork of the lesson excess-deficit, grade 5: 3 flowers in each vase leave 17 and 5 leave 1, two rests, 16 apart: 8 vases, 41 flowers. For 9, the two rests added, the ends are 2 apart; 41 vases are past the 12 the strips are laid for.",
+  "scene": {
+    "plans": {
+      "who": "Vases",
+      "what": "Flowers",
+      "shares": [
+        {
+          "each": 3,
+          "left": 17
+        },
+        {
+          "each": 5,
+          "left": 1
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 9
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 8
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 8
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 41
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 16,
+      "who": 8,
+      "what": 41
+    }
+  }
+}

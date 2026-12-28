@@ -1,0 +1,67 @@
+{
+  "description": "The key's first step: what the first two of 50 − 45 + 40 − 35 and on to 10 − 5 leave, 5; 95 adds them, 15 counts too many from 45 to 50. No card is joined yet: the arc would write the answer, and nothing is played on the panel.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n50": {
+          "card": 50
+        },
+        "n45": {
+          "card": 45
+        },
+        "n40": {
+          "card": 40
+        },
+        "n35": {
+          "card": 35
+        },
+        "n30": {
+          "card": 30
+        },
+        "n25": {
+          "card": 25
+        },
+        "n20": {
+          "card": 20
+        },
+        "n15": {
+          "card": 15
+        },
+        "n10": {
+          "card": 10
+        },
+        "n5": {
+          "card": 5
+        },
+        "e5": {
+          "card": 5
+        },
+        "e15": {
+          "card": 15
+        },
+        "e95": {
+          "card": 95
+        }
+      },
+      "holds": ["n50", "n45", "n40", "n35", "n30", "n25", "n20", "n15", "n10", "n5"],
+      "box": ["e5", "e15", "e95"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,11 +1,13 @@
 // The panel of bars over points, worked out with no DOM from the scene, the state and the width: a
-// row for each kind, its name with what a head of it brings over its heads as cards on a tray; the
+// row for each kind, its name with what a head of it brings over its heads as cards on a tray, and
+// at the name's right the points of the row's heads now where the scene tells the kinds apart; the
 // covered heads in one row under the names of both; the heads of a third kind in a row of their
 // own; under them the points now and the total told, on one line; and the options. Each tray has a
 // place for every head it may hold, so that a swap moves a card from a row's end to the other row's
 // and nothing else; past twelve places a tray lays them in two lines, the first filled first. What a tap on a card does and where the keys come back to are here too.
 import { hiddenOptions, optionPart } from "../../kinds/bars/parts.js";
 import {
+  type Apart,
   type HeadKind,
   mostSwapped,
   type PointsMove,
@@ -13,14 +15,16 @@ import {
   type PointsState,
   pointsAt,
   pointsChosen,
+  pointsOfKinds,
   swappedOf,
 } from "../../kinds/bars/points.js";
-import { COVERED, headPart, SUM_PART, TOTAL_PART } from "../../kinds/bars/pointsParts.js";
+import { COVERED, headPart, kindSum, SUM_PART, TOTAL_PART } from "../../kinds/bars/pointsParts.js";
 import { maxHeads, type Option } from "../../kinds/bars/scene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { type Aimed, type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
-import { kindSaid, type Language, sumLabel, totalLabel } from "./pointsText.js";
+import { lineBeside } from "./modePanel.js";
+import { apartLabel, kindSaid, type Language, sumLabel, totalLabel } from "./pointsText.js";
 import { STRIP_SIZES } from "./strips.js";
 
 /** What a phone's panel and an iPad's are measured by, in CSS px. */
@@ -107,7 +111,7 @@ export interface LaidKind {
   readonly answer: { readonly x: number; readonly y: number };
 }
 
-/** A number of the line under the heads, with the words before it. */
+/** A number of the line under the heads, with the words before it, or of a row, with none. */
 export interface LaidNumber {
   readonly id: string;
   readonly words: readonly LaidText[];
@@ -135,18 +139,52 @@ export interface PointsLook {
   readonly hidden?: readonly string[];
 }
 
+/** How wide the frame of the points now is, of three figures whatever they come to. */
+const framedWide = ({ line }: Sizes): number => line.number * 0.66 * 3 + 8;
+
+/** The line of by how many the points of one kind pass the other's; less where a step hides it. */
+function apartOf(
+  scene: PointsScene,
+  apart: Apart,
+  y: number,
+  width: number,
+  { edge, line }: Sizes,
+  { lang, hidden = [] }: PointsLook,
+): LaidNumber[] {
+  if (hidden.includes(TOTAL_PART)) return [];
+  const wide = line.number * 0.66 * String(apart.by).length + 4;
+  const middle = y + line.height / 2;
+  const said = width - 2 * edge - wide - line.gap;
+  const words = lineBeside(apartLabel(scene, apart, lang), edge, middle, said, line.words);
+  const x = edge + words.room + line.gap;
+  const frame = { x, y, width: wide, height: line.height };
+  return [
+    {
+      id: TOTAL_PART,
+      words: [words],
+      number: apart.by,
+      frame,
+      size: line.number,
+      box: { ...frame, x: edge, width: x + wide - edge },
+    },
+  ];
+}
+
 /** The line of the points now and the total, in the room of the panel; less what a step hides. */
 function lineOf(
   scene: PointsScene,
   state: PointsState,
   y: number,
   width: number,
-  { edge, line }: Sizes,
-  { lang, hidden = [] }: PointsLook,
+  s: Sizes,
+  look: PointsLook,
 ): LaidNumber[] {
+  if (scene.apart !== null) return apartOf(scene, scene.apart, y, width, s, look);
+  const { edge, line } = s;
+  const { lang, hidden = [] } = look;
   const middle = y + line.height / 2;
-  // The points now keep the room of three figures, whatever they come to; the total is always one.
-  const framed = line.number * 0.66 * 3 + 8;
+  // The points now keep the room of their frame; the total is always one number.
+  const framed = framedWide(s);
   const toldWide = line.number * 0.66 * String(scene.total ?? 0).length + 4;
   const must = totalLabel(lang);
   const told = scene.total !== null;
@@ -215,6 +253,10 @@ export function pointsLayout(
     const { count } = scene.kept;
     rows.push({ at: 2, kind: scene.kept, places: count, held: count });
   }
+  // The points of each kind now, beside its name.
+  const each = scene.sum && scene.apart !== null ? pointsOfKinds(scene, swapped) : null;
+  const beside = each === null ? 0 : framedWide(s) + s.line.gap;
+  const sums: LaidNumber[] = [];
   let y = s.top;
   const kinds = rows.map(({ at, kind, places, held }, i): LaidKind => {
     const top = y;
@@ -224,12 +266,20 @@ export function pointsLayout(
     if (kind !== null) {
       const text = kindSaid(kind, look.lang);
       const sign = kind.worth === 0 ? 0 : SIGN;
-      const own = room - sign - ANSWER;
+      const now = at === null ? undefined : each?.[at];
+      if (now !== undefined && look.hidden?.includes(kindSum(kind.id)) !== true) {
+        const wide = framedWide(s);
+        const frame = { x: edge + room - wide, y, width: wide, height: s.name.room - 3 };
+        const id = kindSum(kind.id);
+        sums.push({ id, words: [], number: now, frame, size: s.name.size, box: frame });
+      }
+      const own = room - sign - ANSWER - beside;
       const size = Math.min(s.name.size, Math.max(s.name.least, own / reckon(text)));
       name = { text, x: edge + sign, y: middle, size, room: own };
       // At the end of the tray, past the name, within the panel.
       const said = edge + sign + Math.min(own, reckon(text) * size) + ANSWER / 2;
-      answer = Math.max(said, edge + inLine(places) * place - ANSWER / 2);
+      const last = edge + room - beside - ANSWER / 2;
+      answer = Math.min(last, Math.max(said, edge + inLine(places) * place - ANSWER / 2));
       y += s.name.room;
     }
     const columns = inLine(places);
@@ -263,8 +313,8 @@ export function pointsLayout(
       answer: { x: answer, y: middle },
     };
   });
-  const lined = scene.sum || scene.total !== null;
-  const numbers = lined ? lineOf(scene, state, y + s.line.above, width, s, look) : [];
+  const lined = scene.sum || scene.total !== null || scene.apart !== null;
+  const under = lined ? lineOf(scene, state, y + s.line.above, width, s, look) : [];
   if (lined) y += s.line.above + s.line.height;
   const gone = hiddenOptions(scene, look.hidden ?? []);
   const { laid, bottom } = pillsUnder(
@@ -280,7 +330,7 @@ export function pointsLayout(
     height: bottom + s.top,
     device: on,
     kinds,
-    numbers,
+    numbers: [...sums, ...under],
     options: laid,
     chosen: pointsChosen(scene, state),
     face: Math.min(card.face, (place - card.gap) / 1.2),

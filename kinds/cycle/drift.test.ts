@@ -250,7 +250,7 @@ describe("the schema", () => {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     for (const state of [
       { hops: 4, supposed: "24:00" },
-      { hops: 4, supposed: 5, more: 1 },
+      { hops: 4, supposed: true },
     ])
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
   });

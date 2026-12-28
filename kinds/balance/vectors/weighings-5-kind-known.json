@@ -1,0 +1,27 @@
+{
+  "description": "Which way the one differs is asked where nobody knows it.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F"],
+      "odd": "lighter",
+      "log": 2
+    },
+    "goal": {
+      "kind": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/kind",
+        "message": "things of which nobody knows which way the one differs, \"odd\": \"unknown\""
+      }
+    ]
+  }
+}

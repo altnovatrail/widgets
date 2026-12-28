@@ -1,0 +1,108 @@
+{
+  "description": "The most the mode's strips grow: 100 percent up, twice, 20 to 80, every part put on each time.",
+  "scene": {
+    "percent": {
+      "changes": [
+        {
+          "up": 100
+        },
+        {
+          "up": 100
+        }
+      ],
+      "first": 20
+    },
+    "operations": {
+      "divide": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "divide": 2
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 2
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 10
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 0
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 10
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 2,
+              "parts": 2
+            },
+            {
+              "into": 10,
+              "parts": 10
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 80,
+    "asks": "value",
+    "witness": {
+      "numbers": [20, 40, 80],
+      "worth": [20, 40]
+    }
+  }
+}

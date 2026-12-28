@@ -95,38 +95,70 @@ bundleInEngines("cells", (on) => {
     },
   );
 
-  test("gives every cell, arrow, ▶ and row of an option a tap makes a move on 24 by 24, on every scene vector seen flat the engine plays", {
-    timeout: 300_000,
-  }, async () => {
-    const flat = playedIn(on.engine, vectors, SAMPLE).filter(({ vector }) => isFlat(vector.scene));
-    expect(flat.length).toBeGreaterThan(2);
-    for (const { file, vector } of flat) {
-      await open(vector.scene, { seed: vector.seed });
-      const read = cells.read(vector.scene);
-      if (!read.ok) throw new Error(`${file} is no scene`);
-      const at = await parts();
-      const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
-      // A count from an end, a lay of one piece or part over another, a walk of an option's strip and a cell's candidates are
-      // the moves no tap makes, and a strip only shown has no move at all: a scene that plays
-      // these alone, as the mat of the lesson of cutting, has no target. The paper takes a tap at
-      // a state alone, but for the button that opens its folds, and of the options that take no tap a picture alone is a target, refused.
-      const tapped = Object.entries(vector.scene.operations).filter(
-        ([op, set]) =>
-          (!["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) ||
-            (set as { unfold?: boolean }).unfold === true) &&
-          (set as { shown?: boolean }).shown !== true,
-      );
-      const refused = read.scene.options?.untapped === true;
-      const offered =
-        refused && optionPictures(read.scene) === undefined ? [] : (read.scene.options?.ids ?? []);
-      expect(aimed.length > 0, file).toBe(tapped.length + offered.length > 0);
-      for (const t of aimed) {
-        const box = at.get(t.id);
-        expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
-        expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
+  // It opens every such vector, and each new scene adds one: in shares, so that none nears its limit.
+  test.each([1, 2, 3, 4, 5, 6])(
+    "gives every cell, arrow, ▶ and row of an option a tap makes a move on 24 by 24, on every scene vector seen flat the engine plays: share %i of 6",
+    {
+      timeout: 120_000,
+    },
+    async (share) => {
+      const flat = playedIn(on.engine, vectors, SAMPLE)
+        .filter(({ vector }) => isFlat(vector.scene))
+        .filter((_, i) => i % 6 === share - 1);
+      expect(flat.length).toBeGreaterThan(2);
+      for (const { file, vector } of flat) {
+        await open(vector.scene, { seed: vector.seed });
+        const read = cells.read(vector.scene);
+        if (!read.ok) throw new Error(`${file} is no scene`);
+        const at = await parts();
+        const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
+        // A count from an end, a lay of one piece or part over another, a walk of an option's strip and a cell's candidates are
+        // the moves no tap makes, and a strip only shown has no move at all: a scene that plays
+        // these alone, as the mat of the lesson of cutting, has no target. The paper takes a tap at
+        // a state alone, but for the button that opens its folds, and of the options that take no tap a picture alone is a target, refused.
+        const tapped = Object.entries(vector.scene.operations).filter(
+          ([op, set]) =>
+            (!["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) ||
+              (set as { unfold?: boolean }).unfold === true) &&
+            (set as { shown?: boolean }).shown !== true,
+        );
+        const refused = read.scene.options?.untapped === true;
+        const offered =
+          refused && optionPictures(read.scene) === undefined
+            ? []
+            : (read.scene.options?.ids ?? []);
+        expect(aimed.length > 0, file).toBe(tapped.length + offered.length > 0);
+        for (const t of aimed) {
+          const box = at.get(t.id);
+          expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
+          expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
+        }
       }
-    }
-  });
+    },
+  );
+
+  test(
+    "lays no prime to split by while the host takes every touch, and lays the row again with the learner's moves",
+    slow,
+    async () => {
+      const { scene } = named("primes-and-factors-5-key.json");
+      await open(scene);
+      const learner = await parts();
+      await open(scene, { learner_moves: false, mode: "child" });
+      expect([...(await parts()).keys()]).toEqual(["number", "A1", "A2"]);
+      const frame = await widgetFrame(tab);
+      const split = frame.locator(".flat-split");
+      expect(await split.count()).toBe(6);
+      expect(await split.first().isVisible()).toBe(false);
+      await tab.evaluate(() =>
+        (
+          globalThis as unknown as { host: { notify(method: string, params: object): void } }
+        ).host.notify("settings", { learner_moves: true }),
+      );
+      await expect.poll(async () => (await parts()).size, POLL).toBe(learner.size);
+      expect(await parts()).toEqual(learner);
+    },
+  );
 
   test(
     "chooses a thing by a tap on its cell, rings it, lets it go by a second tap, and takes no tap on an empty cell",

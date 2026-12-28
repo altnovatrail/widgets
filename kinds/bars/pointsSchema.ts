@@ -1,8 +1,9 @@
 // What the schema of bars says of its mode of points: the root's member, the operation and the goal,
 // the move and the member of a state. A scene the kind refuses for its numbers — kinds of heads that
 // bring as much, points below zero with every head of the first kind, a total heads of both kinds do
-// not make, options none of which is the answer —, for heads swapped or added up while covered, or
-// for a goal with no total or of a kind it does not count may still match it.
+// not make, options none of which is the answer —, for heads swapped or added up while covered, for
+// apart beside a total or a kind that takes away, or for a goal with neither or of a kind it does not
+// count may still match it.
 import type { Json } from "../../cores/kind.js";
 import { maxIdLength } from "../line/things.js";
 import {
@@ -81,11 +82,20 @@ export const pointsMember: Schema = closed(
       "Whether the heads of the first two kinds lie covered, so that no one tells which is which: a riddle's.",
     ),
     label: label(
-      'What is counted, written before the points now, as "Points"; "In all" where it is left out.',
+      'What is counted, written before the points now, as "Points"; "In all" where it is left out; none beside apart.',
       maxCounted,
     ),
-    sum: flag("Whether the panel lays the points of all the heads as they stand now."),
+    sum: flag(
+      "Whether the panel lays the points of all the heads as they stand now, or, beside apart, those of each of the two kinds.",
+    ),
     total: whole("The points of all the heads in the end, told.", 1, maxPoints),
+    apart: closed(
+      "Told in place of the total: by how many the points of all the heads of one of the first two kinds pass the other's in the end; neither of the two takes points away.",
+      {
+        of: kindRef("The kind that has more points."),
+        by: whole("How many more.", 1, maxPoints),
+      },
+    ),
     options: {
       description: `The options a tap chooses among, ${minOptions} to ${maxOptions}; on a scene with a goal the ID of one is the answer in figures.`,
       type: "array",
@@ -116,7 +126,7 @@ export const pointsOperations: { readonly [name: string]: Schema } = {
 /** The goals of the mode of points, by their names. */
 export const pointsGoals: { readonly [name: string]: Schema } = {
   count: closed(
-    "On points: how many heads are of a kind once all of them make the total, at least one of each. A state meets it where the option chosen is that number, or, with none chosen, where so many heads are swapped.",
+    "On points: how many heads are of a kind once all of them make the total, or the points of the two kinds are as far apart as told, at least one of each. A state meets it where the option chosen is that number, or, with none chosen, where so many heads are swapped.",
     { of: kindRef("The kind, the first or the second.") },
   ),
 };

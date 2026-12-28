@@ -1,0 +1,45 @@
+{
+  "description": "A scene refused: no option is the answer.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8
+        },
+        {
+          "each": 7,
+          "short": 6
+        }
+      ],
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "9",
+          "label": "9"
+        }
+      ]
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plans/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

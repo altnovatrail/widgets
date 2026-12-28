@@ -1,0 +1,233 @@
+{
+  "description": "A task of grade 5's lesson of cutting solved alone, the twin of the task five-boat-flags: a cloth of 4 by 4 without its corner A4 and five ways to cut it. The goal asks five parts of one shape, turned but not turned over: A leaves four parts, B three, C's are strips and corners, E's have unlike squares; D's five corners are the key. The scene is seen flat with a sketch, the learner's own cuts, which change no key, and its options take no tap. The sequence cuts the first corner of D, then a side beside the hole, which is refused, as a tap on D is.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["A4"]
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B", "v2:C", "v2:D", "h2:1", "h2:2", "h2:3", "h2:4"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v2:B", "v2:C", "v3:D", "h1:3", "h2:1", "h2:2", "h3:3"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:B",
+              "v1:C",
+              "v1:D",
+              "v2:C",
+              "v3:B",
+              "h1:1",
+              "h1:2",
+              "h1:3",
+              "h2:3",
+              "h3:2",
+              "h3:3",
+              "h3:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:B",
+              "v1:C",
+              "v2:A",
+              "v2:B",
+              "v2:D",
+              "v3:C",
+              "h1:2",
+              "h2:1",
+              "h2:3",
+              "h2:4",
+              "h3:2",
+              "h3:3"
+            ]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v2:A",
+              "v2:B",
+              "v2:D",
+              "v3:C",
+              "h2:1",
+              "h2:2",
+              "h2:3",
+              "h3:1",
+              "h3:2",
+              "h3:3",
+              "h3:4"
+            ]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "parts_alike": {
+        "parts": 5,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v2:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v2:A", "h2:1"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:A"
+          }
+        },
+        "refused": "beside-hole"
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "B1", "B2"],
+            ["A3", "B3", "B4"],
+            ["C1", "C2", "D1", "D2"],
+            ["C3", "C4", "D3", "D4"]
+          ],
+          "unlike": "count"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "B1", "B2"],
+            ["B3", "B4", "C3", "C4", "D4"],
+            ["C1", "C2", "D1", "D2", "D3"]
+          ],
+          "unlike": "count"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3"],
+            ["B1", "C1", "D1"],
+            ["B2", "B3", "C2"],
+            ["B4", "C3", "C4"],
+            ["D2", "D3", "D4"]
+          ],
+          "unlike": "shape"
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "parts": [
+            ["A1", "A2", "B1"],
+            ["A3", "B3", "B4"],
+            ["B2", "C2", "C3"],
+            ["C1", "D1", "D2"],
+            ["C4", "D3", "D4"]
+          ]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "B1", "B2"],
+            ["A3", "B3", "B4", "C4"],
+            ["C1", "C2", "C3"],
+            ["D1", "D2"],
+            ["D3", "D4"]
+          ],
+          "unlike": "cells"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "description": "A task: 30 children of a class, the 12 months; at least 3 were born in one month for sure.",
+  "scene": {
+    "spread": {
+      "things": 30,
+      "boxes": 12
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rounds": 2,
+      "more": 6
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "description": "How far apart a right clock and one that loses 5 minutes in every hour are after 6 hours: half an hour.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "8:00",
+      "loses": 5,
+      "within": 6
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "gap": {
+        "hours": 6
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 6
+          }
+        },
+        "state": {
+          "hops": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "start": [8, 0],
+      "each": -5,
+      "hours": 6,
+      "table": [
+        {
+          "hours": 1,
+          "right": [9, 0],
+          "wrong": [8, 55]
+        },
+        {
+          "hours": 2,
+          "right": [10, 0],
+          "wrong": [9, 50]
+        },
+        {
+          "hours": 3,
+          "right": [11, 0],
+          "wrong": [10, 45]
+        },
+        {
+          "hours": 4,
+          "right": [12, 0],
+          "wrong": [11, 40]
+        },
+        {
+          "hours": 5,
+          "right": [1, 0],
+          "wrong": [12, 35]
+        },
+        {
+          "hours": 6,
+          "right": [2, 0],
+          "wrong": [1, 30]
+        }
+      ]
+    }
+  }
+}

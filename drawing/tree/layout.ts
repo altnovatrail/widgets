@@ -251,7 +251,8 @@ export interface Layout {
 }
 
 /** Whether a scene is of the mode of ways, which this layout lays. */
-export const inWays = (scene: Scene): boolean => scene.coins === null;
+export const inWays = (scene: Pick<Scene, "coins" | "choices" | "matches">): boolean =>
+  scene.coins === null && scene.choices === null && scene.matches === null;
 
 /** Whether a thing is a name tag: a friend with no picture. */
 export const isTag = (thing: Thing): boolean => "name" in thing && !("picture" in thing);

@@ -1,0 +1,116 @@
+{
+  "description": "The Fork of the lesson as its step lays it: neither length of the sheet is written, and each option takes both cuts for its length: 20 makes 80, 10 the 40 told, 40 makes 160.",
+  "scene": {
+    "sheet": {
+      "across": 14,
+      "down": 10,
+      "unit": "cm",
+      "blank": ["across", "down"],
+      "cuts": [
+        {
+          "down": 5
+        },
+        {
+          "down": 9
+        }
+      ]
+    },
+    "operations": {
+      "apart": {},
+      "suppose": {}
+    },
+    "goal": {
+      "cut": {
+        "more": 40
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": false,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "cut": 20
+          }
+        },
+        "state": {
+          "apart": false,
+          "supposed": {
+            "cut": 20
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cut": 10
+          }
+        },
+        "state": {
+          "apart": false,
+          "supposed": {
+            "cut": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cut": 40
+          }
+        },
+        "state": {
+          "apart": false,
+          "supposed": {
+            "cut": 40
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": true,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cut": 10
+          }
+        },
+        "state": {
+          "apart": true,
+          "supposed": {
+            "cut": 10
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "more": 40,
+      "sides": 4
+    }
+  }
+}

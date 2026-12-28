@@ -1,0 +1,38 @@
+{
+  "description": "What the ways round the parts make more is what the sheet drawn makes.",
+  "scene": {
+    "sheet": {
+      "across": 14,
+      "down": 10,
+      "unit": "cm",
+      "blank": ["down"],
+      "cuts": [
+        {
+          "down": 5
+        },
+        {
+          "down": 9
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "cut": {
+        "more": 80
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/cut/more",
+        "message": "how much more the sheet drawn makes: 40"
+      }
+    ]
+  }
+}

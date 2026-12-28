@@ -1,0 +1,66 @@
+{
+  "description": "The step after that fork: one more 47, 41 factors. Its view stands ten rounds on, at the 1, and the one factor left begins a new round at 7.",
+  "scene": {
+    "ring": {
+      "times": 7,
+      "taken": 41
+    },
+    "operations": {
+      "jump": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "count": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "count": 40
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "count": 41
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "refused": "too-far"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "digits": [7, 9, 3, 1],
+      "taken": 41,
+      "rounds": 10,
+      "left": 1
+    }
+  }
+}

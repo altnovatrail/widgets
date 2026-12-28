@@ -296,6 +296,46 @@ describe("what the panel of points says", () => {
     ]);
   });
 
+  test("is the points now of each kind at its name, and by how many one's pass the other's", () => {
+    const apart = namedPoints("points-apart-rabbits");
+    for (const width of WIDTHS) {
+      for (const lang of langs) {
+        const l = pointsLayout(apart, { swapped: 6 }, width, { lang });
+        expect(l.numbers.map(({ id, number }) => [id, number])).toEqual([
+          ["sum-hen", 16],
+          ["sum-rabbit", 24],
+          ["total", 20],
+        ]);
+        const [hens, rabbits, told] = l.numbers;
+        expect(hens?.frame.x).toBe(rabbits?.frame.x);
+        for (const [i, one] of [hens, rabbits].entries()) {
+          const { name, tray } = l.kinds[i] as (typeof l.kinds)[number];
+          expect((name?.x ?? 0) + (name?.room ?? 999), String(width)).toBeLessThanOrEqual(
+            one?.frame.x ?? 0,
+          );
+          const under = (one?.frame.y ?? 0) + (one?.frame.height ?? 0);
+          expect(under).toBeLessThanOrEqual(tray?.y ?? 0);
+        }
+        expect(told?.words[0]?.text).toBe(
+          lang === "en" ? "Rabbits: more by" : "Rabbits: больше на",
+        );
+      }
+    }
+    const said = (hidden: string[]) =>
+      pointsReported(laid(apart, {}, 298, hidden), undefined, "en")
+        .filter(({ id }) => /^(sum|total)/.test(id))
+        .map(({ id, label, look }) => `${id}: ${label} | ${look}`);
+    expect(said([])).toEqual([
+      "sum-hen: Hens: now | 28",
+      "sum-rabbit: Rabbits: now | 0",
+      "total: Rabbits: more by | 20",
+    ]);
+    expect(said(["sum-hen", "total"])).toEqual(["sum-rabbit: Rabbits: now | 0"]);
+    expect(laid(namedPoints("points-apart-hens"), {}, 298).numbers.map(({ id }) => id)).toEqual([
+      "total",
+    ]);
+  });
+
   test("is the cards of each kind, the points now and the total", () => {
     const looks = (scene: PointsScene, state: PointsState, showing?: PointsShowing) =>
       new Map(

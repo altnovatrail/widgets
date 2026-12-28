@@ -1,0 +1,46 @@
+{
+  "description": "Cards laid on a row whose steps are written, whose neighbours they would change.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n4": {
+          "card": 4
+        },
+        "c6": {
+          "card": 6
+        },
+        "c7": {
+          "card": 7
+        },
+        "c8": {
+          "card": 8
+        }
+      },
+      "holds": ["n1", "n2", "n4", "?"],
+      "box": ["c6", "c7", "c8"],
+      "steps": {}
+    },
+    "operations": {
+      "fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fill",
+        "message": "an operation a row whose steps are written plays: step, choose or suppose"
+      }
+    ]
+  }
+}

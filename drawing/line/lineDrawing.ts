@@ -74,7 +74,7 @@ import {
   whole,
 } from "./layout.js";
 import { lettersLaid } from "./letters.js";
-import { cellOf } from "./lists.js";
+import { beyondDots, cellOf } from "./lists.js";
 import { logLaid } from "./log.js";
 import { pairsLaid } from "./pairs.js";
 import {
@@ -109,6 +109,8 @@ import {
   stageMarks,
   type Told,
 } from "./showing.js";
+import { signsLaid } from "./signs.js";
+import { tilesLaid } from "./steps.js";
 import {
   BREAK_OUT,
   type Faded,
@@ -606,7 +608,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const hosted = view.hosted === true;
     const under = hosted || barUnder(shown);
     this.#root?.toggleAttribute("data-bar-under", under);
-    const undoes = shown.jumper !== undefined || shown.next;
+    const undoes = shown.jumper !== undefined || shown.next || shown.step;
     this.#root?.toggleAttribute("data-no-moves", under && (hosted || !undoes));
     const cursor = this.#cursor?.shown === true ? itemId(shown, this.#focus) : undefined;
     const marks = lineMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
@@ -812,8 +814,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       );
     }
     const way = l.under > 0 ? "track hair" : l.unseen === undefined ? "track" : "track unseen";
-    if (l.log === undefined) out.push(this.#el("path", way, { d: track(l) }));
-    else out.push(...this.#log(shown, l));
+    // The signs hold a row that has them together, and a line under it would read as a sum's.
+    if (l.log !== undefined) out.push(...this.#log(shown, l));
+    else if (!line.signs) out.push(this.#el("path", way, { d: track(l) }));
     const goal = roundGoal(view.scene);
     const round = roundLaid(shown, l, typeof goal === "string" ? undefined : goal);
     for (const [from, to] of round.chords) out.push(this.#line("chord", from, to));
@@ -950,7 +953,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       out.push(this.#el("path", "brace", { d: brace.path }));
       out.push(this.#text(brace.asked ? "worth asked" : "worth", brace.text.at, brace.text.text));
     }
-    out.push(...this.#pairs(shown, l));
+    out.push(...this.#pairs(shown, l), ...this.#steps(shown, l));
     out.push(...this.#box(shown, l));
     for (const shows of rule.things) {
       out.push(this.#el("path", "answer-ground", { d: shows.ground }));
@@ -1030,15 +1033,62 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     return out;
   }
 
-  // The arcs over a row joined in pairs, each with its sum, and the rings of those a fork supposes.
+  // The arcs over a row joined in pairs, each with its sum, and the rings of those a fork supposes,
+  // with the signs of its cards where it has them.
   #pairs(shown: Picture, l: Layout): SVGElement[] {
     const { arcs, supposed, rings } = pairsLaid(shown, l);
     const look = supposed ? "arc supposed" : "arc";
     return [
+      ...signsLaid(shown.line, l).map(({ at, text: sign, size }) => {
+        const element = this.#text("sign", at, sign);
+        element.setAttribute("font-size", String(size));
+        return element;
+      }),
       ...arcs.map(({ path }) => this.#el("path", look, { d: path })),
-      ...arcs.map(({ text: sum }) => this.#text("arc-sum", sum.at, sum.text)),
+      ...arcs.map(({ text: sum }) =>
+        this.#text(sum.text.startsWith("−") ? "arc-sum less" : "arc-sum", sum.at, sum.text),
+      ),
       ...rings.map(({ at, r }) => this.#circle("break", at, r)),
     ];
+  }
+
+  // The tiles of a row's steps with their legs to the cards, and what a number a fork holds against
+  // the row lays on it: the rule's numbers on faded cards, and the ring round the one it stands on.
+  #steps(shown: Picture, l: Layout): SVGElement[] {
+    const out: SVGElement[] = [];
+    for (const { tile, box, legs, text: words, dots } of tilesLaid(shown, l)) {
+      const look = tile.of === "step" && tile.supposed ? "step supposed" : `step ${tile.of}`;
+      for (const [from, to] of legs) out.push(this.#line(`${look} leg`, from, to));
+      out.push(this.#el("path", `${look} tile`, { d: roundedBox(box, 7) }));
+      if (words !== null) {
+        const element = this.#text(`${look} words`, words.at, words.text);
+        element.setAttribute("font-size", String(words.size));
+        element.dataset.room = String(box.width - 2);
+        out.push(element);
+      }
+      for (const dot of dots) out.push(this.#circle("step next dot", dot, ONWARD.dot));
+    }
+    const tried = shown.steps?.tried ?? null;
+    if (tried === null) return out;
+    for (const { place, number } of tried.laid) {
+      const spot = l.spots[indexOf(shown.line, place)];
+      if (spot === undefined) continue;
+      const ground = { x: spot.at.x - l.thing / 2, y: spot.at.y - l.thing / 2 };
+      out.push(
+        this.#el("path", "answer-ground", {
+          d: roundedBox({ ...ground, width: l.thing, height: l.thing }, 4),
+        }),
+      );
+      const g = this.#el("g", "thing tried", { transform: placed(spot.at, l.thing) });
+      g.append(...thingFigures({ card: number, dots: false }).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    }
+    const spot = tried.at === null ? undefined : l.spots[indexOf(shown.line, tried.at)];
+    if (spot !== undefined) {
+      const ring = placeRingAt(l, spot.at, l.thing / 2 + BREAK_OUT);
+      out.push(this.#circle("supposed-ring", ring.at, ring.r));
+    }
+    return out;
   }
 
   // Lists of numbers: each list's words over its cards, the dots of a list that goes on, in a tile
@@ -1079,6 +1129,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         out.push(this.#circle("onward", dot, ONWARD.dot));
       }
     });
+    if (lists === null) return out;
+    for (const dot of beyondDots(lists, l))
+      out.push(this.#circle("onward", dot, ONWARD.dot - 0.25));
     return out;
   }
 

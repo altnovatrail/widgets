@@ -20,7 +20,7 @@ import {
   says,
   type Words,
 } from "./circles.ts";
-import { act, aimed, targets } from "./gesture.ts";
+import { act, aimed, tapOn, targets } from "./gesture.ts";
 import { layout, partBoxes, TARGET } from "./layout.ts";
 import { reckon } from "./picture.ts";
 import { answerShown, panelParts, regionsFound, tapped } from "./showing.ts";
@@ -481,6 +481,141 @@ describe("the parts of two circles", () => {
       expect(text(lang).partFirst.length).toBeGreaterThan(0);
       expect(text(lang).region("out", "a", "b")).toContain("a");
     }
+  });
+});
+
+describe("how many are outside a circle", () => {
+  const cannot = () => named("attributes-5-key-cannot.json");
+  /** The scene with its words in Russian, a little longer than the English. */
+  const russian = (file: string): Scene => {
+    const { scene } = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as {
+      scene: { circles: { sets: { label: string }[]; miss: object } };
+    };
+    const circles = {
+      ...scene.circles,
+      sets: scene.circles.sets.map((set, i) => ({
+        ...set,
+        label: ["плавание", "коньки", "велосипед"][i],
+      })),
+      miss: { label: "не умеют" },
+    };
+    const r = cards.read({ ...scene, circles });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    return r.scene;
+  };
+
+  test("stands under each circle's name, a finger's target clear of the circles, in the sheet's height", () => {
+    const files = [
+      "circles-three-miss-fill.json",
+      "attributes-5-key-example.json",
+      "attributes-5-box.json",
+    ] as const;
+    for (const [width, most] of [
+      [298, [440, 370, 340]],
+      [640, [540, 430, 420]],
+    ] as const) {
+      for (const [i, file] of files.entries()) {
+        for (const scene of [named(file), russian(file)]) {
+          const l = layout(scene, width);
+          const c = l.circles;
+          if (c === null) throw new Error("no circles");
+          expect(l.height, `${file} ${width}`).toBeLessThanOrEqual(most[i] as number);
+          for (const { miss, total, label } of c.circles) {
+            if (miss === null || total === null) throw new Error("no count");
+            expect(miss.box.height).toBeGreaterThanOrEqual(TARGET);
+            expect(miss.size).toBeGreaterThanOrEqual(10);
+            expect(within(miss.box, miss.touch)).toBe(true);
+            expect(within(total.box, miss.touch)).toBe(true);
+            expect(within(miss.touch, c.box)).toBe(true);
+            expect(miss.box.y).toBeGreaterThan(label.at(-1)?.y as number);
+            for (const { centre, radius } of c.circles) {
+              const x = Math.min(Math.max(centre.x, miss.box.x), miss.box.x + miss.box.width);
+              const y = Math.min(Math.max(centre.y, miss.box.y), miss.box.y + miss.box.height);
+              expect(Math.hypot(x - centre.x, y - centre.y)).toBeGreaterThanOrEqual(radius);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test("is written by a tap on the name, the total or itself, and is no choice", () => {
+    const scene = cannot();
+    const l = layout(scene, PAGE_WIDTH);
+    const c = l.circles?.circles[1];
+    const name = c?.label[0];
+    for (const at of [
+      { x: (name?.x ?? 0) - 6, y: name?.y ?? 0 },
+      { x: (c?.miss?.box.x ?? 0) + 8, y: (c?.miss?.box.y ?? 0) + 8 },
+    ]) {
+      expect(tapOn(scene, l, at, at)).toBe("miss-2");
+    }
+    expect(act(scene, cards.start(scene), undefined, "miss-2")).toEqual({
+      move: { miss: "circle-2" },
+    });
+    expect(tapped(scene)({ move: { miss: "circle-2" } })).toEqual(["miss-2"]);
+    expect(tapped(scene)({ move: { miss: "circle-9" } as never })).toEqual([]);
+  });
+
+  test("is under the finger where the part outside, all round it, is a tap's too", () => {
+    const { circles } = cannot();
+    const sets = (circles?.sets ?? []).map(({ label, total }) => ({ label, total }));
+    const given = { outside: { total: 45 }, miss: { label: "cannot" } };
+    const fill = { at: ["out", "in-1-2"], numbers: [1, 2] };
+    for (const scene of [
+      { circles: { ...given, sets, fill } },
+      { circles: { ...given, sets }, choose: { regions: true } },
+      { circles: { ...given, sets: sets.slice(0, 2) }, choose: { regions: true } },
+    ]) {
+      const r = cards.read(scene);
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      for (const width of [298, 640]) {
+        const l = layout(r.scene, width);
+        for (const { miss } of l.circles?.circles ?? []) {
+          if (miss === null) throw new Error("no count");
+          const at = {
+            x: miss.box.x + miss.box.width / 2,
+            y: miss.box.y + miss.box.height / 2,
+          };
+          expect(tapOn(r.scene, l, at, at)).toBe(miss.id);
+        }
+      }
+    }
+  });
+
+  test("is said by the circle's name and the scene's words, asked until it is written", () => {
+    const scene = cannot();
+    const state = { chosen: [], missed: ["circle-1"] } as const;
+    const says = (lang: "en" | "ru") =>
+      new Map(panelParts(scene, state, layout(scene, PAGE_WIDTH), lang).map((p) => [p.id, p]));
+    expect(says("en").get("miss-1")).toMatchObject({ label: "swim, cannot", look: "written 6" });
+    expect(says("en").get("miss-2")).toMatchObject({ label: "skate, cannot: asked", look: "" });
+    expect(says("ru").get("miss-1")?.look).toBe("написано 6");
+    for (const lang of ["en", "ru"] as const) {
+      expect(refusal("not-missable", lang)).not.toBe(text(lang).refused);
+    }
+  });
+});
+
+describe("two circles with nothing outside them told", () => {
+  const circles = {
+    sets: [
+      { label: "swim", total: 8 },
+      { label: "skate", total: 7 },
+    ],
+  };
+  const laid = (more: object) => {
+    const r = cards.read({ circles: { ...circles, outside: { total: 10 }, ...more } });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    return layout(r.scene, 640);
+  };
+
+  test("stand with their labels beside them, lower than over a strip for those outside", () => {
+    const [tight, strip] = [laid({}), laid({ regions: { out: "?" } })];
+    expect([tight.circles?.shaped, strip.circles?.shaped]).toEqual([true, false]);
+    expect(tight.height).toBeLessThan(strip.height - 100);
+    expect(laid({ fill: { at: ["out"], numbers: [1, 2] } }).circles?.shaped).toBe(false);
+    expect(laid({ suppose: [{ "in-1-2": 5 }] }).circles?.shaped).toBe(false);
   });
 });
 

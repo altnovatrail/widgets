@@ -10,7 +10,14 @@
 // on it is shown.ts's. Nothing here names the DOM.
 
 import { hiddenOptions } from "../../kinds/boxes/parts.js";
-import { type Color, type Option, optionPart, type Scene } from "../../kinds/boxes/scene.js";
+import {
+  type BallName,
+  ballName,
+  type Color,
+  type Option,
+  optionPart,
+  type Scene,
+} from "../../kinds/boxes/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import { holderSizes } from "../cards/things.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -29,6 +36,7 @@ import {
   TRAY,
   type TraySizes,
 } from "./pictures.js";
+import { handLetter, type Language } from "./text.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -94,17 +102,33 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
 /** The least side of what a tap acts on. */
 export const TARGET = 24;
 
-/** A colour's row in the bag: its colour, its box — a pitch for each ball —, and each ball's box from the left. */
-export interface LaidRow {
+/** The balls of a row or a box: their name, their colour and the letter of their hand, if any. */
+interface Named {
+  readonly name: BallName;
   readonly color: Color;
+  readonly letter?: string;
+}
+
+/** A colour's row in the bag, or a hand's of it: its balls, its box — a pitch for each ball —, and each ball's box from the left. */
+export interface LaidRow extends Named {
   readonly box: Box;
   readonly balls: readonly Box[];
 }
 
 /** A colour's box on the table, its tray laid. */
-export interface LaidBox extends LaidTray {
-  readonly color: Color;
-}
+export interface LaidBox extends LaidTray, Named {}
+
+/** The balls of each row and box of a scene, in its order. */
+const namedBalls = (
+  scene: Scene,
+  lang: Language,
+): readonly (Named & { readonly count: number })[] =>
+  scene.balls.map((ball) => ({
+    name: ballName(ball),
+    color: ball.color,
+    count: ball.count,
+    ...(ball.hand === undefined ? {} : { letter: handLetter(ball.hand, lang) }),
+  }));
 
 export interface Layout {
   readonly device: Device;
@@ -154,6 +178,7 @@ function layBag(
   top: number,
   on: Device,
   s: Sizes,
+  lang: Language,
 ): { bag: Box; rows: LaidRow[] } {
   const b = s.bag;
   const room = width - 2 * s.edge;
@@ -167,10 +192,10 @@ function layBag(
   const bag: Box = { x: (width - bagWidth) / 2, y: top, width: bagWidth, height };
   const left = bag.x + (bagWidth - longest) / 2;
   const inset = (pitch - b.ball) / 2;
-  const rows = scene.balls.map(({ color, count }, i): LaidRow => {
+  const rows = namedBalls(scene, lang).map(({ count, ...named }, i): LaidRow => {
     const y = top + rim + b.pad + i * (b.row + b.between);
     return {
-      color,
+      ...named,
       box: { x: left, y, width: count * pitch, height: b.row },
       balls: Array.from(
         { length: count },
@@ -196,6 +221,7 @@ function layTable(
   width: number,
   top: number,
   s: Sizes,
+  lang: Language,
 ): { boxes: LaidBox[]; bottom: number } {
   const room = width - 2 * s.edge;
   const at = (i: number): number => top + i * (s.tray.height + s.trays);
@@ -206,10 +232,17 @@ function layTable(
     ),
   );
   const left = s.edge + (room - widest) / 2;
-  const boxes = scene.balls.map(
-    ({ color, count }, i): LaidBox => ({
-      color,
-      ...layTray(color, count, { x: left, y: at(i) }, s.tray, s.edge + room - left),
+  const boxes = namedBalls(scene, lang).map(
+    ({ count, ...named }, i): LaidBox => ({
+      ...named,
+      ...layTray(
+        named.color,
+        count,
+        { x: left, y: at(i) },
+        s.tray,
+        s.edge + room - left,
+        named.letter,
+      ),
     }),
   );
   return { boxes, bottom: at(scene.balls.length) - s.trays };
@@ -240,21 +273,23 @@ function optionsUnder(
 
 /**
  * The panel laid for a scene at a width, without the options a lesson's step hides, by `hidden`, and,
- * `hosted`, on a child's task whose touches the host takes, without the button and its room.
+ * `hosted`, on a child's task whose touches the host takes, without the button and its room; the
+ * letters of left and right balls in the language now.
  */
 export function layout(
   scene: Scene,
   width: number,
   hidden: readonly string[] = [],
   hosted = false,
+  lang: Language = "en",
 ): Layout {
   const on = device(width);
   const s = SIZES[on];
-  const { bag, rows } = layBag(scene, width, s.top, on, s);
+  const { bag, rows } = layBag(scene, width, s.top, on, s, lang);
   const figures: Drawn[] = [...bagFigures(scene.look, bag, holderSizes(on).edge)];
   const rule = bag.y + bag.height + s.rule;
   figures.push(rect("rule", s.edge, rule, width - 2 * s.edge, 1, 0));
-  const table = layTable(scene, width, rule + 1 + s.rule, s);
+  const table = layTable(scene, width, rule + 1 + s.rule, s, lang);
   const stamps: Stamp[] = [];
   for (const box of table.boxes) {
     figures.push(...box.figures);

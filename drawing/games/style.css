@@ -1,5 +1,6 @@
 /* The panel of games: the line of the turn and how many are left; the heap, a point in the colour of
-   who took it in place of each thing gone, or the strip of cells with its counter, a star over the
+   who took it in place of each thing gone, or two of them, those chosen to go on a tint of the
+   learner's colour, or the strip of cells with its counter, a star over the
    last cell and a point under each cell the counter stood on; the buttons, dimmed where the rules
    take no such move, with the undo and reset beside them; the table of numbers, those marked bad
    filled dark, and 0, the end, in dashes; the log, a white table of hairlines, what each of the two
@@ -95,6 +96,17 @@ body {
 .left {
   fill: var(--ink);
   font-weight: 700;
+}
+/* The line over each of two heaps, and the things of one chosen to go. */
+.heap-name {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.picked {
+  fill: var(--child);
+  fill-opacity: 0.16;
+  stroke: var(--child);
+  stroke-width: 1.5px;
 }
 /* What is gone from the heap, and where the counter stood, in the colour of whose take it was. */
 .gone.before {

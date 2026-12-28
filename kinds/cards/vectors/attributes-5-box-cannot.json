@@ -1,0 +1,93 @@
+{
+  "description": "The first step of the box of grade 5's lesson on signs, the riddle's 12 parrots again: 4 cannot talk and 3 cannot whistle, 7 together. The state holds both written, in either order.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "talk",
+          "total": 8
+        },
+        {
+          "label": "whistle",
+          "total": 9
+        }
+      ],
+      "outside": {
+        "label": "12 parrots",
+        "total": 12
+      },
+      "regions": {
+        "in-1-2": "?"
+      },
+      "miss": {
+        "label": "cannot"
+      }
+    },
+    "goal": {
+      "misses": ["circle-1", "circle-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "misses": {
+        "circle-1": 4,
+        "circle-2": 3
+      }
+    }
+  }
+}

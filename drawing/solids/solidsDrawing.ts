@@ -9,16 +9,18 @@
 // what a touch means is worked out in layout.ts, showing.ts, answer.ts and gesture.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
+import { offPart } from "../../kinds/solids/build.js";
 import { inSight, inView, sidePart } from "../../kinds/solids/dice.js";
 import { type Move, type Scene, type State, squareOf } from "../../kinds/solids/kind.js";
+import { layOffPart, layPart } from "../../kinds/solids/pair.js";
 import { rollBackPart, rollPart, trackSquare } from "../../kinds/solids/track.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
-import type { StagePart } from "../panel.js";
+import { lessonStep, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { joined, markBox, type Showing, type Showings, showingMarks } from "./answer.js";
 import { polygon } from "./building.js";
-import { buttonsOf } from "./buttons.js";
+import { buttonsOf, faceRoom } from "./buttons.js";
 import { holds, refusesTap, type Target, tapOn, tapRefused, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { inPanel, panelMarks, type Shown, shown } from "./showing.js";
@@ -27,7 +29,10 @@ import { covers } from "./track.js";
 
 type Seen = View<Scene, State, Move>;
 
-/** The square of the plan chosen, by its tower's part. */
+/**
+ * The square of the plan chosen, by its tower's part, or, where a learner builds, the button that
+ * has a tap take a cube off, while it is pressed.
+ */
 type Chosen = string;
 
 export class SolidsDrawing
@@ -36,6 +41,8 @@ export class SolidsDrawing
 {
   /** The target the keys' cursor stood on before the view now being shown. */
   #under: Target | undefined;
+  /** Whether the view now being shown is of the step that stood, its cubes taken off by a tap. */
+  #off = false;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "solids", joined);
@@ -71,19 +78,30 @@ export class SolidsDrawing
   // The cursor is held by its part, not its place: a roll may change how many buttons stand before it.
   override show(view: Seen, change: Change<Move>): void {
     this.#under = this.aimed;
+    this.#off =
+      this.chosen === offPart && lessonStep(view.lesson) === lessonStep(this.view?.lesson);
     super.show(view, change);
     this.#under = undefined;
+    this.#off = false;
   }
 
   // A new scene, and every new state — the tap that wrote on the square, an undo, the tutor's
   // move —, takes the solver's showing away, which lies over the state. A state leaves the keys'
-  // cursor on the target it stood on; at an end of a track, whose button is dead, it goes to the
-  // other one, or Enter pressed again would choose a thing of the box.
+  // cursor on the target it stood on; at an end of a track or with the last layer of bricks laid or
+  // taken off, whose button is dead, it goes to the other one, or Enter pressed again would choose a thing of the box.
   protected turned(scene: boolean, state: boolean): void {
     if (state) this.unshown();
+    // A new state lets a square chosen go, but a learner takes cubes off until the button is let go,
+    // an undo or the tutor's move between two taps or none.
+    if (!scene && this.#off) this.chosen = offPart;
     const under = this.#under;
     if (scene || under === undefined) return;
-    const other = { [rollPart]: rollBackPart, [rollBackPart]: rollPart }[under.id];
+    const other = {
+      [rollPart]: rollBackPart,
+      [rollBackPart]: rollPart,
+      [layPart]: layOffPart,
+      [layOffPart]: layPart,
+    }[under.id];
     if (other !== undefined) this.refocus(other);
     this.refocus(under.id);
   }
@@ -162,16 +180,14 @@ export class SolidsDrawing
     const boxes = new Map(
       now.parts.flatMap((p) => (along.has(p.id) ? [] : [[p.id, p.box] as const])),
     );
-    // A button's words keep within it whatever face the system lays them in.
-    const { width, height } = l.sizes.button;
     return {
       label: panelLabel(view.scene, this.lang),
       keys: w.keys,
       figures: [
         ...now.figures.map((f) => {
           if (f.el === "stamp") return this.stamp(f);
-          return f.look.startsWith("button-face")
-            ? this.roomed(f, width - height / 2)
+          return f.el === "text" && f.look.startsWith("button-face")
+            ? this.roomed(f, faceRoom(l.buttons, f.x, l.sizes))
             : this.figure(f);
         }),
         ...[...new Set(marks.map(({ id }) => id).filter(grounded))].flatMap((id) =>

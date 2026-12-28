@@ -1,0 +1,60 @@
+{
+  "description": "What is told denies itself: two matches drawn, and points of all that one draw leaves.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs", "ducks"],
+      "win": 3,
+      "results": {
+        "ants.bees": "draw",
+        "cats.dogs": "draw"
+      },
+      "told": {
+        "total": 29
+      }
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "matches": {
+        "ask": "draws"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/matches/told",
+        "message": "numbers and results that one table keeps together"
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "description": "The task fractions-hikers-three-paths, difficulty 3, in the lesson fractions of grade 5: 3/7 of all the hikers go one way, 2/3 of the others another, and 24 are left; the first way takes 54.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "hikers",
+          "label": "All the hikers",
+          "into": [
+            {
+              "parts": 7,
+              "taken": 3
+            },
+            {
+              "parts": 3,
+              "taken": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "hikers",
+          "cut": 1,
+          "number": "?"
+        },
+        {
+          "taken": "hikers",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "left": "hikers",
+          "number": 24
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "54"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "hikers",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 54,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "hikers": 126
+      }
+    }
+  }
+}

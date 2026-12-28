@@ -1,0 +1,29 @@
+{
+  "description": "A number of eight primes.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "factors": {
+        "number": 256
+      }
+    },
+    "goal": {
+      "factors_gather": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/factors/number",
+        "message": "a number of 7 primes at most"
+      }
+    ]
+  }
+}

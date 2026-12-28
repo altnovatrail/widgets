@@ -1,0 +1,57 @@
+{
+  "description": "The points of all asked where the scene tells them, by so many draws.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs", "ducks"],
+      "win": 3,
+      "told": {
+        "total": 27,
+        "draws": 3
+      }
+    },
+    "options": [
+      {
+        "id": "27",
+        "label": "27"
+      },
+      {
+        "id": "30",
+        "label": "30"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "matches": {
+        "ask": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/matches",
+        "message": "points of all that the scene does not tell"
+      }
+    ]
+  }
+}

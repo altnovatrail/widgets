@@ -1,0 +1,253 @@
+{
+  "description": "The lesson's Ключ: five teams, 27 points of all, every match won at the start, 30 points: a draw takes one off, so three were drawn. A tap turns a match to a draw, to its other team and back.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs", "ducks"],
+      "win": 3,
+      "won": true,
+      "told": {
+        "total": 27
+      }
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      },
+      {
+        "id": "20",
+        "label": "20"
+      },
+      {
+        "id": "30",
+        "label": "30"
+      }
+    ],
+    "moves": ["turn", "choose"],
+    "goal": {
+      "matches": {
+        "ask": "draws"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "results": {
+        "ants.bees": "ants",
+        "ants.cats": "ants",
+        "ants.dogs": "ants",
+        "ants.ducks": "ants",
+        "bees.cats": "bees",
+        "bees.dogs": "bees",
+        "bees.ducks": "bees",
+        "cats.dogs": "cats",
+        "cats.ducks": "cats",
+        "dogs.ducks": "dogs"
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": "ants.bees"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "cats.bees"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "draw",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "dogs.ducks"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "draw",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "draw"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "draw",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "draw"
+          },
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": "ants.bees"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "ants.bees"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "bees",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "ants.bees"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "ants",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "ants.ants"
+        },
+        "refused": "no-match"
+      },
+      {
+        "move": {
+          "turn": "ants.owls"
+        },
+        "refused": "no-match"
+      },
+      {
+        "move": {
+          "lay": {}
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "matches": 10,
+      "all": 30,
+      "total": 27
+    }
+  }
+}

@@ -4,7 +4,7 @@
 // the vector's state, and the words after a tap.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { boxes } from "../../kinds/boxes/index.ts";
+import { bag as boxes } from "../../kinds/boxes/index.ts";
 import type { Move, State } from "../../kinds/boxes/kind.ts";
 import { filledBox, movedParts, type Target, tapSaid, taps, targets, undoes } from "./gesture.ts";
 import { layout } from "./layout.ts";
@@ -67,7 +67,7 @@ const raw = readdirSync(folder)
   .filter(({ vector }) => vector.start !== undefined);
 
 describe("the learner's undo and reset", () => {
-  test("lie over a scene a tap plays a move on, and over no bag only to look at", {
+  test("lie over a scene a tap plays a move on, and over no bag to look at or to solve with the pen", {
     timeout: 60_000,
   }, () => {
     // The riddle takes balls and chooses, the key and Шкатулка take balls, the fork draws.
@@ -83,6 +83,7 @@ describe("the learner's undo and reset", () => {
     expect(undoes({ out: false, draw: null, choose: true })).toBe(true);
     expect(vectors.filter(({ scene }) => !undoes(scene)).map(({ file }) => file)).toEqual([
       "boxes-look.json",
+      "sure-to-get-5-three-friends.json",
     ]);
   });
 });

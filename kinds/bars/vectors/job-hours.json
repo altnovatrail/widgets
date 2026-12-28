@@ -1,0 +1,152 @@
+{
+  "description": "A job cut and played by the hour: 4 hours alone and 12 hours alone. Of the cuts only 12 parts give both a whole number an hour, 3 and 1; the hours are played until the tank is full, 3.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ]
+    },
+    "operations": {
+      "slice": {
+        "into": [4, 8, 12, 16]
+      },
+      "hour": {}
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cut": null,
+      "hours": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "slice": 8
+        },
+        "state": {
+          "cut": 8,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-2"
+      },
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": 12,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": -1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 3
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": 12,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 3
+        },
+        "state": {
+          "cut": 12,
+          "hours": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "into": 12,
+      "each": [3, 1],
+      "time": 3
+    }
+  }
+}

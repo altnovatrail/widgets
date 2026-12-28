@@ -2,7 +2,9 @@
 // the member a fill put in a slot; a fork's supposition — the pairs supposed and those the core of
 // constraints derives from them, faded, each in its slot and as a tick in its cell of the table,
 // in place of what a fill put there —; the bar's line where the supposition leaves a name with
-// nothing; every part with its label and what it shows of the state; and the marks the state lays
+// nothing; the learner's own supposition — the name supposed and those put after it, on a
+// tint of their own, the name crossed under each place it was taken back from, and the button that
+// supposes it or takes that back —; every part with its label and what it shows of the state; and the marks the state lays
 // — the places or the cells of the first clue a supposition breaks, or the rule, the sentence or the pair
 // of sentences a case of the tellers breaks, ringed, and the item of the row of
 // options chosen —, with the marks on parts beside them — the slot chosen, a lesson's parts and its
@@ -11,9 +13,17 @@
 // no state, so all of it lies over the panel and no part moves. What the solver's showings lay
 // beside it is told.ts.
 import { isObject } from "../../cores/json.js";
-import { cellId } from "../../kinds/cards/parts.js";
+import { cellId, rowId } from "../../kinds/cards/parts.js";
 import { caseIn, type Tried, tryCase } from "../../kinds/logic/cases.js";
-import { chosenOf, type Move, pairsIn, type Scene, type State } from "../../kinds/logic/kind.js";
+import {
+  type Assuming,
+  assumingIn,
+  chosenOf,
+  type Move,
+  pairsIn,
+  type Scene,
+  type State,
+} from "../../kinds/logic/kind.js";
 import { headPart, saysPart, tellerPart } from "../../kinds/logic/parts.js";
 import { boxPart, listsOf } from "../../kinds/logic/scene.js";
 import { type Pair, type Supposition, supposedOf, supposition } from "../../kinds/logic/suppose.js";
@@ -21,25 +31,38 @@ import { sentencesOf } from "../../kinds/logic/truth.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
-import type { Drawn } from "../line/shapes.js";
-import { wordsWidth } from "../line/words.js";
+import { type Drawn, path, rect } from "../line/shapes.js";
+import { nameSize, wordsWidth } from "../line/words.js";
 import type { StagePart } from "../panel.js";
 import { allMarks, type Mark } from "../solver.js";
 import {
+  ASSUME_PART,
   type Bar,
   heldBy,
   inSlot,
   type LaidSlot,
   type Layout,
   panelParts,
+  SLOT_CORNER,
   slotPart,
   type Written,
 } from "./layout.js";
 import { tick } from "./picture.js";
 import { breakPart, supposedShown, truthLaid } from "./tellersShown.js";
-import { type Language, memberWords, said, strandedSaid, triedSaid } from "./text.js";
+import {
+  assumedName,
+  assumeWords,
+  type Language,
+  memberWords,
+  said,
+  strandedSaid,
+  triedSaid,
+} from "./text.js";
 
-/** What a state shows on the panel: the pairs fill made, the item chosen, and a supposition. */
+/**
+ * What a state shows on the panel: the pairs fill made, the item chosen, a supposition, and what
+ * the learner supposes.
+ */
 export interface Held {
   /** The pairs fill made, by the name's ID to the thing's or the place's. */
   readonly filled: ReadonlyMap<string, string>;
@@ -48,6 +71,8 @@ export interface Held {
   readonly supposed: Supposition | null;
   /** What the case of the tellers supposed gives, or null where the state supposes none. */
   readonly tried: Tried | null;
+  /** The names that stand on the learner's own supposition, or null, and the places crossed for it. */
+  readonly assuming: Assuming;
 }
 
 /** What a state of a scene holds. */
@@ -59,11 +84,12 @@ export function heldOf(scene: Scene, state: State): Held {
     chosen: chosenOf(scene, state),
     supposed: pairs === null ? null : supposition(scene, pairs),
     tried: tried === null || scene.truth === null ? null : tryCase(scene.truth, tried),
+    assuming: assumingIn(scene, state),
   };
 }
 
 /** How a member comes to stand in a slot or a cell. */
-export type How = "given" | "supposed" | "derived" | "filled";
+export type How = "given" | "supposed" | "derived" | "filled" | "assumed" | "after";
 
 /** The class of the look of a member laid each way: a supposition's faded, what follows from it too. */
 const LOOKS: Readonly<Record<How, string>> = {
@@ -71,6 +97,8 @@ const LOOKS: Readonly<Record<How, string>> = {
   supposed: "supposed",
   derived: "supposed derived",
   filled: "filled",
+  assumed: "assumed",
+  after: "assumed after",
 };
 
 /**
@@ -89,11 +117,19 @@ function pairsBy(scene: Scene, held: Held): readonly (readonly [How, readonly Pa
   const filled = [...held.filled].filter(
     ([name, member]) => !names.has(name) && !members.has(member),
   );
+  const standing = new Set(held.assuming.names ?? []);
+  const how = (name: string): How => {
+    if (!standing.has(name)) return "filled";
+    return name === scene.assume ? "assumed" : "after";
+  };
+  const made = (by: How): readonly Pair[] => filled.filter(([name]) => how(name) === by);
   return [
     ["given", [...scene.given]],
     ["supposed", supposed],
     ["derived", derived],
-    ["filled", filled],
+    ["assumed", made("assumed")],
+    ["after", made("after")],
+    ["filled", made("filled")],
   ];
 }
 
@@ -124,8 +160,9 @@ export interface StateLaid {
  * What a state lays: in each slot the member a fill put there, or a supposition's, faded; in the
  * table a faded tick in the cell of each pair supposed or derived; and the bar's line, in the
  * text language, where the supposition leaves a name with nothing; or a case of the tellers
- * supposed, faded, and what the bar says of it. A pair the scene gives is
- * the layout's. A slot the tutor's showing writes in, by its member, is left to the showing.
+ * supposed, faded, and what the bar says of it. A name that stands on the learner's own supposition
+ * lies on a tint, a place it was taken back from has it crossed under its slot, and the button has
+ * the words of what a tap on it does. A pair the scene gives is the layout's. A slot the tutor's showing writes in, by its member, is left to the showing.
  */
 export function stateLaid(
   scene: Scene,
@@ -146,6 +183,10 @@ export function stateLaid(
   for (const slot of l.slots) {
     const holds = slotHolds(scene, held, slot);
     if (holds === undefined || holds.how === "given" || covered.has(slot.of)) continue;
+    if (holds.how === "assumed" || holds.how === "after") {
+      const { x, y, width, height } = slot.box;
+      figures.push(rect(`slot ${LOOKS[holds.how]}`, x, y, width, height, SLOT_CORNER));
+    }
     const laid = inSlot(scene, l.device, slot.box, holds.member, LOOKS[holds.how]);
     stamps.push(...laid.stamps);
     written.push(...laid.written);
@@ -163,7 +204,44 @@ export function stateLaid(
     const bar = scene.second.length === 0 ? l.bar : underTable(scene, l, l.bar, text, breaks);
     written.push({ look: "bar-said", ...bar, text });
   }
+  const assuming = assumingLaid(scene, held, l, lang);
+  figures.push(...assuming.figures);
+  written.push(...assuming.written);
   return { figures, stamps, written };
+}
+
+/** The least room each side of the button's words. */
+const BUTTON_SIDE = 6;
+
+/** The names crossed under the slots, each struck through, and the button of the supposition. */
+function assumingLaid(
+  scene: Scene,
+  held: Held,
+  l: Layout,
+  lang: Language,
+): Pick<StateLaid, "figures" | "written"> {
+  const figures: Drawn[] = [];
+  const written: Written[] = [];
+  const name = assumedName(scene);
+  const { names, crossed } = held.assuming;
+  for (const { id, box } of l.crossed) {
+    if (!crossed.includes(id)) continue;
+    const size = nameSize(name, box.width, box.height - 5);
+    const wide = Math.min(box.width, wordsWidth(name, size) + 4);
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 + 1 };
+    written.push({ look: "crossed-name", at, size, text: name, room: box.width });
+    const [left, right] = [at.x - wide / 2, at.x + wide / 2].map((x) => Math.round(x * 10) / 10);
+    figures.push(path("crossed-line", `M${left} ${at.y} L${right} ${at.y}`));
+  }
+  if (l.button !== null) {
+    const { x, y, width, height } = l.button.box;
+    figures.push(rect("button", x, y, width, height, height / 2));
+    const text = assumeWords(scene, names !== null, lang);
+    const room = width - 2 * BUTTON_SIDE;
+    const at = { x: x + width / 2, y: y + height / 2 };
+    written.push({ look: "button-face", at, size: l.button.size, text, room });
+  }
+  return { figures, written };
 }
 
 /**
@@ -210,7 +288,7 @@ export function pairParts(
 /** The parts the first clue a supposition breaks rings, each once, or what a case of the tellers breaks. */
 export function ringed(scene: Scene, held: Held, l: Layout): readonly string[] {
   const breaks = held.tried?.breaks ?? null;
-  if (breaks !== null) return [breakPart(breaks)];
+  if (breaks !== null) return [breakPart(breaks)].filter((part) => part !== null);
   const rings = held.supposed?.breaks?.rings ?? [];
   return [...new Set(rings.flatMap((pair) => pairParts(scene, l, pair)))];
 }
@@ -229,7 +307,8 @@ export function stateMarks(scene: Scene, held: Held, l: Layout): readonly Mark[]
 /**
  * Every part in its layout's order, with its label and what it shows of the state: a slot, and on
  * a row its place, the member it holds and how — given, supposed, following from the supposition
- * —, or that it is empty; a cell of the table the pair it holds; a part the supposition's broken
+ * —, put there on the learner's own or as it, or that it is empty, and the name crossed under it; the
+ * button of that supposition in the words of what a tap on it does; a cell of the table the pair it holds; a part the supposition's broken
  * clue rings that it breaks it; an item of the box that it is chosen; every other part nothing.
  */
 export function shownParts(
@@ -245,6 +324,8 @@ export function shownParts(
     supposed: w.supposed,
     derived: w.follows,
     filled: "",
+    assumed: w.supposed,
+    after: w.after,
   };
   const looks = new Map<string, string>();
   for (const slot of l.slots) {
@@ -253,11 +334,13 @@ export function shownParts(
       holds === undefined
         ? w.empty
         : [memberWords(scene, holds.member, lang), hows[holds.how]].filter(Boolean).join(", ");
-    if (l.fills) looks.set(slotPart(slot.of), look);
-    if (scene.row !== null) looks.set(slot.of, look);
+    const gone = held.assuming.crossed.includes(slot.of) ? [w.crossed(assumedName(scene))] : [];
+    const shown = [look, ...gone].join(", ");
+    if (l.fills) looks.set(slotPart(slot.of), shown);
+    if (scene.row !== null) looks.set(slot.of, shown);
   }
   for (const [how, pairs] of pairsBy(scene, held)) {
-    if (how === "filled") continue;
+    if (how === "filled" || how === "assumed" || how === "after") continue;
     for (const [name, thing] of pairs) looks.set(cellId(name, thing), hows[how]);
   }
   if (held.tried !== null) {
@@ -277,17 +360,25 @@ export function shownParts(
     looks.set(part, [looks.get(part), w.breaks].filter(Boolean).join(", "));
   }
   if (held.chosen !== null) looks.set(boxPart(held.chosen), w.chosen);
-  return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
+  const stands = held.assuming.names !== null;
+  return panelParts(scene, l, lang).map((p) => ({
+    ...p,
+    label: p.id === ASSUME_PART ? assumeWords(scene, stands, lang) : p.label,
+    look: looks.get(p.id) ?? "",
+  }));
 }
 
 /**
  * The parts a move acts on, as a tap makes it: the slot it fills and the item of the box put
- * there, or the item it chooses. A supposition is a fork's option, no tap's, and marks no part.
+ * there, the item it chooses, the button of the learner's own supposition with the slot the name is
+ * supposed in, or that button alone where it is taken back. Any other supposition is a fork's option, no tap's, and marks no part.
  */
 export function tapped(stage: { readonly move: Move }): readonly string[] {
   const move: unknown = stage.move;
   if (!isObject(move)) return [];
-  const { fill, choose } = move;
+  const { fill, choose, assume, drop } = move;
+  if (isObject(assume) && typeof assume.at === "string") return [ASSUME_PART, slotPart(assume.at)];
+  if (drop !== undefined) return [ASSUME_PART];
   if (isObject(fill) && typeof fill.at === "string" && typeof fill.thing === "string") {
     return [slotPart(fill.at), boxPart(fill.thing)];
   }
@@ -296,7 +387,7 @@ export function tapped(stage: { readonly move: Move }): readonly string[] {
 
 /**
  * Every mark on the panel, in the order it lays them, the last over the others: the state's — the
- * parts a supposition's broken clue rings, the item chosen —, the slot chosen, by its member; a
+ * parts a supposition's broken clue rings, the item chosen —, the slot chosen, by its member, or the button, by its part; a
  * lesson's parts, its next tap where the step shows the best path, the tutor's highlights and the
  * keys' cursor.
  */
@@ -311,7 +402,9 @@ export function panelMarks(
 ): readonly Mark[] {
   return [
     ...stateMarks(scene, held, l),
-    ...(slot === null ? [] : [{ id: slotPart(slot), kind: "picked" }]),
+    ...(slot === null
+      ? []
+      : [{ id: slot === ASSUME_PART ? slot : slotPart(slot), kind: "picked" }]),
     ...allMarks(tapped, lesson, undefined, highlights, cursor),
   ];
 }
@@ -331,7 +424,7 @@ interface Distances {
 /**
  * No part has room round it — a slot stands 2 CSS px under its tag and 8 from the next slot of a
  * row, an item among the options and a part of the table share their edges —, so no mark lies more than
- * 2 out: what points at a part runs just round it, what it holds lies on a slot's frame and within
+ * 2 out: what points at a part runs just round it, what it holds lies on a slot's frame, or the button's, and within
  * any other part, two neighbours ringed apart, and the cursor lies between the two, a stroke clear
  * of each. The marks that point share their line and are told apart by their dashes.
  */
@@ -342,10 +435,15 @@ const OTHER: Distances = { held: -2, cursor: 0, pointed: 2 };
 const HELD: ReadonlySet<string> = new Set(["chosen", "picked", "break", "answer", "other"]);
 
 function distance(id: string, kind: string): number {
-  const of = id.startsWith(slotPart("")) ? SLOT : id.startsWith(boxPart("")) ? ITEM : OTHER;
+  const slot = id === ASSUME_PART || id.startsWith(slotPart(""));
+  const of = slot ? SLOT : id.startsWith(boxPart("")) ? ITEM : OTHER;
   if (HELD.has(kind)) return of.held;
   return kind === "cursor" ? of.cursor : of.pointed;
 }
+
+/** The stretches of each row that runs through tables in bands, by its part: a mark rings each. */
+export const rowPieces = (l: Layout): ReadonlyMap<string, readonly Box[]> =>
+  new Map((l.table?.rows ?? []).flatMap((r) => (r.pieces ? [[rowId(r.id), r.pieces]] : [])));
 
 /** The rectangle a mark is drawn on, round its part's box or within it, with its corners' radius. */
 export function markBox(id: string, box: Box, kind: string): Box & { readonly r: number } {
@@ -355,6 +453,6 @@ export function markBox(id: string, box: Box, kind: string): Box & { readonly r:
     y: box.y - out,
     width: box.width + 2 * out,
     height: box.height + 2 * out,
-    r: Math.max(2, 6 + out),
+    r: id === ASSUME_PART ? box.height / 2 + out : Math.max(2, 6 + out),
   };
 }

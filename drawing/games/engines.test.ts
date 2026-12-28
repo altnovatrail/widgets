@@ -118,6 +118,29 @@ bundleInEngines("games", (on) => {
     await laysHostMoves(on, key(), ["take-1", "take-2"]);
   });
 
+  test("takes from one of two heaps the things tapped, by the one button", slow, async () => {
+    await open(named("games-heaps-named.json").scene);
+    // A thing whose take the rule does not allow chooses nothing, nor does the button take then.
+    await tapOn("heap-2.thing-2", "take");
+    await quiet(tab);
+    expect(await count("rect.picked")).toBe(0);
+    await tapOn("heap-2.thing-4");
+    expect(await status()).toBe("Take 2");
+    await settled(tab);
+    expect(await count("rect.picked")).toBe(1);
+    await tapOn("heap-2.thing-4");
+    expect(await status()).toBe("Choose what to take, not now");
+    await call("show_next", {}, 0, 1);
+    await settled(tab);
+    expect(await count("rect.mark.answer")).toBe(2);
+    await tapOn("heap-1.thing-3", "heap-2.thing-5", "take");
+    const state = await stateAt(1);
+    expect(state).toMatchObject({ turn: "child" });
+    await settled(tab);
+    expect(await count("rect.picked")).toBe(0);
+    expect((await texts("text.num")).slice(0, 3)).toEqual(["1", "4", "4"]);
+  });
+
   test("lets the opponent begin by its button, in the room of the learner's", slow, async () => {
     await open(named("games-other-starts.json").scene);
     const answer = (await parts()).get("answer") as Box;
@@ -205,7 +228,7 @@ bundleInEngines("games", (on) => {
   );
 
   test("keeps every part within a phone's panel of 298, twelve cells in a row", slow, async () => {
-    for (const file of ["games-strip-12.json", "games-heap-36.json"]) {
+    for (const file of ["games-strip-12.json", "games-heap-36.json", "games-heaps-largest.json"]) {
       await open(named(file).scene);
       const wide = await frameWidth(tab, "298px");
       try {

@@ -62,6 +62,8 @@ export const maxTotals = 5;
 export const maxWays = 4;
 /** The most characters of a circle's label, which the panel writes in lines over half its width. */
 export const maxCircleLabel = 32;
+/** The most characters of the words before the count outside a circle, which stand beside it in a line. */
+export const maxMissLabel = 10;
 
 /**
  * The parts of circles that overlap, by their IDs, each the circles it lies in and no other, line
@@ -84,6 +86,8 @@ export const circleIds = ["circle-1", "circle-2", "circle-3"] as const;
 export type CircleId = (typeof circleIds)[number];
 /** The part of the total of some parts together, by its place in the scene's list from 0. */
 export const totalId = (i: number): `total-${number}` => `total-${i + 1}`;
+/** The part of the count outside a circle, by the circle's place from 0. */
+export const missId = (i: number): `miss-${number}` => `miss-${i + 1}`;
 /** The box of numbers to fill a part with, its part's ID; a number of it is `number-<n>`. */
 export const numberBox = "box";
 export const numberId = (n: number): string => `number-${n}`;
@@ -148,7 +152,16 @@ export interface Circles {
   readonly fill: { readonly at: readonly string[]; readonly numbers: readonly number[] } | null;
   /** The ways a fork supposes the parts, each once, none where the scene names none. */
   readonly suppose: readonly Way[];
+  /**
+   * The words before the count a tap on a circle's name writes, how many are outside it, as
+   * "cannot"; null where no tap writes any. Every circle and the box then have their totals told.
+   */
+  readonly miss: string | null;
 }
+
+/** The parts of the counts outside the circles, in the circles' order; none where no tap writes any. */
+export const missIds = (circles: Circles | null): readonly ReturnType<typeof missId>[] =>
+  circles === null || circles.miss === null ? [] : circles.sets.map((_, i) => missId(i));
 
 /** What a group of things stands in, drawn behind them; none where the group names none. */
 export const holders = ["basket", "box", "bush", "jar", "plate", "pond", "tree"] as const;
@@ -271,7 +284,15 @@ export const countForms = [
   "group-fewest",
   "group-holds",
 ] as const;
-const goalForms = ["signs", "like", "differs", ...countForms, "domino", "regions"] as const;
+const goalForms = [
+  "signs",
+  "like",
+  "differs",
+  ...countForms,
+  "domino",
+  "regions",
+  "misses",
+] as const;
 
 /** What a goal of tiles reads off them, by its member domino. */
 export const dominoForms = ["most", "fewest", "odd-total", "half", "fits", "cloud"] as const;
@@ -301,6 +322,11 @@ export type Goal =
       readonly regions: readonly RegionId[];
       /** The least or the most the parts can hold together, where the givens leave it open. */
       readonly bound: "least" | "most" | null;
+      readonly among: readonly string[];
+    }
+  | {
+      /** The circles whose counts outside them the goal adds, in their order. */
+      readonly misses: readonly CircleId[];
       readonly among: readonly string[];
     };
 
@@ -953,6 +979,7 @@ function readGoal(
   const form = forms[0] as (typeof goalForms)[number];
   if (form === "domino") return readDomino(value, errors, groups);
   if (form === "regions") return readRegionsGoal(value, errors);
+  if (form === "misses") return readMissesGoal(value, errors);
   const extra = form in countMembers ? countMembers[form as (typeof countForms)[number]] : [];
   const o = object(
     value,
@@ -1076,6 +1103,25 @@ function readRegionsGoal(
   return { regions, bound, among: [] };
 }
 
+/** A goal of how many are outside some circles, added up: the circles, each once. */
+function readMissesGoal(
+  value: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+): Goal | undefined {
+  const o = object(value, "/goal", errors, ["misses"]);
+  if (o === undefined) return undefined;
+  const named = ids(
+    o.misses,
+    "/goal/misses",
+    errors,
+    new Set<string>(circleIds),
+    "a circle",
+    circleIds.length,
+  );
+  if (named === undefined) return undefined;
+  return { misses: circleIds.filter((id) => named.includes(id)), among: [] };
+}
+
 /** A total of a circle or of the box round them: a whole number, or a "?" asked. */
 function readTotal(value: unknown, path: string, errors: SceneError[]): Total | undefined {
   if (value === undefined) return null;
@@ -1103,7 +1149,7 @@ function readCircles(
     path,
     errors,
     ["sets"],
-    ["outside", "cards", "regions", "totals", "fill", "suppose"],
+    ["outside", "cards", "regions", "totals", "fill", "suppose", "miss"],
   );
   if (o === undefined) return undefined;
   const group = o.cards === undefined ? null : groups.find((g) => g.id === o.cards);
@@ -1177,6 +1223,7 @@ function readCircles(
   const totals = o.totals === undefined ? [] : readTotals(o.totals, errors, parts);
   const fill = o.fill === undefined ? null : readFill(o.fill, errors, slots);
   const suppose = o.suppose === undefined ? [] : readWays(o.suppose, errors, parts);
+  const miss = o.miss === undefined ? null : readMiss(o.miss, errors, sets, outside ?? null);
   if (
     group === undefined ||
     listed === undefined ||
@@ -1184,7 +1231,8 @@ function readCircles(
     outside === undefined ||
     totals === undefined ||
     fill === undefined ||
-    suppose === undefined
+    suppose === undefined ||
+    miss === undefined
   ) {
     return undefined;
   }
@@ -1196,7 +1244,35 @@ function readCircles(
     totals,
     fill,
     suppose,
+    miss,
   };
+}
+
+/**
+ * The words before the count outside a circle, where a tap writes it: the count is the box's total
+ * less the circle's, so both are told, and no circle holds more than the box.
+ */
+function readMiss(
+  value: unknown,
+  errors: SceneError[],
+  sets: readonly CircleSet[],
+  outside: Circles["outside"],
+): string | undefined {
+  const path = "/circles/miss";
+  const o = object(value, path, errors, ["label"]);
+  const all = outside?.total;
+  if (typeof all !== "number") {
+    errors.push({ path, message: "a box round the circles whose total is told" });
+  } else {
+    sets.forEach(({ total }, i) => {
+      if (typeof total === "number" && total <= all) return;
+      errors.push({
+        path: pointer(pointer(pointer("/circles", "sets"), i), "total"),
+        message: "a total told, no more than the box's, where a tap writes how many are outside",
+      });
+    });
+  }
+  return o === undefined ? undefined : label(o.label, pointer(path, "label"), errors, maxMissLabel);
 }
 
 /** The totals of some parts together, each its words, one part or more and its number, no parts twice. */
@@ -1414,19 +1490,24 @@ export function readScene(input: unknown): Read<Scene> {
 
 /**
  * Whether an ID is one the circles keep for their parts: a part, a circle, the box or a number of
- * it, and the total of some parts together where the scene tells any.
+ * it, the total of some parts together where the scene tells any, and the count outside a circle
+ * where a tap writes one.
  */
 const keptByCircles = (circles: Circles, id: string): boolean =>
   (regionsOf(circles.sets.length, true) as readonly string[]).includes(id) ||
   (circleIds.slice(0, circles.sets.length) as readonly string[]).includes(id) ||
   id === numberBox ||
   /^number-/.test(id) ||
-  circles.totals.some((_, i) => totalId(i) === id);
+  circles.totals.some((_, i) => totalId(i) === id) ||
+  (missIds(circles) as readonly string[]).includes(id);
+
+const missesOnly = "circles of the scene, where a tap writes how many are outside each";
 
 /**
  * What stands only beside circles, or never beside them: a number card only in the circles'
- * group; a tap that chooses a part, and a goal of parts, only on circles, the goal's parts those
- * the scene has; and on circles no card, group or option of an ID the circles keep for their parts.
+ * group; a tap that chooses a part, and a goal of parts or of those outside, only on circles, the
+ * goal's parts and circles those the scene has; and on circles no card, group or option of an ID
+ * the circles keep for their parts.
  */
 function besideCircles(
   circles: Circles | null,
@@ -1451,7 +1532,16 @@ function besideCircles(
     if (scene.goal !== null && "regions" in scene.goal) {
       errors.push({ path: "/goal/regions", message: "a goal of parts only on circles" });
     }
+    if (scene.goal !== null && "misses" in scene.goal) {
+      errors.push({ path: "/goal/misses", message: missesOnly });
+    }
     return;
+  }
+  if (scene.goal !== null && "misses" in scene.goal) {
+    const own = circleIds.slice(0, circles.sets.length);
+    if (circles.miss === null || scene.goal.misses.some((id) => !own.includes(id))) {
+      errors.push({ path: "/goal/misses", message: missesOnly });
+    }
   }
   if (scene.goal !== null && "regions" in scene.goal) {
     const parts = regionsOf(circles.sets.length, circles.outside !== null);

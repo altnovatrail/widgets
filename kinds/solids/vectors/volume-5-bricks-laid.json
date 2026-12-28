@@ -1,0 +1,83 @@
+{
+  "description": "The same box with both its layers of bricks laid: two moves.",
+  "scene": {
+    "pair": {
+      "first": {
+        "size": [3, 2, 2],
+        "label": "A brick"
+      },
+      "second": {
+        "size": [6, 4, 4],
+        "label": "The box"
+      },
+      "brick": true
+    },
+    "box": [
+      {
+        "number": 8
+      }
+    ],
+    "goal": {
+      "laid": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "laid": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": 1
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "laid": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "laid": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "lay": 1
+        },
+        {
+          "lay": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "laid": 2
+      }
+    ]
+  }
+}

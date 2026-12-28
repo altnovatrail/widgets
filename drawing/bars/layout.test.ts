@@ -1,9 +1,10 @@
 // Where the panel of bars lays a scene of the mode of parts: the lesson's key at the brief's sizes on
 // a phone's panel and at the test host's width; the key and its notebook at one place, a duck too
 // many in the room kept past the bar's end; a bar of 15 to 20 in two lines of ten and the gap at
-// the wrap; the fence closed, open and over heads; the buttons and their room; a group past its
-// room; and, on every scene vector of the mode at every width and state, every part within the
-// panel, no two groups, things, cells, gaps or targets overlapping, and every target a finger's.
+// the wrap, and lower lines past four; the fence closed, open and over heads; the buttons and their
+// room; a group past its room; and, on every scene vector of the mode at every width and state,
+// every part within the panel, no two groups, things, cells, gaps or targets overlapping, and
+// every target a finger's.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { PICTURES } from "../../drawing/line/pictures.ts";
@@ -205,6 +206,43 @@ describe("the bar", () => {
     expect(cellIn(three, 18).over).toBe(true);
     expect(cellIn(three, 18).box.y).toBe(cellIn(three, 11).box.y);
     expect(three.height).toBe(l.height);
+  });
+
+  test("lies in lower lines on a phone past four, the numbers and the counts in steps clear of the next line", () => {
+    const barred = (whole: number, width: number) =>
+      laid(
+        sceneOf({
+          bars: {
+            things: { hen: { picture: "hen", parts: 2, part: "leg" } },
+            groups: [{ id: "yard", items: { hen: 1 } }],
+            whole,
+            fill: true,
+          },
+        }),
+        width,
+      );
+    const lineOf = (l: Layout) =>
+      Math.round((cellIn(l, 21).box.y - cellIn(l, 1).box.y) * (l.device === "phone" ? 5 : 10));
+    const { step } = SIZES.phone.bar;
+    for (const [whole, cell, line] of [
+      [40, 24, 528],
+      [41, 16, 408],
+      [100, 16, 408],
+    ] as const) {
+      const l = barred(whole, PANEL);
+      expect(cellIn(l, 1).box.height, String(whole)).toBe(cell);
+      expect(lineOf(l), String(whole)).toBe(line);
+      expect(l.bar?.gaps[0]?.box.height).toBe(cell);
+      expect(cellIn(l, 1).step.y + step / 2).toBeLessThan(cellIn(l, 11).box.y);
+    }
+    // The room kept past the end makes a fifth line of a whole of 38, before anything joins.
+    const joined = named("legs-and-ears-ladybirds-under-a-leaf");
+    expect(oneMore(joined)).toBe(6);
+    expect(cellIn(laid(joined, PANEL), 1).box.height).toBe(16);
+    // On an iPad every bar keeps its height.
+    const [short, long] = [barred(40, 640), barred(100, 640)];
+    expect(cellIn(long, 1).box.height).toBe(SIZES.ipad.bar.cell);
+    expect(lineOf(long)).toBe(lineOf(short));
   });
 
   test("keeps past its end the room of one thing more of what is added or grown, none where nothing is", () => {

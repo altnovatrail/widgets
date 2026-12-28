@@ -1,0 +1,158 @@
+{
+  "description": "The task true-and-false-foxes-and-the-bell of olympiad-tasks-5 with its options in order: one of four foxes lies, Zob and Bip each call the other the liar, so Tib and Gub are right, and Bip has the bell.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "tib",
+          "label": "Tib",
+          "picture": "fox",
+          "text": "I do not have the bell.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "gub",
+          "label": "Gub",
+          "picture": "fox",
+          "text": "Tib or Bip has the bell.",
+          "says": {
+            "or": [
+              {
+                "prize": "in",
+                "at": "tib"
+              },
+              {
+                "prize": "in",
+                "at": "bip"
+              }
+            ]
+          }
+        },
+        {
+          "id": "zob",
+          "label": "Zob",
+          "picture": "fox",
+          "text": "Bip is lying.",
+          "says": {
+            "is": "liar",
+            "of": "bip"
+          }
+        },
+        {
+          "id": "bip",
+          "label": "Bip",
+          "picture": "fox",
+          "text": "Zob is lying.",
+          "says": {
+            "is": "liar",
+            "of": "zob"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "one-false",
+        "text": "Exactly one of them is lying."
+      },
+      "marks": true
+    },
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["tib", "gub", "zob", "bip", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "zob"
+        },
+        "state": {
+          "chosen": "zob"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "bip"
+        },
+        "state": {
+          "chosen": "bip"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-bip"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-tib",
+          "truths": {
+            "tib": false,
+            "gub": true,
+            "zob": null,
+            "bip": null
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-gub",
+          "truths": {
+            "tib": true,
+            "gub": false,
+            "zob": null,
+            "bip": null
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-zob",
+          "truths": {
+            "tib": true,
+            "gub": false,
+            "zob": null,
+            "bip": null
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-bip",
+          "truths": {
+            "tib": true,
+            "gub": true,
+            "zob": null,
+            "bip": null
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

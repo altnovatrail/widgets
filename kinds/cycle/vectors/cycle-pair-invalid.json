@@ -1,0 +1,30 @@
+{
+  "description": "Two wrong clocks beside the minutes of one, and a wrong clock that both gains and loses.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "9:00",
+      "gains": 3,
+      "clocks": [
+        {
+          "gains": 4,
+          "loses": 1
+        },
+        {
+          "loses": 2
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/drift/gains",
+        "message": "two clocks each with its own minutes"
+      }
+    ]
+  }
+}

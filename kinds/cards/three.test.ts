@@ -1,13 +1,17 @@
 // Three circles, the totals of some parts together and counts to 1000: the part each card lies in,
 // what the reading refuses, the counts the givens tell, bound or leave open, the totals a way
 // breaks, and the parts of the panel.
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { Json } from "../../cores/kind.ts";
-import { brokenBy, circlesAnswer, circlesProblem, laidIn, mostIn, partsOf } from "./circles.ts";
+import { stateGraph } from "../../cores/search.ts";
+import { brokenBy, circlesAnswer, laidIn, mostIn, partsOf } from "./circles.ts";
+import { boundOf, PastLimit } from "./corners.ts";
 import { cards } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { hiddenTotals, parts } from "./parts.ts";
 import { type Circles, type RegionId, regionIds, regionsOf } from "./scene.ts";
+
+vi.mock("./corners.ts", { spy: true });
 
 function read(input: unknown): Scene {
   const r = cards.read(input);
@@ -124,7 +128,7 @@ describe("three circles", () => {
     expect(read({ ...middle, goal: { regions: ["in-1-2-3"] } }).answer?.value).toBe(3);
   });
 
-  test("leave a count open with two counts of it, and refuse givens at odds and past the work", () => {
+  test("leave a count open with two counts of it, and refuse givens at odds", () => {
     const sets = [set("a", 18), set("b", 15), set("c", 11)];
     const open = read({ circles: { sets }, goal: { regions: ["in-1-2-3"] } });
     expect(open.answer?.untold).toBe(true);
@@ -142,12 +146,85 @@ describe("three circles", () => {
         goal: { regions: ["in-1"] },
       }),
     ).toEqual([{ path: "/goal", message: "givens that no count of the parts agrees with" }]);
-    expect(
-      errorsOf({
-        circles: { sets: [set("a", 620), set("b", 480), set("c", 350)], outside: { total: 1000 } },
-        goal: { regions: ["in-1-2-3"] },
-      }),
-    ).toEqual([{ path: "/goal", message: "a goal of parts past the limit of work" }]);
+  });
+
+  test("bound a count of 1000 by their totals alone, with an example that keeps them", () => {
+    const sets = [set("a", 910), set("b", 870), set("c", 760)];
+    const circles = { sets, outside: { total: 1000 } };
+    const middle = (bound: string) =>
+      read({ circles, goal: { regions: ["in-1-2-3"], bound } }).answer?.value;
+    expect([middle("least"), middle("most")]).toEqual([540, 760]);
+    // Half of an odd sum is no count of children, so the most in exactly two leaves one over.
+    const odd = [set("a", 621), set("b", 480), set("c", 350)];
+    const most = read({
+      circles: { sets: odd, outside: { total: 1000 } },
+      goal: { regions: two, bound: "most" },
+    });
+    expect(most.answer?.value).toBe(725);
+  });
+
+  test("answer as every way of filling them, tried one by one, does", () => {
+    const parts = regionsOf(3, true);
+    const inCircle = (at: RegionId, i: number) => at.includes(String(i + 1));
+    /** Every way eight counts give the three totals and the box's. */
+    const every = (totals: readonly number[], all: number) => {
+      const ways: number[][] = [];
+      const go = (way: number[], left: readonly number[], rest: number) => {
+        if (rest < 0 || left.some((n) => n < 0)) return;
+        const at = parts[way.length];
+        if (at === undefined) {
+          if (rest === 0 && left.every((n) => n === 0)) ways.push(way);
+          return;
+        }
+        for (let n = 0; n <= rest; n += 1) {
+          const less = left.map((t, i) => (inCircle(at, i) ? t - n : t));
+          go([...way, n], less, rest - n);
+        }
+      };
+      go([], totals, all);
+      return ways;
+    };
+    const goals: readonly (readonly RegionId[])[] = [["in-1-2-3"], two, ["out"], ["in-1", "in-2"]];
+    for (const [totals, all] of [
+      [[4, 3, 2], 5],
+      [[3, 3, 1], 4],
+      [[1, 1, 1], 1],
+      [[5, 5, 5], 6],
+      [[2, 0, 3], 3],
+    ] as const) {
+      const ways = every(totals, all);
+      const circles = { sets: totals.map((n, i) => set(`s${i}`, n)), outside: { total: all } };
+      for (const regions of goals) {
+        const sums = ways.map((way) =>
+          regions.reduce((sum, at) => sum + (way[parts.indexOf(at)] as number), 0),
+        );
+        const of = (bound?: string) =>
+          read({ circles, goal: { regions, ...(bound === undefined ? {} : { bound }) } }).answer;
+        expect(of("least")?.value).toBe(Math.min(...sums));
+        expect(of("most")?.value).toBe(Math.max(...sums));
+        expect(of()?.untold === true).toBe(new Set(sums).size > 1);
+      }
+    }
+  });
+
+  test("meet a bound by an example alone, whichever it is, and by its number alone", () => {
+    const scene = read({
+      circles: {
+        sets: [set("a", 15), set("b", 14), set("c", 13)],
+        outside: { total: 20 },
+        fill: { at: ["in-1-2", "in-1-3", "in-1-2-3", "in-2-3", "out"], numbers: [0, 2, 5, 6, 7] },
+      },
+      goal: { regions: ["in-1-2-3"], bound: "least" },
+    });
+    const met = (filled: Record<string, number>) => cards.meets(scene, { chosen: [], filled });
+    expect(scene.answer?.value).toBe(2);
+    expect(met({ "in-1-2-3": 2 })).toBe(true);
+    const example = { "in-1-2": 7, "in-1-3": 6, "in-1-2-3": 2, "in-2-3": 5 };
+    expect(met(example)).toBe(true);
+    expect(met({ ...example, out: 0 })).toBe(true);
+    expect(met({ ...example, out: 2 })).toBe(false);
+    expect(met({ ...example, "in-1-2": 5 })).toBe(false);
+    expect(met({ ...example, "in-1-2-3": 5 })).toBe(false);
   });
 
   test("tell the count where telling each part besides would pass the limit of work", () => {
@@ -251,15 +328,6 @@ describe("two circles", () => {
     expect(scene.answer?.value).toBe(10);
   });
 
-  test("to 100 with no total of parts are searched as they are told", () => {
-    const goal = { regions: ["in-1-2"], bound: null, among: [] } as const;
-    const scene = (n: number) =>
-      read({ circles: { sets: [set("a", n), set("b", 7)], regions: { "in-1": 2 } } });
-    expect(circlesProblem(scene(9), goal).eased).toBe(false);
-    expect(circlesProblem(scene(101), goal).eased).toBe(true);
-    expect(circlesProblem(read(clubs), goal).eased).toBe(true);
-  });
-
   test("keep the IDs of a third circle and of a total for a scene that has them", () => {
     const scene = (circles: object) => ({
       groups: [{ id: "in-3", cards: [{ id: "total-1", picture: "apple", signs: { s: "yes" } }] }],
@@ -319,6 +387,125 @@ describe("the parts of three circles", () => {
     expect(read({ circles }).circles?.totals[0]?.regions).toEqual(both);
     expect(errorsOf({ circles: { ...circles, totals: [...totals, total(both, 4)] } })).toEqual([
       { path: "/circles/totals/1/regions", message: "these parts are given twice" },
+    ]);
+  });
+});
+
+describe("work past its limit", () => {
+  const scene = {
+    circles: { sets: [set("a", 9), set("b", 8), set("c", 7)], outside: { total: 12 } },
+    goal: { regions: ["in-1-2-3"], bound: "most" },
+  };
+
+  test("is refused, never cut short, and no other failure is taken for it", () => {
+    vi.mocked(boundOf).mockImplementationOnce(() => {
+      throw new PastLimit();
+    });
+    expect(errorsOf(scene)).toEqual([
+      { path: "/goal", message: "a goal of parts past the limit of work" },
+    ]);
+    vi.mocked(boundOf).mockImplementationOnce(() => {
+      throw new RangeError("not whole");
+    });
+    expect(() => cards.read(scene)).toThrow("not whole");
+    expect(read(scene).answer?.value).toBe(7);
+  });
+});
+
+describe("those outside the circles", () => {
+  const sets = [set("swim", 39), set("skate", 37), set("cycle", 34)];
+  const circles = {
+    sets,
+    outside: { total: 45 },
+    fill: { at: ["in-1-2-3"], numbers: [20, 25] },
+    suppose: [{ "in-1-2": 11 }],
+    miss: { label: "cannot" },
+  };
+  const all = { misses: ["circle-1", "circle-2", "circle-3"] };
+  const middle = { regions: ["in-1-2-3"], bound: "least" };
+  const played = (scene: Scene, state: State, move: Json) =>
+    cards.play(scene, state, move as Move, { version: 0, seed: "0" });
+  const written = (scene: Scene, ...ns: readonly number[]) =>
+    ns.reduce<State>((state, n) => {
+      const next = played(scene, state, { miss: `circle-${n}` });
+      if (!next.ok) throw new Error(next.reason);
+      return next.state;
+    }, cards.start(scene));
+
+  test("are written by a tap on a circle's name, in the circles' order, and stay", () => {
+    const scene = read({ circles, goal: all });
+    expect(scene.answer).toMatchObject({
+      value: 25,
+      witness: { misses: { "circle-1": 6, "circle-2": 8, "circle-3": 11 } },
+    });
+    expect(written(scene, 3, 1, 1)).toEqual({ chosen: [], missed: ["circle-1", "circle-3"] });
+    expect(cards.meets(scene, written(scene, 3, 1))).toBe(false);
+    expect(cards.meets(scene, written(scene, 3, 1, 2))).toBe(true);
+  });
+
+  test("keep what is filled and supposed, before the ways in the state", () => {
+    const scene = read({ circles, goal: middle });
+    const state = {
+      chosen: [],
+      filled: { "in-1-2-3": 20 },
+      supposed: { "in-1-2": 11 },
+    } as unknown as State;
+    const next = played(scene, state, { miss: "circle-2" });
+    expect(next.ok && Object.keys(next.state)).toEqual(["chosen", "filled", "missed", "supposed"]);
+    expect(next.ok && cards.meets(scene, next.state)).toBe(true);
+  });
+
+  test("are in the graph of a goal that reads them, and set back where none does", () => {
+    const asks = read({ circles, goal: all });
+    const taps = ["circle-1", "circle-2", "circle-3"].map((miss) => ({ miss }));
+    expect(cards.moves(asks, cards.start(asks))).toEqual(taps);
+    const graph = stateGraph(cards, { circles, goal: all }, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(8);
+    const filled = { ...written(asks, 1), filled: { "in-1-2-3": 20 } };
+    expect(graph.ok && graph.graph.at(filled)?.state).toEqual(written(asks, 1));
+
+    const fills = stateGraph(cards, { circles, goal: middle }, "0");
+    expect(fills.ok && fills.graph.nodes.length).toBe(6);
+    expect(fills.ok && fills.graph.at(filled)?.state).toEqual({
+      chosen: [],
+      filled: { "in-1-2-3": 20 },
+    });
+    const other = read({ circles, goal: middle });
+    const start = cards.start(other);
+    expect(cards.graphState?.(other, start)).toBe(start);
+    expect(cards.graphState?.(asks, start)).toBe(start);
+  });
+
+  test("refuse what is no circle to tap, and drop one a state from outside names", () => {
+    const scene = read({ circles, goal: all });
+    const refused = (given: Scene, move: Json) => {
+      const next = played(given, cards.start(given), move);
+      return next.ok ? "" : next.reason;
+    };
+    expect(refused(scene, { miss: 1 })).toBe("not-a-move");
+    expect(refused(scene, { miss: "in-1" })).toBe("no-part");
+    const pair = read({
+      circles: { sets: sets.slice(0, 2), outside: { total: 45 }, miss: { label: "not" } },
+    });
+    expect(refused(pair, { miss: "circle-3" })).toBe("no-part");
+    const untapped = read({ circles: { sets, outside: { total: 45 } } });
+    expect(refused(untapped, { miss: "circle-1" })).toBe("not-missable");
+    const odd = { chosen: [], missed: ["circle-2", "circle-9", "circle-2"] } as unknown as State;
+    expect(played(scene, odd, { miss: "circle-1" })).toMatchObject({
+      state: { missed: ["circle-1", "circle-2"] },
+    });
+  });
+
+  test("give each circle its part, and keep its ID", () => {
+    const ids = parts(read({ circles })).map((p) => p.id);
+    expect(ids.slice(ids.indexOf("out"))).toEqual([
+      "out",
+      "miss-1",
+      "miss-2",
+      "miss-3",
+      "box",
+      "number-20",
+      "number-25",
     ]);
   });
 });

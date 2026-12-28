@@ -1,0 +1,58 @@
+{
+  "description": "The key's last step: the pieces of both planks, 3 and 2, 5 in all. 24 answers how long a piece is, 3 counts the first plank alone and 2 the second. The step's marks judge the option tapped.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Divisors of 72",
+          "divisors": 72,
+          "given": 4
+        },
+        {
+          "label": "Divisors of 48",
+          "divisors": 48,
+          "given": 4
+        }
+      ],
+      "things": {
+        "n2": {
+          "card": 2
+        },
+        "n3": {
+          "card": 3
+        },
+        "n5": {
+          "card": 5
+        },
+        "n24": {
+          "card": 24
+        }
+      },
+      "box": ["n2", "n3", "n5", "n24"]
+    },
+    "operations": {},
+    "goal": {
+      "common": {
+        "want": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "lists": [[72, 36, 24], [48, 24]],
+      "counts": [3, 2]
+    }
+  }
+}

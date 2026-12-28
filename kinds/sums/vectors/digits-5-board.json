@@ -1,0 +1,127 @@
+{
+  "description": "The fourth task of grade 5's lesson of digits, the twin of digits-board-loses-first-digit: how many numbers of three digits are 6 times what is left without the first one, BC × 6 = ABC, 4: 120, 240, 360 and 480. No state meets it: the child says the count; 120 filled.",
+  "scene": {
+    "column": {
+      "sign": "×",
+      "operands": [["B", "C"], [6]],
+      "result": ["A", "B", "C"]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "fillings": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-3": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-3-3": 1,
+            "cell-3-2": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 0,
+            "cell-3-3": 1,
+            "cell-3-2": 2,
+            "cell-3-1": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "cell-1-2": 2,
+            "cell-1-1": 0,
+            "cell-3-3": 1,
+            "cell-3-2": 2,
+            "cell-3-1": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 0,
+            "cell-1-2": 2,
+            "cell-1-1": 0,
+            "cell-3-3": 1,
+            "cell-3-2": 2,
+            "cell-3-1": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-2", "cell-1-1", "cell-3-3"],
+      "fillings": [[2, 0, 1], [4, 0, 2], [6, 0, 3], [8, 0, 4]]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "description": "A goal and moves a table refuses: a tree to grow, a table to fill with no tap that fills it, and a team beside it.",
+  "scene": {
+    "things": {
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      }
+    },
+    "matches": {
+      "teams": ["bees", "cats", "dogs"],
+      "win": 3
+    },
+    "moves": ["grow"],
+    "goal": {
+      "matches": {
+        "ask": "fill",
+        "team": "bees"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "grow is no move of this mode"
+      },
+      {
+        "path": "/goal/matches/team",
+        "message": "only beside points"
+      }
+    ]
+  }
+}

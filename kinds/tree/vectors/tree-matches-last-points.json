@@ -1,0 +1,90 @@
+{
+  "description": "The points of the last of five teams, by the four told and the count of draws: 30 less 2 is 28, and the four have 25.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs", "ducks"],
+      "win": 3,
+      "told": {
+        "draws": 2,
+        "points": {
+          "ants": 12,
+          "bees": 7,
+          "cats": 2,
+          "dogs": 4
+        }
+      }
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "matches": {
+        "ask": "points",
+        "team": "ducks"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "results": {
+        "ants.bees": "ants",
+        "ants.cats": "ants",
+        "ants.dogs": "ants",
+        "ants.ducks": "ants",
+        "bees.cats": "draw",
+        "bees.dogs": "bees",
+        "bees.ducks": "bees",
+        "cats.dogs": "draw",
+        "cats.ducks": "ducks",
+        "dogs.ducks": "dogs"
+      }
+    }
+  }
+}

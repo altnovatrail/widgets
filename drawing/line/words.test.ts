@@ -11,6 +11,7 @@ describe("the width of words", () => {
     expect(wordsWidth("rt", 10)).toBeCloseTo(7, 9);
     expect(wordsWidth("mЖ", 10)).toBeCloseTo(17, 9);
     expect(wordsWidth("Ab", 10)).toBeCloseTo(12.3, 9);
+    expect(wordsWidth("7\u00a0a\u202fb", 10)).toBe(wordsWidth("7 a b", 10));
     expect(wordsWidth("Kangaroo", 24)).toBeCloseTo(2 * wordsWidth("Kangaroo", 12), 9);
   });
 

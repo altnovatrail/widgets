@@ -1,0 +1,53 @@
+{
+  "description": "A bound the row's own cards have passed.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n2": {
+          "card": 2
+        },
+        "n4": {
+          "card": 4
+        },
+        "n8": {
+          "card": 8
+        },
+        "n16": {
+          "card": 16
+        },
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        },
+        "c5": {
+          "card": 5
+        }
+      },
+      "holds": ["n2", "n4", "n8", "n16"],
+      "box": ["c3", "c4", "c5"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "past": 10
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/past",
+        "message": "a bound no number the row gives has passed"
+      }
+    ]
+  }
+}

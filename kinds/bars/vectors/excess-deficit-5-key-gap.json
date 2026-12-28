@@ -1,0 +1,86 @@
+{
+  "description": "Step 3 of the key of the lesson excess-deficit, grade 5: the 11 left over and the 3 missing are 14 together, the gap for all. 8 takes one from the other, 11 is what was left over alone.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 4,
+          "left": 11
+        },
+        {
+          "each": 6,
+          "short": 3
+        }
+      ],
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        },
+        {
+          "id": "14",
+          "label": "14"
+        }
+      ]
+    },
+    "goal": {
+      "plan": {
+        "of": "gap"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "chosen": "11"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "chosen": "14"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 14,
+      "who": 7,
+      "what": 39
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "description": "Recognize of grade 5's lesson of the fullest box: four cards of tasks, two of them, th1 and th3, of today's class: things go into a few boxes and nobody knows how. The learner rings both, by the lesson's marks; the goal is the cards of the class.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "attributes",
+            "label": "Count who cannot"
+          },
+          {
+            "id": "largest-smallest",
+            "label": "The limit and an example"
+          },
+          {
+            "id": "sure-to-get",
+            "label": "The fullest box"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks_1",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "22 of 30 children can swim and 19 can skate. How many, at the least, can do both?",
+            "signs": {
+              "class": "attributes"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "A hotel has 9 floors and 40 guests. What is the largest number of guests sure to be on some one floor?",
+            "signs": {
+              "class": "sure-to-get"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tasks_2",
+        "cards": [
+          {
+            "id": "th2",
+            "text": "Five children share 40 nuts, and no two get the same. How few can the one with the most have?",
+            "signs": {
+              "class": "largest-smallest"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "How many children must come so that 4 of them were surely born in the same season?",
+            "signs": {
+              "class": "sure-to-get"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "sure-to-get"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["th1", "th3"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "sure-to-get"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        },
+        {
+          "card": "th3",
+          "fits": [true]
+        }
+      ]
+    }
+  }
+}

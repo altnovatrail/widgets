@@ -1,0 +1,39 @@
+{
+  "description": "A yellow triangle on no whole side of its box, 6 by 4: 24 less the corners of 3, 3 and 8, 10.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 7,
+      "figures": [
+        {
+          "corners": [[1, 2], [7, 3], [5, 6]],
+          "color": "yellow"
+        }
+      ]
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "figure": 1,
+          "twice": 20,
+          "wholes": 4,
+          "halves": 3,
+          "rest": 10
+        }
+      ]
+    }
+  }
+}

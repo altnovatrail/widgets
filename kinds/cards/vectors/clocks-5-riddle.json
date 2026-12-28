@@ -1,0 +1,122 @@
+{
+  "description": "Загадка of grade 5's lesson on two wrong clocks: one gains 2 minutes in every hour, the other loses 1, and three friends say how far apart they are after 3 hours. A tap chooses the friend one agrees with. Ben is right, 9; Ada's 6 lets the first clock alone go wrong, and Cleo's 3 takes the second's minutes from the first's. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "opinion",
+        "values": [
+          {
+            "id": "one",
+            "label": "One clock goes wrong"
+          },
+          {
+            "id": "both",
+            "label": "Both clocks go wrong"
+          },
+          {
+            "id": "less",
+            "label": "One takes from the other"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "friends",
+        "cards": [
+          {
+            "id": "ada",
+            "text": "Ada: 6 minutes",
+            "signs": {
+              "says": "one"
+            }
+          },
+          {
+            "id": "ben",
+            "text": "Ben: 9 minutes",
+            "signs": {
+              "says": "both"
+            }
+          },
+          {
+            "id": "cleo",
+            "text": "Cleo: 3 minutes",
+            "signs": {
+              "says": "less"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "both"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ada"
+        },
+        "state": {
+          "chosen": ["ada"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cleo"
+        },
+        "state": {
+          "chosen": ["cleo"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ben"
+        },
+        "state": {
+          "chosen": ["ben"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["ben"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "both"
+      },
+      "rows": [
+        {
+          "card": "ada",
+          "fits": [false]
+        },
+        {
+          "card": "ben",
+          "fits": [true]
+        },
+        {
+          "card": "cleo",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

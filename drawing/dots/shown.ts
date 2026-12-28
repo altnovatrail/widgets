@@ -23,9 +23,13 @@ import type { Mark } from "../solver.js";
 import { bySize, placesLaid } from "./copies.js";
 import { copiesRoom, type Layout, SIZES } from "./layout.js";
 import { planeShown } from "./plane.js";
+import { linksShown, ringSum } from "./ring.js";
+import { sheetShown } from "./sheet.js";
 import { answerFigures, countFigures } from "./squares.js";
 import { placeFigures, type Span } from "./sticks.js";
 import { ringFigures, strokeFigures } from "./stroke.js";
+import type { Language } from "./text.js";
+import { type AreaShown, triangleShown } from "./triangle.js";
 
 /**
  * What the tutor shows: figures by their pieces, the thing of the box framed, bands ringed; on
@@ -69,6 +73,14 @@ export interface Showing {
   readonly stroke: { readonly points: readonly string[]; readonly first: number } | null;
   /** The points of a figure to draw that are ringed, by their names. */
   readonly points: readonly string[];
+  /** The lines of a ring of points shown, by their parts: the next one, or a whole way to draw them. */
+  readonly links: readonly string[];
+  /** Whether those lines are a whole way, laid in place of the learner's. */
+  readonly drawn: true | null;
+  /** The area of a triangle's picture tinted; null where none is. */
+  readonly area: AreaShown | null;
+  /** Whether the answer of a sheet, a triangle or a ring is worked out under it. */
+  readonly worked: true | null;
 }
 
 /** A showing that lays nothing, which each showing fills in. */
@@ -88,6 +100,10 @@ export const NOTHING: Showing = {
   squared: null,
   stroke: null,
   points: [],
+  links: [],
+  drawn: null,
+  area: null,
+  worked: null,
 };
 
 /** The part of the line of figures shown. */
@@ -156,6 +172,13 @@ export function joined(before: Showing, showing: Showing): Showing {
     squared: showing.squared ?? before.squared,
     stroke: longer(before.stroke, showing.stroke),
     points: both(before.points, showing.points),
+    // A whole way shown holds the next line, too.
+    links:
+      [before, showing].find((one) => one.drawn !== null)?.links ??
+      both(before.links, showing.links),
+    drawn: showing.drawn ?? before.drawn,
+    area: showing.area ?? before.area,
+    worked: showing.worked ?? before.worked,
   };
 }
 
@@ -229,8 +252,33 @@ function sticksShown(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn
   };
 }
 
+/** What of the panel a showing is laid over: whether a sheet's parts stand apart, and the language. */
+export interface Seen {
+  readonly apart: boolean;
+  readonly lang: Language;
+}
+
+/** A sheet laid whole, in English. */
+const WHOLE: Seen = { apart: false, lang: "en" };
+
 /** What a showing lays within the drawing, under the sticks and over all the state lays there. */
-function withinDrawing(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn[] } {
+function withinDrawing(
+  l: Layout,
+  showing: Showing,
+  { apart, lang }: Seen,
+): { under: Drawn[]; over: Drawn[] } {
+  const worked = showing.worked !== null;
+  if (l.sheet !== null) return { under: [], over: worked ? sheetShown(l.sheet, apart) : [] };
+  if (l.triangles !== null) {
+    const { area } = showing;
+    return { under: [], over: area === null ? [] : triangleShown(l.triangles, area) };
+  }
+  if (l.ring !== null) {
+    return {
+      under: linksShown(l.ring, showing.links),
+      over: worked ? ringSum(l.ring, lang) : [],
+    };
+  }
   if (l.plane !== null) {
     const { lengths, pushed, shorts, inside } = showing;
     return { under: [], over: planeShown(l.plane, lengths, pushed, shorts, inside === true) };
@@ -254,13 +302,18 @@ function withinDrawing(l: Layout, showing: Showing): { under: Drawn[]; over: Dra
  * of figures, which grows the panel; within the drawing the squares, the sticks put and their
  * ghosts; and the marks of the answer and of the sticks shared.
  */
-export function shownLaid(l: Layout, height: number, showing: Showing): ShownLaid {
+export function shownLaid(
+  l: Layout,
+  height: number,
+  showing: Showing,
+  seen: Seen = WHOLE,
+): ShownLaid {
   const marks: Mark[] = [
     ...(showing.framed === null ? [] : [{ id: boxPart(showing.framed), kind: "answer" }]),
     ...showing.bands.map((band) => ({ id: bandPart(band), kind: "answer" })),
     ...showing.shared.map((place) => ({ id: place, kind: "shared" })),
   ];
-  const { under, over } = withinDrawing(l, showing);
+  const { under, over } = withinDrawing(l, showing, seen);
   const s = SIZES[l.device];
   const room = copiesRoom(s, l.width, height + BOX_GAP);
   const line = showing.figures.length === 0 ? null : placesLaid(l, room, showing.figures, "shown");

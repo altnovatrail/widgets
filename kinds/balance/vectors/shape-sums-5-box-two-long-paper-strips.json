@@ -1,0 +1,135 @@
+{
+  "description": "The task shape-sums-two-long-paper-strips of Сам with the row of options: x + x + y = 77 and y + n + n = 61 tell no letter alone; both rows hold each letter twice, 138, and one of each is the key, 69, the module's.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      },
+      "n": {
+        "letter": "n"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x",
+            "count": 2
+          },
+          {
+            "thing": "y"
+          }
+        ],
+        "right": [
+          {
+            "number": 77
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "n",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 61
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [16, 23, 46, 69, 138],
+    "goal": {
+      "together": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "chosen": 16,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 23
+        },
+        "state": {
+          "chosen": 23,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 46
+        },
+        "state": {
+          "chosen": 46,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 138
+        },
+        "state": {
+          "chosen": 138,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 69
+        },
+        "state": {
+          "chosen": 69,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 69,
+    "asks": "value",
+    "witness": {
+      "together": {
+        "joined": [1, 2],
+        "shared": 2,
+        "number": 69
+      }
+    }
+  }
+}

@@ -17,7 +17,10 @@
 // plays it; and a scene may fix its balances as they are laid, so that a swap changes the "?" alone.
 // Beside a box, a scene may lay the place of a new row, join: the learner adds rows into it, takes
 // half of it and takes a row off it, and a goal may ask which shapes it holds; or, "less", takes a
-// row off another in it, with no half, and shares the one shape left among its copies.
+// row off another in it, with no half, and shares the one shape left among its copies; or, "share",
+// adds rows into it, shares it by how often each shape stands there, and takes a row off the share.
+// Where every shape stands on the rows equally often, a goal may ask one of each together, and a
+// supposition what they come to. A thing of such rows may be a small letter, as "x + y = 14" reads.
 // In place of all of it, a scene may lay things alike that the learner weighs, alike, read by alike.ts.
 // The reading never reaches the core of constraints: that some
 // weights fit the balances, and the answer, are the kind's to find.
@@ -27,14 +30,24 @@ import {
   idPattern,
   type Look,
   maxIdLength,
+  maxLetter,
   maxWords,
   type Picture,
   pictures,
   readLook,
 } from "../line/things.js";
-import { type Alike, type AlikeGoal, type Odd, odds, readAlike, readAlikeGoal } from "./alike.js";
+import {
+  type Alike,
+  type AlikeGoal,
+  type Odd,
+  odds,
+  readAlike,
+  readAlikeGoal,
+  type Tilt,
+  tilts,
+} from "./alike.js";
 
-export { type Odd, odds };
+export { type Odd, odds, type Tilt, tilts };
 
 /** The options that are no thing: "They weigh the same" and "It cannot be told". */
 export const words = ["same", "untold"] as const;
@@ -102,6 +115,10 @@ export const maxHalves = 3;
 /** The fewest rows a scene lays that joins them. */
 export const minJoined = 2;
 
+/** The fewest and the most times the new row is shared by at once: how often each shape stands in it. */
+export const minShared = 2;
+export const maxShared = 9;
+
 /** The most options a tap chooses among. */
 export const maxOptions = 10;
 
@@ -111,10 +128,6 @@ export const maxOptions = 10;
  */
 export const minBox = 2;
 export const maxBox = 6;
-
-/** Which pan is lower, or that the balance is level. */
-export const tilts = ["left", "right", "level"] as const;
-export type Tilt = (typeof tilts)[number];
 
 /** What the goal asks: which thing is the heaviest, or the lightest. */
 export const extremes = ["heaviest", "lightest"] as const;
@@ -141,6 +154,20 @@ export interface Item {
 /** The sign of an item: 1 added, -1 taken away. */
 export const signOf = (item: Item): number => (item.minus === true ? -1 : 1);
 
+/** A thing a row writes as a small letter, "x", in place of a shape: what stands for a number. */
+export interface Letter {
+  readonly letter: string;
+}
+
+/** How a thing of the scene looks: a bead, a shape, a card or a picture; on a row, or a letter. */
+export type ThingLook = Look<Picture> | Letter;
+
+/** The letter of a look that is one, undefined for any other. */
+export const letterOf = (look: ThingLook | undefined): string | undefined =>
+  look !== undefined && "letter" in look && Object.keys(look).length === 1
+    ? look.letter
+    : undefined;
+
 /** A pan as the scene lays it: its things, and its numbers in the scene's order, none for most. */
 interface Pan {
   readonly items: readonly Item[];
@@ -165,7 +192,8 @@ export interface Balance {
  * many of one thing, count, weigh as much as the things
  * as, on a pan of their own, or as what is left of them once those of beside stay there as asked, a
  * step on the way; or which number the things of weight stand for together, with the
- * numbers beside them, as "a star + 5", on a pan of their own; the shapes' numbers written; which
+ * numbers beside them, as "a star + 5", on a pan of their own, together where they are one of each
+ * thing of the scene, told by the sum of every row at once; the shapes' numbers written; which
  * shapes the new row holds, so many of each and no other, as "one of each"; or what the learner's own
  * weighing of things alike asks.
  */
@@ -174,7 +202,11 @@ export type Goal =
   | { readonly order: Order }
   | { readonly odd: Odd }
   | { readonly count: string; readonly as: readonly Item[]; readonly beside?: readonly Item[] }
-  | { readonly weight: readonly Item[]; readonly numbers: readonly number[] }
+  | {
+      readonly weight: readonly Item[];
+      readonly numbers: readonly number[];
+      readonly together?: true;
+    }
   | { readonly values: readonly Item[]; readonly numbers: readonly number[] }
   | { readonly joined: readonly Item[] }
   | AlikeGoal;
@@ -209,7 +241,7 @@ export const askedNumbersOf = (goal: Goal | null): readonly number[] =>
 
 export interface Scene {
   /** Every thing the scene names, by its ID, in the scene's order. */
-  readonly things: ReadonlyMap<string, Look<Picture>>;
+  readonly things: ReadonlyMap<string, ThingLook>;
   readonly balances: readonly Balance[];
   /** The options a tap chooses among, things by their IDs and the words, in the order shown. */
   readonly options: readonly string[];
@@ -238,16 +270,47 @@ export interface Scene {
   readonly suppose: boolean;
   /** Beside a box, whether what is supposed is a shape's number, "suppose": "number". */
   readonly supposeNumber: boolean;
+  /**
+   * Whether a fork's option supposes, beside the place of a new row, what one of each thing comes to
+   * together, "suppose": "together"; suppose is then false, for what it says.
+   */
+  readonly supposeTogether: boolean;
   /** Whether the scene lays the place of a new row, into which its rows are joined. */
   readonly join: boolean;
   /** Whether the new row is one row less others, "join": "less", with no half taken. */
   readonly joinLess: boolean;
+  /**
+   * Whether the rows added into the new row are shared, "join": "share", by how often each thing
+   * stands in it, in place of its half.
+   */
+  readonly joinShare: boolean;
   /** The things alike the learner weighs, in place of things and balances; null for most scenes. */
   readonly alike: Alike | null;
 }
 
 /** Whether the goal asks how many of one thing weigh as much as some things. */
 export const asksCount = (goal: Goal | null): boolean => goal !== null && "count" in goal;
+
+/** Whether the goal asks what one of each thing comes to, all together. */
+export const asksTogether = (goal: Goal | null): boolean => goal !== null && "together" in goal;
+
+/**
+ * How often each thing of the scene stands on the rows' left sides together, where each stands there
+ * as often as the others and often enough to share by; undefined for any other rows.
+ */
+export function timesEach(
+  things: ReadonlyMap<string, unknown>,
+  balances: readonly Pick<Balance, "left">[],
+): number | undefined {
+  const items = balances.flatMap((b) => b.left);
+  const counts = [...things.keys()].map((id) =>
+    items.filter((item) => item.thing === id).reduce((sum, item) => sum + item.count, 0),
+  );
+  const [times = 0] = counts;
+  return times >= minShared && times <= maxShared && counts.every((n) => n === times)
+    ? times
+    : undefined;
+}
 
 /**
  * Whether the scene is drawn as rows of shapes and numbers: it lays a number on a pan, as every row
@@ -276,8 +339,34 @@ export const optionPart = (option: string): string => `option-${option}`;
 /** The part of a number among the options on the widget. */
 export const numberPart = (n: number): string => `number-${n}`;
 
-function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Picture>> {
-  const things = new Map<string, Look<Picture>>();
+/** A thing's look; on a row beside a box also a letter alone, {"letter": "x"}. */
+function readThing(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  letters: boolean,
+): ThingLook | undefined {
+  if (!isObject(value) || Object.keys(value).length !== 1 || !Object.hasOwn(value, "letter")) {
+    return readLook(value, at, errors, pictures);
+  }
+  const path = pointer(at, "letter");
+  const letter = value.letter;
+  if (!letters) {
+    errors.push({ path, message: 'the member "box" beside rows: a letter stands on a row alone' });
+  } else if (typeof letter !== "string" || !/\S/.test(letter) || [...letter].length > maxLetter) {
+    errors.push({ path, message: `a letter of 1 to ${maxLetter} characters, not only spaces` });
+  } else {
+    return { letter };
+  }
+  return undefined;
+}
+
+function readThings(
+  value: unknown,
+  errors: SceneError[],
+  letters: boolean,
+): Map<string, ThingLook> {
+  const things = new Map<string, ThingLook>();
   if (!isObject(value)) {
     errors.push({ path: "/things", message: "an object" });
     return things;
@@ -304,9 +393,13 @@ function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Pict
       continue;
     }
     const before = errors.length;
-    const thing = readLook(value[id], at, errors, pictures);
+    const thing = readThing(value[id], at, errors, letters);
     if (thing === undefined && errors.length === before) {
       errors.push({ path: at, message: "a thing: a bead, a shape, a card or a picture" });
+    }
+    const letter = letterOf(thing);
+    if (letter !== undefined && [...things.values()].some((other) => letterOf(other) === letter)) {
+      errors.push({ path: pointer(at, "letter"), message: "each thing's letter once" });
     }
     if (thing !== undefined) things.set(id, thing);
   }
@@ -537,6 +630,16 @@ function readGoal(
     }
     return member === "weight" ? { weight: items, numbers } : { values: items, numbers };
   }
+  if (isObject(value) && Object.hasOwn(value, "together")) {
+    const o = object(value, "/goal", errors, ["together"]);
+    if (o === undefined) return null;
+    if (o.together !== true) {
+      errors.push({ path: "/goal/together", message: "true" });
+      return null;
+    }
+    const weight = [...things.keys()].map((thing) => ({ thing, count: 1 }));
+    return { weight, numbers: [], together: true };
+  }
   if (isObject(value) && Object.hasOwn(value, "joined")) {
     const o = object(value, "/goal", errors, ["joined"]);
     if (o === undefined) return null;
@@ -626,7 +729,7 @@ function readBeside(
   options: readonly string[],
   named: number,
   goal: Goal | null,
-): Pick<Scene, "words" | "places" | "suppose" | "supposeNumber"> {
+): Pick<Scene, "words" | "places" | "suppose" | "supposeNumber" | "supposeTogether"> {
   for (const member of ["words", "order"]) {
     if (o[member] !== undefined && o.options === undefined) {
       errors.push({
@@ -653,8 +756,16 @@ function readBeside(
     });
   }
   const number = o.suppose === "number";
-  if (o.suppose !== undefined && typeof o.suppose !== "boolean" && !number) {
-    errors.push({ path: "/suppose", message: 'true, false or "number"' });
+  const together = o.suppose === "together";
+  if (o.suppose !== undefined && typeof o.suppose !== "boolean" && !number && !together) {
+    errors.push({ path: "/suppose", message: 'true, false, "number" or "together"' });
+  }
+  const joins = o.join === true || o.join === "share";
+  if (together && !(joins && isObject(o.goal) && Object.hasOwn(o.goal, "together"))) {
+    errors.push({
+      path: "/suppose",
+      message: "the goal together beside the place of a new row its rows are added into",
+    });
   }
   if (number && o.box === undefined) {
     errors.push({
@@ -681,7 +792,7 @@ function readBeside(
       message: "the goal which, by which a thing is supposed the heaviest or the lightest",
     });
   }
-  return { words: given, places, suppose, supposeNumber: number };
+  return { words: given, places, suppose, supposeNumber: number, supposeTogether: together };
 }
 
 /** Whether the balances stay as laid: a member of a scene whose only move is the swap, on the "?". */
@@ -718,26 +829,74 @@ function readBox(value: unknown, errors: SceneError[]): number[] {
   return box;
 }
 
+/** What a row to be joined reads: shapes added on its left and numbers added on its right. */
+function shapesAlone(balances: readonly Balance[], errors: SceneError[]): void {
+  balances.forEach((b, i) => {
+    const shapes = b.numbers.left.length === 0 && b.left.every((item) => item.minus !== true);
+    if (!shapes || b.right.length > 0 || b.numbers.right.some((n) => n < 0)) {
+      errors.push({
+        path: pointer("/balances", i),
+        message: "shapes added on the left and numbers added on the right: a row to be joined",
+      });
+    }
+  });
+}
+
+/** Every thing on the rows equally often, by which their sum is shared at once. */
+function sharedAlike(
+  things: ReadonlyMap<string, unknown>,
+  balances: readonly Balance[],
+  errors: SceneError[],
+): void {
+  if (timesEach(things, balances) !== undefined) return;
+  errors.push({
+    path: "/balances",
+    message: `rows on which each thing stands as often as the others, ${minShared} to ${maxShared} times in all`,
+  });
+}
+
+/**
+ * The goal of one of each thing together, beside a box of rows: where the scene lays no place of a
+ * new row, which checks its rows itself, rows that add up to as many of each.
+ */
+function readTogether(
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+  balances: readonly Balance[],
+  rows: boolean,
+  join: Pick<Scene, "join" | "joinShare">,
+): void {
+  if (!rows) {
+    errors.push({ path: "/goal", message: 'the member "box" beside rows: a number of it answers' });
+  }
+  if (errors.length > 0) return;
+  if (!join.join) shapesAlone(balances, errors);
+  if (errors.length === 0 && !join.joinShare) sharedAlike(things, balances, errors);
+}
+
 /**
  * Whether the scene lays the place of a new row, {"join": true}: beside a box of rows alone, with no
- * supposition and no numbers written, each row shapes added on its left and numbers added on its
+ * supposition but of the goal of one of each together, and no numbers written, each row shapes added on its left and numbers added on its
  * right, so that any rows joined read "shapes = number"; two rows at least, and what all of them
  * hold together within a row's bounds, since the place is laid as wide as that. Where a row comes off a
- * row, {"join": "less"}, the new row holds one row at most, so the bounds are the rows' own.
+ * row, {"join": "less"}, the new row holds one row at most, so the bounds are the rows' own; where
+ * the rows added are shared, {"join": "share"}, each thing stands on them as often as the others.
  */
 function readJoin(
   o: Readonly<Record<string, unknown>>,
   errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
   balances: readonly Balance[],
   rows: boolean,
 ): boolean {
   const goal = (member: string) => isObject(o.goal) && Object.hasOwn(o.goal, member);
   const less = o.join === "less";
-  if (o.join !== undefined && typeof o.join !== "boolean" && !less) {
-    errors.push({ path: "/join", message: 'true, false or "less"' });
+  const share = o.join === "share";
+  if (o.join !== undefined && typeof o.join !== "boolean" && !less && !share) {
+    errors.push({ path: "/join", message: 'true, false, "less" or "share"' });
     return false;
   }
-  const lays = o.join === true || less;
+  const lays = o.join === true || less || share;
   if (goal("joined") && !lays) {
     errors.push({ path: "", message: 'the member "join": the new row the goal asks' });
   }
@@ -752,7 +911,7 @@ function readJoin(
       message: "a goal of a number or of the new row: no number is written where rows are joined",
     });
   }
-  if (o.suppose !== undefined && o.suppose !== false) {
+  if (o.suppose !== undefined && o.suppose !== false && o.suppose !== "together") {
     errors.push({ path: "/suppose", message: "false: where rows are joined nothing is supposed" });
   }
   // Rows that failed to read have their own errors.
@@ -760,15 +919,7 @@ function readJoin(
   if (balances.length < minJoined) {
     errors.push({ path: "/balances", message: `${minJoined} rows at least, to be joined` });
   }
-  balances.forEach((b, i) => {
-    const shapes = b.numbers.left.length === 0 && b.left.every((item) => item.minus !== true);
-    if (!shapes || b.right.length > 0 || b.numbers.right.some((n) => n < 0)) {
-      errors.push({
-        path: pointer("/balances", i),
-        message: "shapes added on the left and numbers added on the right: a row to be joined",
-      });
-    }
-  });
+  shapesAlone(balances, errors);
   if (less) return true;
   const counts = new Map<string, number>();
   for (const item of balances.flatMap((b) => b.left)) {
@@ -784,6 +935,8 @@ function readJoin(
       path: "/balances",
       message: `rows that hold together at most ${maxItems} shapes, ${maxRowCount} of each and ${maxRowNumber}`,
     });
+  } else if (share && errors.length === 0) {
+    sharedAlike(things, balances, errors);
   }
   return true;
 }
@@ -803,7 +956,7 @@ function needsOf(o: Readonly<Record<string, unknown>>, errors: SceneError[]): vo
         message: 'the member "box" is missing: its numbers are written in the shapes',
       });
     }
-  } else if (has("count") || has("weight")) {
+  } else if (has("count") || has("weight") || has("together")) {
     if (o.moves === undefined && o.box === undefined) {
       errors.push({
         path: "",
@@ -855,8 +1008,10 @@ function readTrial(input: unknown): Read<Scene> {
       places: 0,
       suppose: false,
       supposeNumber: false,
+      supposeTogether: false,
       join: false,
       joinLess: false,
+      joinShare: false,
       alike,
     },
   };
@@ -870,7 +1025,7 @@ function readTrial(input: unknown): Read<Scene> {
  * balances hold things alone. A goal of a count or a number needs moves or a box, of the shapes'
  * numbers a box, and any other goal options; a row beside a box is level. Rows beside a box may be
  * joined into a new one, or one taken off another there, which a goal may ask, and then no number is
- * written and nothing supposed. Things alike that the learner weighs stand in place of it all.
+ * written, and nothing supposed but what one of each comes to. Things alike that the learner weighs stand in place of it all.
  */
 export function readScene(input: unknown): Read<Scene> {
   if (isObject(input) && Object.hasOwn(input, "alike")) return readTrial(input);
@@ -883,10 +1038,10 @@ export function readScene(input: unknown): Read<Scene> {
     ["options", "moves", "fixed", "box", "goal", "words", "order", "suppose", "join"],
   );
   if (o === undefined) return { ok: false, errors };
-  const things = readThings(o.things, errors);
   const counts = isObject(o.goal) && Object.hasOwn(o.goal, "count");
   const counted = o.box !== undefined && counts;
   const rows = o.box !== undefined && !counts;
+  const things = readThings(o.things, errors, rows);
   const refusedNumbers = (): string | undefined => {
     if (counted) return "a thing: the box answers a count of things";
     return o.moves === undefined && !rows
@@ -936,7 +1091,9 @@ export function readScene(input: unknown): Read<Scene> {
     });
   }
   const beside = readBeside(o, errors, options, named, goal);
-  const join = readJoin(o, errors, balances, rows);
+  const join = readJoin(o, errors, things, balances, rows);
+  const joinShare = join && o.join === "share";
+  if (asksTogether(goal)) readTogether(errors, things, balances, rows, { join, joinShare });
   if (errors.length > 0) return { ok: false, errors };
   return {
     ok: true,
@@ -951,6 +1108,7 @@ export function readScene(input: unknown): Read<Scene> {
       ...beside,
       join,
       joinLess: join && o.join === "less",
+      joinShare,
       alike: null,
     },
   };

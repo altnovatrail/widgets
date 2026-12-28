@@ -1,0 +1,307 @@
+{
+  "description": "The key's third step: the first two pairs joined by the step's view, the rest by the learner, in any order; met with every pair from the left on alone. A pair fewer, and pairs that begin with a minus, are no answer. Cards that are no neighbours do not join; the same two tapped again part.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n50": {
+          "card": 50
+        },
+        "n45": {
+          "card": 45
+        },
+        "n40": {
+          "card": 40
+        },
+        "n35": {
+          "card": 35
+        },
+        "n30": {
+          "card": 30
+        },
+        "n25": {
+          "card": 25
+        },
+        "n20": {
+          "card": 20
+        },
+        "n15": {
+          "card": 15
+        },
+        "n10": {
+          "card": 10
+        },
+        "n5": {
+          "card": 5
+        }
+      },
+      "holds": ["n50", "n45", "n40", "n35", "n30", "n25", "n20", "n15", "n10", "n5"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [7, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [9, 10]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [9, 10]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [9, 10]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6], [9, 10]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [7, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [7, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [7, 8]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [6, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [6, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [8, 9]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [6, 7], [8, 9]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [2, 1]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [1, 3]
+        },
+        "refused": "not-neighbours"
+      },
+      {
+        "move": {
+          "pair": [2, 3]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[2, 3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "refused": "paired"
+      },
+      {
+        "move": {
+          "pair": [4, 4]
+        },
+        "refused": "no-pair"
+      },
+      {
+        "move": {
+          "pair": [10, 11]
+        },
+        "refused": "no-place"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -5
+      },
+      "row": [50, 45, 40, 35, 30, 25, 20, 15, 10, 5]
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "description": "The first step of the key of grade 5's lesson on signs, by its own goal: 6 robots cannot swim, 8 cannot skate and 11 cannot cycle, 25 together, so 25 robots at most lack something. Its state holds all three written, in whatever order a child taps the names; none, one or two of them do not meet it.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "swim",
+          "total": 39
+        },
+        {
+          "label": "skate",
+          "total": 37
+        },
+        {
+          "label": "cycle",
+          "total": 34
+        }
+      ],
+      "outside": {
+        "label": "45 robots",
+        "total": 45
+      },
+      "regions": {
+        "in-1-2-3": "?"
+      },
+      "miss": {
+        "label": "cannot"
+      }
+    },
+    "goal": {
+      "misses": ["circle-1", "circle-2", "circle-3"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "miss": "circle-3"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2", "circle-3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-3"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2", "circle-3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-3"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-2", "circle-3"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "misses": {
+        "circle-1": 6,
+        "circle-2": 8,
+        "circle-3": 11
+      }
+    }
+  }
+}

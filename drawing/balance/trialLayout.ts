@@ -2,10 +2,12 @@
 // balance in the order of their letters, each at a place of its own that stays empty while the thing
 // lies on a pan; the balance, its pans with room for as many as either takes, tilted as the last
 // weighing answered while its things still lie there, and the button that weighs beside it; and the
-// log, a row for each weighing it has room for. The room of every part is the scene's alone, so a
+// log, a row for each weighing it has room for. Where the scene asks it, under the place of each thing
+// what it can still be by the log, and its letter there while it lies on a pan. The room of every part is the scene's alone, so a
 // move carries a thing and moves nothing else. Nothing here names the DOM.
 import { type Alike, panMost } from "../../kinds/balance/alike.js";
-import { logPart, trialPart, WEIGH, weighLaid } from "../../kinds/balance/parts.js";
+import { logPart, marksShown, trialPart, WEIGH, weighLaid } from "../../kinds/balance/parts.js";
+import { stillOf } from "../../kinds/balance/still.js";
 import {
   canWeigh,
   type Place,
@@ -46,6 +48,8 @@ export interface LaidTrial {
   /** The room of the things beside the balance, every one's place in it. */
   readonly tray: Box;
   readonly things: readonly LaidAlike[];
+  /** What each thing can still be by the log, in the letters' order; none where they are not shown. */
+  readonly marks: readonly MarkWord[];
   readonly balance: LaidBalance;
   /** The button that weighs; none while the step hides it, or the host takes every touch. */
   readonly button: {
@@ -62,10 +66,15 @@ export interface LaidTrial {
   readonly height: number;
 }
 
+/** What a thing can still be: the one, lighter or heavier alone or either, or none but a true one. */
+export type MarkWord = "either" | "lighter" | "heavier" | "cleared";
+
 interface TrialSizes {
   /** A thing beside the balance, the gap to the next, and between two lines of them. */
   readonly thing: number;
   readonly gap: number;
+  /** The type of what a thing can still be, under its place. */
+  readonly mark: number;
   /** A row of the log, its type, the room of its number, and of the balance drawn small in it. */
   readonly row: number;
   readonly type: number;
@@ -77,13 +86,22 @@ interface TrialSizes {
 
 /** The sizes beside those of every balance: things a finger tells apart, a log read at a glance. */
 export const TRIAL: Readonly<Record<Device, TrialSizes>> = {
-  phone: { thing: 28, gap: 4, row: 22, type: 12, number: 14, glyph: 24, column: 8 },
-  ipad: { thing: 40, gap: 8, row: 30, type: 16, number: 22, glyph: 34, column: 14 },
+  phone: { thing: 28, gap: 4, mark: 11, row: 22, type: 12, number: 14, glyph: 24, column: 8 },
+  ipad: { thing: 40, gap: 8, mark: 14, row: 30, type: 16, number: 22, glyph: 34, column: 14 },
 };
 
 /** The things in a line of a pan, fewer on a narrow panel, where the button stands beside the balance. */
 const IN_LINE = 3;
 const LEAST_IN_LINE = 2;
+
+/** The least side and gap to which things alike shrink on a phone for one line of them to fit, still a target. */
+const CLOSE = { thing: 26, gap: 2 };
+
+/**
+ * How much of the width reckoned for its marks' words a thing's room takes: a word is reckoned wider
+ * than any face lays it, and the room is a guess of the widest word under every thing at once.
+ */
+const MARK_ROOM = 0.85;
 
 /** The least room between the button and the panel's edge, within which its ring is drawn. */
 const EDGE = 2;
@@ -92,20 +110,70 @@ const EDGE = 2;
 export const lettersOf = (alike: Alike, pan: readonly number[]): string =>
   pan.map((n) => alike.letters[n - 1]).join(" ");
 
-/** The places of the things beside the balance: one line where they fit, else two as even as can be. */
-function placesFor(count: number, t: TrialSizes, width: number, inner: number, top: number): Box[] {
-  const step = t.thing + t.gap;
-  const inLine = count * step - t.gap <= inner ? count : Math.ceil(count / 2);
+/** A thing's room beside the balance: its own square, or with the words of what it can still be under it. */
+interface Cell {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** The words a scene's marks may take: a thing that differs one way is never marked the other. */
+function markWords({ odd }: Alike): readonly MarkWord[] {
+  if (odd === "unknown") return ["either", "lighter", "heavier", "cleared"];
+  return [odd, "cleared"];
+}
+
+/** The room of a thing, the same whatever the log and whether a step hides the words. */
+function cellOf(alike: Alike, t: TrialSizes, lang: Language): Cell {
+  if (!alike.marks) return { width: t.thing, height: t.thing };
+  const said = markSaid(lang);
+  const widest = Math.max(...markWords(alike).map((word) => reckon(said[word])));
+  const words = widest * t.mark * MARK_ROOM;
+  return { width: Math.max(t.thing, words), height: t.thing + t.mark * LEADING };
+}
+
+/** The sizes of a scene's things on a phone: a little closer where that alone keeps them in one line. */
+function closeSizes({ letters, marks }: Alike, t: TrialSizes, inner: number): TrialSizes {
+  const lineOf = (s: { readonly thing: number; readonly gap: number }) =>
+    letters.length * (s.thing + s.gap) - s.gap;
+  return !marks && lineOf(t) > inner && lineOf(CLOSE) <= inner ? { ...t, ...CLOSE } : t;
+}
+
+const markSaid = (lang: Language) => said(lang).marks;
+
+/**
+ * The places of the things beside the balance, each in the middle of its room's top: one line where
+ * they fit, else as few as hold them, as even as can be.
+ */
+function placesFor(
+  count: number,
+  t: TrialSizes,
+  cell: Cell,
+  { width, inner, top }: { readonly width: number; readonly inner: number; readonly top: number },
+): Box[] {
+  const [across, down] = [cell.width + t.gap, cell.height + t.gap];
+  const lines = Math.max(1, Math.ceil(count / Math.max(1, Math.floor((inner + t.gap) / across))));
+  const inLine = Math.ceil(count / lines);
   return Array.from({ length: count }, (_, i) => {
     const line = Math.floor(i / inLine);
     const here = Math.min(inLine, count - line * inLine);
-    const x0 = (width - (here * step - t.gap)) / 2;
+    const x0 = (width - (here * across - t.gap)) / 2;
     return {
-      x: x0 + (i % inLine) * step,
-      y: top + line * step,
+      x: x0 + (i % inLine) * across + (cell.width - t.thing) / 2,
+      y: top + line * down,
       width: t.thing,
       height: t.thing,
     };
+  });
+}
+
+/** What each thing can still be by a log, in the letters' order. */
+function marksBy(alike: Alike, log: readonly Weighing[]): MarkWord[] {
+  const { light, heavy } = stillOf(alike, log);
+  return alike.letters.map((_, i): MarkWord => {
+    const [l, h] = [light.includes(i + 1), heavy.includes(i + 1)];
+    if (l && h) return "either";
+    if (l) return "lighter";
+    return h ? "heavier" : "cleared";
   });
 }
 
@@ -201,18 +269,22 @@ export function layTrial(
   hosted: boolean,
 ): LaidTrial {
   const { alike } = scene;
-  const [s, t] = [SIZES[on], TRIAL[on]];
+  const s = SIZES[on];
   const inner = width - 2 * s.side;
+  const t = on === "phone" ? closeSizes(alike, TRIAL[on], inner) : TRIAL[on];
   const trial = trialOf(scene, state);
   const shown = shownWeighing(trial);
-  const places = placesFor(alike.letters.length, t, width, inner, s.top);
+  const cell = cellOf(alike, t, lang);
+  const places = placesFor(alike.letters.length, t, cell, { width, inner, top: s.top });
   const [first, last] = [places[0] as Box, places.at(-1) as Box];
+  const left = first.x - (cell.width - t.thing) / 2;
   const tray = {
-    x: first.x,
+    x: left,
     y: s.top,
-    width: width - 2 * first.x,
-    height: last.y + t.thing - s.top,
+    width: width - 2 * left,
+    height: last.y + cell.height - s.top,
   };
+  const marks = marksShown(scene, hidden) ? marksBy(alike, trial.log) : [];
 
   const most = panMost(alike);
   const o = s.option;
@@ -265,6 +337,15 @@ export function layTrial(
     if (lies !== undefined) {
       figures.push(rect("place", place.x, place.y, place.width, place.height, t.thing / 2));
     }
+    const mark = marks[i];
+    if (mark !== undefined) {
+      const x = place.x + t.thing / 2;
+      if (lies !== undefined) {
+        figures.push(words("place-letter", x, place.y + t.thing / 2, t.type, letter));
+      }
+      const y = place.y + t.thing + (t.mark * LEADING) / 2;
+      figures.push(words(`mark-words ${mark}`, x, y, t.mark, markSaid(lang)[mark]));
+    }
     const { on, box } = lies ?? { on: "beside" as const, box: place };
     return { id, n: i + 1, letter, look: alike.look, on, box };
   });
@@ -275,6 +356,7 @@ export function layTrial(
   return {
     tray,
     things,
+    marks,
     balance: hung,
     button,
     log: log.log,

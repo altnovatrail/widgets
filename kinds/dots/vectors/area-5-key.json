@@ -1,0 +1,137 @@
+{
+  "description": "The Key of the fifth year's lesson of area: a triangle on the base of a rectangle of 10 by 6, its top above 4; the height drawn cuts the rectangle in two and each in halves, 12 and 18, so the triangle is 30, wherever along its side the top is slid.",
+  "scene": {
+    "triangle": {
+      "base": 10,
+      "height": 6,
+      "tops": [4],
+      "unit": "cm"
+    },
+    "box": [24, 30, 36, 60],
+    "operations": {
+      "height": {},
+      "slide": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "height": false,
+      "top": 4,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "height": {}
+        },
+        "state": {
+          "height": true,
+          "top": 4,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "height": true,
+          "top": 4,
+          "chosen": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slide": 0
+        },
+        "state": {
+          "height": true,
+          "top": 0,
+          "chosen": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "height": true,
+          "top": 0,
+          "chosen": 30
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "slide": 10
+        },
+        "state": {
+          "height": true,
+          "top": 10,
+          "chosen": 30
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "slide": 10
+        },
+        "refused": "there"
+      },
+      {
+        "move": {
+          "slide": 11
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "slide": 2.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "height": {}
+        },
+        "state": {
+          "height": false,
+          "top": 10,
+          "chosen": 30
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "height": false,
+          "top": 4,
+          "chosen": 30
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "rectangle": 60
+    }
+  }
+}

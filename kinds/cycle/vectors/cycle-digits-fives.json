@@ -1,0 +1,94 @@
+{
+  "description": "A round of one: 5 comes again at once, whatever the count.",
+  "scene": {
+    "ring": {
+      "times": 5,
+      "taken": 30
+    },
+    "operations": {
+      "times": {},
+      "jump": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2,
+          "count": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 2,
+          "count": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 2,
+          "count": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 10
+          }
+        },
+        "state": {
+          "times": 2,
+          "count": 30
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "digits": [5],
+      "taken": 30,
+      "rounds": 30,
+      "left": 0
+    }
+  }
+}

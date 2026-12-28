@@ -1,0 +1,163 @@
+{
+  "description": "The task true-and-false-puppets-opposite-in-other-words of olympiad-tasks-5 with its options in order: Tia says that Lou and Yan are both liars, Kit that one of the two at least is a knight. The liars are Tia and Yan.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "tia",
+          "label": "Tia",
+          "picture": "girl",
+          "text": "Lou and Yan are both liars.",
+          "says": {
+            "and": [
+              {
+                "is": "liar",
+                "of": "lou"
+              },
+              {
+                "is": "liar",
+                "of": "yan"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lou",
+          "label": "Lou",
+          "picture": "boy",
+          "text": "Tia is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "tia"
+          }
+        },
+        {
+          "id": "yan",
+          "label": "Yan",
+          "picture": "boy",
+          "text": "Kit is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "kit"
+          }
+        },
+        {
+          "id": "kit",
+          "label": "Kit",
+          "picture": "boy",
+          "text": "Lou or Yan is a knight, or both.",
+          "says": {
+            "or": [
+              {
+                "is": "knight",
+                "of": "lou"
+              },
+              {
+                "is": "knight",
+                "of": "yan"
+              }
+            ]
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of the four is a knight or a liar."
+      },
+      "marks": true,
+      "sets": [
+        {
+          "id": "lou-yan",
+          "of": ["lou", "yan"],
+          "words": "Lou and Yan"
+        },
+        {
+          "id": "tia-yan",
+          "of": ["tia", "yan"],
+          "words": "Tia and Yan"
+        },
+        {
+          "id": "lou-kit",
+          "of": ["lou", "kit"],
+          "words": "Lou and Kit"
+        },
+        {
+          "id": "yan-kit",
+          "of": ["yan", "kit"],
+          "words": "Yan and Kit"
+        }
+      ]
+    },
+    "box": ["lou-yan", "tia", "tia-yan", "lou-kit", "yan-kit"],
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "tia"
+        },
+        "state": {
+          "chosen": "tia"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "lou-kit"
+        },
+        "state": {
+          "chosen": "lou-kit"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tia-yan"
+        },
+        "state": {
+          "chosen": "tia-yan"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-tia-yan"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-tia",
+          "truths": {
+            "tia": true,
+            "lou": false,
+            "yan": false,
+            "kit": true
+          },
+          "breaks": "says:kit"
+        },
+        {
+          "case": "false-tia",
+          "truths": {
+            "tia": false,
+            "lou": true,
+            "yan": false,
+            "kit": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

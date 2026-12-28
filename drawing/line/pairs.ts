@@ -4,11 +4,12 @@
 // whatever is joined before or after it, and the row keeps the room of them all from the start. A
 // count of pairs supposed is laid the same way, dashed, each card it leaves ringed; a middle card
 // joined with itself has a small arc of its own, ringed too, and one added alone its number on a
-// stem. And what a tap on a card means: the first chooses it, the second joins the two, and a tap on
+// stem. Over a row with signs each arc joins two neighbours and says what they leave, lower or higher
+// with the line its cards stand on. And what a tap on a card means: the first chooses it, the second joins the two, and a tap on
 // a card joined parts its pair.
 
 import type { Line } from "../../kinds/line/line.js";
-import { cardAt, type Pair, sumOf } from "../../kinds/line/pairs.js";
+import { type Pair, signedAt, sumOf } from "../../kinds/line/pairs.js";
 import type { Box, Point } from "../frame.js";
 import { placeRingAt, type Ring } from "./clear.js";
 import type { Tapped } from "./gesture.js";
@@ -24,10 +25,18 @@ import { BREAK_OUT } from "./suppose.js";
 export const ARC = { first: 17, level: 18, top: 9, corner: 7, foot: 2, sum: 13 } as const;
 
 /** How many levels the arcs over a row take: one for each two cards, the middle one's own the lowest. */
-const levelsOf = (line: Pick<Line, "places">): number => Math.ceil(line.places / 2);
+const levelsOf = (line: Pick<Line, "places" | "signs">): number =>
+  line.signs ? 1 : Math.ceil(line.places / 2);
+
+/**
+ * A number with its sign, a minus where it is below nothing, and with `plus` a plus where it is not:
+ * what is added or taken away, never a number below zero.
+ */
+export const signedText = (number: number, plus = false): string =>
+  number < 0 ? `−${-number}` : `${plus ? "+" : ""}${number}`;
 
 /** The room the arcs take over the row, from the tops of its cards. */
-export const arcsRoom = (line: Pick<Line, "places">): number =>
+export const arcsRoom = (line: Pick<Line, "places" | "signs">): number =>
   ARC.first + (levelsOf(line) - 1) * ARC.level + ARC.top;
 
 /** The part of a pair joined, by its places. */
@@ -77,6 +86,31 @@ function bracket(from: number, to: number, foot: number, top: number): string {
   ].join(" ");
 }
 
+/**
+ * How far from the stage's sides an arc over the turn of a row in two lines ends, and the middle of
+ * its sum, which stands at the left side: a line before it would read as one more minus.
+ */
+const TURN = { edge: 3, sum: 13 } as const;
+
+/**
+ * The arc of the last card of a line and the first of the next: up from the one and on to the
+ * stage's right side, in again from its sum at the left and down to the other.
+ */
+function turnedArc(id: string, [a, b]: readonly [Point, Point], l: Layout, sum: string): ArcLaid {
+  const tops = l.thing / 2;
+  const [up, down] = [a.y - tops - ARC.first, b.y - tops - ARC.first];
+  const [end, start] = [l.width - TURN.edge, TURN.sum];
+  const r = Math.min(ARC.corner, end - a.x, b.x - start);
+  const path = [
+    `M ${pt(a.x, a.y - tops - ARC.foot)} L ${pt(a.x, up + r)}`,
+    `Q ${pt(a.x, up)} ${pt(a.x + r, up)} L ${pt(end, up)}`,
+    `M ${pt(start, down)} L ${pt(b.x - r, down)} Q ${pt(b.x, down)} ${pt(b.x, down + r)}`,
+    `L ${pt(b.x, b.y - tops - ARC.foot)}`,
+  ].join(" ");
+  const box = { x: 0, y: down - ARC.level / 2, width: b.x, height: ARC.level };
+  return { id, path, text: { at: { x: start, y: down }, text: sum }, box };
+}
+
 /** What the pairs lay on the stage. */
 export interface PairsLaid {
   readonly arcs: readonly ArcLaid[];
@@ -92,44 +126,57 @@ export function pairsLaid(shown: Picture, l: Layout): PairsLaid {
   const laid = shown.paired;
   if (laid === null) return { arcs: [], supposed: false, rings: [] };
   const at = (place: number): Point => l.spots[place - line.first]?.at ?? l.centre;
-  const tops = l.centre.y - l.thing / 2;
-  const foot = tops - ARC.foot;
-  const height = (level: number) => tops - ARC.first - level * ARC.level;
-  const arc = (id: string, from: number, to: number, level: number, sum: number): ArcLaid => {
-    const y = height(level);
+  // The arcs stand over the line their cards are on: a row with signs may be laid in two.
+  const tops = (place: number) => at(place).y - l.thing / 2;
+  const height = (place: number, level: number) => tops(place) - ARC.first - level * ARC.level;
+  const arc = (
+    id: string,
+    on: number,
+    [from, to]: readonly [number, number],
+    level: number,
+    sum: number,
+  ): ArcLaid => {
+    const foot = tops(on) - ARC.foot;
+    const y = height(on, level);
     return {
       id,
       path: bracket(from, to, foot, y),
-      text: { at: { x: (from + to) / 2, y }, text: String(sum) },
+      text: { at: { x: (from + to) / 2, y }, text: signedText(sum) },
       box: { x: from, y: y - ARC.level / 2, width: to - from, height: ARC.level },
     };
   };
-  const arcs = levelled(line, laid.joined).map(([pair, level]) =>
-    arc(pairPart(pair), at(pair[0]).x, at(pair[1]).x, level, sumOf(line, pair)),
-  );
+  const arcs = levelled(line, laid.joined).map(([pair, level]) => {
+    const [a, b] = [at(pair[0]), at(pair[1])];
+    return a.y === b.y
+      ? arc(pairPart(pair), pair[0], [a.x, b.x], level, sumOf(line, pair))
+      : turnedArc(pairPart(pair), [a, b], l, signedText(sumOf(line, pair)));
+  });
   const { doubled, alone } = laid;
   if (doubled !== null) {
     const { x } = at(doubled);
     const half = l.thing / 2 - 1;
     const twice = sumOf(line, [doubled, doubled]);
-    arcs.push(arc(pairPart([doubled, doubled]), x - half, x + half, 0, twice));
+    arcs.push(arc(pairPart([doubled, doubled]), doubled, [x - half, x + half], 0, twice));
   }
   if (alone !== null) {
     const { x } = at(alone);
-    const y = height(0);
+    const y = height(alone, 0);
+    const own = signedAt(line, alone);
     arcs.push({
       id: pairPart([alone, alone]),
-      path: `M ${pt(x, foot)} L ${pt(x, y)}`,
-      text: { at: { x, y }, text: String(cardAt(line, alone)) },
+      path: `M ${pt(x, tops(alone) - ARC.foot)} L ${pt(x, y)}`,
+      text: { at: { x, y }, text: signedText(laid.off ? -own : own, line.signs) },
       box: { x: x - l.thing / 2, y: y - ARC.level / 2, width: l.thing, height: ARC.level },
     });
   }
   return {
     arcs,
     supposed: laid.supposed,
-    rings: [...laid.left, ...(doubled === null ? [] : [doubled])].map((place) =>
-      placeRingAt(l, at(place), l.thing / 2 + BREAK_OUT),
-    ),
+    rings: [
+      ...laid.left,
+      ...(doubled === null ? [] : [doubled]),
+      ...(laid.off && alone !== null ? [alone] : []),
+    ].map((place) => placeRingAt(l, at(place), l.thing / 2 + BREAK_OUT)),
   };
 }
 
@@ -141,5 +188,7 @@ export function pairOnPlace(shown: Picture, place: number, picked: number | unde
   const free = picked !== undefined && !shown.joined.some((pair) => pair.includes(picked));
   if (!free) return { picked: place };
   if (picked === place) return { picked: null };
+  // Two cards of a row with signs join as neighbours alone: a tap on another chooses it instead.
+  if (shown.line.signs && Math.abs(picked - place) !== 1) return { picked: place };
   return { move: { pair: [Math.min(picked, place), Math.max(picked, place)] }, picked: null };
 }

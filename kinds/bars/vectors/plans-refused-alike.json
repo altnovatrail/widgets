@@ -1,0 +1,30 @@
+{
+  "description": "A scene refused: both plans give each as many.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8
+        },
+        {
+          "each": 5,
+          "short": 6
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plans/shares",
+        "message": "two plans that give each another number"
+      }
+    ]
+  }
+}

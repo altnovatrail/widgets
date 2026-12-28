@@ -1,0 +1,34 @@
+{
+  "description": "More numbers given than the number has divisors.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Divisors of 7",
+          "divisors": 7,
+          "given": 3
+        },
+        {
+          "label": "Divisors of 14",
+          "divisors": 14
+        }
+      ]
+    },
+    "operations": {
+      "next": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/lists/0/given",
+        "message": "a whole number from 1 to 2"
+      }
+    ]
+  }
+}

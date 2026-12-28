@@ -1,0 +1,57 @@
+{
+  "description": "The Key's first step, the way round the sheet before any cut, 42, marked among the numbers: the scene has no goal.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 8
+        },
+        {
+          "across": 4
+        }
+      ]
+    },
+    "box": [21, 42, 48, 108],
+    "operations": {
+      "apart": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

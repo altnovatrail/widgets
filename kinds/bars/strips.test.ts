@@ -48,6 +48,23 @@ const shells = {
   goal: { value: {} },
 };
 
+/** Two strips of equal parts, each with the part that is the same in both. */
+const parcels = {
+  strips: {
+    bars: [
+      { id: "mia", units: 3, more: "same" },
+      { id: "leo", units: 5, more: "same" },
+    ],
+    braces: [
+      { over: "mia", number: 50 },
+      { over: "leo", number: 70 },
+      { same: "mia", number: "?" },
+    ],
+  },
+  operations: { suppose: {} },
+  goal: { value: {} },
+};
+
 const buns = {
   strips: { bars: [{ id: "buns", by: 5 }], braces: [{ over: "buns", number: 36 }] },
   operations: { cut: {} },
@@ -148,16 +165,52 @@ describe("a scene of strips is refused", () => {
       /24 at most/,
     ],
     [
+      "with a cut into eleven",
+      withStrips(beads, { bars: [{ id: "beads", into: [{ parts: 11 }] }] }),
+      "/strips/bars/0/into/0/parts",
+      /2 to 10/,
+    ],
+    [
+      "with a share over what no cut makes",
+      withStrips(beads, { braces: [{ over: "beads", number: "share" }] }),
+      "/strips/braces/0/number",
+      /or "\?"$/,
+    ],
+    [
+      "with a word for a number",
+      withStrips(beads, { braces: [{ taken: "beads", cut: 1, number: "half" }] }),
+      "/strips/braces/0/number",
+      /or "share"/,
+    ],
+    [
+      "with one part of a cut it lacks",
+      withStrips(beads, { braces: [{ one: "beads", cut: 3, number: 7 }] }),
+      "/strips/braces/0/cut",
+      /1 to 2/,
+    ],
+    [
+      "with a brace over a same part the strip lacks",
+      withStrips(shells, { braces: [{ same: "mia", number: 7 }] }),
+      "/strips/braces/0/same",
+      /the part that is the same/,
+    ],
+    [
+      "with a same part and one brace for two unknowns",
+      withStrips(parcels, { braces: [{ over: "leo", number: 70 }] }),
+      "/strips/bars/0",
+      /./,
+    ],
+    [
       "with a brace over nothing",
       withStrips(buns, { braces: [{ number: 36 }] }),
       "/strips/braces/0",
-      /one of the five/,
+      /one of the seven/,
     ],
     [
       "with a brace over two things",
       withStrips(beads, { braces: [{ over: "beads", left: "beads", number: 42 }] }),
       "/strips/braces/0",
-      /one of the five/,
+      /one of the seven/,
     ],
     [
       "with a member of another form in a brace",
@@ -400,6 +453,90 @@ describe("what the numbers of a scene come to", () => {
     expect(amounts.braces).toEqual([45, 5, 15, 25]);
   });
 
+  test("is each part of a rest cut to tenths, against a count of the whole", () => {
+    let asked = 0;
+    for (const [parts, taken] of [
+      [8, 3],
+      [10, 7],
+      [9, 4],
+      [6, 1],
+      [7, 6],
+    ] as const) {
+      for (const next of [2, 3]) {
+        if (parts * next > 24) continue;
+        // One part of the second cut of the rest holds as many things as there are parts first.
+        const [each, whole] = [parts - taken, parts * next];
+        const scene = (brace: Json) => ({
+          strips: {
+            bars: [{ id: "w", into: [{ parts, taken }, { parts: next }] }],
+            braces: [
+              // No two braces stand over one thing.
+              ...("taken" in brace ? [] : [{ taken: "w", cut: 1, number: "share" }]),
+              { left: "w", number: each * (next - 1) },
+              { ...brace, number: "?" },
+            ],
+          },
+          goal: { value: {} },
+        });
+        for (const [brace, answer] of [
+          [{ over: "w" }, whole],
+          [{ one: "w", cut: 1 }, next],
+          [{ one: "w", cut: 2 }, each],
+          [{ taken: "w", cut: 1 }, taken * next],
+          [{ left: "w", after: 1 }, each * next],
+        ] as const) {
+          asked += 1;
+          expect(prove(bars, scene(brace), "0"), JSON.stringify(brace)).toMatchObject({
+            key: answer,
+          });
+        }
+      }
+    }
+    expect(asked).toBe(40);
+  });
+
+  test("is the part that is the same, against every split of the two numbers told", () => {
+    let asked = 0;
+    for (const [a, b] of [
+      [1, 2],
+      [3, 5],
+      [0, 3],
+      [2, 7],
+    ] as const) {
+      for (const unit of [4, 5, 10]) {
+        for (const same of [5, 12, 20]) {
+          const strip = (id: string, units: number) => ({
+            id,
+            more: "same",
+            ...(units === 0 ? {} : { units }),
+          });
+          const told = [a * unit + same, b * unit + same];
+          const scene = {
+            strips: {
+              bars: [strip("mia", a), strip("leo", b)],
+              braces: [
+                { over: "mia", number: told[0] },
+                { over: "leo", number: told[1] },
+                { same: "leo", number: "?" },
+              ],
+            },
+            goal: { value: {} },
+          };
+          const found = [];
+          for (let one = 1; one <= 100; one++) {
+            const left = (told[0] as number) - a * one;
+            if (left > 0 && left === (told[1] as number) - b * one) found.push(left);
+          }
+          expect(found).toEqual([same]);
+          expect(prove(bars, scene, "0"), JSON.stringify(scene)).toMatchObject({ key: same });
+          asked += 1;
+        }
+      }
+    }
+    expect(asked).toBe(36);
+    expect(read(parcels).amounts).toMatchObject({ unit: 10, same: 20, braces: [50, 70, 20] });
+  });
+
   const shown = (scene: Json, supposed: Parameters<typeof tried>[1]) => {
     const { unit, braces, broken } = tried(read(scene), supposed);
     return {
@@ -419,6 +556,10 @@ describe("what the numbers of a scene come to", () => {
     });
     expect(shown(beads, { asked: 14 }).broken).toBeNull();
     expect(shown(beads, { asked: 7 })).toEqual({ unit: null, braces: ["21", "7"], broken: 0 });
+    // The part that is the same settles the unit by the first number told, and breaks the second.
+    expect(shown(parcels, { asked: 20 })).toMatchObject({ unit: "10", broken: null });
+    expect(shown(parcels, { asked: 5 })).toMatchObject({ unit: "15", broken: 1 });
+    expect(shown(parcels, { unit: 10 })).toMatchObject({ unit: "10", broken: null });
   });
 
   test('under a number the others leave nothing of names the "?" itself', () => {

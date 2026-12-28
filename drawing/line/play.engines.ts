@@ -99,7 +99,7 @@ function toFill(scene: Vector["scene"], place: number): boolean {
  * pressed; a fill as a place tapped and then the thing among the options; a choice as the thing in
  * the box tapped; a place crossed out as it tapped; a mark of a gear's way as the gear tapped and
  * then the way on the panel; a pair as its two cards tapped, one tap where they are joined and part;
- * a list's next number as its last place tapped. Where the scene plays fills, a tap on a place to fill chooses it, so a
+ * a list's next number as its last place tapped, and a row's next step as its last place tapped. Where the scene plays fills, a tap on a place to fill chooses it, so a
  * post there is a second tap. A supposition has no gesture — a lesson's fork plays it by its
  * option, the tutor by its handle —, so it is the handle's call, at the version the widget last
  * reported. A change of a queue as `change` sets it out.
@@ -129,6 +129,11 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const { places, lists } = scene.line as { places: number; lists: readonly unknown[] };
     const room = places / lists.length;
     return click(page, at.get(String((scene.line.first ?? 0) + (inner as number) * room - 1)));
+  }
+  if (op === "step") {
+    // Any place from the next step's gap on writes it.
+    const { places, first = 0 } = scene.line as { places: number; first?: number };
+    return click(page, at.get(String(first + places - 1)));
   }
   const { at: number, thing, way } = inner as { at: number; thing?: string; way?: string };
   const place = String(number);

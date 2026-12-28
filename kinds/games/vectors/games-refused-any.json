@@ -1,0 +1,19 @@
+{
+  "description": "Any number from one heap alone ends the game at once: a rule of one heap names its numbers.",
+  "scene": {
+    "heap": 8,
+    "take": "any",
+    "moves": ["take"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/take",
+        "message": "an array of 1 to 4 items"
+      }
+    ]
+  }
+}

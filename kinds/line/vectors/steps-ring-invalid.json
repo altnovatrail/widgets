@@ -1,0 +1,40 @@
+{
+  "description": "Steps of a row closed into a ring.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        }
+      },
+      "holds": ["n1", "n2", "n4", "n7"],
+      "steps": {},
+      "closed": true
+    },
+    "operations": {
+      "step": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/steps",
+        "message": "steps only of an open row lying flat of 2 to 11 places whose things are cards in figures, two neighbours given at least, with none of posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, end_words, squares or pairs"
+      }
+    ]
+  }
+}

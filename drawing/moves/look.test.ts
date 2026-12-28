@@ -29,6 +29,16 @@ test.each([
   }
 });
 
+// The bar of the gap and the carriages of the other train are read with no words on them.
+test.each([
+  ["--gap-bar", "--surface"],
+  ["--train-other", "--stage"],
+])("draws %s on %s with a contrast of 3 at least, in both themes", (shape, paper) => {
+  for (const token of themes(css)) {
+    expect(contrast(token(shape), token(paper))).toBeGreaterThanOrEqual(3);
+  }
+});
+
 // A task's words call a lamp that is out grey: its glass is, and its outline alone tells it from
 // the paper, or from the band under one just turned, where the grey is too near it.
 test("draws a lamp that is out grey, its outline with a contrast of 3 at least, in both themes", () => {

@@ -1,0 +1,34 @@
+{
+  "description": "A scene refused: 7 parts and 6 of what stays come to one size by no cut into 5 at most.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 7],
+      "after": [5, 6],
+      "stays": "blue",
+      "change": 8
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ratio",
+        "message": "ratios that come to one size of part by a cut into 1 to 5"
+      }
+    ]
+  }
+}

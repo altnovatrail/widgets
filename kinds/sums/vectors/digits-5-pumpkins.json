@@ -1,0 +1,107 @@
+{
+  "description": "The first task of grade 5's lesson of digits, the twin of digits-pumpkins-one-nought-too-many: a 0 written behind a number makes it 423 larger, AB0 − AB, 470.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [["A", "B", 0], ["A", "B"]],
+      "result": [4, 2, 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-3": 4,
+            "cell-1-2": 7,
+            "cell-2-2": 4,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 0,
+            "carry-2": 1,
+            "cell-1-3": 4,
+            "cell-1-2": 7,
+            "cell-2-2": 4,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 470,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-3", "cell-1-2", "cell-1-1"],
+      "fillings": 1
+    }
+  }
+}

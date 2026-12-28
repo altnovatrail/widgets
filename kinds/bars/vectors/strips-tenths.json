@@ -1,0 +1,127 @@
+{
+  "description": "A whole cut into ten, seven taken, and the rest in two, as many parts as a phone's strip tells apart by twos: 9 left of 60.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "road",
+          "label": "Road",
+          "into": [
+            {
+              "parts": 10,
+              "taken": 7
+            },
+            {
+              "parts": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "road",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "left": "road",
+          "number": 9
+        },
+        {
+          "one": "road",
+          "cut": 1,
+          "number": 6
+        },
+        {
+          "over": "road",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "road": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "road",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "road": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "road",
+            "count": 7
+          }
+        },
+        "state": {
+          "cuts": {
+            "road": [7]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "road",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "road": [7, 0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "road",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "road": [7, 1]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "road": 60
+      }
+    }
+  }
+}

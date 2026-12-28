@@ -73,7 +73,7 @@
       },
       {
         "path": "/truth/try",
-        "message": "a teller to try only among knights and liars with no prize"
+        "message": "a teller to try only where the rule leaves each sentence open, with no prize: among knights and liars, or under a count of true sentences"
       }
     ]
   }

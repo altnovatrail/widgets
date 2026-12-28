@@ -1,0 +1,80 @@
+{
+  "description": "The third task of grade 5's lesson of missing digits, the twin of missing-digits-mosaic-sign-two-worn-digits: a digit worn away in each factor of 1584, 48 × 33, the two make 7. No state meets it: the child says the sum. By way of 8, which ends the product as 3 does.",
+  "scene": {
+    "product": {
+      "factors": [["*", 8], [3, "*"]],
+      "result": [1, 5, 8, 4]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "hidden-sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 4,
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-2", "cell-2-1"],
+      "fillings": 1
+    }
+  }
+}

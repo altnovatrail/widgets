@@ -19,6 +19,14 @@ test("a move goes take by take, and a mark, an undo and the same state at once",
   expect(motion(three, two)?.takes).toBe(3);
   expect(motion(two, three)?.takes).toBe(2);
   expect(motion(two, seenOf(fork))).toBeUndefined();
+  // A take of two heaps is told by its heap and its count, not by the object it stands in.
+  const heaps = named("games-heaps-named");
+  const [first, second] = [1, 2].map((heap) =>
+    seenOf(heaps, [{ take: { heap: heap as 1 | 2, count: 1 } }]),
+  ) as [ReturnType<typeof seenOf>, ReturnType<typeof seenOf>];
+  expect(motion(seenOf(heaps), first)?.takes).toBe(2);
+  expect(motion(first, seenOf(heaps, [{ take: { heap: 1, count: 1 } }]))).toBeUndefined();
+  expect(motion(first, second)?.takes).toBe(2);
   const many = motion(start, seenOf(named("games-heap-36"), Array(5).fill({ take: 1 })));
   expect(many).toEqual({ takes: 10, ms: MOST_MS });
 });

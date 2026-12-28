@@ -1,0 +1,21 @@
+{
+  "description": "A result told taken apart that is not one digit three times, and with no box.",
+  "scene": {
+    "product": {
+      "factors": [[2, 7], ["*", 7]],
+      "result": [9, 9, "*"],
+      "apart": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/product/apart",
+        "message": "true, its one value, of a result of three cells, one letter or one digit given"
+      }
+    ]
+  }
+}

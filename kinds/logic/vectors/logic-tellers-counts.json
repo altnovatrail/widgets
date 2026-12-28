@@ -1,0 +1,178 @@
+{
+  "description": "A count supposed among people who speak of each other too: the first says that two lie, the second that the first does, the third that one at least tells the truth. With three supposed the first and the third are wrong and the second right, so two lie; with two the first is right and only the second lies; with one the first alone lies, as supposed.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ira",
+          "label": "Ira",
+          "picture": "boy",
+          "text": "Exactly 2 of us lie.",
+          "says": {
+            "liars": 2
+          }
+        },
+        {
+          "id": "uma",
+          "label": "Uma",
+          "picture": "girl",
+          "text": "Ira lies.",
+          "says": {
+            "is": "liar",
+            "of": "ira"
+          }
+        },
+        {
+          "id": "lou",
+          "label": "Lou",
+          "picture": "boy",
+          "text": "At least 1 of us tells the truth.",
+          "says": {
+            "at-least": {
+              "knights": 1
+            }
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each tells the truth or lies."
+      },
+      "counts": true
+    },
+    "box": ["0", "1", "2", "3"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "how-many": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-3"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "lie-3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-2"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "lie-2"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-1"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "lie-1"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-4"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "true-ira"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1",
+          "supposed": {
+            "case": "lie-1"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "lie-0",
+          "truths": {
+            "ira": false,
+            "uma": true,
+            "lou": true
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-1",
+          "truths": {
+            "ira": false,
+            "uma": true,
+            "lou": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "lie-2",
+          "truths": {
+            "ira": true,
+            "uma": false,
+            "lou": true
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-3",
+          "truths": {
+            "ira": false,
+            "uma": true,
+            "lou": false
+          },
+          "breaks": "count"
+        }
+      ]
+    }
+  }
+}

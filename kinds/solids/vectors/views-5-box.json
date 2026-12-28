@@ -1,0 +1,100 @@
+{
+  "description": "The Riddle's cube in the last stage, to lay round and saw apart: 3 along an edge, 27 small cubes; 2 is a layer on one side alone, 4 two cubes more at an end.",
+  "scene": {
+    "block": {
+      "bare": 1,
+      "saw": true
+    },
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      }
+    ],
+    "goal": {
+      "edge": "whole"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sawn": false,
+      "wrapped": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wrap": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sawn": false,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sawn": true,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "sawn": true,
+          "wrapped": true
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "2",
+          "eye": null,
+          "sawn": false,
+          "wrapped": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "inside": 1,
+      "whole": 3
+    }
+  }
+}

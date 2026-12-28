@@ -8,7 +8,7 @@
 // scene vector the kind reads.
 import { describe, expect, test } from "vitest";
 import type { Scene } from "../../kinds/logic/kind.ts";
-import { boxPart } from "../../kinds/logic/scene.ts";
+import { boxPart, isWorded, thingsOf } from "../../kinds/logic/scene.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
 import { CELL, LEAST_CELL, NAMED_ROW } from "../line/box.ts";
@@ -722,10 +722,16 @@ describe("on every scene vector the kind reads", () => {
   test("a picture in a column of the table or a place of the row keeps within it", {
     timeout: 60_000,
   }, () => {
-    for (const { file, width, l } of cases) {
+    for (const { file, width, scene, l } of cases) {
+      const worded = new Set(
+        thingsOf(scene)
+          .filter(isWorded)
+          .map((thing) => thing.id),
+      );
       for (const column of [...(l.table?.things ?? []), ...l.places]) {
         const inside = l.stamps.filter((st) => overlap(st.box, column.box));
-        expect(inside.length, `${file} at ${width}`).toBeGreaterThan(0);
+        if (worded.has(column.id)) expect(inside).toEqual([]);
+        else expect(inside.length, `${file} at ${width}`).toBeGreaterThan(0);
         for (const st of inside)
           expect(within(st.box, column.box), `${file} at ${width}`).toBe(true);
       }

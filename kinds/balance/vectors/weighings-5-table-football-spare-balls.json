@@ -1,0 +1,70 @@
+{
+  "description": "The task weighings-table-football-spare-balls of Сам on the panel: ten balls and three weighings made, of which a heavier E alone fits all, the module's key.",
+  "scene": {
+    "alike": {
+      "look": {
+        "bead": "blue"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+      "odd": "unknown",
+      "log": 3,
+      "made": [
+        {
+          "left": [1, 6, 10],
+          "right": [2, 4, 8],
+          "tilt": "level"
+        },
+        {
+          "left": [3, 7],
+          "right": [5, 6],
+          "tilt": "right"
+        },
+        {
+          "left": [5, 7],
+          "right": [1, 8],
+          "tilt": "left"
+        }
+      ]
+    },
+    "goal": {
+      "still": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [5, 7],
+      "right": [1, 8],
+      "weighed": true,
+      "log": [
+        {
+          "left": [1, 6, 10],
+          "right": [2, 4, 8],
+          "tilt": "level"
+        },
+        {
+          "left": [3, 7],
+          "right": [5, 6],
+          "tilt": "right"
+        },
+        {
+          "left": [5, 7],
+          "right": [1, 8],
+          "tilt": "left"
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["thing-5"],
+    "asks": "parts",
+    "witness": {
+      "still": {
+        "lighter": [],
+        "heavier": [5]
+      }
+    }
+  }
+}

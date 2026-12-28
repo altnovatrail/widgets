@@ -1,0 +1,81 @@
+{
+  "description": "Tellers the kind cannot read: counts to suppose beside a table and under a rule that is not theirs, a count of true sentences of one alone, and a least of none.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ira",
+          "label": "Ira",
+          "picture": "boy",
+          "text": "At least 0 of us lie.",
+          "says": {
+            "at-least": {
+              "liars": 0
+            }
+          }
+        },
+        {
+          "id": "uma",
+          "label": "Uma",
+          "picture": "girl",
+          "text": "Ira lies.",
+          "says": {
+            "is": "liar",
+            "of": "ira"
+          }
+        },
+        {
+          "id": "lou",
+          "label": "Lou",
+          "picture": "boy",
+          "text": "Uma lies.",
+          "says": {
+            "is": "liar",
+            "of": "uma"
+          }
+        },
+        {
+          "id": "mo",
+          "label": "Mo",
+          "picture": "boy",
+          "text": "Lou lies.",
+          "says": {
+            "is": "liar",
+            "of": "lou"
+          }
+        }
+      ],
+      "rule": {
+        "is": "true-count",
+        "count": 1,
+        "text": "Exactly one is right."
+      },
+      "counts": true
+    },
+    "table": true,
+    "box": ["0"],
+    "goal": {
+      "how-many": "liars"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/truth/tellers/0/says/at-least/liars",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/truth/rule/count",
+        "message": "a whole number from 2 to 2"
+      },
+      {
+        "path": "/truth/counts",
+        "message": "counts of liars to suppose only among knights and liars, with no prize and no try"
+      }
+    ]
+  }
+}

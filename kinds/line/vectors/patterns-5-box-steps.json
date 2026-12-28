@@ -1,0 +1,105 @@
+{
+  "description": "The last stage's first step: the riddle's row with its steps to write, 1, 2, 3 and 4. The step after the last card is asked with no options, so the four written are the answer.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n3": {
+          "card": 3
+        },
+        "n4": {
+          "card": 4
+        },
+        "n6": {
+          "card": 6
+        },
+        "n9": {
+          "card": 9
+        },
+        "n13": {
+          "card": 13
+        }
+      },
+      "holds": ["n3", "n4", "n6", "n9", "n13", "?"],
+      "steps": {}
+    },
+    "operations": {
+      "step": {}
+    },
+    "goal": {
+      "pattern": {
+        "step": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "steps": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": "next"
+        },
+        "state": {
+          "posts": [],
+          "steps": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": "next"
+        },
+        "state": {
+          "posts": [],
+          "steps": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": "next"
+        },
+        "state": {
+          "posts": [],
+          "steps": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": "next"
+        },
+        "state": {
+          "posts": [],
+          "steps": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "step": "next"
+        },
+        "refused": "steps-full"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1,
+        "grows": 1
+      },
+      "row": [3, 4, 6, 9, 13, 18]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "description": "The fewest in all three circles of a school of 1000, 910, 870 and 760 by their totals alone: 90, 130 and 240 are outside, 460 at most, so 540.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 910
+        },
+        {
+          "label": "b",
+          "total": 870
+        },
+        {
+          "label": "c",
+          "total": 760
+        }
+      ],
+      "outside": {
+        "total": 1000
+      },
+      "miss": {
+        "label": "without"
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2-3"],
+      "bound": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-3"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2", "circle-3"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 540,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 0,
+        "in-1-2": 240,
+        "in-2": 0,
+        "in-1-3": 130,
+        "in-1-2-3": 540,
+        "in-2-3": 90,
+        "in-3": 0,
+        "out": 0
+      },
+      "bound": "least"
+    }
+  }
+}

@@ -1,11 +1,13 @@
 // The handles of logic beside the shell's, all of the class solve: the taps of the panel — an item
 // of the row of options chosen, a member of the box put in a slot — as the learner makes them; the pairs
-// or the case of the tellers supposed, which a lesson's fork plays by its option and no tap makes; and the solver's showings
+// or the case of the tellers supposed, which a lesson's fork plays by its option and no tap makes; the learner's own supposition, made at a place or taken back as by its button; and the solver's showings
 // read off the scene's goal: a step of the derivation and the answer. The kind has no handle of
 // the class show of its own: the shell's highlight shows a part. An item of the row of options that a
-// lesson's step hides is refused as `bad-arguments`, as the panel lays no tap on it.
+// lesson's step hides is refused as `bad-arguments`, as the panel lays no tap on it, and
+// so is the learner's own supposition where the step hides its button, which alone takes it back.
 import type { Move, Scene, State, Supposed } from "../../kinds/logic/kind.js";
 import file from "../../kinds/logic/logic.handles.json" with { type: "json" };
+import { ASSUME_PART } from "../../kinds/logic/parts.js";
 import { boxPart } from "../../kinds/logic/scene.js";
 import type { Arguments, Handle } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, specIn } from "../handles.js";
@@ -35,6 +37,19 @@ const itemHandle = (name: string, made: (args: Arguments, item: string) => Move)
   },
 });
 
+/** A move of the button of the learner's own supposition, refused where the lesson's step hides it. */
+const buttonHandle = (name: "assume" | "drop", made: (args: Arguments) => Move): LogicHandle => {
+  const plays: LogicHandle = moveHandle(spec(name), made);
+  return {
+    ...plays,
+    run(args, hand) {
+      const hidden =
+        hand.parts.length > 0 && hand.scene.assume !== null && !hand.parts.includes(ASSUME_PART);
+      return hidden ? { ok: false, reason: "bad-arguments" } : plays.run(args, hand);
+    },
+  };
+};
+
 /** The handles of logic beside the shell's, in the order of their file. */
 export const logicHandles: readonly LogicHandle[] = [
   // Their schemas hold each argument to its type: an item, a slot's member, the pairs or a case, a
@@ -42,6 +57,8 @@ export const logicHandles: readonly LogicHandle[] = [
   itemHandle("choose", (_args, item) => ({ choose: item })),
   itemHandle("fill", (args, item) => ({ fill: { at: args.at as string, thing: item } })),
   moveHandle(spec("suppose"), (args) => ({ suppose: args as Supposed })),
+  buttonHandle("assume", (args) => ({ assume: { at: args.at as string } })),
+  buttonHandle("drop", () => ({ drop: {} })),
   sceneHandle(spec("show_step"), (scene: Scene, args) => stepShown(scene, args.n as number)),
   sceneHandle(spec("show_answer"), answerShown),
 ];

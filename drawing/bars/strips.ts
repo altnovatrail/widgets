@@ -16,7 +16,9 @@ import {
   type Brace,
   fourFigures,
   type Over,
+  SHARE,
   type Strip,
+  shareOf,
 } from "../../kinds/bars/strips.js";
 import {
   cutOff,
@@ -59,6 +61,8 @@ interface Sizes {
   readonly between: number;
   /** A brace: how deep it is, its number's type, and the room of both. */
   readonly brace: { readonly deep: number; readonly size: number; readonly room: number };
+  /** A share on a brace, one number over the other: their type, and the room with the brace. */
+  readonly share: { readonly size: number; readonly room: number };
   /** The type of a number in a part, at most. */
   readonly face: number;
   readonly button: { readonly above: number; readonly height: number; readonly gap: number };
@@ -73,6 +77,7 @@ export const STRIP_SIZES: Readonly<Record<Device, Sizes>> = {
     height: 38,
     between: 14,
     brace: { deep: 9, size: 16, room: 31 },
+    share: { size: 14, room: 46 },
     face: 15,
     button: { above: 8, height: 36, gap: 8 },
     pill: { above: 10, height: 36, least: 44, pad: 10, size: 15, gap: 8 },
@@ -84,6 +89,7 @@ export const STRIP_SIZES: Readonly<Record<Device, Sizes>> = {
     height: 52,
     between: 20,
     brace: { deep: 12, size: 20, room: 38 },
+    share: { size: 18, room: 58 },
     face: 20,
     button: { above: 10, height: 44, gap: 10 },
     pill: { above: 14, height: 44, least: 56, pad: 14, size: 18, gap: 12 },
@@ -117,7 +123,7 @@ const FIGURE = 0.66;
 const numberWidth = (text: string, size: number): number => text.length * FIGURE * size;
 
 /** What a part of a strip is, as the panel lays it. */
-export type PieceIs = "unit" | "more" | "part" | "taken" | "piece" | "rest";
+export type PieceIs = "unit" | "more" | "same" | "part" | "taken" | "piece" | "rest";
 
 export interface LaidPiece {
   readonly id: string;
@@ -158,8 +164,10 @@ export interface LaidBrace {
   readonly number: { readonly x: number; readonly y: number; readonly size: number };
   /** The number and the curve together. */
   readonly box: Box;
-  /** What it says: its number, "?", or a number supposed. */
+  /** What it says: its number, "?", a number supposed, or a share as `3/8`. */
   readonly text: string;
+  /** The share it says, drawn with one number over the other; null for any other. */
+  readonly share: Share | null;
   readonly trying: boolean;
   /** Whether a number supposed breaks it. */
   readonly broken: boolean;
@@ -168,6 +176,12 @@ export interface LaidBrace {
    * that does not is drawn with the answer alone.
    */
   readonly stands: boolean;
+}
+
+/** So many parts of so many. */
+export interface Share {
+  readonly num: number;
+  readonly den: number;
 }
 
 export interface LaidCut {
@@ -247,6 +261,16 @@ function unitsDrawn(
     }),
   );
   const x = at.x + strip.units * each;
+  if (strip.same) {
+    const width = scale(scene.amounts.same as number);
+    const same: LaidPiece = {
+      id: morePart(strip.id),
+      is: "same",
+      box: box(x, width),
+      ...numberIn(null, width, face),
+    };
+    return { width: x + width - at.x, pieces: [...units, same], taps: null };
+  }
   if (strip.more === 0) return { width: x - at.x, pieces: units, taps: null };
   const width = scale(strip.more);
   const more: LaidPiece = {
@@ -355,6 +379,8 @@ function endsOf(scene: StripsScene, over: Over, widths: Widths, x: number): [num
   }
   if (over.of === "strip") return [x, x + widths.whole(over.strip)];
   if (over.of === "units") return [x + (over.from - 1) * widths.unit, x + over.to * widths.unit];
+  if (over.of === "same")
+    return [x + widths.whole(over.strip) - widths.same, x + widths.whole(over.strip)];
   const strip = scene.strips.find((one) => one.id === over.strip) as Extract<
     Strip,
     { readonly form: "into" }
@@ -364,12 +390,18 @@ function endsOf(scene: StripsScene, over: Over, widths: Widths, x: number): [num
     const share = leftAfter(strip, cuts);
     return x + whole - (whole * share.num) / share.den;
   };
-  return over.of === "left" ? [from(over.after), x + whole] : [from(over.cut - 1), from(over.cut)];
+  if (over.of === "left") return [from(over.after), x + whole];
+  const start = from(over.cut - 1);
+  if (over.of === "taken") return [start, from(over.cut)];
+  // One part of a cut is the first, which a tap crosses out first.
+  return [start, start + (x + whole - start) / (strip.cuts[over.cut - 1]?.parts ?? 1)];
 }
 
 interface Widths {
   whole(strip: string): number;
   readonly unit: number;
+  /** The part that is the same in several strips. */
+  readonly same: number;
 }
 
 /** The strip a brace is laid at; null for the one by all of them. */
@@ -379,24 +411,37 @@ const stripAt = (over: Over): string | null =>
 /** Whether a brace stands under its strip: the one of the whole of it, which is always there. */
 const isUnder = (over: Over): boolean => over.of === "strip";
 
-/** Whether a brace over a whole's parts has them to stand over: its cut made, its parts taken. */
+/**
+ * Whether a brace over a whole's parts has them to stand over: its cut made, its parts taken; over
+ * one part, however many are.
+ */
 export function stands(scene: StripsScene, state: StripsState, over: Over): boolean {
-  if (over.of !== "left" && over.of !== "taken") return true;
+  if (over.of !== "left" && over.of !== "taken" && over.of !== "one") return true;
   const strip = scene.strips.find((one) => one.id === over.strip);
   if (strip?.form !== "into") return true;
   const taken = takenOf(scene, state, strip);
-  const cuts = over.of === "left" ? over.after : over.cut;
+  if (over.of === "one" && taken.length < over.cut) return false;
+  const cuts = over.of === "left" ? over.after : over.of === "one" ? over.cut - 1 : over.cut;
   return strip.cuts.slice(0, cuts).every((cut, k) => taken[k] === cut.taken);
 }
 
 /**
- * What a brace says now: its number, "?", or the number supposed for the "?". What a unit supposed
- * would make of the "?" is the learner's to find, so the "?" stands.
+ * What a brace says now: its number, its share, "?", or the number supposed for the "?". What a unit
+ * supposed would make of the "?" is the learner's to find, so the "?" stands.
  */
-function saysNow(brace: Brace, supposed: Supposed | null): { text: string; trying: boolean } {
-  if (brace.number !== null) return { text: String(brace.number), trying: false };
-  if (supposed === null || !("asked" in supposed)) return { text: "?", trying: false };
-  return { text: String(supposed.asked), trying: true };
+function saysNow(
+  scene: StripsScene,
+  { over, number }: Brace,
+  supposed: Supposed | null,
+): Pick<LaidBrace, "text" | "trying" | "share"> {
+  const plain = { trying: false, share: null };
+  if (number === SHARE) {
+    const share = shareOf(scene.strips, over) as Share;
+    return { text: `${share.num}/${share.den}`, trying: false, share };
+  }
+  if (number !== null) return { ...plain, text: String(number) };
+  if (supposed === null || !("asked" in supposed)) return { ...plain, text: "?" };
+  return { ...plain, text: String(supposed.asked), trying: true };
 }
 
 /**
@@ -404,6 +449,8 @@ function saysNow(brace: Brace, supposed: Supposed | null): { text: string; tryin
  * figures. The greatest, of five, is written smaller there, so that the strips lose no width to it.
  */
 const widest = (scene: StripsScene, i: number): string => {
+  const { number, over } = scene.braces[i] as Brace;
+  if (number === SHARE) return String(shareOf(scene.strips, over)?.den ?? 1);
   const own = scene.amounts.braces[i] as number;
   return String(i === askedAt(scene) && scene.suppose ? Math.max(own, fourFigures) : own);
 };
@@ -429,18 +476,37 @@ function unitSays(
   return { text: told === null ? null : String(told), trying: false };
 }
 
-/** The lanes braces stand in over or under a strip, the nearest first, none over another's number. */
-function lanesOf(spans: readonly { readonly at: number; readonly room: [number, number] }[]) {
+/**
+ * The lanes braces stand in over or under a strip, the nearest first, none over another's number:
+ * how far from the strip each brace's begins, how far each brace's own room reaches, and the room of
+ * all; a lane with a share on it is taller.
+ */
+function lanesOf(
+  spans: readonly {
+    readonly at: number;
+    readonly room: [number, number];
+    readonly brace: Brace;
+  }[],
+  s: Sizes,
+) {
   const lanes: [number, number][][] = [];
+  const tall: number[] = [];
   const laneOf = new Map<number, number>();
-  for (const { at, room } of spans) {
+  for (const { at, room, brace } of spans) {
     const free = lanes.findIndex((lane) => lane.every(([a, b]) => room[1] <= a || room[0] >= b));
     const lane = free === -1 ? lanes.length : free;
     if (free === -1) lanes.push([room]);
     else lanes[free]?.push(room);
     laneOf.set(at, lane);
+    tall[lane] = Math.max(tall[lane] ?? 0, brace.number === SHARE ? s.share.room : s.brace.room);
   }
-  return { count: lanes.length, laneOf };
+  const from = (lane: number) => tall.slice(0, lane).reduce((sum, one) => sum + one, 0);
+  const lane = (at: number) => laneOf.get(at) as number;
+  return {
+    from: (at: number) => from(lane(at)),
+    to: (at: number) => from(lane(at) + 1),
+    all: from(tall.length),
+  };
 }
 
 /** The panel of a scene of strips at a state and a width. */
@@ -478,6 +544,7 @@ export function stripsLayout(
   const widths: Widths = {
     whole: (strip) => wide.get(strip) as number,
     unit: scene.amounts.unit === null ? 0 : scale(scene.amounts.unit),
+    same: scene.amounts.same === null ? 0 : scale(scene.amounts.same),
   };
   const cutHere = hosted ? [] : cutStrips(scene);
   const noCut = hiddenCuts(scene, hidden);
@@ -508,11 +575,11 @@ export function stripsLayout(
     // The shorter stands nearer the strip, so that a part's brace lies within the whole's.
     const inward = (side: typeof spans) =>
       [...side].sort((a, b) => a.to - a.from - (b.to - b.from) || a.at - b.at);
-    const [upper, lower] = [lanesOf(inward(over)), lanesOf(inward(under))];
+    const [upper, lower] = [lanesOf(inward(over), s), lanesOf(inward(under), s)];
     const name =
       strip.label === null ? null : { x: s.edge, y: y + s.name.room / 2 - 1, size: s.name.size };
-    if (name !== null) y += s.name.room + (upper.count === 0 ? UNDER_NAME : 0);
-    y += upper.count * s.brace.room;
+    if (name !== null) y += s.name.room + (upper.all === 0 ? UNDER_NAME : 0);
+    y += upper.all;
     const top = y;
     const laid = drawn(strip, top);
     const box = { x: s.edge, y: top, width: laid.width, height: s.height };
@@ -520,18 +587,21 @@ export function stripsLayout(
     y += s.height;
     for (const { at: i, brace, from, to, middle } of spans) {
       const down = isUnder(brace.over);
-      const lane = (down ? lower : upper).laneOf.get(i) as number;
-      const { deep, size, room: each } = s.brace;
-      const near = down ? y + lane * each + 2 : top - lane * each - 2 - deep;
+      const past = (down ? lower : upper).from(i);
+      const { deep } = s.brace;
+      const near = down ? y + past + 2 : top - past - 2 - deep;
       const curve = { x: from, y: near, width: to - from, height: deep };
-      const says = saysNow(brace, supposed);
-      const face = braceSize(scene, i, says.text, size);
+      const says = saysNow(scene, brace, supposed);
+      const { share } = says;
+      const face = share === null ? braceSize(scene, i, says.text, s.brace.size) : s.share.size;
+      // How tall what it says is: a number, or one over the other.
+      const size = share === null ? s.brace.size : s.share.room - s.brace.room + s.brace.size;
       const number = {
         x: middle,
         y: down ? near + deep + size / 2 + 3 : near - size / 2 - 3,
         size: face,
       };
-      const half = numberWidth(says.text, face) / 2 + 2;
+      const half = numberWidth(share === null ? says.text : String(share.den), face) / 2 + 2;
       const left = Math.min(from, middle - half);
       braces.push({
         at: i,
@@ -552,9 +622,9 @@ export function stripsLayout(
     }
     const lanesShown = under
       .filter(({ at: i }) => !noBrace.has(bracePart(i)))
-      .map(({ at: i }) => (lower.laneOf.get(i) as number) + 1);
-    foot = y + Math.max(0, ...lanesShown) * s.brace.room;
-    y += lower.count * s.brace.room;
+      .map(({ at: i }) => lower.to(i));
+    foot = y + Math.max(0, ...lanesShown);
+    y += lower.all;
     if (!cutHere.includes(strip.id) || strip.form === "units") return;
     y += s.button.above;
     const { faces, face, done } = cutFace(scene, state, strip, lang);
@@ -578,7 +648,7 @@ export function stripsLayout(
     const x = s.edge + room + 3;
     const top = first.box.y;
     const curve = { x, y: top, width: s.brace.deep, height: last.box.y + last.box.height - top };
-    const says = saysNow(brace, supposed);
+    const says = saysNow(scene, brace, supposed);
     const size = braceSize(scene, beside, says.text, s.brace.size);
     const wideAs = numberWidth(says.text, size);
     const number = { x: besideAt(curve, says.text, size), y: top + curve.height / 2, size };

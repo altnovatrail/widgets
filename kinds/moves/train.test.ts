@@ -1,6 +1,6 @@
-// The train that passes a bridge or a post: its rules, what a scene of it may say and what it may
-// not, by the schema and by the kind, and the seconds the solver proves for grade 4's lesson of
-// motion.
+// The train that passes a bridge, a post or another train: its rules, what a scene of it may say
+// and what it may not, by the schema and by the kind, and the seconds the solver proves for grade
+// 4's lesson of motion.
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
@@ -9,7 +9,18 @@ import { type Move, type State, secondOf } from "./kind.ts";
 import { columns, parts, wayLines } from "./parts.ts";
 import type { Scene, TrainScene } from "./scene.ts";
 import { movesSchema } from "./schema.ts";
-import { frontAt, lasts, restAt, type Train, wayOf } from "./train.ts";
+import {
+  closing,
+  frontAt,
+  lasts,
+  type Other,
+  otherAt,
+  passedAt,
+  restAt,
+  type Train,
+  wayOf,
+} from "./train.ts";
+import { drawnOf } from "./trainScene.ts";
 
 const read = (input: unknown): Scene => {
   const r = moves.read(input);
@@ -236,5 +247,88 @@ describe("a scene of a train", () => {
     expect(parts(read({ train: past })).map(({ id }) => id)).toContain("post");
     expect(columns(scene)).toEqual(["front", "rest"]);
     expect(wayLines(scene)).toBe(0);
+  });
+});
+
+describe("another train beside it", () => {
+  const towards = { length: 120, speed: 20, other: { length: 180, speed: 30, goes: "left" } };
+  const ahead = { length: 160, speed: 30, other: { length: 140, speed: 10, goes: "right" } };
+  const laid = (train: object) => (read(track(train)) as TrainScene).train;
+
+  test("is past once both lengths have gone by, at the paces together or apart", () => {
+    expect([wayOf(laid(towards)), closing(laid(towards)), lasts(laid(towards))]).toEqual([
+      300, 50, 6,
+    ]);
+    expect([wayOf(laid(ahead)), closing(laid(ahead)), lasts(laid(ahead))]).toEqual([300, 20, 15]);
+    expect(keyOf(track(towards)).key).toBe(6);
+    expect(keyOf(track(ahead)).key).toBe(15);
+  });
+
+  test("starts nose to nose, or with its last carriage at the first one's front", () => {
+    const at = (train: Train, second: number) => otherAt(train.other as Other, second);
+    expect([at(laid(towards), 0), at(laid(towards), 6)]).toEqual([
+      [0, 180],
+      [-180, 0],
+    ]);
+    expect([at(laid(ahead), 0), at(laid(ahead), 15)]).toEqual([
+      [0, 140],
+      [150, 290],
+    ]);
+    // Towards each other they part where the two last carriages are level, one after the other else.
+    expect(frontAt(laid(towards), 6) - 120).toBe(at(laid(towards), 6)[1]);
+    expect(frontAt(laid(ahead), 15) - 160).toBe(at(laid(ahead), 15)[1]);
+    expect([0, 1, 6].map((second) => passedAt(laid(towards), second))).toEqual([0, 50, 300]);
+  });
+
+  test("is drawn over all the metres the two take", () => {
+    expect(drawnOf(laid(towards))).toEqual([-180, 180]);
+    expect(drawnOf(laid(ahead))).toEqual([-160, 450]);
+    expect(drawnOf(laid(over))).toEqual([-90, 270]);
+  });
+
+  test("has its length asked, its part and its columns of the log", () => {
+    const asked = track(towards, { goal: { length: "other" } });
+    expect(keyOf(asked).key).toBe(180);
+    const scene = read(track(towards));
+    expect(columns(scene)).toEqual(["front", "other", "passed"]);
+    const ids = parts(scene).map(({ id }) => id);
+    expect(ids.slice(0, 5)).toEqual(["train", "train-length", "other", "other-length", "second"]);
+    expect(errorsOf(track(over, { goal: { length: "other" } }))).toEqual([
+      "/goal/length: another train, where the train passes one",
+    ]);
+  });
+
+  test("is refused by the schema and the kind alike", () => {
+    const valid = new Ajv2020({ strict: true, strictTypes: false, allErrors: true }).compile(
+      movesSchema(),
+    );
+    const cases: [object, boolean][] = [
+      [towards, true],
+      [ahead, true],
+      [{ ...towards, bridge: 180 }, false],
+      [{ ...towards, look: "tree" }, false],
+      [{ ...towards, letters: ["A"] }, false],
+      [{ ...towards, places: [50, 200] }, false],
+      [{ ...towards, other: { length: 180, speed: 30 } }, false],
+      [{ ...towards, other: { length: 0, speed: 30, goes: "left" } }, false],
+      [{ ...towards, other: { length: 180, speed: 30, goes: "up" } }, false],
+    ];
+    for (const [train, takes] of cases) {
+      expect(valid(track(train)), JSON.stringify(train)).toBe(takes);
+      expect(moves.read(track(train)).ok, JSON.stringify(train)).toBe(takes);
+    }
+  });
+
+  test("has to be slower the same way, seen, and past at a whole second", () => {
+    const beside = (other: object, train: object = towards) => errorsOf(track({ ...train, other }));
+    expect(beside({ length: 180, speed: 20, goes: "right" })).toEqual([
+      "/train/other/speed: a pace less than that of the train that passes it",
+    ]);
+    expect(beside({ length: 180, speed: 31, goes: "left" })).toEqual([
+      "/train/speed: the last carriage off at a whole second, 60 at most",
+    ]);
+    expect(beside({ length: 40, speed: 26, goes: "right" }, { length: 200, speed: 30 })).toEqual([
+      "/train/other: two trains each at least a 12th of the road they go",
+    ]);
   });
 });

@@ -1,0 +1,180 @@
+{
+  "description": "Exactly two of four are right: Abi says that Ben lies, Ben that Abi does, Cal that Ben and Dee are right, Dee that Abi is. With no prize the table tries the two cases of the first; Abi and Dee are right.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "abi",
+          "label": "Abi",
+          "picture": "girl",
+          "text": "Ben is wrong.",
+          "says": {
+            "is": "liar",
+            "of": "ben"
+          }
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "picture": "boy",
+          "text": "Abi is wrong.",
+          "says": {
+            "is": "liar",
+            "of": "abi"
+          }
+        },
+        {
+          "id": "cal",
+          "label": "Cal",
+          "picture": "boy",
+          "text": "Ben and Dee are right.",
+          "says": {
+            "and": [
+              {
+                "is": "knight",
+                "of": "ben"
+              },
+              {
+                "is": "knight",
+                "of": "dee"
+              }
+            ]
+          }
+        },
+        {
+          "id": "dee",
+          "label": "Dee",
+          "picture": "girl",
+          "text": "Abi is right.",
+          "says": {
+            "is": "knight",
+            "of": "abi"
+          }
+        }
+      ],
+      "rule": {
+        "is": "true-count",
+        "count": 2,
+        "text": "Exactly two of the four are right."
+      },
+      "sets": [
+        {
+          "id": "abi-dee",
+          "of": ["abi", "dee"],
+          "words": "Abi and Dee"
+        },
+        {
+          "id": "abi-cal",
+          "of": ["abi", "cal"],
+          "words": "Abi and Cal"
+        },
+        {
+          "id": "ben-cal",
+          "of": ["ben", "cal"],
+          "words": "Ben and Cal"
+        }
+      ]
+    },
+    "table": true,
+    "box": ["ben-cal", "abi-dee", "abi-cal"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "false-abi"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "false-abi"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "true-abi"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "true-abi"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "abi-cal"
+        },
+        "state": {
+          "chosen": "abi-cal",
+          "supposed": {
+            "case": "true-abi"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "abi-dee"
+        },
+        "state": {
+          "chosen": "abi-dee",
+          "supposed": {
+            "case": "true-abi"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-abi-dee"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-abi",
+          "truths": {
+            "abi": true,
+            "ben": false,
+            "cal": false,
+            "dee": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-abi",
+          "truths": {
+            "abi": false,
+            "ben": true,
+            "cal": false,
+            "dee": false
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

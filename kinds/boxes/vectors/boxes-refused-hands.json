@@ -1,0 +1,46 @@
+{
+  "description": "Left and right balls the kind refuses: a hand of no name, a hand twice, a pair of a colour the bag lacks.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "hand": "up",
+          "count": 2
+        },
+        {
+          "color": "blue",
+          "hand": "left",
+          "count": 1
+        },
+        {
+          "color": "blue",
+          "hand": "left",
+          "count": 2
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "sure": {
+        "pair": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bag/balls/0/hand",
+        "message": "one of left, right"
+      },
+      {
+        "path": "/bag/balls/2/color",
+        "message": "a colour no other balls have"
+      }
+    ]
+  }
+}

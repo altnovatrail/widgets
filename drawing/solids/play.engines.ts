@@ -4,7 +4,7 @@
 // is played once, at once.
 
 import type { AnySupposed } from "../../kinds/solids/kind.ts";
-import { parts as partsOf } from "../../template/harness.ts";
+import { parts as partsOf, statesSent } from "../../template/harness.ts";
 import {
   byHandle,
   click,
@@ -27,7 +27,14 @@ type Move =
   | { lift: number }
   | { fold: string }
   | { saw: true }
-  | { roll: number };
+  | { roll: number }
+  | { wrap: true }
+  | { put: string }
+  | { remove: string }
+  | { sink: true }
+  | { layer: true }
+  | { apart: string }
+  | { lay: number };
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of solids with a start, by their files' names. */
@@ -41,8 +48,9 @@ export const named = namedIn(vectors);
  * a thing chosen by a tap on it in the row of options, a number written by a tap on the square of
  * the plan and then on the card, a cube put on by a tap on the tower or on the empty place of the
  * wall — within the tower's faces in sight, since its box takes in its neighbour's —, a cut taken,
- * a layer lifted and a square folded by a tap on it, a block sawn and a die rolled by a tap on a
- * button; a look and a supposition, which no tap makes, by the tutor's handles, as a lesson's fork
+ * a layer lifted, a square folded, a cube put on a place of the floor and a block of two taken
+ * apart by a tap on it, a cube taken off a place by a tap there between two on its button, and
+ * every other move by a tap on its button; a look and a supposition, which no tap makes, by the tutor's handles, as a lesson's fork
  * plays them by its options.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
@@ -60,6 +68,21 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
     await click(page, parts.get(after ? "roll-back" : "roll"));
     return;
   }
+  if ("lay" in move) {
+    // One layer more or one less than the state the widget last sent has; none before it sent any.
+    const last = (await statesSent(page)).at(-1)?.params as
+      | { state?: { laid?: number } }
+      | undefined;
+    const more = move.lay > (last?.state?.laid ?? 0);
+    await click(page, (await partsOf(page)).get(more ? "lay" : "lay-off"));
+    return;
+  }
+  if ("remove" in move) {
+    for (const id of ["take-off", move.remove, "take-off"]) {
+      await click(page, (await partsOf(page)).get(id));
+    }
+    return;
+  }
   if ("fill" in move) {
     await click(page, (await partsOf(page)).get(`plan-${move.fill.at}`));
     await click(page, (await partsOf(page)).get(`box-${move.fill.number}`));
@@ -70,13 +93,26 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
 
 /** The part a tap that plays a move lands on, by its ID. */
 function tappedPart(
-  move: Exclude<Move, { look: string } | { suppose: object } | { fill: object } | { roll: number }>,
+  move: Exclude<
+    Move,
+    | { look: string }
+    | { suppose: object }
+    | { fill: object }
+    | { roll: number }
+    | { remove: string }
+    | { lay: number }
+  >,
 ): string {
   if ("choose" in move) return `box-${move.choose}`;
   if ("take" in move) return `cut-${move.take}`;
   if ("lift" in move) return `layer-${move.lift}`;
   if ("fold" in move) return `net-${move.fold}`;
   if ("saw" in move) return "saw";
+  if ("wrap" in move) return "wrap";
+  if ("sink" in move) return "sink";
+  if ("layer" in move) return "lift-out";
+  if ("apart" in move) return `block-${move.apart}`;
+  if ("put" in move) return move.put;
   return "paint" in move ? move.paint : move.add;
 }
 

@@ -7,7 +7,8 @@
 // gap between two neighbouring places; the row of options under the line; a line of gears, a gear
 // on each place and the panel of ways under them, as gears.ts lays them; the path along the line
 // from one place to another, and the outline round a run of places; the room of the braces over a
-// row, as braces.ts lays them; a jumper's hop; and the
+// row, as braces.ts lays them, and of the tiles of its steps, as steps.ts does; a row with signs in one
+// line or two, as signs.ts lays it; a jumper's hop; and the
 // camera's framing of parts, with its scale between the stage and the screen. A row whose end a
 // lesson's step hides is laid whole and shows its first places alone, so no place moves when the
 // next step shows the rest; a thing among the options or a way of the panel it hides leaves its
@@ -42,6 +43,8 @@ import { type ListsLaid, listsLayout } from "./lists.js";
 import { type LogSize, logSize, logStrip } from "./log.js";
 import { arcsRoom } from "./pairs.js";
 import { type AfterLaid, thingsRing, unseenPitch } from "./ring.js";
+import { type SignsLaid, signsLayout } from "./signs.js";
+import { stepsRoom, tileBox } from "./steps.js";
 import { FIGURE, figureSize, labelOff, thingSize } from "./thing.js";
 import { LEAST_NAME, NAME, NAME_AFTER, NAME_GAP, untoldCell, wordsWidth } from "./words.js";
 
@@ -135,6 +138,10 @@ export interface Layout {
   readonly lists?: ListsLaid;
   /** Whether a row keeps the room of the arcs over the pairs its cards are joined in. */
   readonly arcs?: true;
+  /** How wide a card of a row with signs takes a touch, whose sign stands beside it. */
+  readonly touch?: number;
+  /** Whether a row keeps the room of the tiles of its steps, which its gaps are framed by. */
+  readonly tiles?: true;
   /** A line drawn as a log or a pole: its size. */
   readonly log?: LogSize;
   /** Which places an unseen ring or a pole leaves out of the drawing, by their indices, where it is one. */
@@ -478,6 +485,8 @@ const wordsUnder = (line: Line): boolean => line.endWords || named(line);
 export function turns(line: Line, width: number, goesOn = false): boolean {
   const numbered = line.numbers !== "none" && (line.numbers !== null || !named(line));
   if (numbered || line.notebook || lettered(line) || line.braces !== null) return false;
+  // The steps make a row over it, which a turn would cut.
+  if (line.steps !== null) return false;
   // The room counts as places do, so a row that grows into it keeps each place where it was.
   const slots = Math.max(line.places, line.room);
   const pitch = Math.max(0, width - 2 * SLOT_EDGE) / (slots + (goesOn ? ONWARD.room : 0));
@@ -528,6 +537,7 @@ export function layout(
   if (line.gears !== null && !line.closed) return gearLine(line, width, hidden);
   if (line.body !== null) return logLayout(line, line.body, width, hidden);
   if (line.lists !== null) return listsStage(line, listsLayout(line, line.lists, width), hidden);
+  if (line.signs) return signsStage(line, signsLayout(line, width, goesOn), width, hidden);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
@@ -558,7 +568,11 @@ export function layout(
     const drawn = holdsFigures(line);
     const s = Math.min(drawn ? FIGURE.slot : SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
     thing = drawn ? figureSize(s) : thingSize(s);
-    const over = Math.max(overThings(line, s), line.pairs ? arcsRoom(line) : 0);
+    const over = Math.max(
+      overThings(line, s),
+      line.pairs ? arcsRoom(line) : 0,
+      line.steps === null ? 0 : stepsRoom,
+    );
     const y = thing / 2 + (raised ? Math.max(RAISED, over) : over);
     const x0 = (width - all * s) / 2;
     if (goesOn) onward = { x: x0 + (n + ONWARD.room / 2) * s, y };
@@ -740,6 +754,42 @@ export function layout(
     ...(unseen === undefined ? {} : { unseen }),
     ...(after === undefined ? {} : { after }),
     ...(line.pairs ? { arcs: true } : {}),
+    ...(line.steps === null ? {} : { tiles: true }),
+  };
+}
+
+/**
+ * A row with signs as a stage: one line or two of a row laid in lines, so that the keys go along
+ * them, no number of a place written, and the row of options under them.
+ */
+function signsStage(
+  line: Line,
+  signs: SignsLaid,
+  width: number,
+  hidden: readonly string[],
+): Layout {
+  const { slot, thing, height, onward } = signs;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
+  return {
+    shape: "row",
+    width,
+    height: box?.bottom ?? height,
+    spots: signs.spots.map((at, i) => ({ number: line.first + i, at, normal: { x: 0, y: -1 } })),
+    centre: { x: width / 2, y: height / 2 },
+    radius: 0,
+    pitch: slot,
+    thing,
+    numberOff: 0,
+    labelled: signs.spots.map(() => false),
+    out: thing / 2,
+    picture: 0,
+    post: POST,
+    under: thing / 2 + HAIR,
+    lines: { slot, rows: signs.rows, lead: 0, omitted: null },
+    arcs: true,
+    touch: signs.touch,
+    ...(box === undefined ? {} : { box }),
+    ...(onward === undefined ? {} : { onward }),
   };
 }
 
@@ -1219,7 +1269,7 @@ export function placeBox(l: Layout, index: number): Box {
     return { x: at.x - half, y: at.y - half, width: l.gear.pitch, height: l.gear.pitch };
   }
   // A figure of squares is larger than the reach, and takes a touch wherever it is drawn.
-  const side = Math.min(l.pitch, Math.max(REACH, l.thing));
+  const side = l.touch ?? Math.min(l.pitch, Math.max(REACH, l.thing));
   // Over a card of a list lie the list's words, and over one joined in pairs the arcs.
   if (l.lists !== undefined || l.arcs) {
     const high = Math.max(TARGET, l.thing + 2 * HAIR);
@@ -1303,7 +1353,8 @@ export function frameBetween(a: Point, b: Point, thing: number): Frame {
  * The frame of the gap between a place and the next, by the first's index, round a ring past the
  * last: on a line of things between the things, on a row of figures from the middle of one place to
  * the middle of the next, so that a hop over it is a stride from stage to stage, as on a row of posts
- * a learner hops along, there up to the posts' tops, on another line of posts
+ * a learner hops along, there up to the posts' tops, on a row whose steps are written the tile of the
+ * step over it, on another line of posts
  * between the posts — as high as a post, out from the line, and along it the room between their
  * pictures, at least `GAP_LEAST`.
  */
@@ -1316,6 +1367,11 @@ export function gapFrame(l: Layout, index: number): Frame {
   if (end && l.lines !== undefined) {
     const edge = 2 * (l.width - GAP_LEAST / 2 - 1) - a.at.x;
     return frameBetween(a.at, { x: Math.min(a.at.x + l.lines.slot, edge), y: a.at.y }, l.thing);
+  }
+  if (l.tiles) {
+    const tile = tileBox(l, index);
+    const mid = { x: tile.x + tile.width / 2, y: tile.y + tile.height / 2 };
+    return turnedFrame(mid, { x: 1, y: 0 }, tile.width, tile.height);
   }
   const d = sub(b.at, a.at);
   // Over posts the hop starts from their tops, where the frame ends.
@@ -1364,10 +1420,13 @@ export function roundedBox(b: Box, corner: number): string {
   ].join(" ");
 }
 
+/** How near the stage's side an outline's line runs: half its stroke, so that none is cut there. */
+const SIDE = 2;
+
 /**
  * The outline round the places from one to another, by their indices, forward, round a ring past
  * its last: out from the line as far as `across` on either side, along it as far as `beyond` past
- * the end places; on a row or an upright line a rectangle with corners rounded by `corner`, on a
+ * the end places, or to the stage's side; on a row or an upright line a rectangle with corners rounded by `corner`, on a
  * round ring a band along the arc, its ends square to it, the whole ring two circles. As an SVG
  * path's data; undefined on a ring with corners, whose sides turn under it.
  */
@@ -1393,8 +1452,10 @@ export function loop(
     const y0 = Math.min(a.y, b.y);
     const y1 = Math.max(a.y, b.y);
     const [dx, dy] = l.shape === "row" ? [beyond, across] : [across, beyond];
+    const left = Math.max(SIDE, x0 - dx);
+    const right = Math.min(l.width - SIDE, x1 + dx);
     return roundedBox(
-      { x: x0 - dx, y: y0 - dy, width: x1 - x0 + 2 * dx, height: y1 - y0 + 2 * dy },
+      { x: left, y: y0 - dy, width: right - left, height: y1 - y0 + 2 * dy },
       corner,
     );
   }

@@ -1,0 +1,112 @@
+{
+  "description": "A condition of one name on one list is told at once: if Bea is not first, she is last, so she is at an end. Cal is second and Ada not first, so Ada is third and Bea first. The clue is a choice of places like any.",
+  "scene": {
+    "who": [
+      {
+        "id": "ada",
+        "name": "Ada"
+      },
+      {
+        "id": "bea",
+        "name": "Bea"
+      },
+      {
+        "id": "cal",
+        "name": "Cal"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "castle",
+        "count": 3
+      }
+    },
+    "clues": [
+      {
+        "id": "bea-ends",
+        "if": {
+          "who": "bea",
+          "not-at": ["1"]
+        },
+        "then": {
+          "who": "bea",
+          "at": ["3"]
+        }
+      },
+      {
+        "id": "cal-second",
+        "who": "cal",
+        "at": ["2"]
+      },
+      {
+        "id": "ada-not-first",
+        "who": "ada",
+        "not-at": ["1"]
+      }
+    ],
+    "box": ["ada", "bea", "cal"],
+    "goal": {
+      "match": {
+        "at": "3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ada"
+        },
+        "state": {
+          "chosen": "ada"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ada"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ada",
+          "lost": ["1"],
+          "left": ["2", "3"],
+          "by": ["ada-not-first"]
+        },
+        {
+          "name": "bea",
+          "lost": ["2"],
+          "left": ["1", "3"],
+          "by": ["bea-ends"]
+        },
+        {
+          "name": "cal",
+          "lost": ["1", "3"],
+          "left": ["2"],
+          "by": ["cal-second"]
+        },
+        {
+          "name": "ada",
+          "lost": ["2"],
+          "left": ["3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "bea",
+          "lost": ["3"],
+          "left": ["1"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

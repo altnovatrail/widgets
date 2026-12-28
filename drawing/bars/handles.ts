@@ -4,22 +4,35 @@
 // learner makes them, any count as a fork's option makes it, all of the class solve; the solver's
 // showings, the count in steps, the answer and the pairs of two rows, read off the scene with no
 // search, of the class solve too; on strips a strip cut, its parts taken, a number written or
-// supposed, on points heads swapped, of the same class; and a row's things numbered, of the class show, from the module
-// of show handles. The shell's highlight shows a part.
+// supposed, on points heads swapped, on a ratio every part of a row cut, on percents a strip cut and
+// its parts moved, on two plans one more who gets laid, on a job its strip cut and its hours played,
+// of the same class; and a row's things numbered, of the class show, from the
+// module of show handles. The shell's highlight shows a part.
+import { HOUR_BACK_PART, HOUR_PART, slicePart } from "../../kinds/bars/jobParts.js";
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
 import {
   type AnyMove,
   type AnyScene,
   type AnyState,
+  isJob,
+  isPercent,
+  isPlans,
   isPoints,
+  isRatio,
   isStrips,
   isThings,
 } from "../../kinds/bars/modes.js";
 import { DEAL_PART, growPart, optionPart, PACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
+import { dividePart, SHIFT_PART } from "../../kinds/bars/percentParts.js";
+import { FEWER_PART, MORE_PART } from "../../kinds/bars/plansParts.js";
+import { type Row, splitsOf } from "../../kinds/bars/ratio.js";
+import { ASKED_PART, splitPart } from "../../kinds/bars/ratioParts.js";
 import { headsGroup } from "../../kinds/bars/scene.js";
 import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.js";
 import { cutButton, numberPart } from "../../kinds/bars/stripsParts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
+import { modeAnswer } from "./modePanel.js";
+import { askedPart } from "./percentShown.js";
 import { pointsAnswer } from "./pointsShown.js";
 import { type AnyShowing, type BarsHandle, showCount, spec } from "./show.js";
 import { answerShown, pairsShown, stepsShown } from "./showings.js";
@@ -63,7 +76,7 @@ const byButton = (
   },
 });
 
-/** What a scene of things says, or a scene of strips; a scene of points says no. */
+/** What a scene of things says, or a scene of strips; a scene of any other mode says no. */
 const eachMode =
   (
     things: (scene: Scene, args: Parameters<BarsHandle["run"]>[0]) => boolean,
@@ -76,12 +89,16 @@ const eachMode =
 
 const never = (): boolean => false;
 
-/** Shows the answer of the scene's goal: on strips and on points, on the parts the lesson's step does not hide. */
+/** Shows the answer of the scene's goal: in every mode but things, on the parts the step does not hide. */
 const showAnswer: BarsHandle = {
   ...spec("show_answer"),
   run: (args, hand) =>
     sceneHandle(spec("show_answer"), (scene: AnyScene, _args, state: AnyState) => {
       if (isPoints(scene)) return pointsAnswer(scene, hand.parts);
+      if (isRatio(scene) || isPlans(scene) || isJob(scene)) {
+        return modeAnswer(scene, ASKED_PART, hand.parts);
+      }
+      if (isPercent(scene)) return modeAnswer(scene, askedPart(scene), hand.parts);
       return isStrips(scene)
         ? stripsAnswer(scene, state as StripsState, hand.parts)
         : answerShown(scene, state as State);
@@ -178,6 +195,42 @@ export const barsHandles: readonly BarsHandle[] = [
     return { suppose: args.of === "unit" ? { unit: n } : { asked: n } };
   }),
   moveHandle(spec("swap"), (args): AnyMove => ({ swap: { count: args.count as number } })),
+  byButton(
+    moveHandle(
+      spec("split"),
+      (args): AnyMove => ({ split: { row: args.row as Row, into: args.into as number } }),
+    ),
+    (scene, args) =>
+      isRatio(scene) &&
+      scene.cuts &&
+      splitsOf(scene, args.row as Row).includes(args.into as number),
+    (args) => splitPart(args.row as Row, args.into as number),
+  ),
+  byButton(
+    moveHandle(spec("divide"), (args): AnyMove => ({ divide: args.into as number })),
+    (scene) => isPercent(scene) && scene.divides,
+    (args) => dividePart(args.into as number),
+  ),
+  byButton(
+    moveHandle(spec("shift"), (args): AnyMove => ({ shift: args.count as number })),
+    (scene) => isPercent(scene) && scene.divides,
+    () => SHIFT_PART,
+  ),
+  byButton(
+    moveHandle(spec("group"), (args): AnyMove => ({ group: args.count as number })),
+    (scene) => isPlans(scene) && scene.groups,
+    (args) => ((args.count as number) > 0 ? MORE_PART : FEWER_PART),
+  ),
+  byButton(
+    moveHandle(spec("slice"), (args): AnyMove => ({ slice: args.into as number })),
+    (scene, args) => isJob(scene) && scene.cuts?.includes(args.into as number) === true,
+    (args) => slicePart(args.into as number),
+  ),
+  byButton(
+    moveHandle(spec("hour"), (args): AnyMove => ({ hour: args.count as number })),
+    (scene) => isJob(scene) && scene.hours,
+    (args) => ((args.count as number) > 0 ? HOUR_PART : HOUR_BACK_PART),
+  ),
   choose,
   sceneHandle(spec("show_steps"), (scene: AnyScene): AnyShowing | string =>
     isThings(scene) ? stepsShown(scene) : "no-steps",

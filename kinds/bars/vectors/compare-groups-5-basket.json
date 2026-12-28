@@ -1,0 +1,110 @@
+{
+  "description": "Steps 2 and 3 of the last stage of the lesson compare-groups, grade 5: basket 2 at first and now, 25, of which 7 came, so 18 at first. 32 makes the move again and is basket 1, 25 is what it holds now, 43 is 50 without the 7.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "Basket 2 at first",
+          "more": "same"
+        },
+        {
+          "id": "now",
+          "label": "Basket 2 now",
+          "units": 1
+        }
+      ],
+      "unit": 25,
+      "braces": [
+        {
+          "more": "now",
+          "than": "before",
+          "number": 7
+        },
+        {
+          "over": "before",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "18",
+          "label": "18"
+        },
+        {
+          "id": "25",
+          "label": "25"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        },
+        {
+          "id": "43",
+          "label": "43"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "chosen": "32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "25"
+        },
+        "state": {
+          "chosen": "25"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "43"
+        },
+        "state": {
+          "chosen": "43"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "chosen": "18"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "unit": 25,
+      "bars": {
+        "before": 18,
+        "now": 25
+      }
+    }
+  }
+}

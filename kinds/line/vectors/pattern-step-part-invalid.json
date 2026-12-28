@@ -1,0 +1,41 @@
+{
+  "description": "The step after a place of a row whose part repeats.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "a": {
+          "card": 1
+        },
+        "b": {
+          "card": 2
+        },
+        "o3": {
+          "card": 3
+        }
+      },
+      "holds": ["a", "b", "a", "b", "a", "b"],
+      "box": ["a", "b", "o3"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "step": 6
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/step",
+        "message": "the step of a row that keeps one"
+      }
+    ]
+  }
+}

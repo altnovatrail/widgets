@@ -1,5 +1,5 @@
 // The handles of tree through the shell, in Node with a panel that lays nothing: the file keeps the
-// schema of handles and leads with the shell's own, its arguments the kind's schema's; the seven
+// schema of handles and leads with the shell's own, its arguments the kind's schema's; the eleven
 // moves play every scene vector as the rules do; the ways and the answer give the panel what they
 // read off the scene, or off the solver's graph of coins, and the counting on what it reads off a
 // holder, or are refused; a hint is a highlight of a part the panel lays, by the briefs of the
@@ -52,7 +52,17 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("take" in move) return { name: "take", args: { part: move.take } };
   if ("guess" in move) return { name: "guess", args: { value: move.guess } };
   if ("keep" in move && move.keep === true) return { name: "keep", args: {} };
-  if ("suppose" in move) return { name: "suppose", args: { line: move.suppose as Json } };
+  if ("suppose" in move) {
+    const { suppose } = move;
+    return {
+      name: "suppose",
+      args: typeof suppose === "string" ? { count: suppose } : { line: suppose as Json },
+    };
+  }
+  if ("open" in move) return { name: "open", args: {} };
+  if ("same" in move) return { name: "same", args: {} };
+  if ("turn" in move) return { name: "turn", args: { match: move.turn } };
+  if ("lay" in move) return { name: "lay", args: { results: move.lay as Json } };
   return { name: "", args: {} };
 }
 
@@ -93,7 +103,14 @@ describe("the arguments of the handles of tree", () => {
       maxItems: line.maxItems,
       items: { minimum: line.items.minimum, maximum: line.items.maximum },
     });
+    expect(props("suppose").count).toMatchObject({ enum: schema.$defs.claim.enum });
+    const { match } = schema.$defs;
+    const form = { pattern: match.pattern, maxLength: match.maxLength };
+    expect(props("turn").match).toMatchObject(form);
+    expect(props("lay").results).toMatchObject({ propertyNames: form });
     expect(props("keep")).toBeUndefined();
+    expect(props("open")).toBeUndefined();
+    expect(props("same")).toBeUndefined();
     const holder = schema.$defs["holder-id"];
     expect(props("show_count").holder).toMatchObject({
       pattern: holder.pattern,
@@ -123,6 +140,9 @@ describe("the arguments of the handles of tree", () => {
     expect(handles.fits("guess", { value: 20 })).toBe(true);
     expect(handles.fits("keep", {})).toBe(true);
     expect(handles.fits("suppose", { line: [1, 4] })).toBe(true);
+    expect(handles.fits("suppose", { count: "sets" })).toBe(true);
+    expect(handles.fits("turn", { match: "teddy-bear.dog" })).toBe(true);
+    expect(handles.fits("lay", { results: { "bee.cat": "draw" } })).toBe(true);
     expect(handles.fits("show_count", {})).toBe(true);
     expect(handles.fits("show_count", { holder: "B" })).toBe(true);
     const past: [string, unknown][] = [
@@ -147,6 +167,12 @@ describe("the arguments of the handles of tree", () => {
       ["suppose", { line: [] }],
       ["suppose", { line: [1, 1, 1, 1, 1] }],
       ["suppose", { line: [-1, 4] }],
+      ["suppose", { line: [1, 4], count: "sets" }],
+      ["suppose", { count: "guess" }],
+      ["open", { place: 2 }],
+      ["turn", { match: "bee" }],
+      ["lay", {}],
+      ["lay", { results: { bee: "draw" } }],
       ["show_count", { holder: "Purse" }],
       ["show_ways", { order: "any" }],
       ["show_answer", { option: "6" }],
@@ -156,7 +182,7 @@ describe("the arguments of the handles of tree", () => {
     }
   });
 
-  test("are seven moves and three showings, all of the class solve", () => {
+  test("are eleven moves and three showings, all of the class solve", () => {
     expect(treeHandles.map((h) => [h.name, h.class])).toEqual([
       ["grow", "solve"],
       ["grow_all", "solve"],
@@ -165,6 +191,10 @@ describe("the arguments of the handles of tree", () => {
       ["guess", "solve"],
       ["keep", "solve"],
       ["suppose", "solve"],
+      ["open", "solve"],
+      ["same", "solve"],
+      ["turn", "solve"],
+      ["lay", "solve"],
       ["show_count", "solve"],
       ["show_ways", "solve"],
       ["show_answer", "solve"],
@@ -232,6 +262,14 @@ describe("the handles of tree through the shell", () => {
       expect(w.stand().shown).toEqual([]);
     };
     await refused("tree-look", "show_answer", "no-goal");
+    await refused("tree-places-box", "show_answer", "no-goal");
+    await refused("tree-places-key", "same", "op-not-in-scene");
+    await refused("tree-places-same", "same", "not-open");
+    await refused("tree-places-four", "suppose", "no-claim", { count: "sets" });
+    await refused("tree-matches-key", "show_ways", "no-ways");
+    await refused("tree-matches-key", "turn", "no-match", { match: "ants.owls" });
+    await refused("tree-matches-fill", "turn", "told", { match: "bees.ants" });
+    await refused("tree-matches-fork", "lay", "no-result", { results: { "ants.bees": "cats" } });
     await refused("tree-coins-riddle", "show_ways", "no-price");
     await refused("tree-coins-riddle", "show_answer", "no-goal");
     await refused("tree-coins-riddle", "show_count", "no-holder", { holder: "purse" });
@@ -297,6 +335,8 @@ describe("the handles of tree through the shell", () => {
       take: { part: "hand.1" },
       guess: { value: 5 },
       suppose: { line: [1, 4] },
+      turn: { match: "bee.cat" },
+      lay: { results: {} },
     };
     for (const handle of treeHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

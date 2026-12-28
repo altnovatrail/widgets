@@ -1,0 +1,116 @@
+{
+  "description": "A lorry goes 60 kilometres an hour from six o'clock, and a car sets out after it two hours later, 90 an hour. The log writes the times and draws the gap, which loses 30 kilometres an hour from eight o'clock: they are level six hours after the lorry set out.",
+  "scene": {
+    "road": {
+      "length": 420,
+      "unit": "km",
+      "clock": 6,
+      "gap": true,
+      "movers": [
+        {
+          "id": "lorry",
+          "picture": "lorry",
+          "at": 0,
+          "speed": 60,
+          "goes": "right"
+        },
+        {
+          "id": "car",
+          "picture": "car",
+          "at": 0,
+          "speed": 90,
+          "goes": "right",
+          "waits": 2
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 6,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 3
+        },
+        "state": {
+          "minute": 6
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 6
+      }
+    ]
+  }
+}

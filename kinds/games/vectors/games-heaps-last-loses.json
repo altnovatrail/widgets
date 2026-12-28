@@ -1,0 +1,60 @@
+{
+  "description": "Two heaps, 1 and 6, any number from one of them, the last one loses: all six go, and the opponent takes the one left.",
+  "scene": {
+    "heaps": [1, 6],
+    "take": "any",
+    "last": "loses",
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [1, 6],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 6
+          }
+        },
+        "state": {
+          "left": [0, 0],
+          "turn": "child"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [0, 1],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "heap": 2,
+      "leaves": [1, 0]
+    }
+  }
+}

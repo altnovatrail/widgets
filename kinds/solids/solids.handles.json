@@ -106,7 +106,7 @@
           "thing": {
             "description": "A thing of the row of options, by its ID: its part is \"box-<id>\"; a card's ID is its number in figures.",
             "type": "string",
-            "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|0|[1-9][0-9]?)$",
+            "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|0|[1-9][0-9]{0,3}|10000)$",
             "maxLength": 12
           }
         },
@@ -177,9 +177,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose what a wrong or a right thought gives, as a lesson's fork does by its option, by one of three forms. The dots of a flat face of \"?\": they are laid faded on it, and each face of its die in sight that breaks them is ringed with it — the face across from it where the two do not make 7, and a face that shows the same dots —, none where they may be. On a painted block, the cubes with so many painted faces: they are tinted, on the block and on it sawn apart. On a track, the die standing otherwise on the square after its own: it is laid there faded, and each of its faces that the roll gives otherwise is ringed. The same again leaves it, and the next move clears it. Only where the scene names the supposition; refused elsewhere, on no flat face of the scene and on a face whose dots are laid, on numbers of painted faces out of order, on the last square of a track, and on a top and a front no die has side by side. The learner can undo it.",
+      "description": "Suppose what a wrong or a right thought gives, as a lesson's fork does by its option, by one of six forms, only where the scene names the supposition. The dots of a flat face of \"?\": laid faded, each face in sight that breaks them ringed with it — the one across where the two do not make 7, one that shows the same dots. The cubes of a painted block with so many painted faces, tinted; or those along its edges, a corner of it sawn apart marked 3, as three edges count it. The die standing otherwise on the next square of a track, faded, its faces the roll gives otherwise ringed. Another building in place of the learner's, laid over the views told. So many of the first of two blocks in the second. The same again leaves it, the next move clears it. Refused on a scene that takes no such form, on what it lacks — a face, a next square, a floor or a height, the room —, on numbers out of order, a die that cannot be, and cubes not wrapped in paint yet. The learner can undo it.",
       "inputSchema": {
-        "description": "The flat face and its dots, the numbers of painted faces, or the top and the front of the die.",
+        "description": "The flat face and its dots, the numbers of painted faces, the top and the front of the die, the edges, the building, or how many of the first block.",
         "type": "object",
         "properties": {
           "face": {
@@ -222,6 +222,34 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 6
+          },
+          "edges": {
+            "description": "The cubes along the edges, each edge counted with its corners.",
+            "const": true
+          },
+          "stands": {
+            "description": "The building: rows from the back, places from the left, how many cubes stand on each.",
+            "type": "array",
+            "items": {
+              "description": "A row of towers.",
+              "type": "array",
+              "items": {
+                "description": "How many cubes stand on the place.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "minItems": 1,
+              "maxItems": 4
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "copies": {
+            "description": "How many of the first block lie in the second.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 96
           }
         },
         "oneOf": [
@@ -260,6 +288,33 @@
               }
             },
             "required": ["top", "front"]
+          },
+          {
+            "description": "The edges of a painted block.",
+            "properties": {
+              "edges": {
+                "description": "The argument edges."
+              }
+            },
+            "required": ["edges"]
+          },
+          {
+            "description": "Another building.",
+            "properties": {
+              "stands": {
+                "description": "The argument stands."
+              }
+            },
+            "required": ["stands"]
+          },
+          {
+            "description": "Copies of the first block in the second.",
+            "properties": {
+              "copies": {
+                "description": "The argument copies."
+              }
+            },
+            "required": ["copies"]
           }
         ],
         "unevaluatedProperties": false
@@ -325,7 +380,7 @@
     },
     {
       "name": "saw",
-      "description": "Saw the painted block apart, or put it together again where it is sawn already, as the learner would by the button under it: every layer is laid beside the others as seen from above, the top layer first, a band along the edge of a cube for each painted side and its middle filled where its top or its bottom has paint. Only where the scene's block is to saw; refused elsewhere. The learner can undo it.",
+      "description": "Saw the painted block apart, or put it together again where it is sawn already, as the learner would by the button under it: every layer is laid beside the others as seen from above, the top layer first, a band along the edge of a cube for each painted side and its middle filled where its top or its bottom has paint. Only where the scene's block is to saw; refused elsewhere, and on a cube told by its cubes without paint before the layer is laid round them. The learner can undo it.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -353,8 +408,111 @@
       "class": "solve"
     },
     {
+      "name": "wrap",
+      "description": "Lay one layer of painted cubes round the cubes without paint, on every side, or take it off where it is laid already, as the learner would by the button under them: the layer is drawn see-through, the cubes without paint in sight within it. Only where the scene tells a painted cube by its cubes without paint; refused elsewhere, and while the whole is sawn apart. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "put",
+      "description": "Put a cube on a place of the floor, on top of the tower there, as the learner would by a tap on the place on the plan: the building is drawn beside it, and what each view shows of it is laid over the view told. Only where the scene has the learner build by the views; refused elsewhere, on a place past the floor, and on a tower as high as the tallest the views tell. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, by its part, \"place-<place>-<row>\": its place from the left and its row from the back, each from 1.",
+            "type": "string",
+            "pattern": "^place-[1-4]-[1-4]$"
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "remove",
+      "description": "Take a cube off the top of the tower on a place of the floor, as the learner would by a tap on the place once the button to take a cube off is pressed. Only where the scene has the learner build by the views; refused elsewhere, on a place past the floor, and on a place with no cube. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, by its part, \"place-<place>-<row>\": its place from the left and its row from the back, each from 1.",
+            "type": "string",
+            "pattern": "^place-[1-4]-[1-4]$"
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "sink",
+      "description": "Let the stone down into the tank, or take it out again, as the learner would by the button: the water rises to its new height, the old one dashed. Only where the scene's tank has a stone; refused elsewhere. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "layer",
+      "description": "Lift one layer of the water, one centimetre high, out beside the tank with its count of small cubes, or lay it back, as the learner would by the button. Where the question asks that count, the layer shows its two lengths alone. Only where the scene lays a tank; refused elsewhere. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "apart",
+      "description": "Take one of the two blocks apart into its layers, laid beside one another as seen from above, or put it together again, as the learner would by a tap on it. Only where the scene lays two blocks, the first no brick; refused elsewhere. The learner can undo it.",
+      "inputSchema": {
+        "description": "The block.",
+        "type": "object",
+        "properties": {
+          "block": {
+            "description": "The block, by its place: its part is \"block-<name>\".",
+            "type": "string",
+            "enum": ["first", "second"]
+          }
+        },
+        "required": ["block"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lay",
+      "description": "Lay a layer of bricks in the second block, on the floor or on the layer below, or take the top one off, as the learner would by a button under the blocks. Only where the first of the scene's two blocks is a brick; refused elsewhere, on more layers than fill the block, and on a number not one more or one less than lie there. The learner can undo it.",
+      "inputSchema": {
+        "description": "The layers.",
+        "type": "object",
+        "properties": {
+          "layers": {
+            "description": "How many layers lie then.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          }
+        },
+        "required": ["layers"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the thing among the options that answers ringed — a picture, a side, a building or a card of a number —; and beside it, in the solver's colour, what the question asks: a view painted faded in each grid of that side given to paint or asked with \"?\"; the dots across from a face laid on the flat face asked; the two squares of a net across from each other outlined; the cubes in sight with so many painted faces outlined; the square of a track on which a face of the die is asked outlined. Where no thing answers, that alone: each number of the plan written, over the learner's; the layers lifted, the squares folded or the square rolled to outlined; or the button that saws the block outlined. It chooses, paints, moves and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
+      "description": "Show the answer of the scene's question, read off the scene: the thing among the options that answers ringed; and beside it, in the solver's colour, what the question asks: a view painted faded in each grid of that side; the dots across from a face on the flat face asked; two squares of a net across from each other, the cubes with so many painted faces, the square of a track, the stone, the layer, the tank or the block asked outlined; the heights of a building of the fewest or the most cubes on the places of the floor. Where no thing answers, that alone: each number of the plan or of a building that gives the views, over the learner's; the layers lifted, the squares folded, the square rolled to or the blocks taken apart outlined; or the button that makes the move asked. It chooses, paints, moves and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -364,7 +522,7 @@
     },
     {
       "name": "show_makers",
-      "description": "Show what makes a view of the building, read off its towers: in each column of the view from a side, the tower that makes it — the tallest of its line, and of those the nearest to the eye — outlined in the solver's colour, and the towers the view does not show faded; from above, every tower outlined, as each makes its square; on a plan given in place of the building, the squares of those towers outlined and faded alike. With no side named, the side the question asks the view from, or the side of the thing that answers it. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn, in depth or as its plan — dice, a tower of them, a wall, a block of cubes, a net, or a question of which building it is —, and with no side named where the question names none.",
+      "description": "Show what makes a view of the building, read off its towers: in each column of the view from a side, the tower that makes it — the tallest of its line, and of those the nearest to the eye — outlined in the solver's colour, and the towers the view does not show faded; from above, every tower outlined, as each makes its square; on a plan given in place of the building, the squares of those towers outlined and faded alike. With no side named, the side the question asks the view from, or the side of the thing that answers it. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn, in depth or as its plan — dice, a tower of them, a wall, a block of cubes, a net, a tank, two blocks, a floor to build on, or a question of which building it is —, and with no side named where the question names none.",
       "inputSchema": {
         "description": "The side of the view, or none.",
         "type": "object",
@@ -381,7 +539,7 @@
     },
     {
       "name": "show_hidden",
-      "description": "Show the cubes the drawing hides, read off the building as it is drawn: each cube no face of which is in sight behind, beside and under other cubes, brought out whole at the building's left in the solver's colour, level with its place, a dashed line to the place, which a dashed outline marks. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a tower of them, a wall, a block of cubes, a net, a plan given in its place, or a question of which building it is —, and where the drawing hides no cube.",
+      "description": "Show the cubes the drawing hides, read off the building as it is drawn: each cube no face of which is in sight behind, beside and under other cubes, brought out whole at the building's left in the solver's colour, level with its place, a dashed line to the place, which a dashed outline marks. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a tower of them, a wall, a block of cubes, a net, a tank, two blocks, a floor to build on, a plan given in its place, or a question of which building it is —, and where the drawing hides no cube.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -391,7 +549,7 @@
     },
     {
       "name": "show_count",
-      "description": "Count the cubes one by one, read off the building: each cube numbered from 1, tower by tower as the building is drawn — row by row from the back, each from the left — and each tower from its top cube down to the table, its number on a disc in the solver's colour on the cube; a cube the drawing hides is brought out at the building's left, as show_hidden lays it, and numbered there in its turn. Buildings beside are counted on, so the last number is how many cubes there are. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a tower of them, a wall, a block of cubes, a net, a plan given in its place, or a question of which building it is.",
+      "description": "Count the cubes one by one, read off the building: each cube numbered from 1, tower by tower as the building is drawn — row by row from the back, each from the left — and each tower from its top cube down to the table, its number on a disc in the solver's colour on the cube; a cube the drawing hides is brought out at the building's left, as show_hidden lays it, and numbered there in its turn. Buildings beside are counted on, so the last number is how many cubes there are. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a tower of them, a wall, a block of cubes, a net, a tank, two blocks, a floor to build on, a plan given in its place, or a question of which building it is.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

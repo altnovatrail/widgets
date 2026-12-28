@@ -79,9 +79,9 @@
     },
     {
       "name": "out",
-      "description": "Take a ball of a colour out of the bag to its box on the table, as the learner does by a tap on its row: the colour picked, not drawn, so the unluckiest handful can be acted out ball by ball; the ball leaves a dashed ring in its row and fills the next slot of its box. Refused for a colour the bag lacks or has no more of, and on a scene that does not play out. The learner can undo it.",
+      "description": "Take a ball of a colour out of the bag to its box on the table, as the learner does by a tap on its row: the colour picked, not drawn, so the unluckiest handful can be acted out ball by ball; where the bag holds left and right balls of a colour, of the hand named; the ball leaves a dashed ring in its row and fills the next slot of its box. Refused for a colour the bag lacks or has no more of, and on a scene that does not play out. The learner can undo it.",
       "inputSchema": {
-        "description": "The colour to take out.",
+        "description": "The colour to take out, and the hand.",
         "type": "object",
         "properties": {
           "color": {
@@ -99,6 +99,10 @@
               "black",
               "gray"
             ]
+          },
+          "hand": {
+            "description": "The hand, where the balls of the colour are left and right; the row of the left black balls is \"in-black-left\" and their box \"box-black-left\".",
+            "enum": ["left", "right"]
           }
         },
         "required": ["color"],
@@ -118,6 +122,112 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 24
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "round",
+      "description": "Put one thing into every box, as the learner does by a tap on the button of a round; several rounds one after another, taken back whole by one undo. Refused where fewer things are left than that, and on a scene that does not play round. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many rounds to lay.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many, one after another; one where left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "put",
+      "description": "Put one more thing into the next box, as the learner does by a tap on the button of one more: the boxes stay as even as they can be, the unluckiest sharing. Several one after another, taken back whole by one undo. Refused where fewer things are left, and on a scene that does not play put. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many things to put.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many, one after another; one where left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "give",
+      "description": "Put things into a box of the heaps, as the learner does by a tap over it. Refused where fewer things are left, where the box would hold more than the next one — the boxes stand from the emptiest to the fullest, so fill from the last —, and on a scene that does not play give. The learner can undo it.",
+      "inputSchema": {
+        "description": "The box and how many things.",
+        "type": "object",
+        "properties": {
+          "box": {
+            "description": "The box, by its place from 1, the emptiest; its button is \"give-1\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "count": {
+            "description": "One, or five where the scene lets a tap move five; one where left out.",
+            "enum": [1, 5]
+          }
+        },
+        "required": ["box"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "take",
+      "description": "Take things out of a box of the heaps, as the learner does by a tap under it. Refused where the box holds fewer, where it would hold fewer than the one before it, and on a scene that does not play take. The learner can undo it.",
+      "inputSchema": {
+        "description": "The box and how many things.",
+        "type": "object",
+        "properties": {
+          "box": {
+            "description": "The box, by its place from 1, the emptiest; its button is \"take-1\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "count": {
+            "description": "One, or five where the scene lets a tap move five; one where left out.",
+            "enum": [1, 5]
+          }
+        },
+        "required": ["box"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "Lay what a number says, as a fork's option does. Of things shared out: the fullest box to hold so many — so many rounds where the things reach, or all of them, the ones the number still lacks dashed in the first box. Of heaps: the numbers one after another with the fullest box, or the emptiest, as said, past the total too. Refused for a number the boxes cannot hold, and on a scene that does not play suppose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The number, of one box of the two.",
+        "type": "object",
+        "properties": {
+          "fullest": {
+            "description": "What the fullest box is to hold.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "emptiest": {
+            "description": "On heaps: what the emptiest box is to hold.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
           }
         },
         "unevaluatedProperties": false
@@ -145,7 +255,7 @@
     },
     {
       "name": "show_unlucky",
-      "description": "Show the worst luck from the table as it stands, in green: the balls the bag would give before what the goal wants is sure laid faded in their boxes, past the balls out, and the slot of the ball that then must help ringed. Where the bag can keep it away to the last ball, every ball left laid faded and the box that stays short ringed. It takes nothing out, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where the table holds what is wanted already.",
+      "description": "Show the worst luck from the table as it stands, in green: the balls the bag would give before what the goal wants is sure laid faded in their boxes, past the balls out, and the slot of the ball that then must help ringed. Of things shared out: the things left laid faded as evenly as they can be, and the box that then must hold enough ringed. Where the bag can keep it away to the last ball, every ball left laid faded and the box that stays short ringed. It takes nothing out, and stays until clear, your next reply or the next change of the state. Refused with no goal, on heaps, and where the table holds what is wanted already.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -155,7 +265,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, in green: the balls out and those the bag would still give laid as show_unlucky lays them, every ball numbered from 1, the last the one that must help, its slot ringed, and the option of the number ringed — of the fewest balls that make it sure, the count; of the most balls without it, one less. Where the bag can keep it away to the last ball, every ball numbered and the box that stays short ringed. It takes nothing out, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where the table holds a handful the worst luck does not reach — a lucky ball, or balls past the one that helped: undo them first.",
+      "description": "Show the answer, in green: the balls out and those the bag would still give laid as show_unlucky lays them, every ball numbered from 1, the last the one that must help, its slot ringed, and the option of the number ringed — of the fewest balls that make it sure, the count; of the most balls without it, one less. Where the bag can keep it away to the last ball, every ball numbered and the box that stays short ringed. Of things shared out and of heaps: what each box holds in the answer, the things to come faded, the box asked of and the option of the number ringed. It takes nothing out, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where the table holds a handful the worst luck does not reach — a lucky ball, balls past the one that helped, or heaps that lead to no answer: undo them first.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

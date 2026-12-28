@@ -7,7 +7,10 @@
 // inside it, "inner-1", and each run of sides with one length, "run-1", the part of it the scene
 // names, "part", each rectangle inside it, "inside-1", and each strip of the path round one,
 // "path-top"; a figure on squared paper, "figure-1", each cell of the sheet, "cell-1.0", and the
-// squares its halves are joined into, "joined"; the row of options, "box", and each of its things,
+// squares its halves are joined into, "joined"; a sheet cut apart, "sheet", its sides, "edge-top", each cut, "cut-1", and the two edges
+// it makes, "cut-1:2", its parts, "piece-2", and the button that draws them apart, "button-apart"; each
+// triangle in its rectangle, "triangle-1" and "rectangle-1", each place its top slides to, "top:4", the height, "height", and its button,
+// "button-height"; each point of a ring, "point:A"; the row of options, "box", and each of its things,
 // "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its empty
 // copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID on an
 // iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's alone.
@@ -19,13 +22,24 @@ import { hiddenSection } from "../hidden.js";
 import { insidePart, stripPart, strips } from "./areas.js";
 import { bandPart, sidePart } from "./bands.js";
 import { copiesPart, newCopyPart } from "./copies.js";
+import { ringPart } from "./degrees.js";
 import { placePart } from "./digits.js";
 import { pointPart, stretchPart } from "./pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart } from "./plane.js";
 import { PART_PART } from "./scaled.js";
 import { boxPart, piecePart, type Scene } from "./scene.js";
+import {
+  APART_BUTTON,
+  cutEdgePart,
+  cutPart,
+  SHEET_PART,
+  sheetPieces,
+  sheetSidePart,
+  sheetSides,
+} from "./sheet.js";
 import { figurePart, JOINED_PART } from "./squares.js";
 import { cellPart, type Place, placeOf, type Sticks } from "./sticks.js";
+import { HEIGHT_BUTTON, HEIGHT_PART, rectanglePart, topPart, trianglePart } from "./triangle.js";
 
 export { pointPart, stretchPart };
 
@@ -51,6 +65,13 @@ export type Part = {
     | "figure"
     | "square"
     | "joined"
+    | "sheet"
+    | "cut"
+    | "triangle"
+    | "rectangle"
+    | "top"
+    | "height"
+    | "button"
     | "box"
     | "item"
     | "copies"
@@ -85,6 +106,48 @@ export const boxThings = (scene: Pick<Scene, "box" | "sums">): readonly (number 
 export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly string[]) =>
   hiddenSection(BOX_PART, boxThings(scene).map(boxPart), hidden);
 
+/** The parts of a sheet cut apart, of a triangle in its rectangle and of a ring of points. */
+function figuredParts({
+  sheet,
+  triangle,
+  ring,
+  plays,
+}: Pick<Scene, "sheet" | "triangle" | "ring" | "plays">): Part[] {
+  return [
+    ...(sheet === null
+      ? []
+      : ([
+          { id: SHEET_PART, of: "sheet" },
+          ...sheetSides.map((side) => ({ id: sheetSidePart(side), of: "edge" })),
+          ...sheet.cuts.flatMap(({ number }) => [
+            { id: cutPart(number), of: "cut" },
+            { id: cutEdgePart(number, 1), of: "edge" },
+            { id: cutEdgePart(number, 2), of: "edge" },
+          ]),
+          ...sheetPieces(sheet).map(({ number }) => ({ id: piecePart(number), of: "piece" })),
+          ...(plays.has("apart") ? [{ id: APART_BUTTON, of: "button" }] : []),
+        ] as Part[])),
+    ...(triangle?.tops ?? []).flatMap((_, i): Part[] => [
+      { id: rectanglePart(i + 1), of: "rectangle" },
+      { id: trianglePart(i + 1), of: "triangle" },
+    ]),
+    ...(plays.has("slide")
+      ? Array.from(
+          { length: (triangle?.base ?? -1) + 1 },
+          (_, at): Part => ({
+            id: topPart(at),
+            of: "top",
+          }),
+        )
+      : []),
+    ...(plays.has("height") || (triangle?.dashed && triangle.tops.length === 1)
+      ? [{ id: HEIGHT_PART, of: "height" } as Part]
+      : []),
+    ...(plays.has("height") ? [{ id: HEIGHT_BUTTON, of: "button" } as Part] : []),
+    ...(ring?.wants ?? []).map((_, i): Part => ({ id: ringPart(i), of: "point" })),
+  ];
+}
+
 /**
  * Every part of the scene, in the order the panel reports them: the pieces, the points and the
  * stretches of a drawing; each band and then its sides, from its first corner; the places of a
@@ -92,7 +155,9 @@ export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly s
  * figure and then its sides, from its first corner, the sides inside it, the runs of sides, the
  * part of it the scene names, the rectangles inside it and the strips of the path; each figure on
  * squared paper and then the cells of the sheet, row by row, and the squares its halves make, where
- * the scene joins them; the row of options and its things in the box's order; and the line of
+ * the scene joins them; a sheet cut apart, its sides, its cuts each with its two edges, its parts
+ * and its button; each rectangle and its triangle, the places a top slides to, the height and its button, where the scene draws
+ * one; the points of a ring; the row of options and its things in the box's order; and the line of
  * copies and its empty copy, where the scene keeps them. The box or a thing of it that the step's
  * hidden parts name is left out; any other name hides nothing, so a module's gate refuses a step
  * whose view names one.
@@ -100,7 +165,18 @@ export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly s
 export function parts(
   scene: Pick<
     Scene,
-    "drawing" | "bands" | "sticks" | "digits" | "plane" | "squares" | "box" | "sums" | "plays"
+    | "drawing"
+    | "bands"
+    | "sticks"
+    | "digits"
+    | "plane"
+    | "squares"
+    | "sheet"
+    | "triangle"
+    | "ring"
+    | "box"
+    | "sums"
+    | "plays"
   >,
   hidden: readonly string[] = [],
 ): Part[] {
@@ -156,6 +232,7 @@ export function parts(
     }
     if (scene.plays.has("join")) out.push({ id: JOINED_PART, of: "joined" });
   }
+  out.push(...figuredParts(scene));
   const things = boxThings(scene).map(boxPart);
   const box = boxHidden(scene, hidden);
   if (things.length > 0 && !box.whole) {

@@ -1,0 +1,29 @@
+{
+  "description": "A scene refused: the tank is full before the second pump starts.",
+  "scene": {
+    "job": {
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12,
+          "late": 4
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/workers",
+        "message": "everyone at work before the job is done"
+      }
+    ]
+  }
+}

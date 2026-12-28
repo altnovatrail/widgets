@@ -1,7 +1,8 @@
 // The figures of a river and of things turned over, worked out with no DOM: a cup, a card, a lamp
 // and a disc in a square of 100 by 100, each in its two ways, and how one goes over from the one to
-// the other; the boat's hull with its seats; and the oar of a rider who rows. The pictures of the
+// the other; the boat's hull or the raft's logs with their seats; the oar of a rider who rows; and the sign between two who may not be left together. The pictures of the
 // riders are the line's set.
+import type { Vessel } from "../../kinds/moves/boat.js";
 import type { Look } from "../../kinds/moves/things.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
@@ -81,16 +82,46 @@ export function thingTurning(box: Box, look: Look, up: boolean, share: number): 
 
 const round = (value: number): number => Math.round(value * 10) / 10;
 
-/** The boat: its hull, pointed at both ends, and a bench for each of its seats. */
-export function hullFigures(hull: Box, seats: number, seat: number): Drawn[] {
+/** A raft's logs: a deck, which the load is written on, over the round ends of the logs under it. */
+function raftFigures({ x, y, width, height }: Box): Drawn[] {
+  const deck = height * 0.68;
+  const radius = (height - deck) * 0.85;
+  const logs = Math.max(3, Math.floor((width - 4) / (radius * 2.2)));
+  const pitch = (width - 4) / logs;
+  return [
+    ...Array.from({ length: logs }, (_, i) =>
+      circle("log-end", x + 2 + (i + 0.5) * pitch, y + height - radius, radius),
+    ),
+    rect("hull", x, y, width, deck, 3),
+  ];
+}
+
+/** The deck of a raft or the whole hull of a boat, where the load is written. */
+export const loadBox = (hull: Box, look: Vessel): Box =>
+  look === "raft" ? { ...hull, height: hull.height * 0.68 } : hull;
+
+/** The sign that two may not be left together, a ring crossed out, about a middle. */
+export function apartSign(x: number, y: number, side: number): Drawn[] {
+  const radius = side / 2 - 1.5;
+  const off = round(radius * Math.SQRT1_2);
+  return [
+    circle("apart-ring", x, y, radius),
+    path("apart-bar", `M${round(x - off)} ${round(y + off)} L${round(x + off)} ${round(y - off)}`),
+  ];
+}
+
+/** The boat: its hull, pointed at both ends, or a raft; and a bench for each of its seats. */
+export function hullFigures(hull: Box, seats: number, seat: number, look: Vessel): Drawn[] {
   const { x, y, width, height } = hull;
   const [right, bottom] = [round(x + width), round(y + height)];
   const lean = round(Math.min(height * 0.7, width / 5));
   const first = x + (width - seats * seat) / 2;
+  const benches = Array.from({ length: seats }, (_, i) =>
+    rect("seat", first + i * seat + 2, y - 5, seat - 4, 6, 2),
+  );
+  if (look === "raft") return [...benches, ...raftFigures(hull)];
   return [
-    ...Array.from({ length: seats }, (_, i) =>
-      rect("seat", first + i * seat + 2, y - 5, seat - 4, 6, 2),
-    ),
+    ...benches,
     path(
       "hull",
       `M${round(x)} ${round(y)} L${right} ${round(y)} L${round(right - lean)} ${bottom} L${round(x + lean)} ${bottom} Z`,

@@ -1,0 +1,43 @@
+{
+  "description": "A scene refused: a share over what is left, which no one cut makes.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "flour",
+          "label": "Flour",
+          "into": [
+            {
+              "parts": 8,
+              "taken": 3
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "left": "flour",
+          "number": "share"
+        },
+        {
+          "over": "flour",
+          "number": 240
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/strips/braces/0/number",
+        "message": "a whole number from 1 to 10000, or \"?\""
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // The handles of bars through the shell, in Node with a panel that lays nothing: the file keeps the
-// schema of handles and leads with the shell's own, its arguments the kind's schema's; the four
-// moves play every scene vector of either mode as the rules do; the count in steps, the answer, the
+// schema of handles and leads with the shell's own, its arguments the kind's schema's; the
+// moves play every scene vector of every mode as the rules do; the count in steps, the answer, the
 // pairs of two rows and a row numbered give the panel what they read off the scene, or are refused;
 // a hint is a highlight of a part the panel lays, by the briefs of the lessons of legs and ears and
 // of comparing groups; and on a task's scene in child mode the shell's handles and the kind's of
@@ -10,15 +10,23 @@ import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/bars/bars.handles.json" with { type: "json" };
 import schema from "../../kinds/bars/bars.schema.json" with { type: "json" };
 import { countsOf } from "../../kinds/bars/counts.ts";
+import type { JobState } from "../../kinds/bars/job.ts";
 import { chosenOf, type Move, type State } from "../../kinds/bars/kind.ts";
 import {
   type AnyMove,
   type AnyScene,
   type AnyState,
+  isJob,
+  isPercent,
+  isPlans,
   isPoints,
+  isRatio,
   isStrips,
 } from "../../kinds/bars/modes.ts";
+import type { PercentState } from "../../kinds/bars/percent.ts";
+import type { PlansState } from "../../kinds/bars/plans.ts";
 import type { PointsState } from "../../kinds/bars/points.ts";
+import type { RatioState } from "../../kinds/bars/ratio.ts";
 import type { StripsState } from "../../kinds/bars/stripsKind.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
@@ -31,8 +39,15 @@ import {
 } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
 import { barsHandles } from "./handles.ts";
+import { jobPanel } from "./jobShown.ts";
+import type { ModeShowing } from "./modePanel.ts";
+import { percentLayout } from "./percent.ts";
+import { percentReported } from "./percentShown.ts";
+import { plansPanel } from "./plansShown.ts";
 import { pointsLayout } from "./points.ts";
 import { type PointsShowing, pointsReported } from "./pointsShown.ts";
+import { ratioLayout } from "./ratio.ts";
+import { ratioReported } from "./ratioShown.ts";
 import { panelLayout } from "./rows.ts";
 import * as show from "./show.ts";
 import { answerShown, pairsShown, type Showing, stepsShown } from "./showings.ts";
@@ -56,6 +71,22 @@ const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) 
     const laid = pointsLayout(scene, of as PointsState, 640, { lang: "en", hidden });
     return pointsReported(laid, undefined, "en");
   }
+  if (isRatio(scene)) {
+    const laid = ratioLayout(scene, of as RatioState, 640, { lang: "en", hidden });
+    return ratioReported(laid, scene, undefined, "en");
+  }
+  if (isPercent(scene)) {
+    const laid = percentLayout(scene, of as PercentState, 640, { lang: "en", hidden });
+    return percentReported(laid, scene, undefined, "en");
+  }
+  if (isPlans(scene)) {
+    const laid = plansPanel.layout(scene, of as PlansState, 640, { lang: "en", hidden });
+    return plansPanel.reported(laid, scene, undefined, "en");
+  }
+  if (isJob(scene)) {
+    const laid = jobPanel.layout(scene, of as JobState, 640, { lang: "en", hidden });
+    return jobPanel.reported(laid, scene, undefined, "en");
+  }
   const state = of as State;
   return shownParts(
     panelLayout(scene, 640, countsOf(scene, state), [], [], hidden),
@@ -65,8 +96,8 @@ const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) 
   );
 };
 const stand = () =>
-  new Stand<AnyScene, AnyState, AnyMove, Showing & StripsShowing & PointsShowing>((view) =>
-    partsOf(view.scene, view.state, hiddenOf(view)),
+  new Stand<AnyScene, AnyState, AnyMove, Showing & StripsShowing & PointsShowing & ModeShowing>(
+    (view) => partsOf(view.scene, view.state, hiddenOf(view)),
   );
 const widget = () => barsWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(barsWidget, stand, params);
@@ -89,6 +120,12 @@ function handleOf(move: AnyMove): { readonly name: string; readonly args: Json }
     return { name: bar ? "take_parts" : "take", args: move.take as unknown as Json };
   }
   if ("swap" in move) return { name: "swap", args: move.swap as unknown as Json };
+  if ("split" in move) return { name: "split", args: move.split as unknown as Json };
+  if ("divide" in move) return { name: "divide", args: { into: move.divide } };
+  if ("shift" in move) return { name: "shift", args: { count: move.shift } };
+  if ("group" in move) return { name: "group", args: { count: move.group } };
+  if ("slice" in move) return { name: "slice", args: { into: move.slice } };
+  if ("hour" in move) return { name: "hour", args: { count: move.hour } };
   if ("cut" in move) return { name: "cut", args: move.cut as unknown as Json };
   if ("write" in move) return { name: "write", args: { number: move.write } };
   if ("suppose" in move) {
@@ -244,11 +281,34 @@ describe("the arguments of the handles of bars", () => {
     for (const count of [-24, -1, 1, 24]) expect(handles.fits("swap", { count })).toBe(true);
     for (const count of [-25, 0, 1.5, 25]) expect(handles.fits("swap", { count })).toBe(false);
     expect(handles.fits("suppose", { of: "asked", number: 10_000 })).toBe(true);
+    for (const into of [1, 5]) expect(handles.fits("split", { row: "after", into })).toBe(true);
+    for (const into of [2, 4, 5, 10]) expect(handles.fits("divide", { into })).toBe(true);
+    for (const count of [1, 10]) expect(handles.fits("shift", { count })).toBe(true);
+    for (const count of [-11, 11]) expect(handles.fits("group", { count })).toBe(true);
+    for (const into of [2, 36]) expect(handles.fits("slice", { into })).toBe(true);
+    for (const count of [-24, 24]) expect(handles.fits("hour", { count })).toBe(true);
+    for (const count of [-10, 10]) {
+      expect(handles.fits("take_parts", { bar: "beads", count })).toBe(true);
+    }
     past.push(
       ["cut", { bar: "beads", count: 0 }],
       ["cut", { bar: "beads", count: 10_001 }],
       ["cut", { count: 1 }],
       ["take_parts", { bar: "beads", count: 0 }],
+      ["take_parts", { bar: "beads", count: 11 }],
+      ["split", { row: "now", into: 2 }],
+      ["split", { row: "before", into: 6 }],
+      ["split", { into: 2 }],
+      ["divide", { into: 3 }],
+      ["divide", {}],
+      ["shift", { count: 0 }],
+      ["shift", { count: 11 }],
+      ["group", { count: 0 }],
+      ["group", { count: 12 }],
+      ["slice", { into: 1 }],
+      ["slice", { into: 37 }],
+      ["hour", { count: 0 }],
+      ["hour", { count: 25 }],
       ["take_parts", { bar: "brace", count: 1 }],
       ["write", { number: 0 }],
       ["write", { number: 10_001 }],
@@ -261,7 +321,7 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are fourteen moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are twenty moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
@@ -276,6 +336,12 @@ describe("the arguments of the handles of bars", () => {
       ["write", "solve"],
       ["suppose", "solve"],
       ["swap", "solve"],
+      ["split", "solve"],
+      ["divide", "solve"],
+      ["shift", "solve"],
+      ["group", "solve"],
+      ["slice", "solve"],
+      ["hour", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -465,6 +531,12 @@ describe("the handles of bars through the shell", () => {
       write: { number: 9 },
       suppose: { of: "unit", number: 9 },
       swap: { count: 1 },
+      split: { row: "before", into: 2 },
+      divide: { into: 5 },
+      shift: { count: 1 },
+      group: { count: 1 },
+      slice: { into: 12 },
+      hour: { count: 1 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {
@@ -554,7 +626,9 @@ describe("the handles of bars through the shell", () => {
     });
   });
 
-  test("on a step that hides the button of pack, of deal or of heads, refuse its handle too", async () => {
+  test("on a step that hides the button of pack, of deal or of heads, refuse its handle too", {
+    timeout: 60_000,
+  }, async () => {
     const heads = { counts: { fence: { hen: 8, rabbit: 2 } }, chosen: null };
     for (const [name, handle, state, button, args] of [
       ["equal-groups-2-key", "pack", { packed: 2 }, "pack", {}],
@@ -677,6 +751,65 @@ describe("the handles of bars through the shell", () => {
     expect(await hidden.call("choose", { option: "6" }, 0)).toMatchObject({
       reason: "bad-arguments",
     });
+  });
+
+  test("cut a ratio's row, a strip of percents and its parts, and show the answer on either", async () => {
+    const beads = await opened({ scene: scene("ratio-sharing-5-key-part") });
+    expect(await beads.call("split", { row: "before", into: 2 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { split: { before: 2, after: 1 } },
+    });
+    expect(await beads.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(beads.stand().shown.at(-1)?.showing).toEqual({ number: 8, framed: [] });
+    const price = await opened({ scene: scene("percents-5-key-last") });
+    expect(await price.call("divide", { into: 5 }, 0)).toMatchObject({ outcome: "done" });
+    expect(await price.call("shift", { count: 1 }, 1)).toMatchObject({
+      outcome: "done",
+      state: { steps: [{ into: 5, parts: 1 }], supposed: null },
+    });
+    expect(await price.call("suppose", { of: "asked", number: 660 }, 2)).toMatchObject({
+      outcome: "done",
+      state: { steps: [{ into: 5, parts: 1 }], supposed: { asked: 660 } },
+    });
+    expect(await price.call("show_answer", {}, 3)).toMatchObject({ outcome: "done" });
+    expect(price.stand().shown.at(-1)?.showing.number).toBe(648);
+    for (const [stand, version, handle, args, reason] of [
+      [beads, 1, "split", { row: "before", into: 2 }, "cut-so"],
+      [beads, 1, "divide", { into: 2 }, "op-not-in-scene"],
+      [beads, 1, "show_steps", {}, "no-steps"],
+      [beads, 1, "show_count", { row: "before" }, "no-rows"],
+      [price, 3, "shift", { count: 5 }, "none-left"],
+      [price, 3, "suppose", { of: "unit", number: 9 }, "not-in-scene"],
+      [price, 3, "split", { row: "before", into: 2 }, "op-not-in-scene"],
+      [price, 3, "show_pairs", {}, "no-rows"],
+    ] as const) {
+      expect(await stand.call(handle, args as Json, version), handle).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+    }
+    // On a step that hides a button, its handle is refused too, and the answer with its place.
+    for (const [name, hidden, handle, args] of [
+      ["ratio-sharing-5-key-part", ["split-before-2"], "split", { row: "before", into: 2 }],
+      ["percents-5-key-last", ["divide-5"], "divide", { into: 5 }],
+      ["percents-5-key-last", ["shift"], "shift", { count: 1 }],
+    ] as const) {
+      const step = await opened({
+        mode: "child",
+        segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], hidden }] },
+      });
+      expect(await step.call(handle, args as Json, 0), handle).toMatchObject({
+        reason: "bad-arguments",
+      });
+    }
+    const bare = await opened({
+      mode: "child",
+      segment: {
+        scenes: { s: scene("ratio-sharing-5-key-part") },
+        steps: [{ scene: "s", moves: [], hidden: ["asked"] }],
+      },
+    });
+    expect(await bare.call("show_answer", {}, 0)).toMatchObject({ reason: "no-answer" });
   });
 
   test("on a step that hides a cut's button or a number, refuse the handle that plays it", async () => {

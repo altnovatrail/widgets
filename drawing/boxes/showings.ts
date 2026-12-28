@@ -9,10 +9,11 @@
 
 import { bagLine } from "../../kinds/boxes/bag.js";
 import { holds, outOf, type Scene, type State } from "../../kinds/boxes/kind.js";
+import { heapPart } from "../../kinds/boxes/parts.js";
 import {
-  type Balls,
+  type BallName,
+  ballName,
   boxPart,
-  type Color,
   optionPart,
   placePart,
   type Want,
@@ -22,8 +23,7 @@ import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
-import type { Mark } from "../solver.js";
-import type { Layout } from "./layout.js";
+import type { LaidBox, Layout } from "./layout.js";
 import { ballAt } from "./pictures.js";
 import { type Language, shownLook } from "./text.js";
 
@@ -36,61 +36,71 @@ export interface Showing {
   readonly faded: readonly string[];
   readonly numbered: readonly string[];
   readonly framed: readonly string[];
+  /** What each box holds, of things shared out and of heaps, the things past the state's faded. */
+  readonly heaps?: readonly number[];
 }
 
 /** A showing that lays nothing, which each showing fills in. */
 export const NOTHING: Showing = { faded: [], numbered: [], framed: [] };
 
-/** A slot of a colour's box, counted from 1 at the left. */
-const slotOf = (color: Color, place: number): string => placePart(boxPart(color), place);
+/** A slot of a box of balls, counted from 1 at the left. */
+const slotOf = (ball: BallName, place: number): string => placePart(boxPart(ball), place);
 
-/** The slots the balls a line of colours gives fill, past those out, in its order. */
-function slotsOf(line: readonly Color[], out: ReadonlyMap<Color, number>): string[] {
+/** The slots the balls of a line fill, past those out, in its order. */
+function slotsOf(line: readonly BallName[], out: ReadonlyMap<BallName, number>): string[] {
   const filled = new Map(out);
-  return line.map((color) => {
-    const n = (filled.get(color) ?? 0) + 1;
-    filled.set(color, n);
-    return slotOf(color, n);
+  return line.map((ball) => {
+    const n = (filled.get(ball) ?? 0) + 1;
+    filled.set(ball, n);
+    return slotOf(ball, n);
   });
 }
 
 /** Every ball still in the bag, colour by colour in the scene's order. */
-const everyLeft = (scene: Scene, out: ReadonlyMap<Color, number>): Color[] =>
-  scene.balls.flatMap(({ color, count }) =>
-    Array.from({ length: count - (out.get(color) ?? 0) }, () => color),
-  );
+const everyLeft = (scene: Scene, out: ReadonlyMap<BallName, number>): BallName[] =>
+  scene.balls.flatMap((ball) => {
+    const name = ballName(ball);
+    return Array.from({ length: ball.count - (out.get(name) ?? 0) }, () => name);
+  });
 
 /** The slots the balls out fill, box by box in the scene's order, each from the left. */
-const onTable = (scene: Scene, out: ReadonlyMap<Color, number>): string[] =>
-  scene.balls.flatMap(({ color }) =>
-    Array.from({ length: out.get(color) ?? 0 }, (_, i) => slotOf(color, i + 1)),
-  );
+const onTable = (scene: Scene, out: ReadonlyMap<BallName, number>): string[] =>
+  scene.balls
+    .map(ballName)
+    .flatMap((name) => Array.from({ length: out.get(name) ?? 0 }, (_, i) => slotOf(name, i + 1)));
 
 /**
  * The boxes that stay short of what is wanted with every ball out: of k of any one colour, every
- * box; else the box of each part of the wish that asks more balls of its colour than the bag has.
+ * box; of a pair, the boxes of the colour it may be of; else the boxes of each part of the wish that
+ * asks more balls of its colour than the bag has.
  */
 function shortBoxes(scene: Scene, want: Want): string[] {
-  const parts = "all" in want ? want.all : [want];
-  return scene.balls
-    .filter(({ color, count }) =>
-      parts.some(({ k, of }) => (of === null || of === color) && count < k),
-    )
-    .map(({ color }) => boxPart(color));
+  const inBag = (color: string): number =>
+    scene.balls.reduce((sum, ball) => sum + (ball.color === color ? ball.count : 0), 0);
+  const short = (color: string): boolean => {
+    if ("pair" in want) return want.pair === null || want.pair === color;
+    const parts = "all" in want ? want.all : [want];
+    return parts.some(({ k, of }) => (of === null || of === color) && inBag(color) < k);
+  };
+  return scene.balls.filter(({ color }) => short(color)).map((ball) => boxPart(ballName(ball)));
 }
 
 /**
- * The ball on a table that holds what is wanted which made it hold: the first colour, in the
+ * The ball on a table that holds what is wanted which made it hold: the first of the balls, in the
  * scene's order, without whose last ball out the table would lack it, by the slot of that ball;
  * none where the table holds it with a ball of every colour to spare.
  */
-function helperOn(scene: Scene, want: Want, out: ReadonlyMap<Color, number>): string | undefined {
-  const helps = ({ color }: Balls): boolean => {
-    const n = out.get(color) ?? 0;
-    return n > 0 && !holds(want, new Map(out).set(color, n - 1));
+function helperOn(
+  scene: Scene,
+  want: Want,
+  out: ReadonlyMap<BallName, number>,
+): string | undefined {
+  const helps = (name: BallName): boolean => {
+    const n = out.get(name) ?? 0;
+    return n > 0 && !holds(want, new Map(out).set(name, n - 1));
   };
-  const helper = scene.balls.find(helps);
-  return helper === undefined ? undefined : slotOf(helper.color, out.get(helper.color) as number);
+  const helper = scene.balls.map(ballName).find(helps);
+  return helper === undefined ? undefined : slotOf(helper, out.get(helper) as number);
 }
 
 /** The option a number names, by its ID, where the scene lays one. */
@@ -107,8 +117,8 @@ function lineAt(
 ):
   | {
       readonly want: Want;
-      readonly out: ReadonlyMap<Color, number>;
-      readonly line: readonly Color[] | "unreachable";
+      readonly out: ReadonlyMap<BallName, number>;
+      readonly line: readonly BallName[] | "unreachable";
     }
   | string {
   const out = outOf(scene, state);
@@ -178,40 +188,43 @@ const both = (a: readonly string[], b: readonly string[]): string[] => [...new S
  * Two showings of one version together: every slot faded and every part ringed once, and the
  * later's numbers where it lays them.
  */
-export const joined = (before: Showing, showing: Showing): Showing => ({
-  faded: both(before.faded, showing.faded),
-  numbered: showing.numbered.length > 0 ? showing.numbered : before.numbered,
-  framed: both(before.framed, showing.framed),
-});
+export const joined = (before: Showing, showing: Showing): Showing => {
+  const heaps = showing.heaps ?? before.heaps;
+  return {
+    faded: both(before.faded, showing.faded),
+    numbered: showing.numbered.length > 0 ? showing.numbered : before.numbered,
+    framed: both(before.framed, showing.framed),
+    ...(heaps === undefined ? {} : { heaps }),
+  };
+};
 
-/** Each slot of the layout by its part, with its box and its colour. */
-const slotsIn = (l: Layout): Map<string, { readonly box: Box; readonly color: Color }> =>
+/** Each slot of the layout by its part, with its place and the box it is in. */
+const slotsIn = (l: Layout): Map<string, { readonly box: Box; readonly of: LaidBox }> =>
   new Map(
-    l.boxes.flatMap((b) =>
-      b.slots.map((box, k) => [slotOf(b.color, k + 1), { box, color: b.color }] as const),
+    l.boxes.flatMap((of) =>
+      of.slots.map((box, k) => [slotOf(of.name, k + 1), { box, of }] as const),
     ),
   );
 
 /**
  * What a showing lays over the state's figures: a ball of its colour faded in each slot it fades,
  * over the ring of an empty slot; a green badge with each number across the top right corner of
- * its slot, so the ball's mark stays in sight; and its marks, each part ringed.
+ * its slot, so the ball's mark stays in sight. The parts it rings are the panel's marks.
  */
-export function shownLaid(
-  l: Layout,
-  showing: Showing,
-): { figures: Drawn[]; stamps: Stamp[]; marks: Mark[] } {
+export function shownLaid(l: Layout, showing: Showing): { figures: Drawn[]; stamps: Stamp[] } {
   const slots = slotsIn(l);
   const stamps = showing.faded.flatMap((id): Stamp[] => {
     const slot = slots.get(id);
-    return slot === undefined ? [] : [{ ...ballAt(slot.box, slot.color), look: "thing faded" }];
+    return slot === undefined
+      ? []
+      : [{ ...ballAt(slot.box, slot.of.color, slot.of.letter), look: "thing faded" }];
   });
   const size = BADGE[l.device];
   const figures = showing.numbered.flatMap((id, i): Drawn[] => {
     const slot = slots.get(id);
     return slot === undefined ? [] : badgeOf(cornered(slot.box, size), i + 1, size);
   });
-  return { figures, stamps, marks: showing.framed.map((id) => ({ id, kind: "answer" })) };
+  return { figures, stamps };
 }
 
 /** The parts with what a showing says of each, after what the state says. */
@@ -223,9 +236,15 @@ export function shownSaid(
   const faded = new Set(showing.faded);
   const number = new Map(showing.numbered.map((id, i) => [id, i + 1] as const));
   const framed = new Set(showing.framed);
+  const holds = new Map((showing.heaps ?? []).map((n, i) => [heapPart(i + 1), n] as const));
   return parts.map((part) => {
     const said = shownLook(
-      { comes: faded.has(part.id), number: number.get(part.id), answer: framed.has(part.id) },
+      {
+        comes: faded.has(part.id),
+        number: number.get(part.id),
+        holds: holds.get(part.id),
+        answer: framed.has(part.id),
+      },
       lang,
     );
     if (said === "") return part;

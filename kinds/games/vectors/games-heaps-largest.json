@@ -1,0 +1,299 @@
+{
+  "description": "The largest two heaps, twenty and nineteen: one from the first makes them equal, and the longest game lasts twenty takes of the learner's.",
+  "scene": {
+    "heaps": [20, 19],
+    "take": "any",
+    "moves": ["take"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [20, 19],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [18, 19],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [17, 18],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": {
+              "heap": 1,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [0, 0],
+        "turn": "other"
+      }
+    ]
+  }
+}

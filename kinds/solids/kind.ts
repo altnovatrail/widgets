@@ -8,7 +8,11 @@
 // names out of it, or puts it back, lifts a layer off the one below, and saws a painted one apart
 // into its cubes or puts it together; where it lays a net on its bottom, folds a square whose
 // neighbour stands already; and where it lays a track, rolls the die to the next square or back to
-// the one before. A goal asks which picture shows the building from a side or from above, which
+// the one before; where only the cubes without paint are told, puts a layer of cubes round them;
+// where views are told and nothing stands, puts cubes on the squares and takes them off; where a
+// tank is laid, lets a solid down into the water and up again, and draws the water it moved as a
+// layer; and where two blocks are, takes one apart into cubes and lays copies of the first in the
+// second. A goal asks which picture shows the building from a side or from above, which
 // side a view is seen from, which building gives every view, how many cubes there are or how many
 // make the row a wall, how many are left of a block or missing to the full box, the most two views
 // allow, the dots across from a face, in sight or out of it, or a net's square across from another,
@@ -30,13 +34,24 @@
 // squares keeps the graph small, a learner's painting in another order lying outside it.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
+import { building, isStands, isStandsSuppose, type StandsSupposed, standsMeets } from "./build.js";
 import { addsOf, floorOf, towersOf } from "./count.js";
 import { breaksOf, facePart, maxDots } from "./dice.js";
+import { type Mode, refuse } from "./mode.js";
 import { foldedNext, foldRefusal, isFolded } from "./net.js";
-import { isPaintSuppose, type PaintSupposed, paintSupposed } from "./paint.js";
+import {
+  type EdgesSupposed,
+  isEdgesSuppose,
+  isPaintSuppose,
+  type PaintSupposed,
+  paintSupposed,
+} from "./paint.js";
+import { type CopiesSupposed, fitOf, isCopiesSuppose, type PairName, pairing } from "./pair.js";
 import { boxPart, cardsOf, planMost, readScene, type Scene, type Side, sides } from "./scene.js";
+import { tanking } from "./tank.js";
 import { type DieSupposed, dieOn, isDieSuppose, turnedTo } from "./track.js";
-import { bySquare, gridOf, ringOf, sideView, squareName, squaresOf } from "./views.js";
+import { bySquare, gridOf, type Rows, ringOf, sideView, squareName, squaresOf } from "./views.js";
+import { wrapping } from "./wrap.js";
 
 export type { Scene } from "./scene.js";
 
@@ -69,6 +84,16 @@ export type State = {
   readonly sawn?: boolean;
   /** On a scene with a track, the square the die stands on, by its number from 1. */
   readonly square?: number;
+  /** On a block told by its cubes without paint, whether the painted layer is laid round them. */
+  readonly wrapped?: boolean;
+  /** On a scene that has a learner build, how many cubes stand on each place, rows from the back. */
+  readonly stands?: Rows;
+  /** On a tank with a stone, whether it is let down; on any tank, whether a layer is lifted out. */
+  readonly sunk?: boolean;
+  readonly out?: boolean;
+  /** On two blocks, those taken apart into their layers; or how many layers of bricks are laid. */
+  readonly apart?: readonly PairName[];
+  readonly laid?: number;
 };
 
 /** Dots supposed on a flat face of "?", by the face's ID. */
@@ -79,9 +104,12 @@ export type Supposed = {
 
 /**
  * What a supposition lays, each on a scene of its own: dots on a flat face, a tint on the cubes of
- * a painted block with so many painted faces, or the die standing otherwise on the next square.
+ * a painted block with so many painted faces or along its edges, the die standing otherwise on the
+ * next square, another building in place of the one a learner builds, or so many of the first of
+ * two blocks in the second.
  */
-export type AnySupposed = Supposed | PaintSupposed | DieSupposed;
+export type AnySupposed =
+  Supposed | PaintSupposed | EdgesSupposed | DieSupposed | StandsSupposed | CopiesSupposed;
 
 /** The square of the track the die stands on: the first at the start and with no track. */
 export const squareOf = (state: State): number => state.square ?? 1;
@@ -93,7 +121,11 @@ export const squareOf = (state: State): number => state.square ?? 1;
  * which no tap of a learner makes; a cut taken out of a block or put back, by its ID; a layer
  * lifted off the one below or laid back, by its level; a square of a net folded from its neighbour,
  * or unfolded with those that hang from it, by its face's ID; a painted block sawn apart, or put
- * together again; or the die rolled to a square next to its own on the track.
+ * together again; the die rolled to a square next to its own on the track; the painted layer laid
+ * round the cubes without paint, or taken off; a cube put on a place of the floor, or taken off it,
+ * by the place's part; a tank's stone let down or taken out, and a layer of its water lifted out or
+ * laid back; one of two blocks taken apart, or put together; or bricks laid up to so many layers,
+ * one more or one less than lie there.
  */
 export type Move =
   | { readonly paint: string }
@@ -106,7 +138,22 @@ export type Move =
   | { readonly lift: number }
   | { readonly fold: string }
   | { readonly saw: true }
-  | { readonly roll: number };
+  | { readonly roll: number }
+  | { readonly wrap: true }
+  | { readonly put: string }
+  | { readonly remove: string }
+  | { readonly sink: true }
+  | { readonly layer: true }
+  | { readonly apart: string }
+  | { readonly lay: number };
+
+/** The ways of playing a scene that keep their own members of the state, and their moves by name. */
+const modes: readonly Mode[] = [wrapping, building, tanking, pairing];
+const acts = Object.assign({}, ...modes.map((mode) => mode.acts)) as Mode["acts"];
+
+/** The members of the state each way keeps on a scene, as it starts. */
+const started = (scene: Scene): Partial<State> =>
+  Object.assign({}, ...modes.map((mode) => mode.start(scene)));
 
 /**
  * The supposition of dots the panel lays: the flat face's part, the dots faded on it, and the faces
@@ -153,8 +200,6 @@ export function eyeView(
   const shows = sideView(scene.rows, state.eye);
   return { view: given.id, shows, ring: ringOf(shows, given.shows) };
 }
-
-const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
 /** The views to paint, each with the squares of its grid in the order a state lists them. */
 function grids(scene: Scene): { readonly id: string; readonly squares: readonly string[] }[] {
@@ -297,19 +342,21 @@ function isState(scene: Scene, state: unknown): state is State {
   const lays = [scene.plan, scene.wall !== null, scene.suppose, cutsOf(scene).length > 0];
   const { track } = scene;
   const own = [levelsOf(scene).length > 0, folds(scene), saws(scene), track !== null];
-  const more = [...lays, ...own].filter(Boolean).length;
+  const played = Object.keys(started(scene));
+  const more = [...lays, ...own].filter(Boolean).length + played.length;
   if (Object.keys(state).length !== 3 + more) return false;
   if (cutsOf(scene).length > 0 && !isPart(cutsOf(scene), state.taken)) return false;
   if (levelsOf(scene).length > 0 && !isPart(levelsOf(scene), state.lifted)) return false;
   if (folds(scene) && (scene.net === null || !isFolded(scene.net, state.folded))) return false;
   if (saws(scene) && typeof state.sawn !== "boolean") return false;
+  if (!modes.every((mode) => mode.holds(scene, state))) return false;
   if (track !== null && !isSquare(track.squares.length, state.square)) return false;
   const { painted, chosen, eye } = state;
   if (eye !== null && (scene.look === null || !sides.includes(eye as Side))) return false;
   if (scene.suppose && state.supposed !== null) {
     const s = state.supposed;
     if (!isAnySuppose(s)) return false;
-    const laid = supposedOn(scene, (state.square as number | undefined) ?? 1, s);
+    const laid = supposedOn(scene, state as State, s);
     if (typeof laid === "string" || JSON.stringify(laid) !== JSON.stringify(s)) return false;
   }
   if (chosen !== null && !scene.box.some((thing) => thing.id === chosen)) return false;
@@ -404,22 +451,44 @@ function supposeRefusal(scene: Scene, { face, dots }: Supposed): string | null {
 
 /** Whether a move's value is a supposition of any form. */
 const isAnySuppose = (value: unknown): value is AnySupposed =>
-  isSuppose(value) || isPaintSuppose(value) || isDieSuppose(value);
+  isSuppose(value) ||
+  isPaintSuppose(value) ||
+  isEdgesSuppose(value) ||
+  isDieSuppose(value) ||
+  isCopiesSuppose(value) ||
+  (isObject(value) && isStandsSuppose(value));
 
 /**
  * What a supposition lays, as a state keeps it, the die on a square of the track, or the refusal of
- * one that cannot be. A tint asks a painted block and a die a track, op-not-in-scene; a tint names
- * numbers of painted faces, each once from the least, not-a-count; and the die needs a square after
- * its own, no-next, and two faces a die has side by side, not-a-die.
+ * one that cannot be. Each asks its own thing of the scene, op-not-in-scene; a tint names numbers of
+ * painted faces, each once from the least, not-a-count, and the layer of paint laid round the cubes
+ * without it, not-wrapped; the die needs a square after its own, no-next, and two faces a die has
+ * side by side, not-a-die; a building the scene's floor, not-a-building; and the copies of a block
+ * as many as fill the other at most, no-room.
  */
-function supposedOn(scene: Scene, square: number, supposed: AnySupposed): AnySupposed | string {
+function supposedOn(scene: Scene, state: State, supposed: AnySupposed): AnySupposed | string {
+  const square = squareOf(state);
   if (!scene.suppose) return "op-not-in-scene";
   if ("face" in supposed) {
     return supposeRefusal(scene, supposed) ?? { face: supposed.face, dots: supposed.dots };
   }
-  if ("painted" in supposed) {
+  if ("painted" in supposed || "edges" in supposed) {
     const paint = scene.block?.paint ?? [];
-    return paint.length === 0 ? "op-not-in-scene" : paintSupposed(paint, supposed);
+    if (paint.length === 0) return "op-not-in-scene";
+    if (state.wrapped === false) return "not-wrapped";
+    return "edges" in supposed ? { edges: true } : paintSupposed(paint, supposed);
+  }
+  if ("stands" in supposed) {
+    if (scene.build === null) return "op-not-in-scene";
+    return isStands(scene.build, supposed.stands) ? { stands: supposed.stands } : "not-a-building";
+  }
+  if ("copies" in supposed) {
+    const fit = scene.pair === null ? null : fitOf(scene.pair);
+    if (fit === null) return "op-not-in-scene";
+    const most = fit[0] * fit[1] * fit[2];
+    return supposed.copies >= 1 && supposed.copies <= most
+      ? { copies: supposed.copies }
+      : "no-room";
   }
   if (scene.track === null) return "op-not-in-scene";
   if (square >= scene.track.squares.length) return "no-next";
@@ -440,6 +509,7 @@ const supposes = (scene: Scene): Move[] =>
 const moveNames = [
   ...["paint", "choose", "look", "fill", "add", "suppose"],
   ...["take", "lift", "fold", "saw", "roll"],
+  ...Object.keys(acts),
 ];
 
 /** The form of a move's value, by its name; a string where it is not named here. */
@@ -449,6 +519,7 @@ const forms: Readonly<Record<string, (value: unknown) => boolean>> = {
   lift: (value) => Number.isSafeInteger(value),
   saw: (value) => value === true,
   roll: (value) => Number.isSafeInteger(value),
+  ...Object.fromEntries(Object.entries(acts).map(([name, act]) => [name, act.form])),
 };
 
 /**
@@ -521,6 +592,7 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       ...(folds(scene) ? { folded: [] } : {}),
       ...(saws(scene) ? { sawn: false } : {}),
       ...(scene.track === null ? {} : { square: 1 }),
+      ...started(scene),
     }),
 
     /**
@@ -547,8 +619,8 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       if (form === undefined ? typeof value !== "string" : !form(value))
         return refuse("not-a-move");
       if (!isState(scene, state)) return refuse("not-a-state");
-      if (isAnySuppose(value)) {
-        const supposed = supposedOn(scene, squareOf(state), value);
+      if (name === "suppose") {
+        const supposed = supposedOn(scene, state, value as AnySupposed);
         if (typeof supposed === "string") return refuse(supposed);
         return { ok: true, state: { ...state, supposed } };
       }
@@ -576,12 +648,13 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       ...[squareOf(state) - 1, squareOf(state) + 1]
         .filter((square) => scene.track !== null && isSquare(scene.track.squares.length, square))
         .map((square) => ({ roll: square })),
+      ...modes.flatMap((mode) => mode.moves(scene, state)),
     ],
 
     /**
-     * A tint and a die on the next square are a showing made a move: no goal reads them and no move
-     * listed lays them, so the graph holds the state without one. Dots on a flat face are listed,
-     * six to a face.
+     * A supposition but of dots — a tint, a die on the next square, a building or copies of a block —
+     * is a showing made a move: no goal reads it and no move listed lays it, so the graph holds the
+     * state without one. Dots on a flat face are listed, six to a face.
      */
     graphState: (_scene: Scene, state: State): State =>
       state.supposed === undefined || state.supposed === null || "face" in state.supposed
@@ -598,8 +671,12 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       if ("folded" in goal) return JSON.stringify(state.folded) === JSON.stringify(goal.folded);
       if ("sawn" in goal) return state.sawn === true;
       if ("square" in goal) return state.square === goal.square;
+      for (const mode of modes) {
+        const met = mode.meets(scene, state);
+        if (met !== null) return met;
+      }
       if (answer === null) return false;
-      if (state.chosen === answer.thing) return true;
+      if (state.chosen === answer.thing || standsMeets(scene, state)) return true;
       if ("complete" in goal) {
         const needs = needsOf(scene);
         return JSON.stringify(state.added) === JSON.stringify(ordered(needs, Object.keys(needs)));
@@ -633,8 +710,11 @@ function playOther(scene: Scene, state: State, name: string, value: unknown): Pl
   if (name === "lift") return lift(scene, state, value as number);
   if (name === "fold") return fold(scene, state, value as string);
   if (name === "roll") return roll(scene, state, value as number);
+  const act = acts[name];
+  if (act !== undefined) return act.play(scene, state, value);
   if (name === "saw") {
     if (!saws(scene)) return refuse("op-not-in-scene");
+    if (state.wrapped === false) return refuse("not-wrapped");
     return { ok: true, state: { ...state, sawn: state.sawn !== true } };
   }
   if (name === "look") {

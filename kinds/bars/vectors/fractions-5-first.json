@@ -1,0 +1,200 @@
+{
+  "description": "Step 1 of the key of the lesson fractions, grade 5: 3/8 of the tickets are sold on Monday. The bar is cut into 8 and three parts are crossed out, whichever are tapped, which meets the goal; one, two, four or more do not.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tickets",
+          "label": "All the tickets",
+          "into": [
+            {
+              "parts": 8,
+              "taken": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "tickets",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "one": "tickets",
+          "cut": 1,
+          "number": 30
+        },
+        {
+          "left": "tickets",
+          "number": 150
+        },
+        {
+          "over": "tickets",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "tickets": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [3]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [4]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tickets",
+            "count": 4
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [8]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tickets",
+            "count": 3
+          }
+        },
+        "state": {
+          "cuts": {
+            "tickets": [3]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "tickets",
+            "count": 1
+          }
+        },
+        "refused": "all-cut"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 240,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "tickets": 240
+      }
+    }
+  }
+}

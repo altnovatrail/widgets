@@ -741,10 +741,13 @@ export function offFigures(c: LaidClock, text: string): Drawn[] {
 /**
  * A number of the solver's way, out from the rim beside the number the hand lands on: as far out
  * as a hop's number, but at the hour's angle, half way between two gaps' numbers, so the two never
- * meet.
+ * meet. By an hour the face has no number at it lies as much farther out as that hour does, or the
+ * ring round the hour would lie over it on a small clock.
  */
 export function wayFigure(c: LaidClock, hour: number, hop: number): Drawn {
-  const at = atAngle(c.centre, hourAngle(hour), c.size / 2 + pastRim(c.size) / 2);
+  const farther = numbers(c.face, hour) ? 0 : (SHARES.unwritten - SHARES.ring) * c.size;
+  const out = c.size / 2 + pastRim(c.size) / 2 + farther;
+  const at = atAngle(c.centre, hourAngle(hour), out);
   return words("way-hop", at.x, at.y, Math.max(LEAST.hop, SHARES.hop * c.size), String(hop));
 }
 

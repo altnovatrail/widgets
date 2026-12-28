@@ -1,0 +1,53 @@
+{
+  "description": "The most of 1000 in exactly two of three circles, 620, 480 and 350 by their totals alone: each of them is counted twice, so half of 1450, 725.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 620
+        },
+        {
+          "label": "b",
+          "total": 480
+        },
+        {
+          "label": "c",
+          "total": 350
+        }
+      ],
+      "outside": {
+        "total": 1000
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2", "in-1-3", "in-2-3"],
+      "bound": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 725,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 0,
+        "in-1-2": 375,
+        "in-2": 0,
+        "in-1-3": 245,
+        "in-1-2-3": 0,
+        "in-2-3": 105,
+        "in-3": 0,
+        "out": 275
+      },
+      "bound": "most"
+    }
+  }
+}

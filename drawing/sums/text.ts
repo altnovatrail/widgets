@@ -1,20 +1,22 @@
-// The words of the panel of sums in the text language: the parts' labels for a screen reader
-// and the log of calls — a brick by its row from the bottom and its place, a circle by its number
-// or, on a cross of five, by where it stands,
-// a column's cell by its row and its place value, a number's place by its place value, a carry place by the column it stands over, a borrow on a difference,
-// each with what the scene gives it, its number, the "?", empty, a star or a letter; a column by its
-// place value; a line by its name and its
-// circles; a sum's tag by its line and its sum; a test of a number by what it asks; a card by its number —, what a part shows of a
-// state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
-// place's step and number, a number shown, a part ringed, the answer framed, the totals darts can
-// score —, the panel's name
-// by its figure, what the keys do on a figure and on a target, and what the panel says of a place
-// chosen and of a tap the rules refused — a card spent, every dart thrown —; a board of a target by its label or its place, its rings with their scores, its darts
-// and its total, an option by its number. The row of options is named as line names it. A language it
-// lacks falls back to English.
+// The words of the panel of sums in the text language: the parts' labels for a screen reader and
+// the log of calls — a brick by its row from the bottom and its place, a circle by its number or,
+// on a cross of five, by where it stands, a column's cell by its row and its place value, a
+// product's by its number and its place value, a number's place by its place value, a carry place
+// by the column it stands over, a borrow on a difference, each with what the scene gives it, its
+// number, the "?", empty, a star or a letter; a column by its place value; a line by its name and
+// its circles; a sum's tag by its line and its sum; a test of a number by what it asks; a card by
+// its number —, what a part shows of a state — a card chosen, spent in a pool, a number supposed —
+// and of a solver's showing — a place's step and number, a number shown, a part ringed, the answer
+// framed, the totals darts can score —, the panel's name by its figure, what the keys do on a
+// figure and on a target, and what the panel says of a place chosen and of a tap the rules refused
+// — a card spent, every dart thrown —; a board of a target by its label or its place, its rings
+// with their scores, its darts and its total, an option by its number. The row of options is named
+// as line names it. A language it lacks falls back to English.
 
 import { isLetter, type Sign, STAR } from "../../kinds/sums/column.js";
 import type { Holds } from "../../kinds/sums/figure.js";
+import { byTurns } from "../../kinds/sums/number.js";
+import { apartBy, type Division } from "../../kinds/sums/product.js";
 import type { Scene } from "../../kinds/sums/scene.js";
 import { type Language, text } from "../line/text.js";
 
@@ -44,6 +46,7 @@ const words = {
       column: (n: number) => `Column ${n}`,
       diagonal: (n: number) =>
         n === 1 ? "The diagonal from the top left" : "The diagonal from the top right",
+      star: (n: number) => `Line ${n}`,
     } as Readonly<Record<string, (n: number) => string>>,
     lines: {
       right: "The right side",
@@ -54,8 +57,18 @@ const words = {
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `sum ${n}`,
     sumWithout: (n: number, box: number) => `sum ${n} without box ${box}`,
+    sumLeavingOut: (n: number, circle: string) => `sum ${n}, ${circle} left out`,
     digitSum: "The sum of the digits",
+    byTurns: "Every second digit",
+    factor: ["First factor", "Second factor"],
+    theFactors: ["The first factor", "The second factor"],
+    theResult: "The product",
+    smaller: ["The first factor is the smaller", "The second factor is the smaller"],
+    working: "Under the product",
+    takeApart: (number: string) => `Take ${number} apart`,
+    leftOver: (rest: number) => `, ${rest} left over`,
     shared: (by: number) => `Can be shared by ${by}`,
+    lastShared: (last: string, by: number) => `${last} shared by ${by}`,
     holds: (yes: boolean) => (yes ? "yes" : "no"),
     card: (n: number) => `Card ${n}`,
     digit: (n: number) => `Digit ${n}`,
@@ -75,7 +88,10 @@ const words = {
       cross: "A magic cross.",
       grid: "A grid of numbers, each line with its sum.",
       equal: "A grid of numbers. The lines are equal: each has the same sum.",
+      star: "A magic star.",
+      equalLines: "The lines are equal: each has the same sum.",
       column: "A calculation in columns.",
+      product: "Two factors and their product, with digits to find.",
       number: "A number made of digit cards.",
       given: "A number with digits to find.",
       target: "Number targets.",
@@ -132,6 +148,7 @@ const words = {
       column: (n: number) => `Столбец ${n}`,
       diagonal: (n: number) =>
         n === 1 ? "Диагональ от левого верхнего угла" : "Диагональ от правого верхнего угла",
+      star: (n: number) => `Линия ${n}`,
     } as Readonly<Record<string, (n: number) => string>>,
     lines: {
       right: "Правая сторона",
@@ -142,8 +159,18 @@ const words = {
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `сумма ${n}`,
     sumWithout: (n: number, box: number) => `сумма ${n} без клетки ${box}`,
+    sumLeavingOut: (n: number, circle: string) => `сумма ${n}, ${circle} не в счёт`,
     digitSum: "Сумма цифр",
+    byTurns: "Цифры через одну",
+    factor: ["Первый множитель", "Второй множитель"],
+    theFactors: ["Первый множитель", "Второй множитель"],
+    theResult: "Произведение",
+    smaller: ["Первый множитель меньше", "Второй множитель меньше"],
+    working: "Под произведением",
+    takeApart: (number: string) => `Разложить ${number}`,
+    leftOver: (rest: number) => `, остаток ${rest}`,
     shared: (by: number) => `Делится на ${by}`,
+    lastShared: (last: string, by: number) => `${last} делится на ${by}`,
     holds: (yes: boolean) => (yes ? "да" : "нет"),
     card: (n: number) => `Карточка ${n}`,
     digit: (n: number) => `Цифра ${n}`,
@@ -163,7 +190,10 @@ const words = {
       cross: "Магический крест.",
       grid: "Таблица чисел с суммой каждой линии.",
       equal: "Таблица чисел. Суммы линий равны.",
+      star: "Магическая звезда.",
+      equalLines: "Суммы линий равны.",
       column: "Пример в столбик.",
+      product: "Два множителя и произведение, в которых нужно найти цифры.",
       number: "Число из карточек цифр.",
       given: "Число, в котором нужно найти цифры.",
       target: "Числовые мишени.",
@@ -234,6 +264,21 @@ export function circleLabel(n: number, holds: Holds, lang: Language, named: Name
 const placeName = (column: number, lang: Language): string =>
   words[lang].places[column - 1] ?? String(column);
 
+/** The names of a product's numbers by themselves, the factors' first: "The first factor". */
+export const numberLabel = (factor: number | null, lang: Language): string =>
+  factor === null ? words[lang].theResult : (words[lang].theFactors[factor - 1] ?? String(factor));
+
+/** A cell of a product, by its number, the result's by its name: "First factor, tens: 7". */
+export const productCellLabel = (
+  row: number,
+  column: number,
+  holds: Holds,
+  lang: Language,
+): string => {
+  const w = words[lang];
+  return `${w.factor[row - 1] ?? w.theResult}, ${placeName(column, lang)}: ${heldLabel(holds, lang)}`;
+};
+
 /** A cell of a column, by its row from the top, the result's by its name: "Row 1, tens: 7". */
 export const cellLabel = (
   row: number,
@@ -266,7 +311,7 @@ export const placeLabel = (column: number, holds: Holds, lang: Language): string
 
 /** A line's name, "The right side", or a grid's by its place, "Row 2", "Column 1". */
 export function lineName(line: string, lang: Language): string {
-  const [, of, n] = /^(row|column|diagonal)-(\d)$/.exec(line) ?? [];
+  const [, of, n] = /^(row|column|diagonal|star)-(\d)$/.exec(line) ?? [];
   const named = of === undefined ? undefined : words[lang].gridLines[of];
   return named === undefined ? (words[lang].lines[line] ?? line) : named(Number(n));
 }
@@ -294,9 +339,22 @@ export function lineLabel(
 export const tagLabel = (line: string, sum: number, lang: Language): string =>
   `${lineName(line, lang)}: ${words[lang].sum(sum)}`;
 
-/** One of two equal lines as a supposition leaves it: "sum 30", or "sum 30 without box 1". */
-export const withoutLabel = (sum: number, box: number | null, lang: Language): string =>
-  box === null ? words[lang].sum(sum) : words[lang].sumWithout(sum, box);
+/**
+ * One of two equal lines as a supposition leaves it: "sum 30", "sum 30 without box 1", or, off a
+ * grid, "sum 8, middle circle left out".
+ */
+export function withoutLabel(
+  sum: number,
+  place: number | null,
+  lang: Language,
+  named: Named = "boxes",
+): string {
+  const w = words[lang];
+  if (place === null) return w.sum(sum);
+  if (named === "boxes") return w.sumWithout(sum, place);
+  const name = named === "cross" ? w.crossCircle(w.onCross[place - 1] as string) : w.circle(place);
+  return w.sumLeavingOut(sum, name.toLowerCase());
+}
 
 /** The sum of a number's digits as laid, "5 + 3 + ?", and what it comes to once every place holds one. */
 export function digitSumText(digits: readonly (number | null)[]): string {
@@ -305,20 +363,62 @@ export function digitSumText(digits: readonly (number | null)[]): string {
   return `${terms} = ${digits.reduce<number>((all, digit) => all + (digit ?? 0), 0)}`;
 }
 
-/** A test of a number, "Can be shared by 3", with its answer where one is known: "Can be shared by 3: yes". */
-export function testLabel(by: number, holds: boolean | undefined, lang: Language): string {
-  const w = words[lang];
-  return holds === undefined ? w.shared(by) : `${w.shared(by)}: ${w.holds(holds)}`;
+/**
+ * The digits of a number taken by turns: the first, the third and so on added, "5 + 8 = 13", the
+ * others, "2", and, once every place holds one, the larger sum less the smaller, "13 − 2 = 11",
+ * which is blank before.
+ */
+export function byTurnsTexts(
+  digits: readonly (number | null)[],
+): readonly [string, string, string] {
+  const turns = byTurns(digits);
+  const [a, b] = turns.map((turn) =>
+    turn.reduce<number>((all, digit) => all + (digit ?? 0), 0),
+  ) as [number, number];
+  const [one, other] = turns.map((turn) =>
+    turn.length === 1 ? String(turn[0] ?? "?") : digitSumText(turn),
+  ) as [string, string];
+  const [more, less] = a < b ? [b, a] : [a, b];
+  return [one, other, digits.includes(null) ? "" : `${more} − ${less} = ${more - less}`];
 }
 
-/** The panel's name, by its figure: a grid that tells no sum and a number with digits given have their own. */
+/**
+ * A test of a number, "Can be shared by 3", with its answer where one is known: "Can be shared by
+ * 3: yes", or, of a test that reads the last digits alone, those digits: "538 shared by 8: no".
+ */
+export function testLabel(
+  by: number,
+  holds: boolean | undefined,
+  lang: Language,
+  last: string | null = null,
+): string {
+  const w = words[lang];
+  if (holds === undefined) return w.shared(by);
+  return `${last === null ? w.shared(by) : w.lastShared(last, by)}: ${w.holds(holds)}`;
+}
+
+/** Which factor of a product is told the smaller: "The first factor is the smaller". */
+export const smallerLabel = (factor: number, lang: Language): string =>
+  words[lang].smaller[factor - 1] ?? "";
+
+/** A result shared by a factor: "2359 ÷ 7 = 337", or "2359 ÷ 3 = 786, 1 left over". */
+export const divisionText = ({ whole, by, each, rest }: Division, lang: Language): string =>
+  `${whole} ÷ ${by} = ${each}${rest === 0 ? "" : words[lang].leftOver(rest)}`;
+
+/** One digit three times taken apart, "DDD = 3 × 37 × D", by the digit or the letter. */
+export const apartText = (digit: string): string =>
+  `${digit.repeat(3)} = ${[...apartBy, digit].join(" × ")}`;
+
+/** The panel's name, by its figure: equal lines and a number with digits given are said of it too. */
 export const panelLabel = (
   form: string,
   { magic, number }: Pick<Scene, "magic" | "number">,
   lang: Language,
 ): string => {
+  const { panel } = words[lang];
+  if (magic?.equal === true && form !== "grid") return `${panel[form]} ${panel.equalLines}`;
   const own = magic?.equal === true ? "equal" : number?.given === true ? "given" : form;
-  return words[lang].panel[own] ?? "";
+  return panel[own] ?? "";
 };
 
 /** A board, by its label or, where it has none, its place among the scene's: "Board Aiko". */

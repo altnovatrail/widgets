@@ -6,6 +6,7 @@
 import type { Bank, Rider } from "../../kinds/moves/boat.js";
 import { laidOf, type Move } from "../../kinds/moves/kind.js";
 import {
+  apartPart,
   BOAT,
   CROSS,
   columns,
@@ -42,10 +43,19 @@ import { cellBox, type LaidColumn, type LaidLog } from "./logLayout.js";
 import type { Seen } from "./rows.js";
 import type { Showing } from "./showings.js";
 import { type SidesScene, type Stage, stagesNow, takenBy } from "./sides.js";
-import { faceAt, type LaidRiver, type LaidThings, seated } from "./sidesLayout.js";
-import { hullFigures, oarFigures, seatMarks, thingAt, thingTurning } from "./sidesPictures.js";
+import { faceAt, type LaidRiver, type LaidThings, SIGN, seated } from "./sidesLayout.js";
+import {
+  apartSign,
+  hullFigures,
+  loadBox,
+  oarFigures,
+  seatMarks,
+  thingAt,
+  thingTurning,
+} from "./sidesPictures.js";
 import { type SideRow, sideRows, stoodBefore } from "./sidesRows.js";
 import {
+  apartSaid,
   bankSaid,
   kilograms,
   liesSaid,
@@ -56,6 +66,7 @@ import {
   thingSaid,
   traitsSaid,
   turningSaid,
+  vesselSaid,
 } from "./sidesText.js";
 import { type Language, said } from "./text.js";
 
@@ -191,13 +202,29 @@ function tagItems(scene: BoatScene, place: Box, rider: Rider, l: Layout, over: O
   return items;
 }
 
-/** The river with its banks, the boat and everybody where they stand. */
+/** The pairs who may not be left together: the two pictures with a crossed ring between them. */
+function pairItems({ boat }: BoatScene, river: LaidRiver): Item[] {
+  return boat.apart.flatMap((pair, i): Item[] => {
+    const box = river.apart[i] as Box;
+    const y = box.y + box.height / 2;
+    const side = box.height - 4;
+    const from = box.x + (box.width - side * (2 + SIGN)) / 2;
+    const faces = pair.map((sort, j) => {
+      const at = { x: from + j * side * (1 + SIGN), y: y - side / 2, width: side, height: side };
+      return stampAt(at, PICTURES[pictureOf(boat.riders[sort] as Rider, 0)]);
+    });
+    const sign = apartSign(box.x + box.width / 2, y, side * SIGN);
+    return [rect("apart", box.x, box.y, box.width, box.height, 8), ...faces, ...sign];
+  });
+}
+
+/** The river with its banks, the boat and everybody where they stand, the pairs under it. */
 function riverItems(seen: On<BoatScene>, river: LaidRiver, l: Layout, over: Over): Item[] {
   const { scene } = seen;
   const s = SIZES[l.device].sides;
   const { near, far } = river.banks;
   const { hull, faces } = afloat(seen, river, over);
-  const { seats, carries, riders } = scene.boat;
+  const { seats, carries, riders, look } = scene.boat;
   const riding = ridingOf(scene);
   const oars = riders.some(({ rows }) => !rows);
   const stage = stageNow(scene, seen, over);
@@ -218,13 +245,16 @@ function riverItems(seen: On<BoatScene>, river: LaidRiver, l: Layout, over: Over
       items.push(...tagItems(scene, at, rider, l, over));
     });
   }
-  items.push(...hullFigures(hull, seats, river.seat));
-  if (carries !== null) items.push(roomed("load", hull, s.loadSize, loadSaid(carries, over.lang)));
+  items.push(...hullFigures(hull, seats, river.seat, look));
+  if (carries !== null) {
+    items.push(roomed("load", loadBox(hull, look), s.loadSize, loadSaid(carries, over.lang)));
+  }
   riding.forEach(({ rider, picture }, place) => {
     const box = faces[place] as Box;
     items.push(stampAt(box, picture));
     if (oars && rider.rows) items.push(...oarFigures(box));
   });
+  items.push(...pairItems(scene, river));
   return items;
 }
 
@@ -264,7 +294,8 @@ function buttonItems(scene: SidesScene, l: Layout, over: Over): Item[] {
 /** The head of a log over its columns. */
 function headItems(scene: SidesScene, log: LaidLog, s: Sizes["log"], over: Over): Item[] {
   const w = sidesSaid(over.lang);
-  const heads: Record<string, string> = { ...w.banks, [BOAT]: w.boat };
+  const boat = scene.mode === "boat" ? vesselSaid(scene.boat, over.lang).boat : "";
+  const heads: Record<string, string> = { ...w.banks, [BOAT]: boat };
   const items: Item[] = [
     roomed(
       "log-head",
@@ -419,7 +450,7 @@ export function sidesItems(scene: SidesScene, seen: Seen, l: Layout, over: Over)
 function riverParts(seen: On<BoatScene>, river: LaidRiver, over: Over): Map<string, Told> {
   const { scene } = seen;
   const { lang } = over;
-  const w = sidesSaid(lang);
+  const w = vesselSaid(scene.boat, lang);
   const { sides, boat } = stageNow(scene, seen, over);
   const at = boat ?? "near";
   const hull = river.hulls[at];
@@ -451,6 +482,10 @@ function riverParts(seen: On<BoatScene>, river: LaidRiver, over: Over): Map<stri
       look: aboard.has(i) ? w.aboard : bankSaid(bank, lang),
       box: aboard.get(i) ?? (river.places[bank][i] as Box),
     });
+  });
+  scene.boat.apart.forEach((pair, i) => {
+    const label = apartSaid(scene.boat, pair, lang);
+    parts.set(apartPart(i + 1), { label, look: "", box: river.apart[i] as Box });
   });
   return parts;
 }
@@ -491,7 +526,8 @@ function columnName(scene: SidesScene, column: string, over: Over): string {
     const up = liesSaid(scene, true, over.lang);
     return column === UP ? `${up}, ${said(over.lang).number}` : up;
   }
-  return column === BOAT ? sidesSaid(over.lang).boat : bankSaid(column as Bank, over.lang);
+  if (column !== BOAT) return bankSaid(column as Bank, over.lang);
+  return vesselSaid(scene.boat, over.lang).boat;
 }
 
 /** The parts of a log: the whole, each line and each of its columns, with what they show. */

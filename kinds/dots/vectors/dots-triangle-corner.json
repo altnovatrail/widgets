@@ -1,0 +1,27 @@
+{
+  "description": "A top over the corner leaves nothing to its left.",
+  "scene": {
+    "triangle": {
+      "base": 10,
+      "height": 6,
+      "tops": [0],
+      "unit": "cm"
+    },
+    "goal": {
+      "area": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "a side of the height with an area: the top stands at its end"
+      }
+    ]
+  }
+}

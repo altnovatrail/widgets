@@ -1,0 +1,22 @@
+{
+  "description": "Twelve balls of clay, 4 sticks in each: 48 ends, 24 sticks; the most points a ring has.",
+  "scene": {
+    "degrees": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+    "goal": {
+      "lines": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "ends": 48
+    }
+  }
+}

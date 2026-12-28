@@ -1,0 +1,81 @@
+{
+  "description": "Which of the numbers can be the last one: of 0, 4, 7 and 8 only seven is odd as the sum of the board is.",
+  "scene": {
+    "board": {
+      "numbers": [2, 3, 5, 6, 9]
+    },
+    "moves": ["wipe"],
+    "goal": {
+      "comes": {
+        "among": [0, 4, 7, 8]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [2, 3, 5, 6, 9]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [2, 3]
+        },
+        "state": {
+          "board": [1, 5, 6, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [1, 5]
+        },
+        "state": {
+          "board": [4, 6, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [4, 6]
+        },
+        "state": {
+          "board": [2, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [2, 9]
+        },
+        "state": {
+          "board": [7]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "wipe": [3, 2]
+        },
+        {
+          "wipe": [5, 1]
+        },
+        {
+          "wipe": [6, 4]
+        },
+        {
+          "wipe": [9, 2]
+        }
+      ]
+    }
+  }
+}

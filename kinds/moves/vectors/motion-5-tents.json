@@ -1,0 +1,19 @@
+{
+  "description": "An elephant at 6 kilometres an hour and a camel that follows from the same village five hours later at 10: 18 kilometres are between them eight hours after the elephant set out.",
+  "scene": {
+    "road": {
+      "length": 100,
+      "unit": "km",
+      "movers": [
+        { "id": "elephant", "picture": "elephant", "at": 0, "speed": 6, "goes": "right" },
+        { "id": "camel", "picture": "camel", "at": 0, "speed": 10, "goes": "right", "waits": 5 }
+      ]
+    },
+    "log": 1,
+    "goal": { "apart": { "at": 8 } }
+  },
+  "seed": "0",
+  "start": { "state": { "minute": 0 }, "goal": false },
+  "sequences": [],
+  "proof": { "key": 18, "asks": "value", "witness": { "minute": 8 } }
+}

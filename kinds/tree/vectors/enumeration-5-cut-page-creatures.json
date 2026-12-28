@@ -1,0 +1,50 @@
+{
+  "description": "Сам, task 1: a book of six pages, each cut into four strips that turn alone: four places of six choices, none used up, 6 × 6 × 6 × 6 = 1296 creatures.",
+  "scene": {
+    "choices": {
+      "count": 6,
+      "places": [
+        {
+          "label": "Hat"
+        },
+        {
+          "label": "Head"
+        },
+        {
+          "label": "Body"
+        },
+        {
+          "label": "Feet"
+        }
+      ]
+    },
+    "goal": {
+      "choices": {
+        "ask": "ends"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1296,
+    "asks": "value",
+    "witness": {
+      "choices": [6, 6, 6, 6],
+      "orders": 1
+    }
+  }
+}

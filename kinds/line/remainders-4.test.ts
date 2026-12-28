@@ -59,8 +59,7 @@ describe("the lesson of a number that fits two clues", () => {
   });
 
   test("keeps the lists of a stage from step to step, and gives a step of marks no move", () => {
-    const lists = (name: string) =>
-      sceneOf(name).line.lists?.map(({ label, first, step }) => ({ label, first, step }));
+    const lists = (name: string) => sceneOf(name).line.lists?.map(({ given: _, ...told }) => told);
     for (const [stage, ...steps] of [
       ["key", "key-pick", "key-lists", "key-ring"],
       ["fork", "fork-next"],
@@ -136,7 +135,7 @@ describe("the lesson of a number that fits two clues", () => {
 
   test("leaves the time both start at out of the answer", () => {
     const { lists } = sceneOf("riddle").line;
-    expect(lists?.map(({ first }) => first)).toEqual([0, 0]);
+    expect(lists?.map((list) => "first" in list && list.first)).toEqual([0, 0]);
     expect(proofOf("riddle")).toMatchObject({ key: 24 });
   });
 

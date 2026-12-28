@@ -1,0 +1,85 @@
+{
+  "description": "The first day a row that doubles passes 1000: 2, 4, 8, 16 and on, 512 on day 9 and 1024 on day 10.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n2": {
+          "card": 2
+        },
+        "n4": {
+          "card": 4
+        },
+        "n8": {
+          "card": 8
+        },
+        "n16": {
+          "card": 16
+        },
+        "c9": {
+          "card": 9
+        },
+        "c10": {
+          "card": 10
+        },
+        "c500": {
+          "card": 500
+        }
+      },
+      "holds": ["n2", "n4", "n8", "n16"],
+      "box": ["c9", "c10", "c500"],
+      "goes_on": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "past": 1000
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c9"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c10"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c10"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "times": 2
+      },
+      "row": [2, 4, 8, 16]
+    }
+  }
+}

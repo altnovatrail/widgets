@@ -1,0 +1,39 @@
+{
+  "description": "A task of the lesson's Сам: a pipe of 58 sawn into seven pieces, the longest as short as it can be, 12.",
+  "scene": {
+    "heaps": {
+      "total": 58,
+      "boxes": 7
+    },
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 7,
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "heaps": [1, 7, 8, 9, 10, 11, 12],
+      "past": [5, 6, 7, 8, 9, 10, 11],
+      "makes": 56
+    }
+  }
+}

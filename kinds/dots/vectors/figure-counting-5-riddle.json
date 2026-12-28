@@ -1,0 +1,102 @@
+{
+  "description": "The riddle of grade 5's lesson of counting figures: a screen of three squares in a row, drawn by its lines. A square is a rectangle too, so there are 6: three squares, two of two and the whole. The guess is one tap and is not judged: 3 are the squares alone, 5 leaves the whole out.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [12, 0],
+      "E": [0, 4],
+      "F": [4, 4],
+      "G": [8, 4],
+      "H": [12, 4]
+    },
+    "lines": [
+      ["A", "B", "C", "D"],
+      ["E", "F", "G", "H"],
+      ["A", "E"],
+      ["B", "F"],
+      ["C", "G"],
+      ["D", "H"]
+    ],
+    "box": [3, 4, 5, 6],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "B", "F", "E"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B", "C", "G", "F"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["C", "D", "H", "G"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A", "C", "G", "E"]
+        },
+        {
+          "pieces": [2, 3],
+          "corners": ["B", "D", "H", "F"]
+        },
+        {
+          "pieces": [1, 2, 3],
+          "corners": ["A", "D", "H", "E"]
+        }
+      ]
+    }
+  }
+}

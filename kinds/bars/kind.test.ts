@@ -1200,11 +1200,32 @@ describe("the tasks of the topic", () => {
     "compare-groups-a-week-of-skipping": "1080",
     "compare-groups-paths-through-the-wood": "360",
     "compare-groups-sunflower-seeds-in-packets": "320",
+    // Grade 5, on strips, amounts at first and after things change hands among them.
+    "compare-groups-buttons-in-three-jars": "13",
+    "compare-groups-lemons-in-three-baskets": "15",
+    "compare-groups-lanterns-for-a-garden-party": "130",
+    "compare-groups-shells-that-change-hands": "22",
+    // Grade 5, on strips, the sum a mean knows before and after a thing joins, leaves or is changed.
+    "averages-singers-and-their-conductor": "35",
+    "averages-heaviest-pumpkin-on-the-cart": "21",
+    "averages-sixth-tower-of-blocks": "10",
+    "averages-thinner-book-on-the-shelf": "32",
+    // Grade 5, one amount shared out in two plans, and prices and weights on strips past one amount.
+    "excess-deficit-buns-on-trays": "12",
+    "excess-deficit-squirrel-hides-nuts": "67",
+    "excess-deficit-masks-from-a-purse": "9",
+    "excess-deficit-wax-for-ten-candles": "170",
     // Grade 4, on strips of which none is one part.
     "ratio-sharing-paper-cranes-of-two": "270",
     "ratio-sharing-canoes-on-a-lake": "24",
     "ratio-sharing-drink-in-a-barrel": "300",
     "ratio-sharing-letters-and-parcels-in-a-van": "660",
+    // Grade 5, on strips of one ratio, then on two ratios of one story, one of the two, both together
+    // and the gap what stays.
+    "ratio-sharing-flutes-in-a-parade": "48",
+    "ratio-sharing-pigeons-leave-a-roof": "60",
+    "ratio-sharing-boats-between-harbours": "120",
+    "ratio-sharing-oak-and-pine-by-a-mill": "80",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -1222,10 +1243,11 @@ describe("the tasks of the topic", () => {
   });
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
+    const topics = "legs-and-ears|compare-groups|ratio-sharing|averages|excess-deficit";
+    // The lessons of grades 2 to 5 name their own vectors by the topic and the grade.
+    const named = new RegExp(`^(${topics})-(?![2345]-)`);
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => /^(legs-and-ears|compare-groups|ratio-sharing)-/.test(file))
-      // The lessons of grades 2 to 4 name their own vectors by the topic and the grade.
-      .filter((file) => !/^(legs-and-ears|compare-groups|ratio-sharing)-[234]-/.test(file))
+      .filter((file) => named.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

@@ -1,0 +1,55 @@
+{
+  "description": "The task ratio-sharing-pigeons-leave-a-roof, difficulty 2, in the lesson ratio-sharing of grade 5: pigeons to gulls 7 : 5, 48 pigeons fly away, then 3 : 5. The gulls stay, 5 parts in both rows, so every part is one size as it is: 4 parts are 48, one is 12, and the gulls are 60.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "pigeons",
+          "label": "Pigeons"
+        },
+        {
+          "id": "gulls",
+          "label": "Gulls"
+        }
+      ],
+      "before": [7, 5],
+      "after": [3, 5],
+      "stays": "gulls",
+      "change": 48
+    },
+    "goal": {
+      "amount": {
+        "of": "gulls",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "before": [7, 5],
+      "after": [3, 5],
+      "moved": 4,
+      "part": 12
+    }
+  }
+}

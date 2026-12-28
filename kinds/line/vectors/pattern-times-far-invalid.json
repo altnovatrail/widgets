@@ -1,0 +1,54 @@
+{
+  "description": "A row that doubles asked at a place whose number is past every card.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n3": {
+          "card": 3
+        },
+        "n6": {
+          "card": 6
+        },
+        "n12": {
+          "card": 12
+        },
+        "n24": {
+          "card": 24
+        },
+        "c10": {
+          "card": 10
+        },
+        "c20": {
+          "card": 20
+        },
+        "c30": {
+          "card": 30
+        }
+      },
+      "holds": ["n3", "n6", "n12", "n24"],
+      "box": ["c10", "c20", "c30"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 20
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/at",
+        "message": "a place the step puts a card from 0 to 10000 on, not 12288"
+      }
+    ]
+  }
+}

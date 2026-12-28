@@ -1,0 +1,165 @@
+{
+  "description": "The Box of the fifth year's lesson of shape sums, the riddle's rows with the place of a new one: both added make 27, three of each letter, and x + y is 9. The numbers 27, 13 and 1 are wrong.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x",
+            "count": 2
+          },
+          {
+            "thing": "y"
+          }
+        ],
+        "right": [
+          {
+            "number": 14
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 13
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [1, 9, 13, 27],
+    "join": "share",
+    "goal": {
+      "together": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 27
+        },
+        "state": {
+          "chosen": 27,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 13
+        },
+        "state": {
+          "chosen": 13,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "chosen": 1,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "together": {
+        "joined": [1, 2],
+        "shared": 3,
+        "number": 9
+      }
+    }
+  }
+}

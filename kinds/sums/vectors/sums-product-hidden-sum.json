@@ -1,0 +1,30 @@
+{
+  "description": "What the three digits hidden in a product add up to, the same on its one filling.",
+  "scene": {
+    "product": {
+      "factors": [["*", 3], ["*"]],
+      "result": ["*", 5, 2]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "hidden-sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-2", "cell-2-1", "cell-3-3"],
+      "fillings": 1
+    }
+  }
+}

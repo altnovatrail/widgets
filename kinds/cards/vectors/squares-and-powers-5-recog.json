@@ -1,0 +1,182 @@
+{
+  "description": "Узнай of grade 5's lesson on last digits: four cards of tasks, each its statement's text and its topic, two of them, th1 and th3, of today's class: 19 taken as a factor 75 times, and a screen multiplied by 14 at each beep. The squares of tiles grow by steps, and the nuts of two heaps are what is left over. A tap chooses a card, a second lets it go.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "patterns",
+            "label": "The row of the steps"
+          },
+          {
+            "id": "squares-and-powers",
+            "label": "The last digit"
+          },
+          {
+            "id": "remainders",
+            "label": "The remainder is enough"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "Squares are laid of tiles: 1, 4, 9, 16. How many new tiles does the next square take?",
+            "signs": {
+              "class": "patterns"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "The number 19 is a factor 75 times. What is the last digit of the product?",
+            "signs": {
+              "class": "squares-and-powers"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "Nuts are packed in sevens. One heap leaves 3 over, another 5. How many do both leave together?",
+            "signs": {
+              "class": "remainders"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "A screen shows 1. Each beep multiplies the number by 14. What is its last digit after 90 beeps?",
+            "signs": {
+              "class": "squares-and-powers"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "many": true
+    },
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "squares-and-powers"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th3"
+        },
+        "state": {
+          "chosen": ["th1", "th3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th0", "th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th1", "th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th3"
+        },
+        "state": {
+          "chosen": ["th1", "th3"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1", "th3"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "squares-and-powers"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        },
+        {
+          "card": "th3",
+          "fits": [true]
+        }
+      ]
+    }
+  }
+}

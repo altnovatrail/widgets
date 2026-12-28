@@ -1,0 +1,145 @@
+{
+  "description": "The fourth task of grade 5's lesson of number figures, the twin of number-puzzles-lamps-of-the-market-stalls: the smallest sum of a side of a triangle of four a side with three numbers given, 34; 33 shares out evenly, with 5 and 7 in the corners, and no laying makes it.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "side": 4,
+      "slots": [2, 19, null, null, null, null, null, 14, null],
+      "equal": true
+    },
+    "box": [5, 6, 7, 8, 11, 13],
+    "once": true,
+    "goal": {
+      "smallest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 8,
+            "slot-5": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 13
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 8,
+            "slot-5": 6,
+            "slot-6": 13
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 8,
+            "slot-5": 6,
+            "slot-6": 13,
+            "slot-7": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-9",
+            "number": 11
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5,
+            "slot-4": 8,
+            "slot-5": 6,
+            "slot-6": 13,
+            "slot-7": 7,
+            "slot-9": 11
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 34,
+    "asks": "value",
+    "witness": {
+      "all": 85,
+      "shared": ["slot-1", "slot-4", "slot-7"],
+      "bound": 11,
+      "lost": [33],
+      "places": ["slot-4", "slot-7", "slot-3", "slot-5", "slot-6", "slot-9"],
+      "example": [8, 7, 5, 6, 13, 11]
+    }
+  }
+}

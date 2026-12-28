@@ -3,12 +3,14 @@
 // other place, with Playwright's clock and without it; and the plays of the vectors, split into
 // shares, as every kind's are in `drawing/play.engines.ts`.
 import { expect } from "vitest";
+import { productOf } from "../../kinds/cells/factors.ts";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { OPTION, optionPart } from "../../kinds/cells/options.ts";
 import {
   cardPart,
   leafPart,
   MIRROR_PART,
+  splitPart,
   TURN_PART,
   UNFOLD_PART,
   UNTOLD_PART,
@@ -62,6 +64,15 @@ export const vectors = playable<Vector>(
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
+
+/** What each part the widget last reported says, by its ID. */
+async function labels(page: Tab): Promise<ReadonlyMap<string, string>> {
+  const lists = (await sentBy(page)).map(
+    (m) => (m.params?.parts ?? m.result?.parts) as readonly Part[] | undefined,
+  );
+  const last = lists.filter((list) => Array.isArray(list)).at(-1) ?? [];
+  return new Map(last.map(({ id, label }) => [id, label]));
+}
 
 /** A drag through the boxes in turn, each from the one before to its centre. */
 async function trace(page: Tab, boxes: readonly (Box | undefined)[]): Promise<void> {
@@ -184,7 +195,8 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * lifted by a tap on one of its cells, a side tapped to cut it, a line of paper tapped to fold its
  * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
  * as the mirror does, a leaf of a pile tapped where it is in sight to choose it, lift it off or put
- * it in the row, "It cannot be told" tapped, and a clear card tapped to lay it. A count from an end, a piece laid over another and a cell's candidates no
+ * it in the row, "It cannot be told" tapped, a clear card tapped to lay it, a prime of the row tapped
+ * to split a tree by it, a leaf and then a tray tapped to put it there, and the end of a line tapped. A count from an end, a piece laid over another and a cell's candidates no
  * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
  * is its handle's call; so is a leaf chosen where a tap lifts it or rows it, and a move on a leaf
  * none of which is in sight, every move of paper only shown and folds opened several at once.
@@ -211,6 +223,32 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     );
     return taps && (part?.outline !== undefined || slotted)
       ? click(page, part)
+      : byHandle(page, op, inner);
+  }
+  if (op === "factors") {
+    if (inner.split !== undefined) return click(page, at.get(splitPart(inner.split as number)));
+    if (inner.suppose !== undefined) return byHandle(page, op, inner);
+    // A prime put in a tray: a tap on a leaf that lies in none, then on the tray; one in a tray is
+    // taken back by a tap on it.
+    const { prime, to, from } = inner.gather as { prime: number; to?: number[]; from?: number[] };
+    const said = await labels(page);
+    const label = (id: string) => said.get(id) ?? "";
+    const own = [...at.keys()].filter(
+      (id) => id.split("-").slice(0, 2).join("-") === `factor-${prime}`,
+    );
+    const number = productOf(from ?? to ?? []);
+    const [leaf] = own.filter((id) =>
+      from === undefined ? !label(id).includes("in the") : label(id).endsWith(`number ${number}`),
+    );
+    await click(page, at.get(leaf as string));
+    if (to === undefined) return;
+    const holds = to.length === 0 ? ": empty" : `: ${number} = `;
+    const tray = [...at.keys()].find((id) => /^A[1-4]$/.test(id) && label(id).includes(holds));
+    return click(page, at.get(tray as string));
+  }
+  if (op === "lines") {
+    return inner.suppose === undefined
+      ? click(page, at.get(inner.line as string))
       : byHandle(page, op, inner);
   }
   if (op === "card") {
@@ -288,9 +326,10 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     return trace(page, [from, beside.find((box) => box !== undefined), to]);
   }
   if (op === "sieve") {
-    // The cell that holds the width's number.
+    // The cell that holds the width's number; a width below a table begun late has none.
     const { cols, numbers } = scene.sheet as { cols: number; numbers: { first: number } };
     const index = (inner.by as number) - numbers.first;
+    if (index < 0) return byHandle(page, "sieve", inner);
     return click(page, at.get(`${letters[Math.floor(index / cols)]}${(index % cols) + 1}`));
   }
   if (op === "paper") {

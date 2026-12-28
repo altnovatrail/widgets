@@ -255,7 +255,7 @@
     },
     {
       "name": "measure",
-      "description": "Say how many of the shortest side a side of a figure drawn to scale is, as the learner does by a tap on the side and then on the number among the options: in place of the number said there, and the very number said there, said again, let go. Where the figure has a tinted part, the sides are the part's. Refused on a side the figure does not have, on a side the part does not have, on a number the box does not hold, and on a scene that does not play measure. The learner can undo it.",
+      "description": "Say how many of the shortest side a side of a figure drawn to scale is, as the learner does by a tap on the side and then on the number among the options: in place of the number said there, and the very number said there, said again, let go. Where the figure has a tinted part, the sides are the part's. Refused on a side the figure does not have, on a side the part does not have, on a number the box does not hold or the scene keeps for the answer, and on a scene that does not play measure. The learner can undo it.",
       "inputSchema": {
         "description": "The side and how many of the shortest side it is.",
         "type": "object",
@@ -338,8 +338,72 @@
       "class": "solve"
     },
     {
+      "name": "apart",
+      "description": "Draw the parts of a sheet cut apart away from one another, as a tap on the button under it does, or, drawn apart already, put them together again. Each cut is then seen to be two edges, \"cut-<n>:1\" and \"cut-<n>:2\". It changes no length. Refused on a scene that does not play apart. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "height",
+      "description": "Draw the height of a triangle in its rectangle, from its top straight down to the base, with the lengths it cuts the base in, as a tap on the button under it does, or, drawn already, take it away. Refused on a scene that does not play height. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "slide",
+      "description": "Slide the top of a triangle along the side across from its base, as the learner does by a tap on a place there; of two triangles, the first one's. The base and the height stay, and so does the area. Refused past an end of the side, where the top stands already, and on a scene that does not play slide. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place to slide the top to.",
+        "type": "object",
+        "properties": {
+          "top": {
+            "description": "How far the place is from the left end of the side, in the base's units: its part is \"top:<n>\".",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24
+          }
+        },
+        "required": ["top"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "link",
+      "description": "Join two points of a ring by a line, as the learner does by a tap on one and then on the other, or take away the line that joins them. Each point writes how many of its lines it has, \"2 of 3\"; a line past a point's number is drawn all the same, and an option's lines that lie there go. Refused on a point the ring does not have, on one point named twice, and on a scene that does not play link. The learner can undo it.",
+      "inputSchema": {
+        "description": "The two points to join.",
+        "type": "object",
+        "properties": {
+          "points": {
+            "description": "The two points by their names, as [\"A\", \"C\"]: their parts are \"point:A\" and \"point:C\".",
+            "type": "array",
+            "items": {
+              "description": "A point by its name.",
+              "type": "string",
+              "pattern": "^[A-I]$"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": ["points"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "suppose",
-      "description": "Lay over the picture how an answer reads it, as an option of a fork does and no tap: the sides of a plane figure it counts; the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper, every square it counts numbered; the sticks of a text it moves or adds, one after another from the text as given, with a ghost where each lay; or the stroke it draws on a figure of points and lines, each line numbered. One of the five, by the scene's picture. It stands in place of any laid before, and the very same again lets it go. It moves nothing and is no answer. Refused where the scene's picture is another, on a side the figure does not have, on an outer rectangle no path makes, on a stick or a stroke that cannot go so, as move and draw are, and on a scene that does not play suppose. The learner can undo it.",
+      "description": "Lay over the picture how an answer reads it, as an option of a fork does and no tap: the sides of a plane figure it counts; the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper, every square it counts numbered; the sticks of a text it moves or adds, one after another from the text as given, with a ghost where each lay; the stroke it draws on a figure of points and lines, each line numbered; the length it takes each cut of a sheet for, with what they add; the rectangle's area, taken for its triangle's; or lines between the points of a ring. One of the eight, by the scene's picture. It stands in place of any before, and the same again lets it go. It is no answer. Refused where the scene's picture is another, on a side the figure does not have, on an outer rectangle no path makes, on a stick or a stroke that cannot go so, as move and draw are, and on a scene that does not play suppose. The learner can undo it.",
       "inputSchema": {
         "description": "The reading: one member.",
         "type": "object",
@@ -406,6 +470,34 @@
             },
             "minItems": 2,
             "maxItems": 15
+          },
+          "cut": {
+            "description": "How long each cut of a sheet is taken to be, where every cut runs one way.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "area": {
+            "description": "The area taken for a triangle's: the whole rectangle's.",
+            "const": "rectangle"
+          },
+          "links": {
+            "description": "The lines drawn between the points of a ring, each once, in place of the learner's while it stands.",
+            "type": "array",
+            "items": {
+              "description": "A line by its two points.",
+              "type": "array",
+              "items": {
+                "description": "A point by its name.",
+                "type": "string",
+                "pattern": "^[A-I]$"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "minItems": 1,
+            "maxItems": 36
           }
         },
         "unevaluatedProperties": false
@@ -414,7 +506,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a thing among the options, as the learner would by a tap on it: a number, or a sum by its ID; the very thing chosen, chosen again, is let go. Refused on a thing the box does not hold, and on a scene that does not play choose. The learner can undo it.",
+      "description": "Choose a thing among the options, as the learner would by a tap on it: a number, or a sum by its ID; the very thing chosen, chosen again, is let go. Refused on a thing the box does not hold, on a number the scene lists for the sides, and on a scene that does not play choose. The learner can undo it.",
       "inputSchema": {
         "description": "The thing to choose.",
         "type": "object",
@@ -490,7 +582,7 @@
     },
     {
       "name": "show_move",
-      "description": "Show the move that makes the answer, in green. On a text of digits, each stick in its new place, its old place a ghost: where the goal asks which thing one stick moved makes, the move that makes it from the text as given; where it asks two sticks moved, each stick that lies otherwise than in the sum they make; where it asks a text to reach, as few moves as make it from the sticks as they lie now. On a figure to draw in one stroke, the next line from where the pencil stands, or the point to set it down at. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, no text and no such figure, where its goal is a count, of strokes too, where no move is left or none leads on from here, and where the scene's ways to the text are past what the solver works out or the sticks lie off them.",
+      "description": "Show the move that makes the answer, in green. On a text of digits, each stick in its new place, its old place a ghost: where the goal asks which thing one stick moved makes, the move that makes it from the text as given; where it asks two sticks moved, each stick that lies otherwise than in the sum they make; where it asks a text to reach, as few moves as make it from the sticks as they lie now. On a figure to draw in one stroke, the next line from where the pencil stands, or the point to set it down at. On a ring of points, the next line that leads to each having its number. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, no text, no such figure and no ring to draw, where its goal is a count, of strokes too, where no move is left or none leads on from here, and where the scene's ways to the text are past what the solver works out or the sticks lie off them.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -500,7 +592,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's goal, in green: a copy of every figure it counts in a line under the panel, or each band that is the shape asked ringed; of sticks, the row asked continued, or each whole square shaded; of digits, the move, as show_move lays it; of a plane figure, each length its picture does not give, or the one asked, the steps of a staircase pushed out, or how many short sides each side is; of a figure on squared paper, its squares numbered, two halves by one number; of a figure to draw, the rest of the stroke, its lines numbered, or its two ends ringed, or, where one stroke does not draw it, every point of an odd number of lines ringed; and the count, or the thing one or two sticks moved make, framed in the row of options that holds it. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where nothing is left to lay, and as show_move is on a text to reach.",
+      "description": "Show the answer of the scene's goal, in green: a copy of every figure it counts under the panel, or each band asked ringed; of sticks, the row asked continued, or each whole square shaded; of digits, the move, as show_move lays it; of a plane figure, each length not given, or the one asked, the steps pushed out, or how many short sides each side is; on squared paper, its squares numbered, two halves by one number; of a figure to draw, the rest of the stroke, or its ends or odd points ringed; of a sheet cut apart, the cuts' lengths and their sum; of a triangle, the area asked tinted and worked out; of a ring, the sum of the numbers, and the lines, or that none give them; and the count, or the thing one or two sticks moved make, framed in the row of options that holds it. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where nothing is left to lay, and as show_move is on a text to reach.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

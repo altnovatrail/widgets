@@ -1,4 +1,4 @@
-// The kind boxes: a bag of balls by colours and a table with a box for each colour. A learner taps
+// The kind boxes in its mode of the bag: a bag of balls by colours and a table with a box for each colour. A learner taps
 // a row of the bag, out, and a ball of that colour, chosen by the child, goes to its box — the
 // unluckiest handful acted out —; taps the button, draw, and the bag gives the ball that keeps what
 // the goal wants farthest away; or taps an option, choose, the guess of a riddle or the answer of
@@ -8,7 +8,7 @@
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { drawn, holds, type Out, sureKey, tableOf, taken } from "./bag.js";
-import { type Color, maxBalls, readScene, type Scene } from "./scene.js";
+import { type BallName, ballName, maxBalls, readScene, type Scene } from "./scene.js";
 
 export type { Out } from "./bag.js";
 export { holds, taken } from "./bag.js";
@@ -24,7 +24,7 @@ export type State = {
 };
 
 /**
- * A tap on a row of the bag, by its colour; n balls drawn without looking, one by a tap on the
+ * A tap on a row of the bag, by the name of its balls, a colour or a hand of one, "black-left"; n balls drawn without looking, one by a tap on the
  * button; or a tap on an option, by its ID.
  */
 export type Move =
@@ -33,16 +33,16 @@ export type Move =
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
 /**
- * The balls a state holds out, by colour; from outside, a table no taps reach — no object, a
+ * The balls a state holds out, by their names; from outside, a table no taps reach — no object, a
  * colour the bag lacks, or a count that is no whole number from 1 to the colour's balls — counts as
  * none out.
  */
-export function outOf(scene: Scene, state: State): ReadonlyMap<Color, number> {
+export function outOf(scene: Scene, state: State): ReadonlyMap<BallName, number> {
   const value: unknown = isObject(state) ? state.out : undefined;
-  const out = new Map<Color, number>();
+  const out = new Map<BallName, number>();
   if (!isObject(value)) return out;
-  for (const [color, count] of Object.entries(value)) {
-    const balls = scene.balls.find((ball) => ball.color === color);
+  for (const [name, count] of Object.entries(value)) {
+    const balls = scene.balls.find((ball) => ballName(ball) === name);
     if (
       balls === undefined ||
       typeof count !== "number" ||
@@ -52,7 +52,7 @@ export function outOf(scene: Scene, state: State): ReadonlyMap<Color, number> {
     ) {
       return new Map();
     }
-    out.set(balls.color, count);
+    out.set(name, count);
   }
   return out;
 }
@@ -66,7 +66,7 @@ export function chosenOf(scene: Scene, state: State): string | null {
 }
 
 /** A state of the scene: a member for what it plays, so that one position is one JSON. */
-function stateOf(scene: Scene, out: ReadonlyMap<Color, number>, chosen: string | null): State {
+function stateOf(scene: Scene, out: ReadonlyMap<BallName, number>, chosen: string | null): State {
   return {
     ...(scene.out || scene.draw !== null ? { out: tableOf(scene, out) } : {}),
     ...(scene.choose ? { chosen } : {}),
@@ -74,18 +74,18 @@ function stateOf(scene: Scene, out: ReadonlyMap<Color, number>, chosen: string |
 }
 
 /** The balls still in the bag. */
-const left = (scene: Scene, out: ReadonlyMap<Color, number>): number =>
+const left = (scene: Scene, out: ReadonlyMap<BallName, number>): number =>
   scene.balls.reduce((sum, ball) => sum + ball.count, 0) - taken(out);
 
-function takeOut(scene: Scene, state: State, color: unknown): Played<State> {
+function takeOut(scene: Scene, state: State, name: unknown): Played<State> {
   if (!scene.out) return refuse("op-not-in-scene");
-  if (typeof color !== "string") return refuse("not-a-move");
-  const balls = scene.balls.find((ball) => ball.color === color);
+  if (typeof name !== "string") return refuse("not-a-move");
+  const balls = scene.balls.find((ball) => ballName(ball) === name);
   if (balls === undefined) return refuse("no-colour");
   const out = new Map(outOf(scene, state));
-  const count = out.get(balls.color) ?? 0;
+  const count = out.get(name) ?? 0;
   if (count >= balls.count) return refuse("none-left");
-  out.set(balls.color, count + 1);
+  out.set(name, count + 1);
   return { ok: true, state: stateOf(scene, out, chosenOf(scene, state)) };
 }
 
@@ -97,7 +97,7 @@ function draw(scene: Scene, state: State, n: unknown): Played<State> {
   const out = outOf(scene, state);
   if (left(scene, out) < n) return refuse("empty");
   // A scene that plays draw has a goal, and every bag its schema takes is within the core's limits.
-  const after = drawn(scene, out, n) as ReadonlyMap<Color, number>;
+  const after = drawn(scene, out, n) as ReadonlyMap<BallName, number>;
   return { ok: true, state: stateOf(scene, after, chosenOf(scene, state)) };
 }
 
@@ -125,7 +125,7 @@ function asks(scene: Scene): Ask<State> {
   if (scene.goal.asks === "unlucky") {
     return { key: "max", measure: (state) => taken(outOf(scene, state)) };
   }
-  const end = (out: ReadonlyMap<Color, number>): State => ({
+  const end = (out: ReadonlyMap<BallName, number>): State => ({
     out: tableOf(scene, out),
     ...(scene.choose ? { chosen: null } : {}),
   });
@@ -133,7 +133,7 @@ function asks(scene: Scene): Ask<State> {
 }
 
 /**
- * The kind boxes with its limits of states and of work. It refuses what is no move, not-a-move; a
+ * The bag's rules with the kind's limits of states and of work. It refuses what is no move, not-a-move; a
  * move the scene does not play, op-not-in-scene; a colour the bag lacks, no-colour, or has no more
  * of in it, none-left; a draw of more balls than the bag holds, empty; a tap on an option the scene
  * does not lay, no-option.
@@ -155,12 +155,12 @@ export function boxesKind(limit: number, workLimit: number): Kind<Scene, State, 
     // any is left; then each option.
     moves(scene: Scene, state: State): readonly Move[] {
       const out = outOf(scene, state);
-      const colors = scene.out
-        ? scene.balls.filter((ball) => (out.get(ball.color) ?? 0) < ball.count)
+      const rows = scene.out
+        ? scene.balls.filter((ball) => (out.get(ballName(ball)) ?? 0) < ball.count)
         : [];
       const draws: Move[] = scene.draw !== null && left(scene, out) > 0 ? [{ draw: 1 }] : [];
       return [
-        ...colors.map((ball): Move => ({ out: ball.color })),
+        ...rows.map((ball): Move => ({ out: ballName(ball) })),
         ...draws,
         ...(scene.choose ? (scene.options ?? []) : []).map(
           (option): Move => ({ choose: option.id }),

@@ -1,0 +1,36 @@
+{
+  "description": "With no length written the sum tells the sheet only where it is a square.",
+  "scene": {
+    "sheet": {
+      "across": 14,
+      "down": 10,
+      "unit": "cm",
+      "blank": ["across", "down"],
+      "cuts": [
+        {
+          "down": 5
+        },
+        {
+          "down": 9
+        }
+      ]
+    },
+    "goal": {
+      "whole": {
+        "sum": 88,
+        "ask": "round"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/whole",
+        "message": "a sheet with one of its lengths written, or a square"
+      }
+    ]
+  }
+}

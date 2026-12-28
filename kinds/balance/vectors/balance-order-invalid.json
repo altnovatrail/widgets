@@ -75,7 +75,7 @@
       },
       {
         "path": "/suppose",
-        "message": "true, false or \"number\""
+        "message": "true, false, \"number\" or \"together\""
       }
     ]
   }

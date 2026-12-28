@@ -1,0 +1,28 @@
+{
+  "description": "What two heaps may not be: an empty one and one of twenty-one; a table under them, and marks.",
+  "scene": {
+    "heaps": [0, 21],
+    "take": "any",
+    "table": 5,
+    "moves": ["mark"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/table",
+        "message": "no table beside two heaps, whose pairs are bad"
+      },
+      {
+        "path": "/heaps/0",
+        "message": "a whole number from 1 to 20"
+      },
+      {
+        "path": "/heaps/1",
+        "message": "a whole number from 1 to 20"
+      }
+    ]
+  }
+}

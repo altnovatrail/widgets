@@ -13,7 +13,7 @@ import { withModes } from "./modes.js";
  * two rows that never cross, 1716 for rows of six and seven, multiply them too, and rows of seven
  * and seven pass the limit of work. A strip cut into 4, into 3 and into 2 has 36 states, and eight
  * numbers to write make 324 of them; a scene of strips past the limit is refused as it is read. Twenty-four
- * heads swapped, beside six options, are 175 states.
+ * heads swapped, beside six options, are 175 states; a job of six cuts played for 24 hours, 1057 at most.
  */
 export const limit = 5_000;
 

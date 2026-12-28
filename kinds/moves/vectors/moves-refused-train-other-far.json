@@ -1,0 +1,25 @@
+{
+  "description": "Two trains refused: one so short beside the way they go that it could not be seen.",
+  "scene": {
+    "train": {
+      "length": 200,
+      "speed": 30,
+      "other": {
+        "length": 40,
+        "speed": 26,
+        "goes": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/train/other",
+        "message": "two trains each at least a 12th of the road they go"
+      }
+    ]
+  }
+}

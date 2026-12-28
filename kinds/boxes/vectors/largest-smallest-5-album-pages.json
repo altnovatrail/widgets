@@ -1,0 +1,39 @@
+{
+  "description": "A task of the lesson's Сам: 36 stamps, as many pages as can be with no two alike, 8; ten boxes stand, so the panel does not tell how many.",
+  "scene": {
+    "heaps": {
+      "total": 36,
+      "boxes": 10
+    },
+    "goal": {
+      "used": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 10,
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "heaps": [0, 0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "past": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "makes": 45
+    }
+  }
+}

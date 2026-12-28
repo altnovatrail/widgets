@@ -1,0 +1,30 @@
+{
+  "description": "A second tank whose bottom the water would not cover in whole layers.",
+  "scene": {
+    "tank": {
+      "size": [30, 20, 12],
+      "water": 7
+    },
+    "box": [
+      {
+        "number": 21
+      }
+    ],
+    "goal": {
+      "depth": {
+        "into": [25, 9]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/depth/into",
+        "message": "a bottom that 4200 small cubes of water cover in whole layers"
+      }
+    ]
+  }
+}

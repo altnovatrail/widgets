@@ -11,7 +11,11 @@
 // opens a fold of paper which opens fold by fold, "unfold", and the arrow back beside it, "undo", and
 // before them the slanting lines it folds along, "d1" and "d2", where it has no other; a task's
 // options, "option-<id>"; the walkers, "figure", and "step" for the piece that steps beside a
-// strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
+// strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. Of a number split into
+// primes: the number at the top, "number", each leaf that is prime, "factor-3", and "factor-3-2" for the
+// second 3, what is left to split, "factor-rest", the primes to split by, "split-3", and the trays, by the
+// names of their cells. Of the lines of a grid: each line by its name, "v0", "h2", and the tables of pairs,
+// "pairs-upright" and "pairs-level". The leaves of a tree follow the state; every other part follows the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
 // scene says. The straight lines paper folds along come and go with the state, and are the drawing's
 // alone, as are the slanting ones that wait for a straight one to be folded.
@@ -23,9 +27,11 @@
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { CARD, type CardOptions, laidPlace, upright } from "./card.js";
 import { cut } from "./cut.js";
+import { FACTORS, type FactorsOptions, grownOf, openLeaf, splitPrimes } from "./factors.js";
 import { linesOf } from "./fill.js";
 import type { Scene } from "./kind.js";
 import { LAY_ON } from "./lay.js";
+import { LINES, type LinesOptions, linesOfGrid } from "./lines.js";
 import { optionPart } from "./options.js";
 import { OVERLAY, type OverlayOptions } from "./overlay.js";
 import type { PaperOptions } from "./paper.js";
@@ -34,7 +40,7 @@ import type { Start } from "./piece.js";
 import { PILE, type PileOptions } from "./pile.js";
 import { bareCells, formKey, forms, type PolyominoOptions, type Square } from "./polyomino.js";
 import { figurePart } from "./set.js";
-import { cellName, type PlaceMark, type Sheet, wallKey } from "./sheet.js";
+import { cellName, type PlaceMark, type Sheet, type State, wallKey } from "./sheet.js";
 import { gridSides, sideCells, sideName } from "./side.js";
 import { framePart } from "./square.js";
 import type { StripOptions } from "./strip.js";
@@ -48,7 +54,9 @@ export type Part =
   | {
       readonly id: string;
       readonly of: "leaf" | "place" | "untold" | "card" | "crease" | "unfold";
-    };
+    }
+  | { readonly id: string; readonly of: "number" | "factor" | "split" | "tray" }
+  | { readonly id: string; readonly of: "line" | "pairs" };
 
 /**
  * The part of a dot, a band, a sign or a letter of the card, by its place from 1: every mark but a
@@ -147,6 +155,53 @@ function layerParts(scene: Scene): Part[] {
     ...(paper?.unfold === undefined || paper.shown === true
       ? []
       : [UNFOLD_PART, UNDO_PART].map((id): Part => ({ id, of: "unfold" }))),
+  ];
+}
+
+/** The part of the number at the top of a tree, and of what is left on it to split. */
+export const NUMBER_PART = "number";
+export const REST_PART = "factor-rest";
+
+/** The part of a prime on a tree, and of its second and later copies by their number from the top. */
+export const factorPart = (prime: number, copy: number): string =>
+  copy === 1 ? `factor-${prime}` : `factor-${prime}-${copy}`;
+
+/** The part of the button that splits a prime off. */
+export const splitPart = (prime: number): string => `split-${prime}`;
+
+/** The parts of the two tables of pairs of lines. */
+export const PAIRS_PARTS = { upright: "pairs-upright", level: "pairs-level" } as const;
+
+/**
+ * The parts of a number split into primes, at a state: the leaves are named by their primes, the
+ * least first, since the state tells no order of the splits; at the start there is none.
+ */
+function factorsParts({ sheet }: Scene, tree: FactorsOptions, state: State): Part[] {
+  const grown = grownOf(tree, state);
+  const leaves = grown === undefined || grown.leaves.length === 1 ? [] : grown.leaves;
+  const open = grown === undefined ? undefined : openLeaf(tree, grown);
+  const primes = leaves.filter((leaf) => leaf !== open);
+  return [
+    { id: NUMBER_PART, of: "number" },
+    ...primes.map((prime, i): Part => {
+      const copy = primes.slice(0, i).filter((other) => other === prime).length + 1;
+      return { id: factorPart(prime, copy), of: "factor" };
+    }),
+    ...(leaves.length > 0 && open !== undefined ? [{ id: REST_PART, of: "factor" } as const] : []),
+    ...splitPrimes.map((prime): Part => ({ id: splitPart(prime), of: "split" })),
+    ...Array.from({ length: tree.trays }, (_, i): Part => ({ id: cellName(sheet, i), of: "tray" })),
+  ];
+}
+
+/** The parts of the lines of a grid to choose, after its cells: each line, and the tables of pairs. */
+function lineParts(scene: Scene): Part[] {
+  const options = optionsOf(scene, LINES) as LinesOptions | undefined;
+  if (options === undefined) return [];
+  return [
+    ...linesOfGrid(scene.sheet).map((id): Part => ({ id, of: "line" })),
+    ...(options.table === true
+      ? [PAIRS_PARTS.upright, PAIRS_PARTS.level].map((id): Part => ({ id, of: "pairs" }))
+      : []),
   ];
 }
 
@@ -320,8 +375,11 @@ function walkers(scene: Scene): readonly string[] {
  * a fold of paper; the options; the
  * walkers; the pieces. The row of options, a thing of it, an option, a piece or "It
  * cannot be told" the step's hidden parts name is left out, as `hiddenParts` says; any other name hides nothing.
+ * A tree of factors has its leaves as the state given has them, none where none is given; no other part follows it.
  */
-export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+export function parts(scene: Scene, hidden: readonly string[] = [], state: State = {}): Part[] {
+  const tree = optionsOf(scene, FACTORS) as FactorsOptions | undefined;
+  if (tree !== undefined) return factorsParts(scene, tree, state);
   const veiled = hiddenParts(scene, hidden);
   return allParts(scene).filter((part) => !veiled.ids.has(part.id) || part.of === "walker");
 }
@@ -424,7 +482,7 @@ function allParts(scene: Scene): Part[] {
       for (const arrow of strip.box) all.push({ id: boxPart(arrow), of: "box" });
     }
   }
-  all.push(...layerParts(scene));
+  all.push(...layerParts(scene), ...lineParts(scene));
   const options = scene.options;
   if (
     options !== undefined &&

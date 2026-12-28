@@ -1,0 +1,53 @@
+{
+  "description": "A task of Сам of the lesson of working together: two knitting machines, named by their colours, 24 hours and 12 hours alone; together 8.",
+  "scene": {
+    "job": {
+      "label": "Blanket",
+      "workers": [
+        {
+          "label": "Green",
+          "alone": 24,
+          "color": "green"
+        },
+        {
+          "label": "Yellow",
+          "alone": 12,
+          "color": "yellow"
+        }
+      ]
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "into": 24,
+      "each": [1, 2],
+      "time": 8
+    }
+  }
+}

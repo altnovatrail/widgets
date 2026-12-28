@@ -1,18 +1,19 @@
 // The panel of sums as SVG in the widget's document: a wall's bricks or a magic figure's circles,
 // lines and tags, and the row of options with its cards; what the state lays over them — the
 // numbers put there, a fork's supposition faded, a pool's spent cards faded, the card chosen on its
-// disc —; the solver's showings the tutor calls — the steps and the answer —; the marks over them —
-// the rings of a showing, the part a supposition breaks at, the place chosen, a lesson's parts and
-// its next tap, the tutor's highlights and the keys' cursor —; or a target of darts — its boards,
-// rings, darts and totals, the darts thrown and still to throw, the options and the one chosen, and
-// the rows of the totals the tutor shows under all —;
-// and the learner's taps and keys as moves. What lies where, what a state and a showing lay and
-// what a touch means are worked out in layout.ts, targetLayout.ts, shown.ts, targetShown.ts,
-// showings.ts, gesture.ts and marks.ts; the
-// document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
-// module lays what is the kind's own.
+// disc —, and what is written of them: the sums of equal lines, a test's answer, a product's result
+// taken apart or shared —; the solver's showings the tutor calls — the steps and the answer —; the
+// marks over them — the rings of a showing, the part a supposition breaks at, the place chosen, a
+// lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; or a target of
+// darts — its boards, rings, darts and totals, the darts thrown and still to throw, the options and
+// the one chosen, and the rows of the totals the tutor shows under all —; and the learner's taps
+// and keys as moves. What lies where, what a state and a showing lay and what a touch means are
+// worked out in layout.ts, targetLayout.ts, shown.ts, targetShown.ts, showings.ts, gesture.ts and
+// marks.ts; the document, its touch, keys and camera are the panel's every kind shares,
+// panelDrawing.ts; this module lays what is the kind's own.
 import {
   heldAt,
+  isApart,
   type Move,
   placesTogether,
   type Scene,
@@ -98,7 +99,7 @@ export class SumsDrawing extends ShowingPanelDrawing<
   }
 
   protected reach(view: Seen, l: Layout): readonly Target[] {
-    return targets(l, view.scene);
+    return targets(l, view.scene, isApart(view.scene, view.state));
   }
 
   // A ring holds a touch between its edges, not across the box it shares with the rings within.

@@ -1,0 +1,51 @@
+{
+  "description": "A lorry leaves at six o'clock, 60 kilometres an hour, and a car follows from the same place at eight, 90 an hour. The gap is 120 at eight and loses 30 an hour: the car is level six hours after the lorry set out, at twelve.",
+  "scene": {
+    "road": {
+      "length": 420,
+      "unit": "km",
+      "clock": 6,
+      "gap": true,
+      "movers": [
+        { "id": "lorry", "picture": "lorry", "at": 0, "speed": 60, "goes": "right" },
+        { "id": "car", "picture": "car", "at": 0, "speed": 90, "goes": "right", "waits": 2 }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": { "meet": true }
+  },
+  "seed": "0",
+  "start": { "state": { "minute": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "minute": 2 }, "state": { "minute": 2 }, "goal": false },
+      { "move": { "minute": 1 }, "state": { "minute": 3 }, "goal": false },
+      { "move": { "minute": 3 }, "state": { "minute": 6 }, "goal": true }
+    ],
+    [
+      { "move": { "minute": 3 }, "state": { "minute": 3 }, "goal": false },
+      { "move": { "minute": 1 }, "state": { "minute": 4 }, "goal": false },
+      { "move": { "minute": 1 }, "state": { "minute": 5 }, "goal": false },
+      { "move": { "minute": 1 }, "state": { "minute": 6 }, "goal": true }
+    ],
+    [
+      { "move": { "minute": 5 }, "state": { "minute": 5 }, "goal": false },
+      { "move": { "minute": 2 }, "refused": "met" }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 },
+        { "minute": 1 }
+      ]
+    },
+    "ends": [{ "minute": 6 }]
+  }
+}

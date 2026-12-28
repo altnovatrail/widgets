@@ -1,0 +1,89 @@
+{
+  "description": "Step 1 of the fork of the lesson percents, grade 5: down 20 percent, 440 after; before? 528 puts 20 percent of the 440 back and 460 puts 20 coins back, and four fifths of neither are 440; 440 is four parts of 20 percent, so the five are 550.",
+  "scene": {
+    "percent": {
+      "label": "Old price",
+      "changes": [
+        {
+          "down": 20
+        }
+      ],
+      "last": 440
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 528
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 528
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 460
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 460
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 550
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 550
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "550"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 550,
+    "asks": "value",
+    "witness": {
+      "numbers": [550, 440],
+      "worth": [110]
+    }
+  }
+}

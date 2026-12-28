@@ -11,6 +11,9 @@ import { isObject } from "../../cores/json.js";
 import { type Clue, clueHeld, ONE_EACH } from "../line/clues.js";
 import { listOfClue, matchBy, type Variable, valuesOf, variablesOf } from "./match.js";
 import {
+  type Conditional,
+  conditionHeld,
+  isConditional,
   isJoined,
   type Joined,
   joinedHeld,
@@ -95,7 +98,6 @@ export interface Supposition {
 
 /** The names a clue of names on places names. */
 function namesIn(clue: Clue): readonly string[] {
-  // A clue of logic is never of a queue's order, before or just-before, which name front and back.
   if ("other" in clue) return [clue.name, clue.other];
   return "name" in clue ? [clue.name] : [clue.front, clue.back];
 }
@@ -109,10 +111,14 @@ type Fixed = readonly [name: string, thing: number];
 /**
  * The names a clue rings where the pairs given and supposed break it by themselves, each with what
  * it has, or none where they do not: a clue on names, once every name of it has a thing of the
- * clue's list; a clue of two things, once each of the two is some name's.
+ * clue's list; a clue of two things, once each of the two is some name's; a condition, once each of
+ * its names has a thing or a place.
  */
 function brokenBy(scene: Supposing, clue: SceneClue, fixed: readonly Fixed[]): readonly Fixed[] {
+  if (isConditional(clue)) return brokenCondition(scene, clue, fixed);
   if (isJoined(clue)) {
+    // A name is supposed with one thing alone, so none breaks one of several by itself: the core does.
+    if (clue.form === "with-one-of") return [];
     const held = fixed.filter(([, thing]) => thing === clue.first || thing === clue.second);
     const one = new Set(held.map(([name]) => name)).size === 1;
     return held.length === 2 && one !== (clue.form === "with") ? held : [];
@@ -124,6 +130,32 @@ function brokenBy(scene: Supposing, clue: SceneClue, fixed: readonly Fixed[]): r
   if (held.length < namesIn(clue).length) return [];
   const has = new Map(held);
   return clueHeld(clue, (name) => has.get(name) as number)[0] ? [] : held;
+}
+
+/** What each end of a condition has, where it breaks: the first holds and the second does not. */
+function brokenCondition(
+  scene: Supposing,
+  clue: Conditional,
+  fixed: readonly Fixed[],
+): readonly Fixed[] {
+  const [when, then] = [clue.when, clue.gives].map((said) =>
+    fixed.find(
+      ([name, thing]) => name === said.name && listAt(scene, thing) === listOfClue(scene, said),
+    ),
+  );
+  if (when === undefined || then === undefined) return [];
+  return conditionHeld(clue, when[1], then[1]) ? [] : [when, then];
+}
+
+/**
+ * A condition as what it asks of the name it left with nothing: the core takes a member from the
+ * second only once the first surely holds, so the second is asked outright, and from the first only
+ * once the second surely fails, so the first is refused.
+ */
+function askedOf(scene: Lists, { when, gives }: Conditional, stranded: Variable): Clue {
+  const ends = (said: Conditional["when"]) =>
+    said.name === stranded.name && listOfClue(scene, said) === stranded.list;
+  return ends(gives) ? gives : { ...when, form: when.form === "at" ? "not" : "at" };
 }
 
 /** The other of a clue's two lists than one of them. */
@@ -204,13 +236,15 @@ export function supposition(
       ),
     );
     // Every clue of the statement that took a member from the name, in the statement's order.
-    const taking = scene.clues.filter((c) => took.has(c.id));
+    const taking = scene.clues
+      .filter((c) => took.has(c.id))
+      .map((c) => (isConditional(c) ? askedOf(scene, c, stranded) : c));
     const had = domains[last.variable] as readonly number[];
     const kept = (name: string, list: number) =>
       derived.domains[
         variables.findIndex((v) => v.name === name && v.list === list)
       ] as readonly number[];
-    const refuses = (clue: SceneClue, value: number): boolean => {
+    const refuses = (clue: Clue | Joined, value: number): boolean => {
       if (isJoined(clue)) {
         const other = otherOf(scene, clue, stranded.list);
         return parted(clue, value, kept(stranded.name, other));

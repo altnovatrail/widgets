@@ -1,0 +1,55 @@
+{
+  "description": "Twenty-one lines, one more than a figure takes that is only asked of.",
+  "scene": {
+    "points": {
+      "M": [12, 12],
+      "A": [12, 0],
+      "P": [15, 7],
+      "B": [23, 8],
+      "Q": [17, 14],
+      "C": [19, 22],
+      "R": [12, 18],
+      "D": [5, 22],
+      "S": [7, 14],
+      "E": [1, 8],
+      "T": [9, 7]
+    },
+    "lines": [
+      ["A", "P"],
+      ["P", "B"],
+      ["B", "Q"],
+      ["Q", "C"],
+      ["C", "R"],
+      ["R", "D"],
+      ["D", "S"],
+      ["S", "E"],
+      ["E", "T"],
+      ["T", "A"],
+      ["P", "Q"],
+      ["Q", "R"],
+      ["R", "S"],
+      ["S", "T"],
+      ["T", "P"],
+      ["M", "P"],
+      ["M", "Q"],
+      ["M", "R"],
+      ["M", "S"],
+      ["M", "T"],
+      ["A", "B"]
+    ],
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/lines",
+        "message": "a figure to draw of at most 20 lines from point to point"
+      }
+    ]
+  }
+}

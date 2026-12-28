@@ -1,0 +1,72 @@
+{
+  "description": "The fork of the lesson: 42 children and seven notes; 6 for each come out even, 7 asks a child that is not there, and all 42 on one note no box can hold.",
+  "scene": {
+    "spread": {
+      "things": 42,
+      "boxes": ["do", "re", "mi", "fa", "so", "la", "ti"]
+    },
+    "moves": ["suppose"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 6
+          }
+        },
+        "state": {
+          "rounds": 6,
+          "more": 0,
+          "supposed": 6
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 7
+          }
+        },
+        "state": {
+          "rounds": 6,
+          "more": 0,
+          "supposed": 7
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 42
+          }
+        },
+        "refused": "too-many"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "rounds": 6,
+      "more": 0
+    }
+  }
+}

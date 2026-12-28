@@ -42,7 +42,7 @@
       },
       {
         "path": "/who",
-        "message": "an array of 2 to 4 items"
+        "message": "an array of 2 to 5 items"
       },
       {
         "path": "/table",

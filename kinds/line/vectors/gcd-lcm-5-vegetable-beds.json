@@ -1,0 +1,48 @@
+{
+  "description": "The third task of the stage solved alone in grade 5's lesson of what two numbers share, the twin of gcd-lcm-vegetable-beds-all-alike: 70 lettuces, 98 leeks and 112 onions in as many beds as can be, all alike, 14; asked are the plants of one bed, 5, 7 and 8, 20.",
+  "scene": {
+    "line": {
+      "places": 15,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Beds for 70 lettuces",
+          "divisors": 70,
+          "given": 1
+        },
+        {
+          "label": "Beds for 98 leeks",
+          "divisors": 98,
+          "given": 1
+        },
+        {
+          "label": "Beds for 112 onions",
+          "divisors": 112,
+          "given": 1
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "common": {
+        "want": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "lists": [[70, 35, 14], [98, 49, 14], [112, 56, 28, 16, 14]],
+      "counts": [5, 7, 8]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "description": "The Key's last step: 4, 3, 3, 2 and 1 add up to 13, an odd number, so no lines give the points their numbers.",
+  "scene": {
+    "degrees": [4, 3, 3, 2, 1],
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1]
+    },
+    "ends": []
+  }
+}

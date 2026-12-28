@@ -426,6 +426,65 @@ body {
   stroke-linejoin: round;
   pointer-events: none;
 }
+/* A minus stands clear of the arc's line, which would read as another. */
+.arc-sum.less {
+  stroke-width: 13;
+}
+/* The sign before a card of a row with signs. */
+.sign {
+  fill: var(--ink);
+  font-weight: 700;
+  pointer-events: none;
+}
+/* The steps of a row: a tile over each gap with its two legs, dashed where a tap writes the next or a
+   fork supposes one, the step asked in the violet of every "?", and the number a fork holds against
+   the row in red over the gap it falls in. */
+.step.leg {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.step.tile {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.step.words {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.step.supposed:not(.words) {
+  stroke-dasharray: 4 3;
+}
+.step.next.tile,
+.step.asked.tile {
+  stroke: var(--violet);
+  stroke-width: 1.8;
+}
+.step.next.tile {
+  stroke-dasharray: 5 4;
+}
+.step.next.leg,
+.step.asked.leg {
+  stroke: var(--violet);
+}
+.step.next.dot,
+.step.asked.words {
+  fill: var(--violet);
+}
+.step.out:not(.words) {
+  stroke: var(--red);
+  stroke-width: 1.8;
+}
+.step.out.words {
+  fill: var(--red);
+}
+/* Where the host takes every touch no tap writes a step. */
+.line[data-host-moves] .step.next {
+  visibility: hidden;
+}
 /* The words over a list of numbers, and the tile a tap lays its next number on, which goes where the
    host takes every touch, its dots left to say that the list goes on. */
 .list-words {

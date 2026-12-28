@@ -19,7 +19,7 @@ import {
 /** What lies apart on the panel, each room one box. */
 const roomsOf = (l: Layout): Box[] => [
   ...[l.turn, l.left].filter((box) => box !== null),
-  ...l.heap,
+  ...l.heaps.flatMap(({ name, things }) => [...(name === null ? [] : [name]), ...things]),
   ...(l.strip?.cells ?? []),
   ...l.buttons.map(({ box }) => box),
   ...l.table,
@@ -41,7 +41,9 @@ describe("the layout", () => {
             expect(overlap(room, other), `${file} at ${width}: ${i}`).toBe(false);
           }
         });
-        if (l.answer !== null) expect(within(l.answer, panel), file).toBe(true);
+        for (const box of [l.answer, l.go]) {
+          if (box !== null) expect(within(box, panel), file).toBe(true);
+        }
       }
     }
   });
@@ -52,7 +54,8 @@ describe("the layout", () => {
     for (const { file, scene, states } of vectors) {
       for (const width of [...WIDTHS, 481, 546]) {
         for (const state of states) {
-          for (const { id, box } of targetsOf({ scene, state }, layout(scene, width))) {
+          const chosen = scene.board.of === "heaps" ? "heap-1.thing-1" : undefined;
+          for (const { id, box } of targetsOf({ scene, state }, layout(scene, width), chosen)) {
             expect(
               Math.min(box.width, box.height),
               `${file} at ${width}: ${id}`,
@@ -80,6 +83,19 @@ describe("the layout", () => {
     expect([rows(10, PANEL), rows(11, PANEL), rows(36, PANEL)]).toEqual([1, 2, 4]);
     expect([rows(15, 640), rows(16, 640), rows(36, 640)]).toEqual([1, 1, 2]);
     expect([rows(15, 481), rows(16, 481), rows(36, 481)]).toEqual([1, 2, 4]);
+  });
+
+  test("lays two heaps one under the other from one left end, within a phone's step at most", () => {
+    const l = layout(named("games-heaps-named"), PANEL);
+    const [first, second] = l.heaps;
+    expect(first?.things[0]?.x).toBe(second?.things[0]?.x);
+    expect(second?.name?.y).toBeGreaterThan(first?.things.at(-1)?.y ?? 0);
+    expect([l.left, l.go]).toEqual([null, l.answer]);
+    expect(l.log?.rows).toHaveLength(6);
+    const largest = named("games-heaps-largest");
+    expect(layout(largest, 390).height).toBeLessThanOrEqual(350);
+    expect(layout(largest, 640).height).toBeLessThanOrEqual(510);
+    expect(layout(largest, 390, ["take"])).toEqual({ ...layout(largest, 390), go: null });
   });
 
   test("a section a step hides keeps its room while one shown lies under it", () => {

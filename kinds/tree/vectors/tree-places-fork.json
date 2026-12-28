@@ -1,0 +1,130 @@
+{
+  "description": "The lesson's Развилка: a set of three pencils of five colours, each option played as the ends it counts: the choices added, every end a set, and the six ends of one set as one, 60 ÷ 6 = 10.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      },
+      "white": {
+        "bead": "white"
+      },
+      "green": {
+        "bead": "green"
+      },
+      "blue": {
+        "bead": "blue"
+      },
+      "yellow": {
+        "bead": "yellow"
+      }
+    },
+    "choices": {
+      "from": ["red", "white", "green", "blue", "yellow"],
+      "once": true,
+      "ways": "sets",
+      "places": [{}, {}, {}]
+    },
+    "options": [
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "60",
+        "label": "60"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      }
+    ],
+    "moves": ["suppose", "choose"],
+    "goal": {
+      "choices": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": "added"
+        },
+        "state": {
+          "supposed": "added",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "ends"
+        },
+        "state": {
+          "supposed": "ends",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "sets"
+        },
+        "state": {
+          "supposed": "sets",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "supposed": "sets",
+          "chosen": "10"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": "sets"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "10"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": "guess"
+        },
+        "refused": "no-claim"
+      },
+      {
+        "move": {
+          "suppose": 6
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "choices": [5, 4, 3],
+      "orders": 6
+    }
+  }
+}

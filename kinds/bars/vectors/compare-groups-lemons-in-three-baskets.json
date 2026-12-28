@@ -1,0 +1,72 @@
+{
+  "description": "The task compare-groups-lemons-in-three-baskets, difficulty 2, in the lesson compare-groups of grade 5: basket A at first and the three baskets at noon. The equal parts are as many of A's lemons as neither move tells: at first A holds the 4 it gives away beside them, at noon the 9 that came, 20 in all; 15 at first.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "first",
+          "label": "A at first",
+          "units": 1,
+          "more": 4
+        },
+        {
+          "id": "a",
+          "label": "A at noon",
+          "units": 1,
+          "more": 9
+        },
+        {
+          "id": "b",
+          "label": "B at noon",
+          "more": 13
+        },
+        {
+          "id": "c",
+          "label": "C at noon",
+          "more": 10
+        }
+      ],
+      "braces": [
+        {
+          "over": "first",
+          "number": "?"
+        },
+        {
+          "over": "a",
+          "number": 20
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "15"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "unit": 11,
+      "bars": {
+        "first": 15,
+        "a": 20,
+        "b": 13,
+        "c": 10
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "description": "A scene refused: no option is the answer.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ],
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        }
+      ]
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

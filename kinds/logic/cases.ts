@@ -3,7 +3,9 @@
 // for each sentence, 1 where it is true and 0 where it is false; for each sentence the constraint
 // that it is true exactly where what it says holds; and the rule's count of true sentences, of all
 // or, where each teller says two, of each teller's. A case supposed lays what these give of each
-// sentence, as a child ticks and crosses a row of the table, and names the first that breaks.
+// sentence, as a child ticks and crosses a row of the table, and names the first that breaks. A
+// count of liars supposed is read into the sentences of counts first, each then true or false by
+// itself, and held against the liars they make last.
 import {
   type Constraint,
   constraintsLimit,
@@ -18,22 +20,29 @@ import { UNTOLD } from "../line/things.js";
 import { NONE, type Scene } from "./scene.js";
 import {
   type Case,
+  type Counted,
   casesOf,
   HALF_TRUE,
+  isCount,
   type Plain,
   plainOf,
   type Says,
   sentencesOf,
+  TRUE_COUNT,
   type Truth,
   type TruthQuestion,
 } from "./truth.js";
 
 /**
- * What a case breaks: the rule; a teller whose sentence cannot be as the case makes it; or the pair
- * of a teller's two sentences, by the teller, which come out alike.
+ * What a case breaks: the rule; the count of liars supposed, which the sentences do not make; a
+ * teller whose sentence cannot be as the case makes it; or the pair of a teller's two sentences, by
+ * the teller, which come out alike.
  */
 export type Break =
-  { readonly rule: true } | { readonly teller: string } | { readonly pair: string };
+  | { readonly rule: true }
+  | { readonly count: true }
+  | { readonly teller: string }
+  | { readonly pair: string };
 
 /** A case tried: what it gives of each sentence, and the first thing it breaks. */
 export interface Tried {
@@ -51,6 +60,8 @@ export type TruthAnswer =
 interface World {
   readonly prize: number;
   readonly truths: readonly boolean[];
+  /** The count of liars supposed, which a sentence of a count is held against; else the world's own. */
+  readonly lying?: number | undefined;
 }
 
 /**
@@ -86,9 +97,13 @@ function plainHolds(
     }
   }
   if ("is" in says) return world.truths[index(says.of)] === (says.is === "knight");
-  const knights = world.truths.filter((truth) => truth).length;
-  if ("knights" in says) return knights === says.knights;
-  if ("liars" in says) return world.truths.length - knights === says.liars;
+  if (isCount(says)) {
+    const count = world.truths.length;
+    const liars = world.lying ?? world.truths.filter((truth) => !truth).length;
+    const of = (said: Counted) =>
+      "liars" in said ? liars - said.liars : count - liars - said.knights;
+    return "at-least" in says ? of(says["at-least"]) >= 0 : of(says) === 0;
+  }
   const beside = world.truths.filter((_, i) => Math.abs(i - own) === 1);
   const some = { liar: beside.includes(false), knight: beside.includes(true) };
   switch (says.neighbours) {
@@ -141,12 +156,18 @@ function ruleOf(truth: Truth, first: number): readonly Held[] {
       return sentences.length === 0 ? [] : [{ constraint, broken: { pair: id } }];
     });
   }
-  const count = { "all-false": 0, "one-true": 1, "one-false": all.length - 1 };
+  const count = {
+    "all-false": 0,
+    "one-true": 1,
+    "one-false": all.length - 1,
+    [TRUE_COUNT]: truth.rule.count as number,
+  };
   const variables = all.map((s) => s.variable);
   return [{ constraint: { kind: "sum", variables, total: count[is] }, broken: { rule: true } }];
 }
 
-function modelOf(truth: Truth): Model {
+/** The scene's model, a count of liars supposed read into the sentences of counts where one is given. */
+function modelOf(truth: Truth, lying?: number): Model {
   const { tellers } = truth;
   const first = truth.prize === null ? 0 : 1;
   const all = sentencesOf(truth);
@@ -161,8 +182,7 @@ function modelOf(truth: Truth): Model {
         (part) =>
           ("of" in part && other.own === index(part.of)) ||
           ("neighbours" in part && Math.abs(other.own - own) === 1) ||
-          "liars" in part ||
-          "knights" in part,
+          (isCount(part) && lying === undefined),
       )
         ? [i]
         : [],
@@ -174,6 +194,7 @@ function modelOf(truth: Truth): Model {
       const world = {
         prize: ofPrize ? (value(0) as number) : -1,
         truths: all.map((_, i) => value(first + i) === 1),
+        lying,
       };
       return saysHolds(says, own, world, index) === world.truths[at];
     });
@@ -196,17 +217,17 @@ export function problemOf(truth: Truth): Problem {
  * the others' the other way where the rule counts one —, and the sentences are added in the order
  * of the row, then the rule, or each teller's pair: each that leaves no world breaks and is left
  * out of what the rest is read by, so that a broken row still has its ticks and crosses. The first
- * that breaks is named.
+ * that breaks is named. A count supposed fixes no sentence: each of a count is true or false by it,
+ * the rest follow, and the last held is that so many are false.
  */
 export function tryCase(truth: Truth, tried: Case): Tried {
-  const { domains, held: model, first } = modelOf(truth);
-  const at = truth.tellers.findIndex((t) => t.id === tried.teller);
-  const sure = Number(tried.is === "true");
-  const fixed = domains.map((domain, variable) => {
-    if (tried.is === "in") return variable === 0 ? [at] : domain;
-    if (variable === first + at) return [sure];
-    return truth.rule.is === "knights-liars" ? domain : [1 - sure];
-  });
+  const {
+    domains,
+    held: sentences,
+    first,
+  } = modelOf(truth, tried.is === "lie" ? tried.count : undefined);
+  const model = tried.is === "lie" ? [...sentences, lyingOf(domains, tried.count)] : sentences;
+  const fixed = fixedBy(truth, tried, domains, first);
   const held: Constraint[] = [];
   let left: readonly (readonly number[])[] = fixed;
   let breaks: Break | null = null;
@@ -215,7 +236,7 @@ export function tryCase(truth: Truth, tried: Case): Tried {
       { domains: fixed, constraints: [...held, constraint] },
       constraintsLimit,
     );
-    // At most nine variables of four values: the derivation is far within any limit.
+    // At most nine variables of five values: the derivation is far within any limit.
     if ("undecided" in derived || derived.end === "contradiction") {
       breaks ??= broken;
       continue;
@@ -230,6 +251,34 @@ export function tryCase(truth: Truth, tried: Case): Tried {
   return { case: tried, truths, breaks };
 }
 
+/** That so many of the sentences are false, with no prize beside them. */
+const lyingOf = (domains: Model["domains"], count: number): Held => ({
+  constraint: {
+    kind: "sum",
+    variables: domains.map((_, i) => i),
+    total: domains.length - count,
+  },
+  broken: { count: true },
+});
+
+/** The values each variable may take once a case lays its own: none laid by a count. */
+function fixedBy(
+  truth: Truth,
+  tried: Case,
+  domains: Model["domains"],
+  first: number,
+): Model["domains"] {
+  if (tried.is === "lie") return domains;
+  const at = truth.tellers.findIndex((t) => t.id === tried.teller);
+  const sure = Number(tried.is === "true");
+  const open = truth.rule.is === "knights-liars" || truth.rule.is === TRUE_COUNT;
+  return domains.map((domain, variable) => {
+    if (tried.is === "in") return variable === 0 ? [at] : domain;
+    if (variable === first + at) return [sure];
+    return open ? domain : [1 - sure];
+  });
+}
+
 /** Every case of the table tried, in its order. */
 export const casesTried = (truth: Truth): readonly Tried[] =>
   casesOf(truth).map((tried) => tryCase(truth, tried));
@@ -237,7 +286,7 @@ export const casesTried = (truth: Truth): readonly Tried[] =>
 /** The worlds in which every sentence is true or false as it says, and the rule holds. */
 export function worldsOf(truth: Truth): readonly Solution[] {
   const solved = solve(problemOf(truth), constraintsLimit, true);
-  // At most 64 worlds are tried, or 1024 of two sentences each, far within any limit.
+  // At most 160 worlds are tried, or 1024 of two sentences each, far within any limit.
   return "undecided" in solved ? [] : solved.solutions;
 }
 
@@ -308,9 +357,10 @@ export const casesJson = (truth: Truth): Json =>
     breaks: breaks === null ? null : partBroken(breaks),
   }));
 
-/** The part of what a case breaks: the rule, or a teller's sentence or its two. */
+/** The part of what a case breaks: the rule, or a teller's sentence or its two; or the count supposed. */
 const partBroken = (breaks: Break): string => {
   if ("rule" in breaks) return "rule";
+  if ("count" in breaks) return "count";
   return `says:${"pair" in breaks ? breaks.pair : breaks.teller}`;
 };
 

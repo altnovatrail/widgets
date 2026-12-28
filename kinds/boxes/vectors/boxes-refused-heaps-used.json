@@ -1,0 +1,23 @@
+{
+  "description": "How many boxes at most, where the things fill every one.",
+  "scene": {
+    "heaps": {
+      "total": 10,
+      "boxes": 4
+    },
+    "goal": {
+      "used": "most"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/used",
+        "message": "used only where the things do not fill every box"
+      }
+    ]
+  }
+}

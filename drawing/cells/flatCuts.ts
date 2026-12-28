@@ -81,6 +81,14 @@ export const COPY_SIZES: Readonly<Record<Device, CopySpacing & { readonly least:
  */
 export const BESIDE = { tall: 230, columns: 2, edge: 4, apart: 6, gap: 4, least: 10 } as const;
 
+/**
+ * Where no copy fits beside the sheet and the copies under it make a panel taller than `tall`, about
+ * what a phone shows of a task's panel under its statement, the sheet's own cell is smaller, by
+ * `step` so that it stays even, down to `least`, whose side is still a target of a finger's 24. So a
+ * garden of 5 by 5 with five cuts, 418 high at cells of 40, is 250 at cells of 32 on a panel of 290.
+ */
+export const SMALLER = { tall: 340, step: 2, least: 32 } as const;
+
 /** The width of a copy's cut, its thick line, as a share of its cell, and the least it is. */
 export const CUT_LINE = { share: 0.15, least: 3 } as const;
 
@@ -249,7 +257,7 @@ const ofCuts = (laid: Copies<OptionCut>): CopiesLaid => ({
 });
 
 /** The copies beside the sheet: how far from the panel's left the sheet then stands, and they. */
-export interface CopiesBeside {
+interface CopiesBeside {
   readonly left: number;
   readonly laid: CopiesLaid;
 }
@@ -261,7 +269,7 @@ export interface CopiesBeside {
  * no cell of the least side fits beside it or the panel would be no lower for it. `under` is the
  * height the copies under the sheet would begin at, and `bottom` the room below them.
  */
-export function copiesBeside(
+function copiesBeside(
   cuts: readonly OptionCut[],
   sheet: Pick<Sheet, "rows" | "cols">,
   laid: { readonly side: number; readonly top: number; readonly under: number },
@@ -293,6 +301,38 @@ export function copiesBeside(
     box: right(copy.box),
   }));
   return { left, laid: ofCuts({ ...beside, copies }) };
+}
+
+/**
+ * The copies of the options' cuts beside the sheet and the side of the sheet's cell there: the side
+ * it has, or, where none fits beside it so and the copies under it would stand past `SMALLER.tall`,
+ * the largest smaller one that leaves them room; none where they lie under the sheet. `top` is where
+ * the sheet begins, and `gap` the room between it and the copies under it.
+ */
+export function sheetBeside(
+  cuts: readonly OptionCut[],
+  sheet: Pick<Sheet, "rows" | "cols">,
+  laid: { readonly side: number; readonly top: number; readonly gap: number },
+  width: number,
+  room: number,
+  bottom: number,
+  on: Device,
+): (CopiesBeside & { readonly side: number }) | undefined {
+  const under = (side: number): number => laid.top + sheet.rows * side + laid.gap;
+  const at = (side: number) => {
+    const place = { side, top: laid.top, under: under(side) };
+    const beside = copiesBeside(cuts, sheet, place, width, room, bottom, on);
+    return beside === undefined ? undefined : { ...beside, side };
+  };
+  const whole = at(laid.side);
+  if (whole !== undefined || on !== "phone") return whole;
+  const below = copiesLayout(cuts, sheet, width, under(laid.side), room, on).bottom;
+  if (below + bottom <= SMALLER.tall) return undefined;
+  for (let side = laid.side - SMALLER.step; side >= SMALLER.least; side -= SMALLER.step) {
+    const beside = at(side);
+    if (beside !== undefined) return beside;
+  }
+  return undefined;
 }
 
 /** How many tones tell a copy's parts apart; a part takes the tone of its place, over again. */
@@ -468,12 +508,12 @@ export const cuts = (scene: Scene): boolean =>
 
 /**
  * How wide a side's target is, across it, at most: a square of 24 CSS px about its middle reaches
- * 12 to either side, and on a cell of 40 the middle 16 is left to no side. A cell of 34, seven
- * columns on the narrowest phone's panel, still has it and a middle of 10; on a smaller cell the
- * band is that share of it, so that its middle stays no side's.
+ * 12 to either side, and on a cell of 40 the middle 16 is left to no side. A cell of 32, the least
+ * a sheet takes for its copies to lie beside it, still has it and a middle of 8; on a smaller cell
+ * the band is that share of it, so that its middle stays no side's.
  */
 export const SIDE_REACH = 24;
-export const SIDE_SHARE = 0.72;
+export const SIDE_SHARE = 0.75;
 
 /** A side a tap cuts, by its name, with the band across it that takes the tap. */
 export interface SideAt {

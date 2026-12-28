@@ -1,8 +1,8 @@
 // What the schema of moves says of a boat on a river: the boat with its riders, its goals, its move
 // and its state, and what holds between their members.
 import { pictures } from "../line/things.js";
-import { banks } from "./boat.js";
-import { maxLoad, maxRiders, maxSeats, maxSorts } from "./boatScene.js";
+import { banks, vessels } from "./boat.js";
+import { maxApart, maxLoad, maxRiders, maxSeats, maxSorts } from "./boatScene.js";
 import { maxTold } from "./reading.js";
 import { closed, having, partly, ref, type Schema, whole } from "./schemaParts.js";
 
@@ -17,6 +17,26 @@ export const boatSchema: Schema = closed(
       1,
       maxLoad,
     ),
+    look: {
+      description:
+        "How the vessel looks and what the panel calls it: a boat, where left out, or a raft of logs. The rules are the same.",
+      enum: [...vessels],
+    },
+    apart: {
+      description:
+        "Who may not be left together: pairs of sorts, none of whom rows. The boat may not leave a bank where two of a pair stay with nobody who rows. The panel draws the pairs under the river.",
+      type: "array",
+      items: {
+        description: "Two sorts by their IDs.",
+        type: "array",
+        items: ref("A sort that does not row, of one picture.", "id"),
+        minItems: 2,
+        maxItems: 2,
+        uniqueItems: true,
+      },
+      minItems: 1,
+      maxItems: maxApart,
+    },
     riders: {
       description: `Those who cross, by their sorts, at most ${maxRiders} in all, each sort with an ID of its own and somebody among them who rows. Riders of one sort are alike: a state counts them.`,
       type: "array",
@@ -89,7 +109,7 @@ export const boatGoalSchemas: { readonly [goal: string]: Schema } = {
     ["far", "boat"],
   ),
   breaks: closed(
-    "Which of the crossings told, counted from 1, is the first that breaks a rule: nobody who rows aboard, more than the seats, or more than the boat carries. The log lists them, and the scene plays no moves.",
+    "Which of the crossings told, counted from 1, is the first that breaks a rule: nobody who rows aboard, more than the seats, more than the boat carries, or two left together who may not be. The log lists them, and the scene plays no moves.",
     {
       moves: {
         description: "The crossings told, from the scene as given.",

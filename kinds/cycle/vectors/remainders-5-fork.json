@@ -1,0 +1,131 @@
+{
+  "description": "The fork of grade 5's lesson on remainders: rolls on trays of 8, and 7, 4 and 2 left over from three batches leave 5 together, by the places 7, 3 and 5. Its options: all of them, 13, which is no place of the ring; 5, the count's own; and 1, the one new full tray. Each is laid by a supposition, the count beside it, and meets no goal; the last sequence is the view of the step after it, how many more fill the last tray.",
+  "scene": {
+    "ring": {
+      "places": 8
+    },
+    "operations": {
+      "jump": {
+        "by": [7, 4, 2],
+        "within": 3
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 7
+          },
+          {
+            "by": 4
+          },
+          {
+            "by": 2
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "jumps": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 13
+          }
+        },
+        "state": {
+          "jumps": [7, 4, 2],
+          "supposed": 13
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 5
+          }
+        },
+        "state": {
+          "jumps": [7, 4, 2],
+          "supposed": 5
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 1
+          }
+        },
+        "state": {
+          "jumps": [7, 4, 2],
+          "supposed": 1
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 4
+          }
+        },
+        "state": {
+          "jumps": [7, 4],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 2
+          }
+        },
+        "state": {
+          "jumps": [7, 4, 2],
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "places": 8,
+      "jumps": [7, 4, 2],
+      "lands": [7, 3, 5],
+      "total": 13,
+      "rounds": 1
+    }
+  }
+}

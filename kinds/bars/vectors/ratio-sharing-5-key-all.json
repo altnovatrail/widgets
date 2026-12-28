@@ -1,0 +1,147 @@
+{
+  "description": "The key's beads: 10 parts of 8 at first, 80.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 3],
+      "after": [5, 6],
+      "stays": "blue",
+      "change": 8,
+      "options": [
+        {
+          "id": "40",
+          "label": "40"
+        },
+        {
+          "id": "80",
+          "label": "80"
+        },
+        {
+          "id": "88",
+          "label": "88"
+        }
+      ]
+    },
+    "operations": {
+      "split": {}
+    },
+    "goal": {
+      "amount": {
+        "of": "both",
+        "at": "before"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "split": {
+        "before": 1,
+        "after": 1
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "88"
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 1
+          },
+          "chosen": "88"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "80"
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 1
+          },
+          "chosen": "80"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 4
+          }
+        },
+        "state": {
+          "split": {
+            "before": 4,
+            "after": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 4,
+            "after": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 80,
+    "asks": "value",
+    "witness": {
+      "before": [4, 6],
+      "after": [5, 6],
+      "moved": 1,
+      "part": 8
+    }
+  }
+}

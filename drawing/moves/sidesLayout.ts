@@ -1,7 +1,8 @@
 // Where the panel of moves lays a river and a row of things turned over, in CSS pixels, from the
 // scene and the width. The river has a bank on its left and one on its right, and on each every
 // rider has a place of its own, so that nobody moves but those who cross; the boat lies at the one
-// bank or the other with its seats side by side. The things stand in a row, in two where a phone is
+// bank or the other with its seats side by side, and the pairs who may not be left together stand
+// in a line under the river. The things stand in a row, in two where a phone is
 // too narrow for one. Under either is the button that makes the move of those chosen, the undo and
 // reset beside it.
 import type { Bank } from "../../kinds/moves/boat.js";
@@ -23,6 +24,8 @@ export interface SidesSizes {
   readonly seat: number;
   readonly hull: number;
   readonly loadSize: number;
+  /** The picture of each of two who may not be left together, and the sign between them. */
+  readonly apart: number;
   /** The largest cell of a thing of the row, and the most things in one line. */
   readonly cell: number;
   readonly line: number;
@@ -46,6 +49,8 @@ export interface LaidRiver {
   /** The hull at each bank, and the width of a seat of it. */
   readonly hulls: Readonly<Record<Bank, Box>>;
   readonly seat: number;
+  /** The pairs who may not be left together, each a picture, the sign and a picture, in one line. */
+  readonly apart: readonly Box[];
 }
 
 export interface LaidThings {
@@ -61,12 +66,40 @@ const BOAT = 0.72;
 /** The room at the hull's two ends, and between it and a bank. */
 const ENDS = 12;
 const SHORE = 3;
+/** The room round a pair under the river, and how much smaller the sign between the two is. */
+const PAIR = 6;
+export const SIGN = 0.7;
 /** The least hull a load is written on. */
 const LOADED = 78;
 
 /** How many lines a rider has under its picture: its weight, and its seats where some take more than one. */
 export const tagsOf = ({ boat }: BoatScene): number =>
   (boat.carries === null ? 0 : 1) + (boat.riders.some(({ takes }) => takes > 1) ? 1 : 0);
+
+/**
+ * The pairs who may not be left together in one line in the middle, from a top, each picture as
+ * large as given, or smaller where the panel is too narrow for them.
+ */
+function layPairs(
+  { boat }: BoatScene,
+  width: number,
+  top: number,
+  edge: number,
+  most: number,
+): readonly Box[] {
+  const count = boat.apart.length;
+  if (count === 0) return [];
+  const room = (width - 2 * edge - (count - 1) * PAIR) / count;
+  const side = Math.min(most, (room - 2 * PAIR) / (2 + SIGN));
+  const wide = side * (2 + SIGN) + 2 * PAIR;
+  const all = count * wide + (count - 1) * PAIR;
+  return boat.apart.map((_, i) => ({
+    x: (width - all) / 2 + i * (wide + PAIR),
+    y: top,
+    width: wide,
+    height: side + 4,
+  }));
+}
 
 function layRiver(
   scene: BoatScene,
@@ -107,6 +140,8 @@ function layRiver(
     width: long,
     height: s.hull,
   });
+  const shore = top + height;
+  const apart = layPairs(scene, width, shore + PAIR, edge, s.apart);
   return {
     laid: {
       mode: "boat",
@@ -119,8 +154,9 @@ function layRiver(
         far: hull(river.x + river.width - long - SHORE),
       },
       seat,
+      apart,
     },
-    bottom: top + height,
+    bottom: apart[0] === undefined ? shore : apart[0].y + apart[0].height,
   };
 }
 

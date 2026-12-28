@@ -10,7 +10,7 @@ import type { Box } from "../frame.ts";
 import { vectorsWithStart } from "../handles.fixture.ts";
 import { tapIn } from "../panel.ts";
 import {
-  coinTargets,
+  aimsOf,
   FINGER,
   movedParts,
   reaching,
@@ -26,11 +26,13 @@ import { partsOf } from "./shown.ts";
 import {
   coinVectors,
   folder,
+  matchVectors,
   NARROW,
   named,
   namedCoins,
   overlap,
   PANEL,
+  placeVectors,
   sceneOf,
   vectors,
   WIDTHS,
@@ -249,11 +251,16 @@ describe("a target's reach past its box", () => {
   }, () => {
     const wrong: string[] = [];
     let reached = 0;
-    for (const { file, scene, states } of [...vectors, ...coinVectors])
+    for (const { file, scene, states } of [
+      ...vectors,
+      ...coinVectors,
+      ...placeVectors,
+      ...matchVectors,
+    ])
       for (const state of states)
         for (const width of WIDTHS) {
           const l = laidFor(scene, width, state);
-          const own = isCoins(l) ? coinTargets(l, scene, state) : targets(l, scene, state);
+          const own = aimsOf(l, scene, state);
           const taps = new Set(own.map((t) => t.id));
           const parts = partsAt(l, scene, state, "en").filter((p) => !taps.has(p.id));
           const reach = reachOf(l, scene, state);

@@ -3,7 +3,10 @@
 // place of a wall puts a cube on its tower; on a cut of a block takes it out, and on the hole it
 // left puts it back; on another cube of a layer that lifts lifts the layer, or lays it back; on a
 // square of a net folds it, or unfolds it; on a button saws a painted block apart or puts it
-// together, or rolls the die on or back; on a square of the plan's ground chooses it, and on the
+// together, lays the layer of paint round the cubes without it or takes it off, rolls the die on
+// or back, lets a tank's stone down, lifts a layer of its water out, or lays a layer of bricks or
+// takes one off; on a place of the floor a learner builds on puts a cube there, or takes one off
+// while the button for it is pressed; on one of two blocks takes it apart, or puts it together; on a square of the plan's ground chooses it, and on the
 // square chosen lets it go; on a thing among the options, with a square of the plan chosen, writes
 // the card's number there, the move fill, where a tower may be that high, and else plays nothing
 // and says so; with none chosen, it chooses the thing, the move choose, but where the goal is the
@@ -11,15 +14,20 @@
 // view given or asked, a square off the ground, a die and a flat face take no tap: they are the
 // pen's to mark. A look and a supposition are no tap. The arrows move a cursor along the targets,
 // in order, and Enter or Space taps there. Where the panel lays the plan, keeps its room or lays a
-// wall, why a tap wrote nothing stands on a line under it, and so does why a square does not fold.
+// wall, why a tap wrote nothing stands on a line under it, and so does why a square does not fold
+// and why a place takes no cube or gives none.
 // Nothing here names the DOM.
+import { offPart } from "../../kinds/solids/build.js";
 import type { Move, State } from "../../kinds/solids/kind.js";
 import { planMost, type Scene } from "../../kinds/solids/scene.js";
 import type { Box, Point } from "../frame.js";
 import { inAimed, tappedOn } from "../panel.js";
 import { type BlockNow, layBlock } from "./block.js";
-import { rollsTo } from "./buttons.js";
-import type { Layout } from "./layout.js";
+import { laySite, standing } from "./build.js";
+import { buttonMove, type Pressed } from "./buttons.js";
+import { type Layout, PANEL } from "./layout.js";
+import { layPair } from "./pair.js";
+import type { Said } from "./text.js";
 
 /**
  * What a tap lands on, by its part; where the part is drawn in depth, on its faces in sight alone,
@@ -37,6 +45,9 @@ export type Target = {
   | { readonly fold: string }
   | { readonly saw: true }
   | { readonly roll: number }
+  | { readonly press: Move }
+  | { readonly place: string }
+  | { readonly off: true }
   | { readonly paint: true }
   | { readonly square: string }
   | { readonly tower: string }
@@ -105,16 +116,33 @@ function blockTargets(l: Layout, now: BlockNow): Target[] {
   return own.map((t) => ({ ...t, beside: own.flatMap((o) => (o === t ? [] : o.faces)) }));
 }
 
+/** The places of the floor a learner builds on, and the two blocks where they come apart. */
+function modeTargets(scene: Scene, l: Layout): Target[] {
+  const { build, pair } = scene;
+  const s = l.sizes;
+  // Neither moves with the state, so they are read off the scene as it starts, the words aside.
+  if (build !== null && l.site !== null) {
+    const { places } = laySite(build, standing(scene, {}), s, PANEL[l.device].gap, l.site.at, "en");
+    return places.map(({ id, box }) => ({ id, box, place: id }));
+  }
+  if (pair !== null && !pair.brick && l.pair !== null) {
+    const { solids } = layPair(pair, {}, s, l.pair.width, l.pair.at, "en");
+    return solids.map(({ id, box, name }) => ({ id, box, press: { apart: name } }));
+  }
+  return [];
+}
+
 /**
  * What a tap may land on, in the keys' order: the squares of each grid to paint, in its view's
  * order; the squares of the plan's ground; the places of a wall; the cuts of a block and its layers
- * that lift, where the state shows them; the squares of a net a learner folds; the buttons that
- * make a move now; the things among the options shown.
+ * that lift, where the state shows them; the squares of a net a learner folds; the places of the
+ * floor a learner builds on, or two blocks that come apart; the buttons that make a move now; the
+ * things among the options shown.
  */
 export function targets(
   scene: Scene,
   l: Layout,
-  state?: Pick<State, "taken" | "lifted" | "square">,
+  state?: Partial<Pick<State, "taken" | "lifted">> & Pressed,
 ): readonly Target[] {
   const out: Target[] = [];
   for (const v of l.views) {
@@ -131,10 +159,13 @@ export function targets(
   if (l.net !== null && l.net.fold !== null) {
     for (const { id, box, square } of l.net.laid.squares) out.push({ id, box, fold: square.id });
   }
+  out.push(...modeTargets(scene, l));
   for (const { id, box } of l.buttons) {
-    const to = rollsTo(scene, state ?? {}, id);
-    if (to !== null) out.push({ id, box, roll: to });
-    else if (scene.track === null) out.push({ id, box, saw: true });
+    const move = id === offPart ? null : buttonMove(scene, state ?? {}, id);
+    if (id === offPart) out.push({ id, box, off: true });
+    else if (move !== null) {
+      out.push("saw" in move || "roll" in move ? { id, box, ...move } : { id, box, press: move });
+    }
   }
   // A thing a lesson's step hides is not laid, and takes no tap.
   for (const t of l.box?.things ?? []) {
@@ -148,18 +179,21 @@ export function targets(
 /**
  * What a tap does: the move it plays, if any, the square of the plan left chosen after it, and,
  * where the tap plays nothing, what the panel says — that a square is chosen, that no tower is as
- * high as the card, that the thing is no card of a tower's height, or that a square of the plan
- * comes first.
+ * high as the card, that the thing is no card of a tower's height, that a square of the plan
+ * comes first, or that a tap on a place now takes a cube off.
  */
 export interface Tap {
   readonly move?: Move;
   readonly square: string | null;
-  readonly said?: "picked" | "height" | "card" | "first";
+  readonly said?: Said;
   /** The most a square of the plan may be written, which the words of a card refused name. */
   readonly most?: number;
 }
 
-/** What a tap on a target does, with a square of the plan chosen, by its tower's part, or none. */
+/**
+ * What a tap on a target does, with a square of the plan chosen, by its tower's part, or none; the
+ * button that has a tap take a cube off stands for a square while it is pressed, and stays so.
+ */
 export function tapOn(scene: Scene, target: Target, square: string | null): Tap {
   if ("paint" in target) return { move: { paint: target.id }, square: null };
   if ("tower" in target) return { move: { add: target.tower }, square: null };
@@ -168,11 +202,19 @@ export function tapOn(scene: Scene, target: Target, square: string | null): Tap 
   if ("fold" in target) return { move: { fold: target.fold }, square: null };
   if ("saw" in target) return { move: { saw: true }, square: null };
   if ("roll" in target) return { move: { roll: target.roll }, square: null };
+  if ("press" in target) return { move: target.press, square: null };
+  if ("off" in target) {
+    return square === offPart ? { square: null } : { square: offPart, said: "off" };
+  }
+  if ("place" in target) {
+    const off = square === offPart;
+    return { move: off ? { remove: target.place } : { put: target.place }, square };
+  }
   if ("square" in target) {
     return target.square === square ? { square: null } : { square: target.square, said: "picked" };
   }
   const n = target.number;
-  if (square !== null) {
+  if (square !== null && square !== offPart) {
     // A thing that is no card of a number, or of 0, is no tower's height either.
     const most = planMost(scene);
     if (n === null || n < 1) return { square, said: "card", most };
@@ -180,7 +222,7 @@ export function tapOn(scene: Scene, target: Target, square: string | null): Tap 
     return { move: { fill: { at: square, number: n } }, square: null };
   }
   if (scene.goal !== null && "plan" in scene.goal) return { square: null, said: "first" };
-  return { move: { choose: target.thing }, square: null };
+  return { move: { choose: target.thing }, square };
 }
 
 /** The tap of a touch pressed at one point of the panel and lifted at another; none off a target. */
@@ -190,7 +232,7 @@ export function tap(
   from: Point,
   to: Point,
   square: string | null,
-  state?: Pick<State, "taken" | "lifted" | "square">,
+  state?: Partial<Pick<State, "taken" | "lifted">> & Pressed,
 ): Tap | undefined {
   const target = tappedOn(targets(scene, l, state), from, to, holds);
   return target === undefined ? undefined : tapOn(scene, target, square);
@@ -199,12 +241,13 @@ export function tap(
 /**
  * Whether the panel keeps a line under it for why a tap wrote nothing: where it lays the plan or
  * keeps its room, so the plan's scene and the scene before it are alike in height, and where a
- * wall's tower may be full, or a square of a net may not fold yet.
+ * wall's tower may be full, a square of a net may not fold yet, or a place takes no cube more.
  */
 export const refusesTap = (scene: Scene): boolean =>
   scene.plan ||
   scene.room.includes("plan") ||
   scene.wall !== null ||
+  scene.build !== null ||
   (scene.net !== null && scene.net.bottom !== null);
 
 /** Whether what a tap said is why it wrote nothing: the rules' refusal, or the panel's own. */

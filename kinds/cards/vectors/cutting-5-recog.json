@@ -1,0 +1,122 @@
+{
+  "description": "Узнай of grade 5's lesson of cutting: three tasks, of which only the cards on a board are of its class; the others are the tasks of the lessons on areas and on what never changes.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "area",
+            "label": "A triangle in a frame"
+          },
+          {
+            "id": "alternation",
+            "label": "What is left on the board"
+          },
+          {
+            "id": "pieces",
+            "label": "How many will fit"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "A line cuts a rectangle into two triangles. How much does one of them cover?",
+            "signs": {
+              "class": "area"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "What is the largest number of cards of 2 by 4 squares that fit on a board of 6 by 6?",
+            "signs": {
+              "class": "pieces"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "Any two numbers on a board are wiped and their difference is written. Can 1 be the last?",
+            "signs": {
+              "class": "alternation"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "pieces"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "pieces"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

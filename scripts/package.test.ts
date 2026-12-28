@@ -252,9 +252,9 @@ describe("the form of a key", () => {
 
   test("a part of the box, a place's number, a count of tellers or untold, as the kind logic declares it", () => {
     const schema = tree.json("kinds/logic/logic.schema.json") as { $defs: { key: unknown } };
-    for (const key of [["box-remy"], 3, 0, "untold"])
+    for (const key of [["box-remy"], 3, 0, 5, "untold"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-1, 5, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
+    for (const key of [-1, 6, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
@@ -268,7 +268,7 @@ describe("the form of a key", () => {
     }
   });
 
-  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, the days of a month asked, or a number, the hours between two, with minutes or none, or a date, as the kind cycle declares it", () => {
+  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, the days of a month asked, or a number, the hours between two, with minutes or none, a date, the minutes two clocks are apart or a ring's place, as the kind cycle declares it", () => {
     const schema = tree.json("kinds/cycle/cycle.schema.json") as { $defs: { key: unknown } };
     for (const key of [
       [8, 0],
@@ -281,10 +281,12 @@ describe("the form of a key", () => {
       ["mon", "sat", "sun"],
       ["x"],
       ["fri"],
+      0,
       1,
       8,
       11,
       31,
+      480,
     ])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
     for (const key of [
@@ -297,8 +299,8 @@ describe("the form of a key", () => {
       [8, 0, 0],
       ["A", "B", "C", "D"],
       ["A-9"],
-      0,
-      32,
+      -1,
+      481,
       2.5,
     ]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);

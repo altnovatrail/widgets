@@ -1,0 +1,35 @@
+{
+  "description": "An option takes one length for every cut, so the cuts all run one way.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 8
+        },
+        {
+          "across": 4
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "cuts that all run one way, for which it takes one length"
+      }
+    ]
+  }
+}

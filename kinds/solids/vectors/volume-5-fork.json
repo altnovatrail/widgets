@@ -1,0 +1,204 @@
+{
+  "description": "Grade 5's Fork of volume: a cube of edge 4 holds 64 small cubes, 16 being two cubes of edge 2 and 32 four of them, each supposed in it; 128 would be sixteen, which do not go in.",
+  "scene": {
+    "pair": {
+      "first": {
+        "size": [2, 2, 2],
+        "label": "Edge 2"
+      },
+      "second": {
+        "size": [4, 4, 4],
+        "label": "Edge 4"
+      }
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 16
+      },
+      {
+        "number": 32
+      },
+      {
+        "number": 64
+      },
+      {
+        "number": 128
+      }
+    ],
+    "goal": {
+      "cubes": "second"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "apart": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "copies": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "copies": 2
+          },
+          "apart": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 4
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "copies": 4
+          },
+          "apart": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 8
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "copies": 8
+          },
+          "apart": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 9
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 16
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "suppose": {
+            "copies": 0
+          }
+        },
+        "refused": "no-room"
+      }
+    ],
+    [
+      {
+        "move": {
+          "apart": "second"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "apart": ["second"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "apart": "first"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "apart": ["first", "second"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "apart": "second"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "apart": ["first"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "apart": "third"
+        },
+        "refused": "no-block"
+      },
+      {
+        "move": {
+          "choose": "128"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "128",
+          "eye": null,
+          "supposed": null,
+          "apart": ["first"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "64"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "64",
+          "eye": null,
+          "supposed": null,
+          "apart": ["first"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 64,
+    "asks": "value",
+    "witness": {
+      "layer": 16,
+      "layers": 4
+    }
+  }
+}

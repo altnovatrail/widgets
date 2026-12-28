@@ -1,0 +1,35 @@
+{
+  "description": "A cut is not asked of a sheet that writes its length on a side.",
+  "scene": {
+    "sheet": {
+      "across": 14,
+      "down": 10,
+      "unit": "cm",
+      "blank": ["across"],
+      "cuts": [
+        {
+          "down": 5
+        },
+        {
+          "down": 9
+        }
+      ]
+    },
+    "goal": {
+      "cut": {
+        "more": 40
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/cut/more",
+        "message": "a sheet that leaves down blank: its length written there is the cut's"
+      }
+    ]
+  }
+}

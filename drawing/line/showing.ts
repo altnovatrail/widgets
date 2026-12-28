@@ -52,6 +52,7 @@ import {
 } from "./picture.js";
 import { afterIndex } from "./round.js";
 import type { Copy } from "./rule.js";
+import { stepLaid } from "./steps.js";
 
 /** What the tutor may have counted one by one along the line. */
 export type Counting = "posts" | "gaps";
@@ -120,7 +121,8 @@ export interface Told {
  * laid, or the one given —, the name's place and the place just in front of it for a pass, the two
  * names' places for a swap, the name's place for a leaving, and the first empty place behind the
  * queue and the name's thing of the box for a joining; for a mark of a gear's way the gear and the
- * way of the panel; for a pair its two cards, and for a list's next number the place it goes on — so a
+ * way of the panel; for a pair its two cards, for a list's next number the place it goes on, and for a
+ * row's next step the gap it is written over — so a
  * move's mark goes where a tap or a key plays it.
  */
 export function moveParts(
@@ -143,6 +145,10 @@ export function moveParts(
   if (Object.hasOwn(move, "next")) {
     const laid = placeLaid(shown.line, move.next, stage.state);
     return laid === undefined ? [] : [String(laid)];
+  }
+  if (Object.hasOwn(move, "step")) {
+    const place = stepLaid(shown.line, stage.state);
+    return place === undefined ? [] : [gapId([place, place + 1])];
   }
   const inner = (move.post ?? move.cut ?? move.cross_out ?? move.fill) as
     | { readonly at?: unknown; readonly thing?: unknown }

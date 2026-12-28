@@ -1,0 +1,252 @@
+{
+  "description": "A table of five names and five days in words, filled by taps: Ana is on Monday or Tuesday, Ben on Monday, if Ana is on Tuesday Cy is on Friday, Dot is not on Wednesday. Whose Wednesday is, Eva's, is told; and the day filled in full meets the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "ana",
+        "name": "Ana"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      },
+      {
+        "id": "cy",
+        "name": "Cy"
+      },
+      {
+        "id": "dot",
+        "name": "Dot"
+      },
+      {
+        "id": "eva",
+        "name": "Eva"
+      }
+    ],
+    "what": [
+      {
+        "id": "mon",
+        "words": "Monday"
+      },
+      {
+        "id": "tue",
+        "words": "Tuesday"
+      },
+      {
+        "id": "wed",
+        "words": "Wednesday"
+      },
+      {
+        "id": "thu",
+        "words": "Thursday"
+      },
+      {
+        "id": "fri",
+        "words": "Friday"
+      }
+    ],
+    "clues": [
+      {
+        "id": "ana-mon-or-tue",
+        "who": "ana",
+        "one-of": ["mon", "tue"]
+      },
+      {
+        "id": "ben-monday",
+        "who": "ben",
+        "has": "mon"
+      },
+      {
+        "id": "if-ana-tuesday",
+        "if": {
+          "who": "ana",
+          "has": "tue"
+        },
+        "then": {
+          "who": "cy",
+          "has": "fri"
+        }
+      },
+      {
+        "id": "dot-not-wednesday",
+        "who": "dot",
+        "not": "wed"
+      }
+    ],
+    "table": true,
+    "box": ["ana", "ben", "cy", "dot", "eva"],
+    "operations": {
+      "fill": {
+        "into": "what"
+      }
+    },
+    "goal": {
+      "match": {
+        "whose": "wed"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "mon",
+            "thing": "ben"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ben": "mon"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tue",
+            "thing": "ana"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ana": "tue",
+            "ben": "mon"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "fri",
+            "thing": "cy"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ana": "tue",
+            "ben": "mon",
+            "cy": "fri"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "wed",
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ana": "tue",
+            "ben": "mon",
+            "cy": "fri",
+            "eva": "wed"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "thu",
+            "thing": "dot"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ana": "tue",
+            "ben": "mon",
+            "cy": "fri",
+            "dot": "thu",
+            "eva": "wed"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "cy"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "cy"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "eva"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "eva"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-eva"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ana",
+          "lost": ["wed", "thu", "fri"],
+          "left": ["mon", "tue"],
+          "by": ["ana-mon-or-tue"]
+        },
+        {
+          "name": "ben",
+          "lost": ["tue", "wed", "thu", "fri"],
+          "left": ["mon"],
+          "by": ["ben-monday"]
+        },
+        {
+          "name": "ana",
+          "lost": ["mon"],
+          "left": ["tue"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "cy",
+          "lost": ["mon", "tue", "wed", "thu"],
+          "left": ["fri"],
+          "by": ["if-ana-tuesday"]
+        },
+        {
+          "name": "dot",
+          "lost": ["mon", "tue", "wed", "fri"],
+          "left": ["thu"],
+          "by": ["dot-not-wednesday", "one-each"]
+        },
+        {
+          "name": "eva",
+          "lost": ["mon", "tue", "thu", "fri"],
+          "left": ["wed"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

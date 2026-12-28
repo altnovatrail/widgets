@@ -1,0 +1,157 @@
+{
+  "description": "The same two heaps played to the end: the learner makes them equal after every move and takes the last one, 4 takes against the best answers.",
+  "scene": {
+    "heaps": [3, 5],
+    "take": "any",
+    "moves": ["take"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [3, 5],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 2
+          }
+        },
+        "state": {
+          "left": [2, 3],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [1, 2],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [0, 1],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [0, 0],
+          "turn": "other"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 3
+          }
+        },
+        "state": {
+          "left": [0, 0],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 2
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        {
+          "move": {
+            "take": {
+              "heap": 2,
+              "count": 1
+            }
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [0, 0],
+        "turn": "other"
+      }
+    ]
+  }
+}

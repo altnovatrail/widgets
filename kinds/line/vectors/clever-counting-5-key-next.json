@@ -1,0 +1,83 @@
+{
+  "description": "The key's second step: the first pair joined, what the next two, 40 and 35 taken away, leave: 5; 75 adds them, 35 is the card taken away.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n50": {
+          "card": 50
+        },
+        "n45": {
+          "card": 45
+        },
+        "n40": {
+          "card": 40
+        },
+        "n35": {
+          "card": 35
+        },
+        "n30": {
+          "card": 30
+        },
+        "n25": {
+          "card": 25
+        },
+        "n20": {
+          "card": 20
+        },
+        "n15": {
+          "card": 15
+        },
+        "n10": {
+          "card": 10
+        },
+        "n5": {
+          "card": 5
+        },
+        "i5": {
+          "card": 5
+        },
+        "i35": {
+          "card": 35
+        },
+        "i75": {
+          "card": 75
+        }
+      },
+      "holds": ["n50", "n45", "n40", "n35", "n30", "n25", "n20", "n15", "n10", "n5"],
+      "box": ["i5", "i35", "i75"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

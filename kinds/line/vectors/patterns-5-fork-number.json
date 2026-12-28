@@ -1,0 +1,101 @@
+{
+  "description": "The fork's number asked: place 10 of 2, 3, 5, 8, 12 by the steps 1, 2, 3 and on to 9 is 47, of three options.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n2": {
+          "card": 2
+        },
+        "n3": {
+          "card": 3
+        },
+        "n5": {
+          "card": 5
+        },
+        "n8": {
+          "card": 8
+        },
+        "n12": {
+          "card": 12
+        },
+        "c24": {
+          "card": 24
+        },
+        "c32": {
+          "card": 32
+        },
+        "c47": {
+          "card": 47
+        }
+      },
+      "holds": ["n2", "n3", "n5", "n8", "n12", null, null, null, null, "?"],
+      "box": ["c24", "c32", "c47"],
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {
+      "choose": {},
+      "step": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "steps": 4
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c24"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c24",
+          "steps": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c47"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c47",
+          "steps": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "step": "next"
+        },
+        "refused": "steps-full"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 47,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1,
+        "grows": 1
+      },
+      "row": [2, 3, 5, 8, 12, 17, 23, 30, 38, 47]
+    }
+  }
+}

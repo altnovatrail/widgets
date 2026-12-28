@@ -39,17 +39,23 @@ export const BALL_MARKS: Readonly<Record<Color, Mark>> = {
   gray: "triangle",
 };
 
-/** A ball's figures in the square of 100: a bead of its colour with its colour's mark. */
-export const ballFigures = (color: Color): readonly Drawn[] =>
-  beadFigures(BALL_PAINTS[color], markFigures(BALL_MARKS[color], `m-${color}`, 50, 50, 1));
+/** What a ball of a colour carries: its colour's mark, or, of a left or a right one, its letter. */
+const carried = (color: Color, letter: string | undefined): readonly Drawn[] =>
+  letter === undefined
+    ? markFigures(BALL_MARKS[color], `m-${color}`, 50, 50, 1)
+    : [words(`m-${color} hand-letter`, 50, 53, 62, letter)];
+
+/** A ball's figures in the square of 100: a bead of its colour with its mark, or its hand's letter. */
+export const ballFigures = (color: Color, letter?: string): readonly Drawn[] =>
+  beadFigures(BALL_PAINTS[color], carried(color, letter));
 
 /**
- * A box's tag in the square of 100: a flat square of its colour with its colour's mark. No ball,
+ * A box's tag in the square of 100: a flat square of its colour with what its balls carry. No ball,
  * round and shining, since a child counts every ball drawn on the table.
  */
-export const tagFigures = (color: Color): readonly Drawn[] => [
+export const tagFigures = (color: Color, letter?: string): readonly Drawn[] => [
   rect(paint(BALL_PAINTS[color]), 6, 6, 88, 88, 14),
-  ...markFigures(BALL_MARKS[color], `m-${color}`, 50, 50, 1),
+  ...carried(color, letter),
 ];
 
 /** The dashed ring of a ball's size: a ball taken from its row, and an empty slot of a box. */
@@ -62,10 +68,10 @@ export const HIDDEN_BALL: readonly Drawn[] = [
 ];
 
 /** A ball of a colour in a square box — a row's or a slot's —, or the dashed ring where none is. */
-export const ballAt = (box: Box, color: Color | null): Stamp => ({
+export const ballAt = (box: Box, color: Color | null, letter?: string): Stamp => ({
   look: "thing",
   box,
-  figures: color === null ? EMPTY_BALL : ballFigures(color),
+  figures: color === null ? EMPTY_BALL : ballFigures(color, letter),
 });
 
 /** The bag's figures in its box: the shared holder of its look, a jar, a box or a basket. */
@@ -109,6 +115,7 @@ export function layTray(
   at: Point,
   s: TraySizes,
   room: number,
+  letter?: string,
 ): LaidTray {
   const pad = (s.height - s.slot) / 2;
   const cell = s.chip + 2 * pad;
@@ -125,7 +132,7 @@ export function layTray(
     box,
     slots,
     figures: [rect("tray", box.x, box.y, box.width, box.height, s.height / 2)],
-    chip: { look: "thing", box: chip, figures: tagFigures(color) },
+    chip: { look: "thing", box: chip, figures: tagFigures(color, letter) },
   };
 }
 

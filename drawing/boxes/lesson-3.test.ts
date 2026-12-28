@@ -6,7 +6,7 @@
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove } from "../../cores/search.ts";
-import { boxes } from "../../kinds/boxes/index.ts";
+import { bag as boxes } from "../../kinds/boxes/index.ts";
 import type { Move, Scene, State } from "../../kinds/boxes/kind.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import { layout } from "./layout.ts";

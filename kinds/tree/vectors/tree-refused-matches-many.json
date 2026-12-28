@@ -1,0 +1,51 @@
+{
+  "description": "A table to fill that too many tables keep, with one team's points told of six.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      },
+      "foxes": {
+        "picture": "fox"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs", "ducks", "foxes"],
+      "win": 3,
+      "told": {
+        "points": {
+          "ants": 13
+        }
+      }
+    },
+    "moves": ["turn"],
+    "goal": {
+      "matches": {
+        "ask": "fill"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/matches",
+        "message": "a table whose results are few enough to try"
+      }
+    ]
+  }
+}

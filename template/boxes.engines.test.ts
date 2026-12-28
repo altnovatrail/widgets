@@ -14,7 +14,7 @@
 // showing away. Узнай is a stage of cards, as the lessons of tree play it. Every state is held to
 // what the kind's rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
-import { boxes } from "../kinds/boxes/index.ts";
+import { bag as boxes } from "../kinds/boxes/index.ts";
 import type { Move, Scene, State } from "../kinds/boxes/kind.ts";
 import { engines, parts, played, widgetFrame } from "./harness.ts";
 import { at, reports, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";

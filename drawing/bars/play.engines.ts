@@ -2,9 +2,10 @@
 // the parts the widget reports — things added, heads grown, rounds dealt, boxes packed or years
 // passed a tap each, a thing moved between rows by a tap on it and one on the row it goes to, ten
 // of a kind in packs by a tap on a pack, two things paired by a tap on each, a thing taken back by
-// a tap on the last added, a head swapped by a tap on a card —, and the plays of the vectors, split into shares, as every kind's are
-// in `drawing/play.engines.ts`: each vector played at once with reduced motion, and the sample
-// again with its motion.
+// a tap on the last added, a head swapped by a tap on a card, a part of a strip or of a row cut or
+// moved by its button —, and the plays of the vectors, split into shares, as every kind's are in
+// `drawing/play.engines.ts`: each vector played at once with reduced motion, and the sample again
+// with its motion.
 
 import { countsOf, standing } from "../../kinds/bars/counts.ts";
 import { things as bars, bars as whole } from "../../kinds/bars/index.ts";
@@ -33,7 +34,11 @@ import {
   type Tab,
 } from "../play.engines.ts";
 import { movedParts } from "./gesture.ts";
+import { jobPanel } from "./jobShown.ts";
 import { CELL_MS } from "./motion.ts";
+import { percentPanel } from "./percentShown.ts";
+import { plansPanel } from "./plansShown.ts";
+import { ratioPanel } from "./ratioShown.ts";
 import { SAMPLE } from "./sample.ts";
 
 export type Vector = Played<unknown, AnyMove>;
@@ -52,6 +57,9 @@ export const named = namedIn(vectors);
 export const taps = (move: AnyMove, scene?: unknown): number => {
   if (ofStrips(move)) return "cut" in move ? move.cut.count : tapsTaking(move);
   if ("swap" in move) return Math.abs(move.swap.count);
+  if ("shift" in move) return move.shift;
+  if ("group" in move) return Math.abs(move.group);
+  if ("hour" in move) return Math.abs(move.hour);
   if ("add" in move) return move.add.count;
   if ("take" in move) return move.take.count;
   if ("grow" in move) return Math.abs(move.grow.count);
@@ -170,6 +178,7 @@ async function touchStrips(
 ): Promise<void> {
   if ("suppose" in move) {
     const { suppose } = move;
+    // A scene of percents, of two plans or of a job supposes at its "?" by the same handle.
     const args =
       "unit" in suppose
         ? { of: "unit", number: suppose.unit }
@@ -219,6 +228,14 @@ async function touchPoints(
 export async function touch(page: Tab, vector: Vector, move: AnyMove): Promise<void> {
   if (ofStrips(move)) return touchStrips(page, vector, move);
   if ("swap" in move) return touchPoints(page, vector, move);
+  if ("split" in move || "divide" in move || "shift" in move) {
+    const at = "split" in move ? ratioPanel.tapped(move) : percentPanel.tapped(move);
+    return touchPart(page, vector, move, at[0]);
+  }
+  if ("group" in move) return touchPart(page, vector, move, plansPanel.tapped(move)[0]);
+  if ("slice" in move || "hour" in move) {
+    return touchPart(page, vector, move, jobPanel.tapped(move)[0]);
+  }
   if ("move" in move) return moveBy(page, vector, move);
   if ("pair" in move) return pairBy(page, move);
   if ("take" in move) return takeBy(page, vector, move.take);
@@ -229,7 +246,16 @@ export async function touch(page: Tab, vector: Vector, move: AnyMove): Promise<v
     const { in: from, count } = move.grow;
     return takeBy(page, vector, { from, thing: heads.grown, count: -count });
   }
-  const [id] = movedParts({ move });
+  return touchPart(page, vector, move, movedParts({ move })[0]);
+}
+
+/** A tap on a part for each time the move takes one, each after the parts of the tap before. */
+async function touchPart(
+  page: Tab,
+  vector: Vector,
+  move: AnyMove,
+  id: string | undefined,
+): Promise<void> {
   if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   for (let i = 0; i < taps(move); i++) {
     const before = await partsVersion(page);

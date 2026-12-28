@@ -1,7 +1,8 @@
 // The parts of a scene of points, each with its ID: a kind of heads, "hit", its name with what one
 // brings and the row of its heads; a head of it by its place from the left, "hit-1", those of the
 // second kind the ones swapped; a covered head, "head-1"; the points of all the heads now, "sum",
-// and the total told, "total"; an option, "option-9". They follow the scene alone: a head of a kind
+// and the total told, "total"; where the scene tells by how many the points of one kind pass the
+// other's, the points of each kind now, "sum-hen", and that number, "total"; an option, "option-9". They follow the scene alone: a head of a kind
 // the state does not hold is a part the panel lays none of then. A step may hide an option, every
 // one once each is named, the points now and the total.
 import { hiddenSection } from "../hidden.js";
@@ -18,6 +19,8 @@ export const headPart = (kind: string, n: number): string => `${kind}-${n}`;
 export const COVERED = "head";
 export const SUM_PART = "sum";
 export const TOTAL_PART = "total";
+/** The part of the points now of the heads of one kind. */
+export const kindSum = (kind: string): string => `${SUM_PART}-${kind}`;
 
 /** Every part of a scene of points, in the order the panel reports them, less what a step hides. */
 export function pointsParts(scene: PointsScene, hidden: readonly string[]): PointsPart[] {
@@ -35,7 +38,9 @@ export function pointsParts(scene: PointsScene, hidden: readonly string[]): Poin
     options.map(({ id }) => id),
     hidden,
   ).members;
-  const numbers = [...(scene.sum ? [SUM_PART] : []), ...(scene.total === null ? [] : [TOTAL_PART])];
+  const sums = scene.apart === null ? [SUM_PART] : kinds.map(({ id }) => kindSum(id));
+  const told = scene.total !== null || scene.apart !== null;
+  const numbers = [...(scene.sum ? sums : []), ...(told ? [TOTAL_PART] : [])];
   return [
     ...kinds.flatMap(({ id }, i): PointsPart[] => [
       { id, of: "kind", kind: id },

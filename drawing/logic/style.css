@@ -1,7 +1,9 @@
 /* The panel of logic: the row of places with their numbers, or the tellers with their sentences, the table with its outline, its
    hairlines and the ground of its heads, the slots, a slot a tap fills dashed, the names and the
    words of the scene, the hairlines of the row of options; a pair the scene gives in the ink,
-   one a fill made in the ink too, a supposition's and what follows from it faded; the bar's line;
+   one a fill made in the ink too, a supposition's and what follows from it faded; the learner's own
+   supposition on a tint of blue, the name crossed under a place it was taken back from, and its
+   button; the bar's line;
    the solver's showings in its green — a tick, a cross, a name or a picture in a slot, a try's own
    steps faded, the line of a step under the panel —; the marks over them — the answer's item of
    the row of options and a pair of another match, the places or cells of the clue a supposition breaks,
@@ -28,6 +30,7 @@
   --violet: #6844d4;
   --violet-band: rgba(104, 68, 212, 0.12);
   --blue: #0071e3;
+  --blue-band: rgba(0, 113, 227, 0.12);
   --red: #d23f2a;
   --amber: #d9881a;
   --green: #1d7a52;
@@ -51,6 +54,7 @@
   --violet: #a98cff;
   --violet-band: rgba(169, 140, 255, 0.18);
   --blue: #4f9bff;
+  --blue-band: rgba(79, 155, 255, 0.2);
   --red: #ff7a5f;
   --amber: #ffb04a;
   --green: #3fae7a;
@@ -183,6 +187,40 @@ body {
    cell. */
 .supposed {
   opacity: 0.45;
+}
+/* The learner's own supposition: the slot of the name supposed on a tint in a whole line, those of
+   the names put after it in a dashed one, and the name crossed under a slot it was taken back
+   from. */
+.slot.assumed {
+  fill: var(--blue-band);
+  stroke: var(--blue);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+.slot.assumed.after {
+  stroke-dasharray: 4 3;
+}
+.crossed-name {
+  fill: var(--muted);
+}
+.crossed-line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.5px;
+}
+/* The button that supposes a name or takes it back; unseen while the host takes every touch. */
+.button {
+  fill: var(--surface);
+  stroke: var(--blue);
+  stroke-width: 1.5px;
+}
+.button-face {
+  fill: var(--ink);
+  font-weight: 600;
+}
+[data-host-moves] .button,
+[data-host-moves] .button-face {
+  visibility: hidden;
 }
 /* What the tutor shows of the solver, in its green: a tick where a name has a thing and a cross
    where it has lost one, in a cell of the table or over the name crossed in a slot; the name or

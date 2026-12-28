@@ -8,10 +8,11 @@ import { isObject } from "../../cores/json.js";
 import { breaksOf } from "../../kinds/balance/chain.js";
 import { balance } from "../../kinds/balance/index.js";
 import { isRows } from "../../kinds/balance/parts.js";
-import type { Goal } from "../../kinds/balance/scene.js";
-import { isTrial } from "../../kinds/balance/trial.js";
+import { type Goal, letterOf, type Scene } from "../../kinds/balance/scene.js";
+import { isTrial, type TrialScene } from "../../kinds/balance/trial.js";
 import { layout } from "./layout.js";
 import type { LaidRows } from "./rows.js";
+import { layTrial } from "./trialLayout.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -32,11 +33,16 @@ export const SAMPLE: readonly string[] = [
   "cases.json",
   "shape-sums-3-key-one-of-each.json",
   "shape-sums-4-key.json",
+  "shape-sums-5-fork.json",
+  "shape-sums-5-key-one-letter.json",
+  "shape-sums-5-letters-written.json",
   "shape-sums-lesson-fork.json",
   "shape-sums-lesson-key.json",
   "shape-sums-lesson-riddle.json",
   "shape-sums-suppose-number.json",
   "weighings-4-key.json",
+  "weighings-5-key.json",
+  "weighings-5-key-tilted.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -54,7 +60,9 @@ export function isDrawn(vector: { readonly scene: unknown }): boolean {
 
 /** What a goal asks, by the member that names it, whatever order the scene writes its members in. */
 const goalName = (goal: Goal): string =>
-  ["which", "order", "odd", "count", "weight", "values", "joined"].find((k) => k in goal) ?? "";
+  ["which", "order", "odd", "count", "together", "weight", "values", "joined"].find(
+    (k) => k in goal,
+  ) ?? "";
 
 /**
  * What a vector draws and plays, each thing a few words: the balances side by side or one under
@@ -71,9 +79,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const read = balance.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
-  if (isTrial(scene)) return trialThings(vector, found);
+  if (isTrial(scene)) return trialThings(vector, scene, found);
   const l = layout(scene, PLAYED_AT, "en");
-  if (l.rows !== null) return rowThings(vector, l.rows, scene.goal, found);
+  if (l.rows !== null) return rowThings(vector, l.rows, scene, found);
   found.add(l.beside ? "balances side by side" : "balances one under another");
   for (const b of l.balances) {
     if (b.asked)
@@ -135,14 +143,21 @@ export function things(vector: Sampled): ReadonlySet<string> {
 /**
  * What a vector of the learner's own weighing plays, its panel drawn alike whatever the goal asks: a
  * thing put on a pan or taken off it, and the pans weighed, level or tipped, by the button or laid and
- * weighed at once.
+ * weighed at once; the weighings the scene gives, and each word of what a thing can still be.
  */
-function trialThings(vector: Sampled, found: Set<string>): ReadonlySet<string> {
+function trialThings(vector: Sampled, scene: TrialScene, found: Set<string>): ReadonlySet<string> {
   found.add("things alike to weigh");
+  if (scene.alike.made.length > 0) found.add("a weighing given");
+  const marks = (state: unknown) => {
+    const l = layTrial(scene, PLAYED_AT, "ipad", "en", [], state, false);
+    for (const mark of l.marks) found.add(`a thing marked: ${mark}`);
+  };
+  marks(undefined);
   for (const sequence of vector.sequences) {
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;
       const { move, state } = step;
+      marks(state);
       if ("put" in move) found.add(move.on === "beside" ? "a thing taken off" : "a thing put");
       const last = Array.isArray(state.log) ? (state.log.at(-1) as unknown) : undefined;
       if ("weigh" in move && isObject(last)) {
@@ -178,14 +193,19 @@ function tally(state: Readonly<Record<string, unknown>>): Tally {
  * a state — a number chosen, another in its place and one let go, a number written in a shape,
  * another written in its place and one taken back, a shape taken off both sides of a row, a
  * shape or a number supposed off one side, and on the new row a row added or taken out, a half taken
- * or given back, and a row off the half or put back, or a row off the new row and a share.
+ * or given back, and a row off the half or put back, or a row off the new row and a share, or a sum
+ * shared and a row off that, and what one of each is supposed to come to; and letters for shapes.
  */
 function rowThings(
   vector: Sampled,
   laid: LaidRows,
-  goal: Goal | null,
+  scene: Pick<Scene, "goal" | "joinShare" | "things">,
   found: Set<string>,
 ): ReadonlySet<string> {
+  const { goal, joinShare } = scene;
+  if ([...scene.things.values()].some((look) => letterOf(look) !== undefined)) {
+    found.add("a letter on a row");
+  }
   found.add("rows of shapes and numbers");
   found.add("Options");
   for (const row of laid.rows) {
@@ -216,9 +236,12 @@ function rowThings(
         if (now !== undefined && now[shape] === undefined) found.add("a number taken back");
         else
           found.add(values[shape] === undefined ? "write a number" : "write in place of another");
+        if (letterOf(scene.things.get(shape)) !== undefined) found.add("a number for a letter");
       }
       const now = tally(step.state);
-      if ("join" in move && now.shared > 0) {
+      if ("join" in move && joinShare && now.shared > 1) {
+        found.add(now.off > joined.off ? "a row off a sum shared" : "a row back on a sum shared");
+      } else if ("join" in move && now.shared > 0 && !joinShare) {
         const taken = now.off > joined.off ? "a row off the new row" : "a row back on the new row";
         if (now.rows !== joined.rows) {
           found.add(now.rows > 0 ? "a row the new row begins as" : "the new row left empty");
@@ -229,16 +252,21 @@ function rowThings(
         found.add(now.rows > joined.rows ? "a row added" : "a row taken out");
       }
       if ("halve" in move) found.add(now.halves > 0 ? "half taken" : "half given back");
-      if ("share" in move) found.add(now.shared > 1 ? "shared" : "a share given back");
+      if ("share" in move) {
+        const taken = joinShare ? "a sum shared" : "shared";
+        found.add(now.shared > 1 ? taken : "a share given back");
+      }
       joined = now;
       if (isObject(move.take)) found.add("take off both sides");
       if (isObject(move.suppose)) {
         found.add(
-          "shape" in move.suppose
-            ? "suppose a shape's number"
-            : typeof move.suppose.take === "number"
-              ? "suppose a number off"
-              : "suppose a shape off",
+          "together" in move.suppose
+            ? "suppose one of each together"
+            : "shape" in move.suppose
+              ? "suppose a shape's number"
+              : typeof move.suppose.take === "number"
+                ? "suppose a number off"
+                : "suppose a shape off",
         );
       }
       chosen = step.state.chosen;

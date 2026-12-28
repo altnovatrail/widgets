@@ -1,0 +1,65 @@
+{
+  "description": "The task ratio-sharing-flutes-in-a-parade, difficulty 1, in the lesson ratio-sharing of grade 5: singers, drummers and flute players 5 : 2 : 4, the singers 36 more than the drummers. The 36 are 3 parts, so a part is 12 and the flutes are 48.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "singers",
+          "label": "Singers",
+          "units": 5
+        },
+        {
+          "id": "drummers",
+          "label": "Drummers",
+          "units": 2
+        },
+        {
+          "id": "flutes",
+          "label": "Flutes",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "more": "singers",
+          "than": "drummers",
+          "number": 36
+        },
+        {
+          "over": "flutes",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "48"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 48,
+    "asks": "value",
+    "witness": {
+      "unit": 12,
+      "bars": {
+        "singers": 60,
+        "drummers": 24,
+        "flutes": 48
+      }
+    }
+  }
+}

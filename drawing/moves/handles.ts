@@ -1,9 +1,11 @@
 // The handles of moves beside the shell's, all of the class solve: the taps of the panel — a jug
 // filled, emptied or poured into another, a way laid whole, minutes run, any count as a fork's
 // option runs them, a number of a riddle's row chosen, riders taken over a river, things turned
-// over, seconds of a train run — as the learner makes them; and the showings, the next move, the
-// answer, what a minute does to the gap and the whole way of a train, read off the scene or off the
-// solver. The kind has no handle of the class show of its own: the shell's highlight shows a part.
+// over, seconds of a train run, two numbers of a board wiped — as the learner makes them; and the
+// showings, the next move, the answer, what a minute does to the gap and the whole way of a train,
+// read off the scene or off the solver. The kind has no handle of the class show of its own: the
+// shell's highlight shows a part.
+import type { Wiped } from "../../kinds/moves/board.js";
 import type { Aboard } from "../../kinds/moves/boat.js";
 import type { Move, State } from "../../kinds/moves/kind.js";
 import file from "../../kinds/moves/moves.handles.json" with { type: "json" };
@@ -43,6 +45,7 @@ export const movesHandles: readonly MovesHandle[] = [
     spec("second"),
     (args): Move => ({ second: typeof args.seconds === "number" ? args.seconds : 1 }),
   ),
+  moveHandle(spec("wipe"), (args): Move => ({ wipe: args.numbers as unknown as Wiped })),
   sceneHandle(spec("show_next"), (scene: Scene, _args, state: State, solver, trail) =>
     nextShown({ scene, state, trail }, solver),
   ),

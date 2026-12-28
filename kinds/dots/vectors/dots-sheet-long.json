@@ -1,0 +1,25 @@
+{
+  "description": "A sheet is no longer than three times its width.",
+  "scene": {
+    "sheet": {
+      "across": 13,
+      "down": 4,
+      "cuts": [
+        {
+          "down": 4
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet",
+        "message": "a sheet at most 3 times as long as it is wide"
+      }
+    ]
+  }
+}

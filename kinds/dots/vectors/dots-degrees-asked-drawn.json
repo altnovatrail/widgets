@@ -1,0 +1,25 @@
+{
+  "description": "A point whose number is asked cannot be given its lines.",
+  "scene": {
+    "degrees": [3, 3, 2, "?"],
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "wanted": {
+        "lines": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/link",
+        "message": "every point's number, and no \"?\""
+      }
+    ]
+  }
+}

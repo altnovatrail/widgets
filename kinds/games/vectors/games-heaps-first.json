@@ -1,0 +1,153 @@
+{
+  "description": "Two heaps, 3 and 5, any number from one of them, the last one wins: 2 from the larger leaves 3 and 3, the one first take sure to win. Any other lets the opponent make them equal; a heap there is not, more than it has, and a number with no heap are refused.",
+  "scene": {
+    "heaps": [3, 5],
+    "take": "any",
+    "moves": ["take", "suppose"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [3, 5],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 2
+          }
+        },
+        "state": {
+          "left": [2, 3],
+          "turn": "child"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [2, 2],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 5
+          }
+        },
+        "state": {
+          "left": [0, 0],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "heap": 2,
+            "count": 2
+          }
+        },
+        "state": {
+          "left": [2, 2],
+          "turn": "other"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "heap": 1,
+            "count": 3
+          }
+        },
+        "state": {
+          "left": [0, 0],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 3,
+            "count": 1
+          }
+        },
+        "refused": "no-heap"
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 4
+          }
+        },
+        "refused": "not-enough"
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 0
+          }
+        },
+        "refused": "not-allowed"
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "mark": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "heap": 2,
+      "leaves": [3, 3]
+    }
+  }
+}

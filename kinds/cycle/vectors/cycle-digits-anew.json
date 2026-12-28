@@ -1,0 +1,113 @@
+{
+  "description": "An answer supposed on a ring whose digits the learner writes: the ring and the count are laid for it, and the next move begins from nothing written.",
+  "scene": {
+    "ring": {
+      "times": 8,
+      "taken": 20
+    },
+    "operations": {
+      "times": {},
+      "jump": {},
+      "suppose": {}
+    },
+    "goal": {
+      "last-digit": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0,
+      "count": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 8
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 20,
+          "supposed": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 2
+        },
+        "state": {
+          "times": 2,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 8
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 20,
+          "supposed": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "refused": "not-closed"
+      }
+    ],
+    [
+      {
+        "move": {
+          "times": 5
+        },
+        "state": {
+          "times": 5,
+          "count": 0,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "rounds": 5
+          }
+        },
+        "state": {
+          "times": 5,
+          "count": 20,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "digits": [8, 4, 2, 6],
+      "taken": 20,
+      "rounds": 5,
+      "left": 0
+    }
+  }
+}

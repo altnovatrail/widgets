@@ -1,0 +1,117 @@
+{
+  "description": "Steps 3 to 5 of the key of the lesson compare-groups, grade 5: shelf 2, which both moves changed, in three lines, 40 in each part. The 6 that left come back, 46, and the 14 that came, on the brace, go off, 32. 46 undoes the last move alone, 26 the first alone, 60 makes the first move again.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "Shelf 2 at first",
+          "more": "same"
+        },
+        {
+          "id": "between",
+          "label": "After the first move",
+          "units": 1,
+          "more": 6
+        },
+        {
+          "id": "now",
+          "label": "Shelf 2 now",
+          "units": 1
+        }
+      ],
+      "unit": 40,
+      "braces": [
+        {
+          "more": "between",
+          "than": "before",
+          "number": 14
+        },
+        {
+          "over": "before",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "26",
+          "label": "26"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        },
+        {
+          "id": "46",
+          "label": "46"
+        },
+        {
+          "id": "60",
+          "label": "60"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "46"
+        },
+        "state": {
+          "chosen": "46"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "26"
+        },
+        "state": {
+          "chosen": "26"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "60"
+        },
+        "state": {
+          "chosen": "60"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "chosen": "32"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 32,
+    "asks": "value",
+    "witness": {
+      "unit": 40,
+      "bars": {
+        "before": 32,
+        "between": 46,
+        "now": 40
+      }
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "description": "The fork of parts of a rest: half went, then a third of what was left, and 20 are left. A third of the whole taken for a third of the rest makes 120; tried, it leaves 40, no 20. It was 60.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tape",
+          "label": "Tape",
+          "into": [
+            {
+              "parts": 2
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "tape",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "tape",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "left": "tape",
+          "number": 20
+        },
+        {
+          "over": "tape",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "60",
+          "label": "60"
+        },
+        {
+          "id": "80",
+          "label": "80"
+        },
+        {
+          "id": "120",
+          "label": "120"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {},
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "tape": []
+      },
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 120
+          }
+        },
+        "state": {
+          "cuts": {
+            "tape": []
+          },
+          "supposed": {
+            "asked": 120
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 60
+          }
+        },
+        "state": {
+          "cuts": {
+            "tape": []
+          },
+          "supposed": {
+            "asked": 60
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "tape",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tape": [0]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tape",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tape": [1]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "tape",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tape": [1, 0]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "tape",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "tape": [1, 1]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "tape": 60
+      }
+    }
+  }
+}

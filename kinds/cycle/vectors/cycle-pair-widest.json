@@ -1,0 +1,39 @@
+{
+  "description": "The furthest two clocks part: one gains 20 minutes in every hour and the other loses 20, 480 minutes over twelve hours; to look at, with no operation and no goal.",
+  "scene": {
+    "drift": {
+      "face": "quarters",
+      "start": "6:30",
+      "clocks": [
+        {
+          "gains": 20
+        },
+        {
+          "loses": 20
+        }
+      ],
+      "told": true,
+      "within": 12
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

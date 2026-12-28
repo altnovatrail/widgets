@@ -1,0 +1,41 @@
+{
+  "description": "More steps given than the gaps between two cards given.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        }
+      },
+      "holds": ["n1", "n2", "n4", "n7", null, "?"],
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {
+      "step": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/steps/given",
+        "message": "a whole number from 0 to 3"
+      }
+    ]
+  }
+}

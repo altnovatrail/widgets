@@ -1,0 +1,27 @@
+{
+  "description": "Three weighings serve more of these things than a scene lays, so it does not prove how many at most.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F"],
+      "odd": "lighter",
+      "log": 3
+    },
+    "goal": {
+      "most": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/most",
+        "message": "weighings that serve a number of things below 12"
+      }
+    ]
+  }
+}

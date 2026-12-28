@@ -1,0 +1,21 @@
+{
+  "description": "A result taken apart with no box to play with.",
+  "scene": {
+    "product": {
+      "factors": [["A", "B"], ["C", "B"]],
+      "result": ["D", "D", "D"],
+      "apart": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/product/apart",
+        "message": "only beside the box of digits"
+      }
+    ]
+  }
+}

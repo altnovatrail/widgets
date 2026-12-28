@@ -55,6 +55,7 @@ describe("what a state holds on rows", () => {
       supposed: { take: 10, from: "right", row: 1 },
       guess: null,
       breaks: [],
+      together: null,
     });
     // A number not in the box is no choice.
     expect(rowsHeldOf(fork, state({ chosen: 5, values: {}, taken: {} })).chosen).toBeNull();
@@ -69,6 +70,7 @@ describe("what a state holds on rows", () => {
       supposed: null,
       guess: null,
       breaks: [],
+      together: null,
     });
   });
 
@@ -83,6 +85,7 @@ describe("what a state holds on rows", () => {
       supposed: null,
       guess: { shape: "square", number: 1 },
       breaks: [2],
+      together: null,
     });
     expect(held("square", 17).breaks).toEqual([]);
     expect(held("circle", 9).breaks).toEqual([1, 2]);
@@ -295,6 +298,7 @@ describe("a shape's number supposed", () => {
       ...held,
       guess: null,
       breaks: [],
+      together: null,
     });
     expect(heldUnder(held, { circle: 8 })).toBe(held);
     expect(heldUnder(held, undefined)).toBe(held);

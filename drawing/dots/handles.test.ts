@@ -68,9 +68,13 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("push" in move) return { name: "push", args: { steps: move.push } };
   if ("join" in move) return { name: "join", args: { halves: move.join as unknown as Json } };
   if ("draw" in move) return { name: "draw", args: { point: move.draw } };
+  if ("slide" in move) return { name: "slide", args: { top: move.slide } };
+  if ("link" in move) return { name: "link", args: { points: move.link as unknown as Json } };
   if ("measure" in move) return { name: "measure", args: move.measure as unknown as Json };
   if ("suppose" in move) return { name: "suppose", args: move.suppose as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { thing: move.choose } };
+  if ("apart" in move) return { name: "apart", args: move.apart as Json };
+  if ("height" in move) return { name: "height", args: move.height as Json };
   return { name: "", args: {} };
 }
 
@@ -219,7 +223,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are fourteen moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are eighteen moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -233,6 +237,10 @@ describe("the arguments of the handles of dots", () => {
       ["push", "solve"],
       ["join", "solve"],
       ["draw", "solve"],
+      ["apart", "solve"],
+      ["height", "solve"],
+      ["slide", "solve"],
+      ["link", "solve"],
       ["suppose", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
@@ -476,6 +484,8 @@ describe("the handles of dots through the shell", () => {
       push: { steps: "across" },
       join: { halves: ["cell-0.0", "cell-1.0"] },
       draw: { point: "B" },
+      slide: { top: 4 },
+      link: { points: ["A", "B"] },
       suppose: { halves: "in-twos" },
       choose: { thing: 3 },
       show_figures: { size: 1 },

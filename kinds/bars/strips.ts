@@ -1,10 +1,11 @@
 // The scene of bars in its mode of strips, read by hand from JSON as the kind's schema has it: one
 // to four strips drawn to one scale, each an amount. A strip is made of equal units, the same unit
-// in every strip, with a part of a number of its own beside them or alone; or is a whole cut into
+// in every strip, with a part of a number of its own beside them or alone, or with a part whose
+// number no one tells, the same in every strip that has it; or is a whole cut into
 // equal parts, some taken away, and what is left cut again; or is cut into pieces of a size, with
-// what is left over. A brace stands over a strip, a run of its units, what one strip has more than
-// another, what is left of a whole or what a cut takes of it, or by all the strips, with its number
-// or a "?", one at most. The operations: cut, the strips cut by the learner; take, the parts
+// what is left over. A brace stands over a strip, a run of its units, the part that is the same,
+// what one strip has more than another, what is left of a whole, what a cut takes of it or one part
+// of a cut, or by all the strips, with its number, a "?", one at most, or the share a cut makes, 3/8. The operations: cut, the strips cut by the learner; take, the parts
 // crossed out; write, a number written in every unit; suppose, a number of the unit or of the "?"
 // tried. The goals: value, the number of the "?"; pieces, how many pieces a strip is cut into. The
 // reading holds the scene to its form; what its numbers come to is amounts.ts's.
@@ -32,7 +33,7 @@ export const maxNumber = 10_000;
 /** The most cuts of a whole, one after another, and the fewest and most parts one makes. */
 export const maxCuts = 3;
 export const minCutParts = 2;
-export const maxCutParts = 5;
+export const maxCutParts = 10;
 /** The most the parts of a whole's cuts multiply to: the thinnest part is a 24th of the longest strip. */
 export const maxThin = 24;
 
@@ -66,6 +67,8 @@ export type Strip = {
       readonly form: "units";
       readonly units: number;
       readonly more: number;
+      /** Whether the part whose number no one tells, the same in every strip, stands beside them. */
+      readonly same: boolean;
       /** The colour of its units; null where the scene names none. */
       readonly color: StripColor | null;
     }
@@ -80,12 +83,20 @@ export type Over =
   | { readonly of: "difference"; readonly more: string; readonly than: string }
   | { readonly of: "all" }
   | { readonly of: "left"; readonly strip: string; readonly after: number }
-  | { readonly of: "taken"; readonly strip: string; readonly cut: number };
+  | { readonly of: "taken"; readonly strip: string; readonly cut: number }
+  | { readonly of: "one"; readonly strip: string; readonly cut: number }
+  | { readonly of: "same"; readonly strip: string };
 
-/** A brace, with its number, or null for its "?". */
+/** What a brace says in place of a number: the share of what was cut that it stands over. */
+export const SHARE = "share";
+
+/** What the member more says of a part whose number no one tells, the same in every strip. */
+export const SAME = "same";
+
+/** A brace, with its number, or null for its "?", or the share it stands over. */
 export interface Brace {
   readonly over: Over;
-  readonly number: number | null;
+  readonly number: number | null | typeof SHARE;
 }
 
 /** What a scene of strips asks: the number of its "?", or into how many pieces a strip is cut. */
@@ -119,7 +130,21 @@ const braceForms = [
   { by: "all", also: [] },
   { by: "left", also: ["after"] },
   { by: "taken", also: ["cut"] },
+  { by: "one", also: ["cut"] },
+  { by: "same", also: [] },
 ] as const;
+
+/** The share a brace over what a cut takes, or over one part of it, says: so many parts of so many. */
+export function shareOf(
+  strips: readonly Strip[],
+  over: Over,
+): { readonly num: number; readonly den: number } | null {
+  if (over.of !== "taken" && over.of !== "one") return null;
+  const strip = strips.find((one) => one.id === over.strip);
+  const cut = strip?.form === "into" ? strip.cuts[over.cut - 1] : undefined;
+  if (cut === undefined) return null;
+  return { num: over.of === "taken" ? cut.taken : 1, den: cut.parts };
+}
 
 function readCuts(value: unknown, path: string, errors: SceneError[]): Cut[] | undefined {
   const items = array(value, path, errors, 1, maxCuts);
@@ -190,12 +215,13 @@ function readStrip(value: unknown, path: string, errors: SceneError[]): Strip | 
     members.units === undefined
       ? 0
       : integer(members.units, pointer(path, "units"), errors, 1, maxPieces);
+  const same = members.more === SAME;
   const more =
-    members.more === undefined
+    members.more === undefined || same
       ? 0
       : integer(members.more, pointer(path, "more"), errors, 1, maxNumber);
   if (count === undefined || more === undefined || errors.length > before) return undefined;
-  return { ...head, form: "units", units: count, more, color };
+  return { ...head, form: "units", units: count, more, same, color };
 }
 
 function readStrips(value: unknown, errors: SceneError[]): Strip[] | undefined {
@@ -256,6 +282,17 @@ function readOver(
     if (from === undefined || to === undefined) return undefined;
     return { of: "units", strip: strip.id, from, to };
   }
+  if (by === "same") {
+    const strip = named("same", ["units"], "a strip with the part that is the same");
+    if (strip?.form !== "units") return undefined;
+    if (!strip.same) {
+      errors.push({
+        path: pointer(path, "same"),
+        message: "a strip with the part that is the same",
+      });
+    }
+    return { of: "same", strip: strip.id };
+  }
   const strip = named(by, ["into"], "a strip cut into parts");
   if (strip?.form !== "into") return undefined;
   const last = strip.cuts.length;
@@ -267,7 +304,23 @@ function readOver(
   if (at === undefined) return undefined;
   return by === "left"
     ? { of: "left", strip: strip.id, after: at }
-    : { of: "taken", strip: strip.id, cut: at };
+    : { of: by, strip: strip.id, cut: at };
+}
+
+/** What a brace says: a number, null for the "?", or the share, over what a cut makes alone. */
+function readSays(
+  value: unknown,
+  by: (typeof braceForms)[number]["by"],
+  path: string,
+  errors: SceneError[],
+): Brace["number"] | undefined {
+  const shares = by === "taken" || by === "one";
+  if (value === "?") return null;
+  if (value === SHARE && shares) return SHARE;
+  if (typeof value === "number") return integer(value, path, errors, 1, maxNumber);
+  const also = shares ? `, "?" or "${SHARE}"` : ', or "?"';
+  errors.push({ path, message: `a whole number from 1 to ${maxNumber}${also}` });
+  return undefined;
 }
 
 function readBrace(
@@ -282,19 +335,16 @@ function readBrace(
   const given = braceForms.filter(({ by }) => members[by] !== undefined);
   const form = given[0];
   if (form === undefined || given.length > 1) {
-    errors.push({ path, message: "over, more, all, left or taken, one of the five" });
+    errors.push({
+      path,
+      message: "over, more, all, left, taken, one or same, one of the seven",
+    });
     return undefined;
   }
   // A member of another form beside the one given says nothing here.
   if (object(value, path, errors, ["number", form.by], form.also) === undefined) return undefined;
   const over = readOver(members, form.by, path, errors, strips);
-  const at = pointer(path, "number");
-  const number =
-    members.number === "?"
-      ? null
-      : typeof members.number === "number"
-        ? integer(members.number, at, errors, 1, maxNumber)
-        : void errors.push({ path: at, message: `a whole number from 1 to ${maxNumber}, or "?"` });
+  const number = readSays(members.number, form.by, pointer(path, "number"), errors);
   return over === undefined || number === undefined ? undefined : { over, number };
 }
 

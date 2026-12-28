@@ -1,0 +1,34 @@
+{
+  "description": "No tap writes how many are outside a circle whose box tells no total.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 3
+        },
+        {
+          "label": "b",
+          "total": 12
+        }
+      ],
+      "outside": {
+        "total": "?"
+      },
+      "miss": {
+        "label": "not"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/miss",
+        "message": "a box round the circles whose total is told"
+      }
+    ]
+  }
+}

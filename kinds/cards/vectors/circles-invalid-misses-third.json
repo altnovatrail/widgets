@@ -1,0 +1,37 @@
+{
+  "description": "A goal of those outside a third circle of a scene of two.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 3
+        },
+        {
+          "label": "b",
+          "total": 12
+        }
+      ],
+      "outside": {
+        "total": 12
+      },
+      "miss": {
+        "label": "not"
+      }
+    },
+    "goal": {
+      "misses": ["circle-3"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/misses",
+        "message": "circles of the scene, where a tap writes how many are outside each"
+      }
+    ]
+  }
+}

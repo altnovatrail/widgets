@@ -6,6 +6,8 @@
 // where a name loses a thing, a tick where one is left. The problem is line's of names on places
 // by clues, made by the same code. On several lists a name has a variable for each, and a clue of two
 // things joins every name's two of its lists, so that a cross of one table gives a cross of another.
+// A clue of a condition joins the two names it speaks of: where the first of them has it, a mark of
+// the second follows, and where the second cannot have what it gives, a mark of the first.
 import {
   type Constraint,
   constraintsLimit,
@@ -22,6 +24,8 @@ import { type Clue, GIVEN, ONE_EACH } from "../line/clues.js";
 import { cluesProblem } from "../line/queue.js";
 import { UNTOLD } from "../line/things.js";
 import {
+  conditionHeld,
+  isConditional,
   isJoined,
   type Joined,
   joinedHeld,
@@ -67,7 +71,7 @@ export interface Variable {
 export const variablesOf = (scene: Lists & Pick<Groups, "who">): readonly Variable[] =>
   listsOf(scene).flatMap((_, list) => scene.who.map((m) => ({ name: m.id, list })));
 
-/** The list a clue on names speaks of: neighbours stand on the first, a row of places. */
+/** The list a clue on names speaks of: two names of a row stand on the first, its places. */
 export const listOfClue = (scene: Lists, clue: Clue): number =>
   "places" in clue ? listAt(scene, clue.places[0] ?? 0) : 0;
 
@@ -90,7 +94,8 @@ export function matchOf(scene: Groups): Match {
  * The match with its variables in an order and of the values given. The clues on names, the pairs
  * given and one thing to each name are line's problem of names on places, a name in a list past the
  * first a name of its own there. On several lists a clue of two things is a constraint on each
- * name's variables of its two, in the clue's place in the statement's order; and the names of a
+ * name's variables of its two, and a condition's on the two variables it speaks of, each in the
+ * clue's place in the statement's order; and on several lists the names of a
  * list are held apart all at once, not by pairs, so that a thing goes to the one name left for it
  * with no try, as a child ticks the last empty cell of a column.
  */
@@ -104,7 +109,7 @@ export function matchBy(
   const things = thingsOf(scene);
   const index = (thing: string) => things.findIndex((m) => m.id === thing);
   const named = scene.clues.flatMap((clue): Clue[] => {
-    if (isJoined(clue)) return [];
+    if (isJoined(clue) || isConditional(clue)) return [];
     if (!("places" in clue)) return [clue];
     return [{ ...clue, name: called(clue.name, listOfClue(scene, clue)) }];
   });
@@ -114,14 +119,16 @@ export function matchBy(
     [...scene.given].map(([name, thing]) => [name, index(thing)] as const),
     named,
   );
-  if (scene.second.length === 0) return line;
+  const several = scene.second.length > 0;
+  const conditions = scene.clues.filter(isConditional);
+  if (!several && conditions.length === 0) return line;
   const order = new Map(
     [GIVEN, ...scene.clues.map((clue) => clue.id), ONE_EACH].map((id, i) => [id, i]),
   );
   const constraints = line.problem.constraints
     .map((constraint, i) => ({ constraint, clue: line.clues[i] as string }))
-    .filter(({ constraint }) => constraint.kind !== "distinct");
-  for (const list of listsOf(scene).keys()) {
+    .filter(({ constraint }) => !several || constraint.kind !== "distinct");
+  for (const list of several ? listsOf(scene).keys() : []) {
     const of = variables.flatMap((v, i) => (v.list === list ? [i] : []));
     constraints.push({ constraint: { kind: "distinct", variables: of }, clue: ONE_EACH });
   }
@@ -137,11 +144,31 @@ export function matchBy(
       });
     }
   }
+  const values = valuesOf(scene);
+  for (const clue of conditions) {
+    const [whens, thens] = [clue.when, clue.gives].map((said) => {
+      const list = listOfClue(scene, said);
+      return { at: variable(said.name, list), values: values[list] as readonly number[] };
+    }) as [End, End];
+    const rows = whens.values.flatMap((when) =>
+      thens.values.flatMap((then) => (conditionHeld(clue, when, then) ? [[when, then]] : [])),
+    );
+    constraints.push({
+      constraint: { kind: "together", variables: [whens.at, thens.at], rows },
+      clue: clue.id,
+    });
+  }
   constraints.sort((a, b) => (order.get(a.clue) as number) - (order.get(b.clue) as number));
   return {
     problem: { domains, constraints: constraints.map((c) => c.constraint) },
     clues: constraints.map((c) => c.clue),
   };
+}
+
+/** A variable a condition speaks of, by its index, with every thing or place its name may have. */
+interface End {
+  readonly at: number;
+  readonly values: readonly number[];
 }
 
 /** The things one name may have of the clue's two lists, by their indexes, where the clue holds. */
@@ -196,9 +223,27 @@ function read(told: Told, member: (value: number) => string): Asked {
  * What a clue says of two things of two lists, one of each, the lesser first: at once, or two clues
  * by a thing of the third list, where the owl goes with the red cap and the red cap is third.
  */
-interface Fact extends Pick<Joined, "form" | "first" | "second"> {
+interface Fact {
+  readonly form: "with" | "not-with";
+  readonly first: number;
+  readonly second: number;
   /** The clues it stands on, by their IDs. */
   readonly by: readonly string[];
+}
+
+/** What a clue of things says of two of them: itself, or that its thing goes with none but the several. */
+function pairsSaid(scene: Groups, clue: Joined) {
+  if (clue.form !== "with-one-of") return [clue];
+  const { id, thing, among } = clue;
+  const list = valuesOf(scene)[listAt(scene, among[0] as number)] as readonly number[];
+  return list
+    .filter((value) => !among.includes(value))
+    .map((value) => ({
+      id,
+      form: "not-with" as const,
+      first: Math.min(thing, value),
+      second: Math.max(thing, value),
+    }));
 }
 
 /**
@@ -208,10 +253,10 @@ interface Fact extends Pick<Joined, "form" | "first" | "second"> {
  * go with two things of the third list, never do.
  */
 function factsOf(scene: Groups, one: number, other: number): readonly Fact[] {
-  const joined = scene.clues.filter(isJoined).map((clue) => ({
-    clue,
-    lists: [listAt(scene, clue.first), listAt(scene, clue.second)],
-  }));
+  const joined = scene.clues
+    .filter(isJoined)
+    .flatMap((clue) => pairsSaid(scene, clue))
+    .map((clue) => ({ clue, lists: [listAt(scene, clue.first), listAt(scene, clue.second)] }));
   const direct = joined
     .filter(({ lists }) => lists.includes(one) && lists.includes(other))
     .map(({ clue }): Fact => ({ ...clue, by: [clue.id] }));

@@ -1,11 +1,13 @@
 // Where the panel of moves lays a train, in CSS pixels, from the scene and the width: the line of its
 // pace, the train on its rails with the bridge under them or the post beside them, or the tunnel
-// round them, all on one scale, each length on its own arrow, and under them the room for the
-// tutor's words on the whole way and the button that runs a second or a riddle's row of numbers.
+// round them, or another train on the rails under its own with its pace, all on one scale, each
+// length on its own arrow, and under them the room for the tutor's words on the whole way and the
+// button that runs a second or a riddle's row of numbers.
 // The flags hang over the train to the right of their poles, so that a train whose front has come to
-// one keeps its nose and its length's arrow clear of it. The metres drawn go from the last carriage at first to the front
-// once the train is off, so the train never leaves the panel.
-import type { Train } from "../../kinds/moves/train.js";
+// one keeps its nose and its length's arrow clear of it. The metres drawn go from the
+// last carriage at first to the front once the train is off, and beside another train over all its
+// way too, so no train ever leaves the panel.
+import { type Other, otherAt, type Train } from "../../kinds/moves/train.js";
 import { drawnOf, type TrainScene } from "../../kinds/moves/trainScene.js";
 import type { Box } from "../frame.js";
 import type { LaidPill } from "../panel.js";
@@ -47,10 +49,19 @@ export interface LaidTrain extends LaidButton {
   readonly train: Box;
   readonly bridge: Box;
   readonly under: Box;
+  /**
+   * The other train's row, within the bridge's, and the line of its pace; of no height without it.
+   */
+  readonly other: Box;
+  readonly otherPace: Box;
   readonly note: Box;
   /** The numbers of a riddle's row. */
   readonly options: readonly LaidPill<Numbered>[];
 }
+
+/** From the top of the first train's rail to the other train's row, and the rail under that one. */
+const RAIL = 6;
+const RAIL_UNDER = 5;
 
 /** From a flag's pole to its part, so that a ring round the part is past the pole. */
 export const POLE = 4;
@@ -79,7 +90,9 @@ export function layTrain(
   const right = train.places.length === 0 ? s.ends : Math.max(s.ends, 2 * POLE + s.flag);
   const all = Math.min(width - s.ends - right, s.widest);
   const from = s.ends + (width - s.ends - right - all) / 2;
-  const scale = all / drawnOf(train);
+  const [drawnFrom, drawnTo] = drawnOf(train);
+  const scale = all / (drawnTo - drawnFrom);
+  const beside = train.other !== null;
   let y = top;
   const line = (height: number): Box => {
     const box = { x: from, y, width: all, height };
@@ -91,16 +104,19 @@ export function layTrain(
     over: line(s.length),
     roof: line(train.look === "tunnel" ? s.roof : 0),
     train: line(s.train),
-    bridge: line(s.bridge),
-    under: line(train.look === "post" ? 0 : s.length),
+    bridge: line(beside ? RAIL + s.train + RAIL_UNDER : s.bridge),
+    under: line(train.look === "post" && !beside ? 0 : s.length),
+    otherPace: { ...line(beside ? s.pace : 0), x: 0, width },
     note: line(s.note),
   };
+  const other = { ...rows.bridge, y: rows.bridge.y + RAIL, height: beside ? s.train : 0 };
   const run = under(y);
   return {
     laid: {
-      start: from + train.length * scale,
+      start: from - drawnFrom * scale,
       scale,
       ...rows,
+      other,
       button: run.button ?? null,
       undo: run.undo ?? null,
       options: run.options ?? [],
@@ -115,6 +131,12 @@ export const stretch = (l: LaidTrain, row: Box, from: number, to: number): Box =
   x: alongAt(l, from),
   width: (to - from) * l.scale,
 });
+
+/** Another train in its row at a second, whole or a part of one. */
+export function otherBox(l: LaidTrain, other: Other, second: number): Box {
+  const [from, to] = otherAt(other, second);
+  return stretch(l, l.other, from, to);
+}
 
 /** The train in its row once its front has gone so many metres. */
 export const trainBox = (l: LaidTrain, { length }: Train, front: number): Box =>

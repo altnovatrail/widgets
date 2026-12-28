@@ -1,0 +1,90 @@
+{
+  "description": "Grade 5's Riddle of views: one cube without paint, named, and a guess of how many small cubes the whole has, 27, which no goal asks. The button of the layer stands under it, for a step to hide.",
+  "scene": {
+    "block": {
+      "bare": 1,
+      "label": "the cube with no blue"
+    },
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 26
+      },
+      {
+        "number": 27
+      },
+      {
+        "number": 64
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "wrapped": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "26"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "26",
+          "eye": null,
+          "wrapped": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "27"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "27",
+          "eye": null,
+          "wrapped": false
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "wrap": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "wrapped": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wrap": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "wrapped": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

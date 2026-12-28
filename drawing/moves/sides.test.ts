@@ -43,6 +43,9 @@ const fork = river("moves-boat-fork");
 const loads = river("moves-boat-loads");
 const rower = river("moves-boat-rower");
 const breaks = river("moves-boat-breaks");
+const farm = river("moves-apart-key");
+const apart = river("moves-apart-raft");
+const AT_FIRST = { far: [0, 0, 0, 0], boat: "near" } as const;
 const cups = row("moves-turned-key");
 const cupFork = row("moves-turned-fork");
 const comes = row("moves-turned-comes");
@@ -195,6 +198,32 @@ describe("what the panel says", () => {
     expect([barWords(fork, "en"), barWords(cupFork, "ru")]).toEqual([[], []]);
   });
 
+  test("of two not to be left together is their names, in a line under the panel too", () => {
+    const taken = cross({ girl: 1, corn: 1 });
+    expect(refused(farm, "left-together", "en", taken)).toBe(
+      "Not to be left alone together: fox and hen.",
+    );
+    expect(refused(farm, "left-together", "ru", taken)).toBe(
+      "Нельзя оставлять вдвоём: лиса и курица.",
+    );
+    expect(barWords(farm, "en")).toContain("Not to be left alone together: fox and hen.");
+    // Nobody is left together by a crossing the rules take.
+    expect(sidesRefusal(farm, "left-together", { girl: 1, hen: 1 }, "en", AT_FIRST)).toBe("");
+    expect(sidesRefusal(farm, "left-together", { girl: 1 }, "en")).toBe("");
+  });
+
+  test("of a raft is a raft, in both languages, and never a boat", () => {
+    for (const lang of ["en", "ru"] as const) {
+      const all = [
+        ...barWords(apart, lang),
+        part(seenOf(apart), "boat", { lang })?.label ?? "",
+        part(seenOf(apart), "rider-cat-1", { lang, chosen: ["rider-cat-1"] })?.look ?? "",
+      ].join(" ");
+      expect(all).toMatch(lang === "ru" ? /плот/i : /raft/);
+      expect(all).not.toMatch(lang === "ru" ? /лодк/i : /boat/);
+    }
+  });
+
   test("of lamps is that they are switched, in both languages, and of other things turned over", () => {
     const lamps = row("moves-turned-after");
     const button = (scene: typeof cups, lang: "en" | "ru") =>
@@ -263,6 +292,27 @@ describe("the river", () => {
     expect(count(items(seenOf(rower)), "oar")).toBe(1);
     expect(count(items(seenOf(key)), "oar")).toBe(0);
     expect(count(items(seenOf(key), { chosen: ["rider-bear-1"] }), "left")).toBe(1);
+  });
+
+  test("shows each two kept apart under the banks, and a raft in place of the hull", () => {
+    const signs = (seen: Seen) => count(items(seen), "apart");
+    expect([signs(seenOf(farm)), signs(seenOf(apart)), signs(seenOf(key))]).toEqual([2, 3, 0]);
+    expect(part(seenOf(farm), "apart-2")?.label).toBe(
+      "Not to be left alone together: hen and corn.",
+    );
+    expect(count(items(seenOf(apart)), "log-end")).toBeGreaterThan(1);
+    expect(count(items(seenOf(farm)), "log-end")).toBe(0);
+    for (const width of [228, 268, 298, 390, 640]) {
+      const l = layout(apart, width);
+      const boxes = partsOf(seenOf(apart), l, PLAIN).flatMap(({ id, box }) =>
+        id.startsWith("apart-") ? [box] : [],
+      );
+      expect(boxes).toHaveLength(3);
+      const [log] = l.logs;
+      for (const box of boxes) {
+        expect(within(box, { x: 0, y: 0, width, height: log?.box.y ?? 0 })).toBe(true);
+      }
+    }
   });
 
   test("goes from bank to bank in a motion, with those aboard and no other", () => {
@@ -338,6 +388,12 @@ describe("the lesson of crossings", () => {
       expect(tall(`pouring-4-${task}`, 298), task).toBeLessThanOrEqual(470);
       expect(tall(`pouring-4-${task}`, 640), task).toBeLessThanOrEqual(610);
     }
+    // The raft takes the room of the boat to a pixel, and the pairs a line of it.
+    expect(tall("moves-raft-penguins", 298)).toBe(tall("pouring-4-penguin-raft", 298));
+    expect(tall("moves-raft-cows-pigs", 640)).toBe(tall("pouring-4-cows-pigs", 640));
+    expect(tall("moves-apart-key", 298)).toBeLessThanOrEqual(435);
+    expect(tall("moves-apart-raft", 298)).toBeLessThanOrEqual(350);
+    expect(tall("moves-apart-key", 640)).toBeLessThanOrEqual(575);
   });
 });
 

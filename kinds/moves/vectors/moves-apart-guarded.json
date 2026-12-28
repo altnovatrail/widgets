@@ -1,0 +1,187 @@
+{
+  "description": "Two who row: the girl may leave the fox with the hen while the boy stays with them, and not once he has gone.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "girl",
+          "picture": "girl"
+        },
+        {
+          "id": "boy",
+          "picture": "boy"
+        },
+        {
+          "id": "fox",
+          "picture": "fox",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "count": 2,
+          "rows": false
+        }
+      ],
+      "apart": [["fox", "hen"]]
+    },
+    "moves": ["cross"],
+    "log": 7,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "girl": 0,
+        "boy": 0,
+        "fox": 0,
+        "hen": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "boy": 0,
+            "fox": 0,
+            "hen": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 0,
+            "boy": 0,
+            "fox": 0,
+            "hen": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "boy": 1
+          }
+        },
+        "refused": "left-together"
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "boy": 0,
+            "fox": 0,
+            "hen": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 0,
+            "boy": 0,
+            "fox": 0,
+            "hen": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "boy": 1,
+            "hen": 1
+          }
+        },
+        {
+          "cross": {
+            "boy": 1
+          }
+        },
+        {
+          "cross": {
+            "boy": 1,
+            "hen": 1
+          }
+        },
+        {
+          "cross": {
+            "boy": 1
+          }
+        },
+        {
+          "cross": {
+            "girl": 1,
+            "boy": 1
+          }
+        },
+        {
+          "cross": {
+            "boy": 1
+          }
+        },
+        {
+          "cross": {
+            "boy": 1,
+            "fox": 1
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "girl": 1,
+          "boy": 1,
+          "fox": 1,
+          "hen": 2
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

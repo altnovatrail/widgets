@@ -302,7 +302,7 @@ describe("the sides a tap cuts", () => {
     ]);
   });
 
-  test("keep the middle of a cell smaller than 34 to no side", () => {
+  test("keep the middle of a cell smaller than 32 to no side", () => {
     const scene = read({
       sheet: { rows: 2, cols: 12 },
       view: "flat",
@@ -311,7 +311,7 @@ describe("the sides a tap cuts", () => {
     const l = flatLayout(scene, PANEL);
     expect(l.side).toBe(22);
     for (const { box } of sidesAt(scene, l.cells)) {
-      expect(Math.min(box.width, box.height)).toBe(15);
+      expect(Math.min(box.width, box.height)).toBe(16);
     }
     const cell = l.cells[13] as Box;
     expect(tap(scene, l, middle(cell), middle(cell), null)).toBeUndefined();

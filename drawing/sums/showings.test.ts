@@ -270,10 +270,12 @@ describe("every vector at every width", () => {
   }, () => {
     let laid = 0;
     for (const { file, scene } of vectors) {
+      // Solved once a scene: no width changes what the solver shows.
+      const showings = [stepsShown(scene), answerShown(scene)];
       for (const width of WIDTHS) {
         const l = panelLayout(scene, width);
         const parts = new Map(partsOf(l, scene, sums.start(scene), "en").map((p) => [p.id, p]));
-        for (const shown of [stepsShown(scene), answerShown(scene)]) {
+        for (const shown of showings) {
           if (typeof shown === "string") continue;
           const { figures, marks } = shownLaid(l, shown);
           for (const badge of figures.filter((f) => f.look === "shown-badge")) {

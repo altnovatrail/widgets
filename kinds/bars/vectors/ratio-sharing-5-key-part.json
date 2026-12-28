@@ -1,0 +1,128 @@
+{
+  "description": "The key of two ratios of one story: red to blue 2 : 3, 8 red came, then 5 : 6. The blue stay, 3 parts and 6, so every part before is cut in two, 4 : 6; one part came, 8.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 3],
+      "after": [5, 6],
+      "stays": "blue",
+      "change": 8
+    },
+    "operations": {
+      "split": {}
+    },
+    "goal": {
+      "amount": {
+        "of": "part"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "split": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 3
+          }
+        },
+        "state": {
+          "split": {
+            "before": 3,
+            "after": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 4
+          }
+        },
+        "state": {
+          "split": {
+            "before": 4,
+            "after": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 4,
+            "after": 2
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 1
+          }
+        },
+        "refused": "cut-so"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "before": [4, 6],
+      "after": [5, 6],
+      "moved": 1,
+      "part": 8
+    }
+  }
+}

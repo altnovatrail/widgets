@@ -1,0 +1,47 @@
+{
+  "description": "The box's last question, why 5: the riddle's 50 children and twelve months, their sharing laid by the step at once, with no button.",
+  "scene": {
+    "spread": {
+      "things": 50,
+      "boxes": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    },
+    "moves": ["suppose"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 5
+          }
+        },
+        "state": {
+          "rounds": 4,
+          "more": 2,
+          "supposed": 5
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "rounds": 4,
+      "more": 2
+    }
+  }
+}

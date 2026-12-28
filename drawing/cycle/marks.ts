@@ -8,6 +8,7 @@
 // the panel.
 
 import type { Move, State } from "../../kinds/cycle/kind.js";
+import { placePart } from "../../kinds/cycle/ring.js";
 import { pegPart } from "../../kinds/cycle/wheel.js";
 import type { Lesson } from "../../shell/widget.js";
 import { pathOf } from "../dots/layout.js";
@@ -17,6 +18,7 @@ import { inPanel, type StagePart } from "../panel.js";
 import { allMarks, type Mark } from "../solver.js";
 import { movedParts } from "./gesture.js";
 import type { Layout } from "./layout.js";
+import type { RingLayout } from "./ring.js";
 import type { WheelLayout } from "./wheel.js";
 
 /**
@@ -128,6 +130,29 @@ function pegOrPart(look: string, mark: Mark, part: StagePart, panel: Box): Drawn
   if (mark.id !== pegPart) return aroundPart(look, part, out, panel);
   const b = part.box;
   return circle(look, b.x + b.width / 2, b.y + b.height / 2, b.width / 2 + out + 1);
+}
+
+/**
+ * The figures of the marks on the parts given of a ring of places, within the panel: a place by a
+ * ring round it, or for the cursor within it, any other part as on a dial.
+ */
+export function ringMarkFigures(
+  marks: readonly Mark[],
+  parts: readonly StagePart[],
+  l: RingLayout,
+): Drawn[] {
+  const byId = new Map(parts.map((part) => [part.id, part] as const));
+  const places = new Set(l.places.map(({ place }) => placePart(place)));
+  const panel = { x: 0, y: 0, width: l.width, height: l.height };
+  return marks.flatMap((mark): Drawn[] => {
+    const part = byId.get(mark.id);
+    if (part === undefined) return [];
+    const look = `mark ${mark.kind}`;
+    const out = distance(mark.kind, false);
+    if (!places.has(mark.id)) return [aroundPart(look, part, out, panel)];
+    const b = part.box;
+    return [circle(look, b.x + b.width / 2, b.y + b.height / 2, b.width / 2 + out)];
+  });
 }
 
 /**

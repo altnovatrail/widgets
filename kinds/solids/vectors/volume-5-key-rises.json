@@ -1,0 +1,116 @@
+{
+  "description": "The Key's second step asked of the kind: the water rose by 5, from 7 to 12, and 19 is the two together.",
+  "scene": {
+    "tank": {
+      "size": [40, 20, 20],
+      "water": 7,
+      "after": 12
+    },
+    "box": [
+      {
+        "number": 5
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 19
+      }
+    ],
+    "goal": {
+      "rises": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sunk": false,
+      "out": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sink": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "7",
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "19"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "19",
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null,
+          "sunk": true,
+          "out": false
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "layer": 800,
+      "water": 7,
+      "rises": 5
+    }
+  }
+}

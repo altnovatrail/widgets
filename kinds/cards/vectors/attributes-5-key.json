@@ -1,0 +1,93 @@
+{
+  "description": "The key of grade 5's lesson on signs: of 45 robots 39 swim, 37 skate and 34 cycle, and nobody has written down who does all three; at least 20, the 45 less the 25 who at most lack something. No number to fill: a child writes who cannot, and picks the rest in the tutor's panel.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "swim",
+          "total": 39
+        },
+        {
+          "label": "skate",
+          "total": 37
+        },
+        {
+          "label": "cycle",
+          "total": 34
+        }
+      ],
+      "outside": {
+        "label": "45 robots",
+        "total": 45
+      },
+      "regions": {
+        "in-1-2-3": "?"
+      },
+      "miss": {
+        "label": "cannot"
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2-3"],
+      "bound": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-3"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2", "circle-3"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 0,
+        "in-1-2": 11,
+        "in-2": 0,
+        "in-1-3": 8,
+        "in-1-2-3": 20,
+        "in-2-3": 6,
+        "in-3": 0,
+        "out": 0
+      },
+      "bound": "least"
+    }
+  }
+}

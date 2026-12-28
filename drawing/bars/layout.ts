@@ -160,6 +160,22 @@ export function barGrid(whole: number, on: Device): { perLine: number; pitch: nu
   return whole <= 14 ? { perLine: 14, pitch: 21 } : { perLine: 10, pitch: 28 };
 }
 
+/** The most lines a phone's bar lays at its full height. */
+const FULL_LINES = 4;
+
+/** A cell's height in a phone's bar of more lines, and the room under the last thing of each line. */
+const LOW_LINE = { cell: 16, lineGap: 0 };
+
+/**
+ * The height of a cell of the bar and the room between two lines of it: lower on a phone where the
+ * bar keeps more than four lines, so that it leaves the statement over it its size. The numbers and
+ * the room of the counts in steps under a cell keep theirs.
+ */
+function barLines(kept: number, on: Device): { readonly cell: number; readonly lineGap: number } {
+  const { cell, lineGap } = SIZES[on].bar;
+  return on === "phone" && kept > FULL_LINES ? LOW_LINE : { cell, lineGap };
+}
+
 /** How far down a head's square the fence over it begins: the face and its eyes seen over it. */
 export const HEADS_FENCE = 0.6;
 
@@ -640,22 +656,23 @@ function barOf(scene: Scene, things: readonly Standing[], on: Device, width: num
   const pitch = Math.min(grid.pitch, (width - 2 * s.edge + CELL_GAP) / grid.perLine);
   const cellWidth = pitch - CELL_GAP;
   const left = (width - (grid.perLine * pitch - CELL_GAP)) / 2;
-  const lineHeight = s.bar.cell + 2 + 1.2 * s.bar.number + 1.2 * s.bar.step + s.bar.lineGap;
+  const kept = Math.ceil((whole + oneMore(scene)) / grid.perLine);
+  const { cell: cellHeight, lineGap } = barLines(kept, on);
+  const lineHeight = cellHeight + 2 + 1.2 * s.bar.number + 1.2 * s.bar.step + lineGap;
   // The things fill the bar past its end only where it fills: one more thing than the parts
   // leave runs into the room kept for it, more than that into lines that move what is under them.
   const filled = scene.fill
     ? Math.max(whole, ...things.map(({ cells }) => (cells === null ? 0 : cells[1])))
     : whole;
-  const kept = Math.ceil((whole + oneMore(scene)) / grid.perLine);
   const lines = Math.max(kept, Math.ceil(filled / grid.perLine));
   const cells: LaidCell[] = Array.from({ length: filled }, (_, i) => {
     const line = Math.floor(i / grid.perLine);
     const x = left + (i % grid.perLine) * pitch;
     const y = top + line * lineHeight;
-    const number = { x: x + cellWidth / 2, y: y + s.bar.cell + 2 + 0.6 * s.bar.number };
+    const number = { x: x + cellWidth / 2, y: y + cellHeight + 2 + 0.6 * s.bar.number };
     return {
       n: i + 1,
-      box: { x, y, width: cellWidth, height: s.bar.cell },
+      box: { x, y, width: cellWidth, height: cellHeight },
       over: i + 1 > whole,
       number,
       step: { x: number.x, y: number.y + 0.6 * s.bar.number + 0.6 * s.bar.step },
@@ -670,7 +687,7 @@ function barOf(scene: Scene, things: readonly Standing[], on: Device, width: num
       x: Math.min(c.box.x + cellWidth + CELL_GAP / 2 - frame / 2, width - frame),
       y: c.box.y,
       width: frame,
-      height: s.bar.cell,
+      height: cellHeight,
     },
   }));
   const ends = cells.slice(0, whole).map((c) => c.box);
@@ -682,7 +699,7 @@ function barOf(scene: Scene, things: readonly Standing[], on: Device, width: num
     cells,
     gaps,
   };
-  return { bar, height: lines * lineHeight - s.bar.lineGap };
+  return { bar, height: lines * lineHeight - lineGap };
 }
 
 /** The bar's figures: each cell, a cell past the end dashed, and the numbers under them. */

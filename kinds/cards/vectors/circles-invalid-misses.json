@@ -1,0 +1,34 @@
+{
+  "description": "A goal of those outside the circles where no tap writes them, and one of a circle the scene lacks.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 3
+        },
+        {
+          "label": "b",
+          "total": 12
+        }
+      ],
+      "outside": {
+        "total": 12
+      }
+    },
+    "goal": {
+      "misses": ["circle-1"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/misses",
+        "message": "circles of the scene, where a tap writes how many are outside each"
+      }
+    ]
+  }
+}

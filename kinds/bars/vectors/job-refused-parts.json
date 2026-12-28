@@ -1,0 +1,29 @@
+{
+  "description": "A scene refused: 11 and 7 hours go into 77 parts and no fewer.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 7
+        },
+        {
+          "label": "Second pump",
+          "alone": 11
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/workers",
+        "message": "times that go into one number of parts, 36 at most"
+      }
+    ]
+  }
+}

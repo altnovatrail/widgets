@@ -1,0 +1,137 @@
+{
+  "description": "The key's price goes down by ten percent of 720, not of 600: 72.",
+  "scene": {
+    "percent": {
+      "label": "Price",
+      "changes": [
+        {
+          "up": 20
+        },
+        {
+          "down": 10
+        }
+      ],
+      "first": 600,
+      "found": [2],
+      "options": [
+        {
+          "id": "60",
+          "label": "60"
+        },
+        {
+          "id": "72",
+          "label": "72"
+        }
+      ]
+    },
+    "operations": {
+      "divide": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "change",
+        "at": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 10
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 10,
+              "parts": 0
+            }
+          ],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 10,
+              "parts": 1
+            }
+          ],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "60"
+        },
+        "state": {
+          "steps": [],
+          "chosen": "60"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 72,
+    "asks": "value",
+    "witness": {
+      "numbers": [600, 720, 648],
+      "worth": [120, 72]
+    }
+  }
+}

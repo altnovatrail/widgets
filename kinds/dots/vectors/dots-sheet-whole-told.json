@@ -1,0 +1,42 @@
+{
+  "description": "A side asked back from all the ways round is one the picture leaves blank.",
+  "scene": {
+    "sheet": {
+      "across": 80,
+      "down": 36,
+      "unit": "cm",
+      "blank": ["across"],
+      "cuts": [
+        {
+          "down": 8
+        },
+        {
+          "down": 32
+        },
+        {
+          "down": 48
+        },
+        {
+          "down": 64
+        }
+      ]
+    },
+    "goal": {
+      "whole": {
+        "sum": 520,
+        "ask": "down"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/whole/ask",
+        "message": "a length the picture leaves blank, or the way round it hides"
+      }
+    ]
+  }
+}

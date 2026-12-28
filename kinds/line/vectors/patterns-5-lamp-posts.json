@@ -1,0 +1,53 @@
+{
+  "description": "The third task of the stage solved alone in grade 5's lesson of patterns, the twin of patterns-lamp-posts-on-pier: 6, 9, 14, 21, 30 on the first five posts; the goal asks the place of 534, which is 23 × 23 and 5 more.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n9": {
+          "card": 9
+        },
+        "n14": {
+          "card": 14
+        },
+        "n21": {
+          "card": 21
+        },
+        "n30": {
+          "card": 30
+        }
+      },
+      "holds": ["n6", "n9", "n14", "n21", "n30"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "stage": 534
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 23,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3,
+        "grows": 2
+      },
+      "row": [6, 9, 14, 21, 30]
+    }
+  }
+}

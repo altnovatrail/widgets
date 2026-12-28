@@ -12,7 +12,10 @@
    the root; a block's cubes of a cut not taken yet in a tint of their own and its glass box; a net's
    squares, the one on the table and those folded, and the cube beside them, its open faces dashed;
    the paint of a block, blue or in a thing's colour, whole and sawn apart, and the cubes a supposition counts tinted;
-   the squares of a track with their numbers or prints; the buttons that saw and roll.
+   the squares of a track with their numbers or prints; the buttons that make a move, one that stays
+   pressed; the layer of paint see-through round the cubes without it; the squares of a view told that the
+   building a learner builds shows, and the frame and the tick of one that comes right; a tank's water, the
+   stone in it and the layer lifted out; the layers of a block apart and the copies laid in one.
    A figure drawn small in the box has thinner edges. No font is fetched: the system's own
    faces serve. */
 @import "../things.css";
@@ -50,6 +53,18 @@
   --tint-edge: #9a5b00;
   --track-square: #eef1f6;
   --print: #5b6577;
+  --water-top: #a9dbea;
+  --water-front: #6fbcd4;
+  --water-side: #4b9cb8;
+  --stone: #8b9099;
+  --stone-lit: #b4b9c1;
+  --copy-top: #ffe7b0;
+  --copy-front: #f6cf7c;
+  --copy-right: #d9a94a;
+  --other-top: #cfe6d9;
+  --other-front: #a5d0b8;
+  --other-right: #78b092;
+  --stood: #0a5fc2;
   --glass: rgba(70, 130, 200, 0.07);
   --glass-edge: #4f7fb0;
   --paper: #ffffff;
@@ -105,6 +120,18 @@
   --tint-edge: #ffb52e;
   --track-square: #2b3530;
   --print: #a2ada7;
+  --water-top: #7cc3d8;
+  --water-front: #3f93ad;
+  --water-side: #2c6f86;
+  --stone: #7b818b;
+  --stone-lit: #a7adb7;
+  --copy-top: #f0dcae;
+  --copy-front: #cfb476;
+  --copy-right: #9c8246;
+  --other-top: #a9d0bb;
+  --other-front: #7aa98f;
+  --other-right: #527a65;
+  --stood: #8fc1ff;
   --glass: rgba(140, 190, 240, 0.08);
   --glass-edge: #8fb4da;
   --paper: #d9dee6;
@@ -246,6 +273,127 @@ body {
   stroke: var(--tint-edge);
   stroke-width: 3px;
   stroke-linejoin: round;
+}
+/* The layer of paint round the cubes without it, which are in sight through it; and how many edges
+   a corner of a block sawn apart lies on, where a supposition counts it once for each. */
+.clear {
+  fill-opacity: 0.22;
+  stroke-opacity: 0.45;
+}
+.times-ground {
+  fill: var(--tint-edge);
+}
+.times {
+  fill: var(--stage);
+  font-weight: 700;
+}
+/* What the building that stands shows of a view told, over the view's squares; a view that comes
+   right, framed and ticked. */
+.stood {
+  fill: var(--stood);
+  stroke: var(--square);
+  stroke-width: 1px;
+}
+.view-right {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3px;
+}
+.tick-disc {
+  fill: var(--green);
+}
+.tick {
+  fill: none;
+  stroke: var(--stage);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A tank's water, its hidden edges behind it, the height before the stone and the place of the
+   layer lifted out dashed; the layer; the stone. */
+.tank-back {
+  fill: var(--glass-edge);
+  fill-opacity: 0.5;
+}
+.water {
+  fill: var(--water-front);
+  fill-opacity: 0.55;
+  stroke: var(--water-side);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+.water.side {
+  fill: var(--water-side);
+}
+.water.top {
+  fill: var(--water-top);
+  fill-opacity: 0.7;
+}
+.water-was,
+.water-gone {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.water-gone {
+  fill: var(--stage);
+  fill-opacity: 0.55;
+}
+.water-layer {
+  fill: var(--water-front);
+  stroke: var(--water-side);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+.water-layer.side {
+  fill: var(--water-side);
+}
+.water-layer.top {
+  fill: var(--water-top);
+}
+.stone {
+  fill: var(--stone);
+  stroke: var(--cube-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.stone.lit {
+  fill: var(--stone-lit);
+  stroke: none;
+}
+.caption.quiet {
+  fill: var(--muted);
+}
+/* The layers of one of two blocks, seen from above; and copies of the first laid in the second, in
+   two shades by turns. */
+.layer-square {
+  fill: var(--paper);
+  stroke: var(--cube-edge);
+  stroke-width: 1px;
+}
+.copy {
+  stroke: var(--die-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.copy.copy-top {
+  fill: var(--copy-top);
+}
+.copy.copy-front {
+  fill: var(--copy-front);
+}
+.copy.copy-right {
+  fill: var(--copy-right);
+}
+.copy.other.copy-top {
+  fill: var(--other-top);
+}
+.copy.other.copy-front {
+  fill: var(--other-front);
+}
+.copy.other.copy-right {
+  fill: var(--other-right);
 }
 .hollow {
   fill: var(--shade);
@@ -433,6 +581,13 @@ body {
 .button.off,
 .button-face.off {
   opacity: 0.4;
+}
+.button.pressed {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.button-face.pressed {
+  fill: var(--surface);
 }
 .hair {
   fill: var(--hair);

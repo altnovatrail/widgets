@@ -1,0 +1,20 @@
+{
+  "description": "Lines are drawn by the operation link.",
+  "scene": {
+    "degrees": [2, 2, 2],
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/possible",
+        "message": "the operation link, which draws the lines"
+      }
+    ]
+  }
+}

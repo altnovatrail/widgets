@@ -1,0 +1,121 @@
+{
+  "description": "Four stones, one of another weight and nobody knows which way: two weighings are sure to find which.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "rock"
+      },
+      "letters": ["A", "B", "C", "D"],
+      "odd": "unknown",
+      "log": 2
+    },
+    "goal": {
+      "possible": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [2]
+          }
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [3]
+          }
+        },
+        "state": {
+          "left": [1],
+          "right": [3],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            },
+            {
+              "left": [1],
+              "right": [3],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "weigh": {
+              "left": [1],
+              "right": [2]
+            }
+          },
+          "answer": "level"
+        },
+        {
+          "move": {
+            "weigh": {
+              "left": [1],
+              "right": [3]
+            }
+          },
+          "answer": "level"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [1],
+        "right": [3],
+        "weighed": true,
+        "log": [
+          {
+            "left": [1],
+            "right": [2],
+            "tilt": "level"
+          },
+          {
+            "left": [1],
+            "right": [3],
+            "tilt": "level"
+          }
+        ]
+      }
+    ]
+  }
+}

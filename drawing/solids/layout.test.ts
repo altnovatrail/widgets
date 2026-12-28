@@ -3,7 +3,8 @@
 // part, the eye's room beside the view a look is laid beside, the dice in their lines, the row of options
 // under them; on every scene vector at a phone's panel and at 640, every part within the panel,
 // every target a finger's size and apart from the others, every outline as the protocol asks, and
-// no part moved by any state the vector plays but a tower of a wall, which grows within its room.
+// no part moved by any state the vector plays but a tower of a wall, which grows within its room,
+// a die that rolls and a tank's stone let down.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
@@ -317,7 +318,7 @@ describe("on every scene vector", () => {
       }
     });
 
-    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall, what a layer lifts and a die that rolls`, {
+    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall, what a layer lifts, a die that rolls and a stone`, {
       timeout: 60_000,
     }, () => {
       for (const { file, scene } of vectors) {
@@ -330,6 +331,8 @@ describe("on every scene vector", () => {
             if (scene.wall !== null && /^front-\d/.test(p.id)) continue;
             if (scene.block !== null && /^(layer|cube|cut)-/.test(p.id)) continue;
             if (scene.track !== null && /^die(-|$)/.test(p.id)) continue;
+            // The stone goes into the tank; the layer lifted out is no part before.
+            if (scene.tank !== null && /^(stone|water-layer)$/.test(p.id)) continue;
             if (p.id === "eye" || (state.eye ?? "front") !== "front") continue;
             expect(p.box, `${file} ${p.id}`).toEqual(before.get(p.id));
           }

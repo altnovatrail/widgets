@@ -1,0 +1,74 @@
+{
+  "description": "The box of grade 5's lesson of counting figures, the screen of its riddle as a grid of 1 row by 3: 4 upright lines make 6 pairs, 2 level ones 1, so 6 rectangles. No table lists the pairs.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "rectangles"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v3", "h0", "h1"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v3", "h0", "h1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v1", "v3", "h0", "h1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v3", "h0", "h1"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "upright": 6,
+      "level": 1
+    }
+  }
+}

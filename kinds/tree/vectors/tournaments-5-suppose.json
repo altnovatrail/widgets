@@ -1,0 +1,84 @@
+{
+  "description": "The Key, step 2: every match won by the team of the upper row, as if there were no draw: 10 × 3 = 30 points of all, asked beside the 27 told.",
+  "scene": {
+    "things": {
+      "foxes": {
+        "picture": "fox"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      }
+    },
+    "matches": {
+      "teams": ["foxes", "bees", "cats", "dogs", "ducks"],
+      "win": 3,
+      "won": true,
+      "told": {
+        "total": 27
+      }
+    },
+    "options": [
+      {
+        "id": "20",
+        "label": "20"
+      },
+      {
+        "id": "27",
+        "label": "27"
+      },
+      {
+        "id": "30",
+        "label": "30"
+      },
+      {
+        "id": "60",
+        "label": "60"
+      }
+    ],
+    "goal": {
+      "matches": {
+        "ask": "total",
+        "draws": 0
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "30"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "turn": "foxes.bees"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "matches": 10,
+      "win": 3,
+      "draws": 0
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "description": "A task solved alone: a robot takes two of the cards 3, 10, 6, 14 and 9 and lays down one with their difference. Which number told can be on the last card: eight, as the sum is even. An option of 42 is the task's alone, for it could be the last by no difference.",
+  "scene": {
+    "board": {
+      "numbers": [3, 10, 6, 14, 9],
+      "on": "cards"
+    },
+    "moves": ["wipe"],
+    "log": 4,
+    "goal": {
+      "comes": {
+        "among": [1, 5, 7, 8]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [3, 6, 9, 10, 14]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [14, 9]
+        },
+        "state": {
+          "board": [3, 5, 6, 10]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [6, 5]
+        },
+        "state": {
+          "board": [1, 3, 10]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [3, 1]
+        },
+        "state": {
+          "board": [2, 10]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [10, 2]
+        },
+        "state": {
+          "board": [8]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "wipe": [6, 3]
+        },
+        {
+          "wipe": [14, 3]
+        },
+        {
+          "wipe": [11, 9]
+        },
+        {
+          "wipe": [10, 2]
+        }
+      ]
+    }
+  }
+}

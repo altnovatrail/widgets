@@ -1,0 +1,125 @@
+{
+  "description": "Шкатулка of grade 5's lesson on two wrong clocks, the clocks of its riddle, right at 11:00: one gains 2 minutes in every hour, the other loses 1, and after 3 hours they are 9 apart.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "11:00",
+      "clocks": [
+        {
+          "gains": 2
+        },
+        {
+          "loses": 1
+        }
+      ],
+      "told": true,
+      "within": 7
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "gap": {
+        "hours": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "start": [11, 0],
+      "each": -3,
+      "hours": 3,
+      "table": [
+        {
+          "hours": 1,
+          "right": [12, 0],
+          "first": [12, 2],
+          "second": [11, 59],
+          "apart": 3
+        },
+        {
+          "hours": 2,
+          "right": [1, 0],
+          "first": [1, 4],
+          "second": [12, 58],
+          "apart": 6
+        },
+        {
+          "hours": 3,
+          "right": [2, 0],
+          "first": [2, 6],
+          "second": [1, 57],
+          "apart": 9
+        }
+      ]
+    }
+  }
+}

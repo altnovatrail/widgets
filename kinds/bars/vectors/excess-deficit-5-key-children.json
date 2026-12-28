@@ -1,0 +1,201 @@
+{
+  "description": "Step 4 of the key of the lesson excess-deficit, grade 5: children are laid in both plans until both strips end alike, at 7. A thirteenth finds no room, and there can be no fewer than one.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 4,
+          "left": 11
+        },
+        {
+          "each": 6,
+          "short": 3
+        }
+      ]
+    },
+    "operations": {
+      "group": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 8
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "group": 6
+        },
+        "state": {
+          "laid": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "group": -1
+        },
+        "state": {
+          "laid": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 7
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "group": 7
+        },
+        "state": {
+          "laid": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "refused": "no-room"
+      }
+    ],
+    [
+      {
+        "move": {
+          "group": -1
+        },
+        "refused": "too-few"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 14,
+      "who": 7,
+      "what": 39
+    }
+  }
+}

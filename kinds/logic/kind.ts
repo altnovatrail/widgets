@@ -4,7 +4,10 @@
 // scene plays no fill, and on one that does only for the words of an option; where the scene plays
 // fill, a learner taps a slot of the line of pairs and then a member of the box, which goes in the
 // slot, so that a name gets a thing or a place. A fork's option supposes pairs, suppose, on a scene
-// with no goal, and the panel lays what suppose.ts gives of them. The goal asks whose a thing is or
+// with no goal, and the panel lays what suppose.ts gives of them. Where the scene names a name to
+// assume, the learner supposes it at a place of the row, assume, and fills the rest after it; drop
+// takes the supposition back with everything put after it, and the place is kept crossed for that
+// name. The goal asks whose a thing is or
 // what a name has, who is at a place or a name's place, or on several lists what goes with a thing:
 // its answer is the core of constraints', read off the scene with no search, with the derivation by
 // steps that a hint and a walkthrough show, or "It cannot be told" where two matches that fit the
@@ -14,7 +17,7 @@
 // the table.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read, SceneError } from "../../cores/kind.js";
-import { type Clue, clueHeld } from "../line/clues.js";
+import { clueHeld } from "../line/clues.js";
 import { UNTOLD } from "../line/things.js";
 import {
   caseIn,
@@ -27,8 +30,11 @@ import {
 import { type Answer, answerOf, fits, matchOf, pairsOf, stepJson } from "./match.js";
 import {
   boxPart,
+  conditionHeld,
   type Filled,
+  isConditional,
   isJoined,
+  maxMembers,
   readScene,
   type Scene as SceneRead,
   type WordId,
@@ -56,16 +62,26 @@ export type State = {
   readonly chosen: string | null;
   /** The pairs or the case supposed last, where the scene plays suppose, or null. */
   readonly supposed?: Supposed | null;
+  /**
+   * Where the scene names a name to assume: that name and those put in a slot after it, whose pairs
+   * stand on the supposition, sorted, or null while nothing is supposed; and the places crossed for
+   * the name, each a supposition taken back, in the row's order.
+   */
+  readonly assumed?: readonly string[] | null;
+  readonly crossed?: readonly string[];
 };
 
 /**
  * A member of the box put in a slot, a tap on the slot and then on the member; a tap on an item of
- * the box with no slot chosen; the pairs or the case a fork's option supposes.
+ * the box with no slot chosen; the pairs or the case a fork's option supposes; the scene's name
+ * supposed at a place, and the supposition taken back.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly thing: string } }
   | { readonly choose: string }
-  | { readonly suppose: Supposed };
+  | { readonly suppose: Supposed }
+  | { readonly assume: { readonly at: string } }
+  | { readonly drop: Readonly<Record<string, never>> };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -118,6 +134,59 @@ export function chosenOf(scene: Scene, state: State): string | null {
   return typeof chosen === "string" && scene.box.includes(chosen) ? chosen : null;
 }
 
+/** What the learner supposes in a state: the names standing on it, or null, and the places crossed. */
+export interface Assuming {
+  readonly names: readonly string[] | null;
+  readonly crossed: readonly string[];
+}
+
+const NOTHING: Assuming = { names: null, crossed: [] };
+
+const sorted = (ids: Iterable<string>): string[] =>
+  [...ids].sort((a, b) => Number(a > b) - Number(a < b));
+
+/**
+ * What a state holds supposed by the learner. A state reported from outside the kind may hold
+ * anything there: names of which one has no pair, or without the scene's name, count as none, and
+ * so does a place the row lacks, one the scene gives, or the one the name stands at.
+ */
+export function assumingIn(
+  scene: Scene,
+  state: State,
+  pairs: ReadonlyMap<string, string> = pairsIn(scene, state),
+): Assuming {
+  if (scene.assume === null || !isObject(state)) return NOTHING;
+  const { assumed, crossed } = state as { assumed?: unknown; crossed?: unknown };
+  const names = Array.isArray(assumed) ? new Set<unknown>(assumed) : new Set();
+  const stands = names.has(scene.assume) && [...names].every((name) => pairs.has(name as string));
+  const places = Array.isArray(crossed) ? crossed : [];
+  return {
+    names: stands ? sorted(names as Set<string>) : null,
+    crossed: idsOf(scene, "what").filter(
+      (place) =>
+        places.includes(place) &&
+        !isGiven(scene, place) &&
+        pairs.get(scene.assume as string) !== place,
+    ),
+  };
+}
+
+/**
+ * Whether the search holds the choice of an item apart from the pairs a tap makes: five names in five
+ * slots have 1,546 ways of pairing some of them, and each beside every item chosen or none would
+ * pass the limits.
+ */
+const holdsApart = (scene: Scene): boolean =>
+  scene.fill !== null && scene.who.length === maxMembers;
+
+/** The item of the box that answers the goal by its choice, or null where the box holds none. */
+function answering(scene: Scene): string | null {
+  const { answer } = scene;
+  if (answer === null) return null;
+  const item = "told" in answer ? answer.told : UNTOLD;
+  return scene.box.includes(item) ? item : null;
+}
+
 /** What a state holds supposed, or null. */
 function supposedIn(scene: Scene, state: State): Supposed | null {
   const tried = caseIn(scene, state);
@@ -135,14 +204,15 @@ function stateOf(
   pairs: ReadonlyMap<string, string>,
   chosen: string | null,
   supposed: Supposed | null,
+  assuming: Assuming = NOTHING,
 ): State {
   const json: Record<string, string> = {};
-  for (const name of [...pairs.keys()].sort((a, b) => Number(a > b) - Number(a < b)))
-    json[name] = pairs.get(name) as string;
+  for (const name of sorted(pairs.keys())) json[name] = pairs.get(name) as string;
   return {
     ...(scene.fill === null ? {} : { pairs: json }),
     chosen,
     ...(scene.suppose ? { supposed } : {}),
+    ...(scene.assume === null ? {} : { assumed: assuming.names, crossed: assuming.crossed }),
   };
 }
 
@@ -150,13 +220,19 @@ function stateOf(
 const after = (
   scene: Scene,
   state: State,
-  change: { pairs?: ReadonlyMap<string, string>; chosen?: string | null; supposed?: Supposed },
+  change: {
+    pairs?: ReadonlyMap<string, string>;
+    chosen?: string | null;
+    supposed?: Supposed;
+    assuming?: Assuming;
+  },
 ): State =>
   stateOf(
     scene,
     change.pairs ?? pairsIn(scene, state),
     change.chosen === undefined ? chosenOf(scene, state) : change.chosen,
     change.supposed ?? supposedIn(scene, state),
+    change.assuming ?? assumingIn(scene, state),
   );
 
 function fill(scene: Scene, state: State, value: unknown): Played<State> {
@@ -182,10 +258,60 @@ function fill(scene: Scene, state: State, value: unknown): Played<State> {
   if (before.get(name) === thing) {
     return { ok: true, state: after(scene, state, {}) };
   }
-  // The name leaves the thing it had, and the thing the name that had it: one to one.
-  const pairs = new Map([...before].filter(([n, t]) => n !== name && t !== thing));
-  pairs.set(name, thing);
-  return { ok: true, state: after(scene, state, { pairs }) };
+  // The supposition stays where it stands until it is taken back: what follows is put after it.
+  const { names, crossed } = assumingIn(scene, state, before);
+  if (names !== null && (name === scene.assume || before.get(scene.assume as string) === thing)) {
+    return refuse("assumed");
+  }
+  const pairs = put(before, name, thing);
+  const assuming = {
+    names: names && sorted([...names.filter((n) => pairs.has(n) && n !== name), name]),
+    crossed: name === scene.assume ? crossed.filter((place) => place !== thing) : crossed,
+  };
+  return { ok: true, state: after(scene, state, { pairs, assuming }) };
+}
+
+/** The pairs with one more: the name leaves the thing it had, and the thing the name that had it. */
+function put(
+  before: ReadonlyMap<string, string>,
+  name: string,
+  thing: string,
+): ReadonlyMap<string, string> {
+  return new Map([...before].filter(([n, t]) => n !== name && t !== thing)).set(name, thing);
+}
+
+/** The scene's name supposed at a place, in place of the one there; nothing is supposed yet. */
+function assume(scene: Scene, state: State, value: unknown): Played<State> {
+  if (!isObject(value) || Object.keys(value).length !== 1 || typeof value.at !== "string") {
+    return refuse("not-a-move");
+  }
+  const { assume: name } = scene;
+  if (name === null) return refuse("op-not-in-scene");
+  const { at } = value;
+  if (!idsOf(scene, "what").includes(at)) return refuse("no-slot");
+  if (isGiven(scene, at)) return refuse("given");
+  const before = pairsIn(scene, state);
+  const { names, crossed } = assumingIn(scene, state, before);
+  if (names !== null) return refuse("assumed");
+  const assuming = { names: [name], crossed: crossed.filter((place) => place !== at) };
+  return { ok: true, state: after(scene, state, { pairs: put(before, name, at), assuming }) };
+}
+
+/** The supposition taken back, with every name put after it, its place crossed for its name. */
+function drop(scene: Scene, state: State, value: unknown): Played<State> {
+  if (!isObject(value) || Object.keys(value).length > 0) return refuse("not-a-move");
+  const { assume: name } = scene;
+  if (name === null) return refuse("op-not-in-scene");
+  const before = pairsIn(scene, state);
+  const { names, crossed } = assumingIn(scene, state, before);
+  if (names === null) return refuse("nothing-assumed");
+  const at = before.get(name) as string;
+  const assuming = {
+    names: null,
+    crossed: idsOf(scene, "what").filter((place) => place === at || crossed.includes(place)),
+  };
+  const pairs = new Map([...before].filter(([n]) => !names.includes(n)));
+  return { ok: true, state: after(scene, state, { pairs, assuming }) };
 }
 
 /** The supposition a move makes, or why it makes none. */
@@ -213,7 +339,11 @@ function meets(scene: Scene, state: State): boolean {
   return (
     scene.who.every((name) => pairs.has(name.id)) &&
     // A scene that plays fill has one list, and no clue of two things.
-    scene.clues.every((clue) => isJoined(clue) || clueHeld(clue as Clue, index)[0])
+    scene.clues.every((clue) => {
+      if (isJoined(clue)) return true;
+      if (!isConditional(clue)) return clueHeld(clue, index)[0];
+      return conditionHeld(clue, index(clue.when.name), index(clue.gives.name));
+    })
   );
 }
 
@@ -255,7 +385,10 @@ function asks(scene: Scene): Ask<State> {
  * lets the one chosen go when chosen again. A supposition refuses a scene that plays none,
  * op-not-in-scene; what names no pairs, no-pairs; a name or a member of what the groups lack,
  * no-member; a member of a pair the scene gives, given; and one thing or place for two names, twice;
- * on tellers, what names no case of the table, no-case.
+ * on tellers, what names no case of the table, no-case. The learner's own supposition refuses a scene
+ * that names no one to assume, op-not-in-scene; a place the row lacks, no-slot, or the scene gives,
+ * given; a second one, or a fill that would move the first, assumed; and to be taken back while
+ * nothing is supposed, nothing-assumed.
  */
 export function logicKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -297,17 +430,24 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
         if (typeof supposed === "string") return refuse(supposed);
         return { ok: true, state: after(scene, state, { supposed }) };
       }
+      if ("assume" in m) return assume(scene, state, m.assume);
+      if ("drop" in m) return drop(scene, state, m.drop);
       return refuse("not-a-move");
     },
 
     // Each slot of the line of pairs in its group's order, with each member of the box but the
     // words, a member the scene gives and the one there; then each item of the box chosen. No
     // supposition: it brings no goal closer, and every set of pairs would multiply the graph.
+    // Where the two are held apart, a pair is made while no item is chosen, and beside the pairs
+    // the item that answers is chosen alone: it is the only one that brings the goal closer.
     moves(scene: Scene, state: State): readonly Move[] {
       const chosen: Move[] = scene.box.map((id) => ({ choose: id }));
       const into = scene.fill;
       if (into === null) return chosen;
       const pairs = pairsIn(scene, state);
+      const apart = holdsApart(scene);
+      const beside = apart && pairs.size > 0;
+      if (apart && chosenOf(scene, state) !== null) return beside ? [] : chosen;
       const members = scene.box.filter((id) => !isWord(scene, id) && !isGiven(scene, id));
       const fills: Move[] = idsOf(scene, into)
         .filter((at) => !isGiven(scene, at))
@@ -319,12 +459,24 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
             })
             .map((member) => ({ fill: { at, thing: member } })),
         );
+      const answer = answering(scene);
+      if (beside) return answer === null ? fills : [...fills, { choose: answer }];
       return [...fills, ...chosen];
     },
 
-    // A case supposed reads as none: no goal asks it, and the search lists no move that makes one.
-    graphState: (scene: Scene, state: State): State =>
-      caseIn(scene, state) === null ? state : { ...state, supposed: null },
+    // What is supposed reads as none, and so does a choice beside the pairs that it is held apart
+    // from. But while the learner's own supposition stands short of the goal, play refuses moves the
+    // pairs alone would take, so the state is left as it is, one the search does not hold: a best
+    // path from it would begin with a tap the panel turns down.
+    graphState(scene: Scene, state: State): State {
+      const chosen = chosenOf(scene, state);
+      const pairs = pairsIn(scene, state);
+      if (assumingIn(scene, state, pairs).names !== null && !meets(scene, state)) return state;
+      const apart =
+        chosen !== null && pairs.size > 0 && holdsApart(scene) && chosen !== answering(scene);
+      const supposes = scene.assume !== null || caseIn(scene, state) !== null;
+      return apart || supposes ? stateOf(scene, pairs, apart ? null : chosen, null) : state;
+    },
 
     hasGoal: (scene: Scene) => scene.question !== null,
     meets,

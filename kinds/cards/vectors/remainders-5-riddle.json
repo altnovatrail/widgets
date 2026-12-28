@@ -1,0 +1,122 @@
+{
+  "description": "Загадка of grade 5's lesson on remainders: walnuts in bags of 5, 4 left over from one basket and 3 from another, and three friends say how many are left when the baskets are mixed. A tap chooses the friend one agrees with. Zoe is right, 2, fewer than a bag holds; Ana's 7 fill one more bag. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "opinion",
+        "values": [
+          {
+            "id": "whole",
+            "label": "One more full bag"
+          },
+          {
+            "id": "less",
+            "label": "Fewer than a bag"
+          },
+          {
+            "id": "unknown",
+            "label": "Nobody can tell"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "friends",
+        "cards": [
+          {
+            "id": "ana",
+            "text": "Ana: “7. That is 4 and 3 together.”",
+            "signs": {
+              "says": "whole"
+            }
+          },
+          {
+            "id": "zoe",
+            "text": "Zoe: “2, however many there were.”",
+            "signs": {
+              "says": "less"
+            }
+          },
+          {
+            "id": "ben",
+            "text": "Ben: “Nobody can tell. We don’t know how many there were.”",
+            "signs": {
+              "says": "unknown"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "less"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ana"
+        },
+        "state": {
+          "chosen": ["ana"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ben"
+        },
+        "state": {
+          "chosen": ["ben"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "zoe"
+        },
+        "state": {
+          "chosen": ["zoe"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["zoe"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "less"
+      },
+      "rows": [
+        {
+          "card": "ana",
+          "fits": [false]
+        },
+        {
+          "card": "zoe",
+          "fits": [true]
+        },
+        {
+          "card": "ben",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

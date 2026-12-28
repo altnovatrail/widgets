@@ -4,7 +4,8 @@
 // digits and signs laid with sticks, the stick the learner lifted on its disc and the empty places
 // of its number dashed, or a plane figure with its sides' lengths, ticks, the sides walked with the
 // ladybird and the steps pushed out, or a figure on squared paper with its halves joined, or a
-// figure to draw with its points, the lines drawn and the pencil's point; the row of options of
+// figure to draw with its points, the lines drawn and the pencil's point, or a sheet cut apart, a
+// triangle in its rectangle or a ring of points to join, with the buttons that act on them; the row of options of
 // numbers or of sums; the line of copies; the line of figures the tutor shows under it, the squares
 // it shades under the sticks, the sticks it puts in green and their ghosts, and the answer framed
 // or ringed; the marks over them — the number chosen, a lesson's parts and its next tap, the
@@ -12,7 +13,7 @@
 // many short sides a side is, by a tap on a side and one on its number; over a text whose sticks
 // move, over halves to join and over a figure to draw, the learner's undo and reset,
 // PanelDrawing's; and, under the panel, the line that says why the rules refused a tap. The stick
-// lifted, or the side chosen, is the part the learner chose for the next tap, which PanelDrawing
+// lifted, or the side or the point chosen, is the part the learner chose for the next tap, which PanelDrawing
 // keeps and lets go. What lies where and what a touch means is worked out in layout.ts, lattice.ts,
 // sticks.ts, symbols.ts, copies.ts, checked.ts, showing.ts, shown.ts, gesture.ts and marks.ts; the
 // document, its touch, keys, camera and the showings kept by their version are the panel's every
@@ -20,6 +21,8 @@
 // moves a part: a copy kept past a full line starts another under it, the figures shown lie under
 // all, and the panel asks the height it then takes.
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
+import { APART_BUTTON } from "../../kinds/dots/sheet.js";
+import { HEIGHT_BUTTON } from "../../kinds/dots/triangle.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
@@ -37,13 +40,16 @@ type Seen = View<Scene, State, Move>;
 
 /**
  * The panel's name for a screen reader: of a drawing, of sticks on a table, of digits, of a
- * figure's lengths, or of one to draw.
+ * figure's lengths, of one to draw, of a sheet cut apart, of a triangle or of a ring.
  */
 function panelName(l: Layout, w: ReturnType<typeof said>): string {
   if (l.text !== null) return w.digitsPanel;
   if (l.plane !== null) return w.planePanel;
   if (l.squares !== null) return w.squaresPanel;
   if (l.stroke !== null) return w.strokePanel;
+  if (l.sheet !== null) return w.sheetPanel;
+  if (l.triangles !== null) return w.trianglePanel;
+  if (l.ring !== null) return w.ringPanel;
   return l.sticks === null ? w.panel : w.sticksPanel;
 }
 
@@ -77,8 +83,16 @@ export class DotsDrawing extends ShowingPanelDrawing<
       (this.layout?.plane?.taps.size ?? 0) > 0 ||
       (this.layout?.squares?.joins ?? false) ||
       (this.layout?.stroke?.draws ?? false) ||
+      (this.layout?.triangles?.places.length ?? 0) > 0 ||
       crossed(this.layout)
     );
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return [
+      ...(scene.plays.has("apart") ? [APART_BUTTON] : []),
+      ...(scene.plays.has("height") ? [HEIGHT_BUTTON] : []),
+    ];
   }
 
   protected override barWords(scene: Scene): readonly string[] {
@@ -87,9 +101,14 @@ export class DotsDrawing extends ShowingPanelDrawing<
 
   // The panel laid for the view's state and the tutor's showing where the scene is the view's: its
   // copies may take more than one line, and the figures shown a line of their own. A lesson's step
-  // may hide the row of options or its things.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    const l = layout(scene, width, hidden);
+  // may hide the row of options or its things, and a host that takes the touches the buttons.
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): Layout {
+    const l = layout(scene, width, hidden, hosted);
     const view = this.view;
     return view?.scene === scene ? sized(l, scene, view.state, this.showing(view)) : l;
   }
@@ -97,12 +116,14 @@ export class DotsDrawing extends ShowingPanelDrawing<
   /** What the tutor's showing of the view's version lays under a state laid to a height. */
   #told(view: Seen, l: Layout, height: number): ShownLaid | undefined {
     const showing = this.showing(view);
-    return showing === undefined ? undefined : shownLaid(l, height, showing);
+    if (showing === undefined) return undefined;
+    const apart = heldOf(view.scene, view.state).apart;
+    return shownLaid(l, height, showing, { apart, lang: this.lang });
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
     const held = heldUnder(view.scene, view.state, this.showing(view));
-    const laid = stateLaid(l, held, this.chosen);
+    const laid = stateLaid(l, held, this.chosen, this.lang);
     return shownParts(l, held, laid, this.lang, this.#told(view, l, laid.height));
   }
 
@@ -160,7 +181,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   // A tap on a stick of a text lifts it, or puts it back where it is the one lifted, and one on a
-  // side chooses it or lets it go: no move, the part's look changed, so the shell is owed word. A
+  // side or a point of a ring chooses it or lets it go: no move, the part's look changed, so the shell is owed word. A
   // number tapped with no side chosen is refused as the rules refuse a move. Any other tap's move
   // is played, a length written, or a number, lets its side go, and the panel says what it did, or
   // why, on the line under the panel too, where the rules refused it.
@@ -191,7 +212,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
     const w = said(this.lang);
     const held = heldUnder(view.scene, view.state, this.showing(view));
-    const laid = stateLaid(l, held, this.chosen);
+    const laid = stateLaid(l, held, this.chosen, this.lang);
     const told = this.#told(view, l, laid.height);
     const marks = panelMarks(
       held,
@@ -199,7 +220,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
       view.lesson,
       this.highlights,
       cursor,
-      l.plane?.taps.has("measure") === true ? undefined : laid.side,
+      l.plane?.taps.has("measure") === true || l.ring !== null ? undefined : laid.side,
     );
     const parts = shownParts(l, held, laid, this.lang, told);
     return {

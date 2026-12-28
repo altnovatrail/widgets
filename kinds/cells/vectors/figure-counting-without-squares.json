@@ -1,0 +1,143 @@
+{
+  "description": "The squares of 3 rows by 3 that leave the middle cell out: 14 in all, of which 1, 4 and 1 hold it, so 8, every one of a single cell.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "B2": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "squares",
+        "holding": "B2",
+        "without": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B2": {
+          "color": "yellow"
+        }
+      },
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v1", "h0", "h1"]
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v1", "h0", "h1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v2", "h0", "h1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v2", "h0", "h2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v3", "h0", "h3"]
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "yellow"
+            }
+          },
+          "lines": ["v0", "v3", "h0", "h3"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "all": {
+        "sides": [
+          {
+            "side": 1,
+            "count": 9
+          },
+          {
+            "side": 2,
+            "count": 4
+          },
+          {
+            "side": 3,
+            "count": 1
+          }
+        ]
+      },
+      "holding": {
+        "sides": [
+          {
+            "side": 1,
+            "count": 1
+          },
+          {
+            "side": 2,
+            "count": 4
+          },
+          {
+            "side": 3,
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

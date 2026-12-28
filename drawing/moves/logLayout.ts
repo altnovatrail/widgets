@@ -2,8 +2,9 @@
 // the room of its lines one under another, and its columns — the line's number, on jugs the move,
 // and a number for each jug, or for each mover and the gap; on a river those on each bank and those
 // aboard between them, of things the row and how many stand up, of a train how far its front has
-// gone and how much of it is not off yet. Its room is the scene's alone, whatever is written in it,
-// so that nothing under a finger moves as the log fills.
+// gone and how much of it is not off yet, or beside another how far each has and how much of the two
+// is past the other, of a board the two wiped, the numbers left and their sum. Its room is the
+// scene's alone, whatever is written in it, so that nothing under a finger moves as the log fills.
 import { columns, ridersOf } from "../../kinds/moves/parts.js";
 import type { Told } from "../../kinds/moves/reading.js";
 import type { Scene } from "../../kinds/moves/scene.js";
@@ -17,9 +18,13 @@ export interface LogSizes {
   /** The type of a number and of a line's own number. */
   readonly size: number;
   readonly small: number;
-  /** The width of the column of the lines' numbers, and of the minutes', whose head is a word. */
+  /**
+   * The width of the column of the lines' numbers, of the minutes', whose head is a word, and of the
+   * times of a clock.
+   */
   readonly index: number;
   readonly minutes: number;
+  readonly clock: number;
   /** A jug's sign, and the arrow between the two of a move. */
   readonly sign: number;
   readonly arrow: number;
@@ -71,20 +76,37 @@ function titleLines(label: string, width: number, size: number): string[] {
 /** How wide the column of the moves is: two signs and the arrow between them. */
 const moveWidth = (s: LogSizes): number => 2 * s.sign + s.arrow + 4;
 
+/** A width shared out. */
+function shared(shares: readonly number[], width: number): number[] {
+  const all = shares.reduce((sum, n) => sum + n, 0);
+  return shares.map((share) => (width * share) / all);
+}
+
 /**
  * How wide each column is within a width: as wide as any other, but on a river by the riders it may
- * have to hold, the arrow beside those aboard, and of things all but the number to the row.
+ * have to hold, the arrow beside those aboard, of things all but the number to the row, of a board
+ * the most to the numbers left, or to two and their sum where so many more are added to it, and on a
+ * road that draws the gap more to it.
  */
 function columnWidths(scene: Scene, ids: readonly string[], width: number, s: LogSizes): number[] {
   if (scene.mode === "things") {
     const number = s.sign + 10;
     return [width - number, number];
   }
+  if (scene.mode === "road" && scene.gap) return shared([1, 1, 1.6], width);
+  if (scene.mode === "board") {
+    if (scene.sum !== null) return shared(ids.length === 2 ? [2.7, 1] : [3, 2.8, 1], width);
+    return shared(ids.length === 2 ? [2, 1] : [2, 3.2, 1.2], width);
+  }
   if (scene.mode !== "boat" || ids.length === 1) return ids.map(() => width / ids.length);
   const riders = Math.max(2, ridersOf(scene).length);
-  const shares = [riders, Math.max(2, scene.boat.seats) + 1, riders];
-  const all = shares.reduce((sum, n) => sum + n, 0);
-  return shares.map((share) => (width * share) / all);
+  return shared([riders, Math.max(2, scene.boat.seats) + 1, riders], width);
+}
+
+/** The column of the lines' numbers: wider where they are told in time, and for times of day. */
+function indexWidth(scene: Scene, s: LogSizes): number {
+  if (scene.mode === "road" && scene.clock !== null) return s.clock;
+  return scene.mode === "road" || scene.mode === "train" ? s.minutes : s.index;
 }
 
 /** A log laid from a top left within a width, with room for as many lines. */
@@ -99,7 +121,7 @@ export function layLog(
   const titleHeight = way === null ? 0 : TITLE_LINES * s.title + 4;
   const top = at.y + titleHeight;
   const jugs = scene.mode === "jugs";
-  const index = scene.mode === "road" || scene.mode === "train" ? s.minutes : s.index;
+  const index = indexWidth(scene, s);
   const left = at.x + index + (jugs ? moveWidth(s) : 0);
   const ids = columns(scene);
   const widths = columnWidths(scene, ids, at.x + at.width - left, s);

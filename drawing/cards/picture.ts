@@ -1,8 +1,9 @@
 // What a card of cards shows, worked out from the scene alone: a creature drawn from the signs it
 // knows — its body in its colour with a shade, a pattern, its eyes, horns, a hat, its legs, a tail —
-// as shapes in a square of 100 by 100, the values of every other sign written under it as words; a
-// card of a task, its statement's text alone in a frame; and the boxes of both at an iPad's width
-// and a phone's. Nothing here names the DOM: the shapes and the lines are laid by the drawing.
+// as shapes in a square of 100 by 100, the values of every other sign written under it as words; its
+// box at an iPad's width and a phone's; and how a text is reckoned and broken into lines. Nothing here
+// names the DOM: the shapes and the lines are laid by the drawing. A script reads this module under
+// Node itself, which finds no source by a name in ".js", so it imports types alone.
 
 import type { Card, Scene } from "../../kinds/cards/scene.js";
 
@@ -285,10 +286,103 @@ export const TYPE_CLASSES: readonly TypeClass[] = [
   { name: "past the basic plane", characters: "🍎🐱🎈🌟", reckoned: 1.5 },
 ];
 
+/** The spaces that hold what stands on both sides of them on one line, as a number and its unit. */
+export const HOLDING = "\u00a0\u2007\u202f\ufeff";
+/** The spaces a line may break at: every other. */
+export const BREAKS = new RegExp(`[^\\S${HOLDING}]+`);
+const HOLDS = new RegExp(`[${HOLDING}]+`);
+
+/** What tells the seconds of Russian, "5 с", from its word "с", "with", as in "5 с мамой": no word they go with. */
+const SECONDS = String.raw`с(?=\.|\s*(?:$|[,;:!?)\]»”"…=<>+−–—×·÷/])|\s+(?:и|или|а|но|в|на|за|до|от|по|после)\s)`;
+/** The short units of a number, the squares and cubes of a length and its speeds. */
+const UNIT = String.raw`(?:(?:km|cm|mm|m|км|см|мм|м)(?:[²³]|\/(?:h|min|s|ч|мин|с))?|kg|g|ml|l|min|h|s|кг|г|мл|л|мин|ч|р\.|°[CС]|${SECONDS})(?![\p{L}\p{N}])`;
+/** A number, its thousands apart or not, a digit of them hidden by a star or not, and one with its unit. */
+const NUMBER = String.raw`(?:\d[\d*\p{So}]{0,2}(?:\s[\d*\p{So}]{3})+|\d+)(?:[.,/]\d+)*(?!\d)`;
+const MEASURE = String.raw`${NUMBER}(?:\s+${UNIT}|\s*%)?`;
+/** What stands on a side of a sign: a number, letters or signs for digits, "A" and "★3", or a blank, in brackets or not. */
+const VALUE = String.raw`(?<![\p{L}\p{N}.,/])\(*(?:${MEASURE}|\p{Lu}{1,3}|\p{L}|\d*[?…*\p{So}][\d?…*\p{So}]*)(?![\p{L}\p{N}])\)*`;
+const MEASURES = new RegExp(String.raw`(?<![\p{L}\p{N}.,/])${MEASURE}`, "gu");
+const SUMS = new RegExp(String.raw`${VALUE}(?:\s+[-+−–×·÷:=<>≤≥≈]\s+${VALUE})+`, "gu");
+/** The space after a sign, and after one with no number before it, as in a sentence. */
+const SIGNED = /(?<=(?:^|\s)[-+−–×·÷:=<>≤≥≈])\s+/g;
+const LOOSE = new RegExp(String.raw`(?<=(?:^|\s)[+−×÷=])\s+(?=${VALUE})`, "gu");
+/** The longest sum or equality that stands whole on one line, characters: half a line of a phone. */
+const SHORT = 16;
+
+const BREAKING = new RegExp(`[^\\S${HOLDING}]`, "g");
+
+/** The text with the spaces a pattern finds made no-break ones, as many as they were, its own kept. */
+const hold = (text: string, spaces: RegExp = /\s+/g): string =>
+  text.replace(spaces, (found) => found.replace(BREAKING, "\u00a0"));
+
+/** Holds each part of a sum on one line, a long one as `long` does; the spaces between, a group of `at`, stay. */
+const heldParts = (sum: string, at: RegExp, long: (part: string) => string): string =>
+  sum
+    .split(at)
+    .map((part, i) => (i % 2 === 1 ? part : part.length <= SHORT ? hold(part) : long(part)))
+    .join("");
+
+/**
+ * A short sum held whole; a long one breaks before its "=", a long side of it before each "+" and "−",
+ * and a long product before each sign.
+ */
+const heldSum = (sum: string): string =>
+  sum.length <= SHORT
+    ? hold(sum)
+    : heldParts(sum, /(\s)(?=[=<>≤≥≈]\s)/, (side) =>
+        heldParts(side, /(\s)(?=[-+−–]\s)/, (product) => hold(product, SIGNED)),
+      );
+
+/**
+ * The text with what is read as one held on one line, its spaces made no-break ones: a "%" and a short
+ * unit to their number, the thousands of a number, a ratio, a short sum or equality, and a sign to the
+ * number after it. As long as it was, and for the eye alone: a part's label says the words as they
+ * came. app holds the words of its own papers by the same rule.
+ */
+export const heldText = (text: string): string =>
+  hold(
+    hold(text, /(?<=\S)\s+(?=%)/g)
+      .replace(MEASURES, (measure) => hold(measure))
+      .replace(SUMS, (sum, at: number) =>
+        // A sum its author holds in part breaks where the author lets it.
+        HOLDS.test(text.slice(at, at + sum.length)) ? sum : heldSum(sum),
+      ),
+    LOOSE,
+  );
+
+/** The words of a text, between the spaces a line may break at, what is read as one held together. */
+export const wordsOf = (text: string): string[] =>
+  heldText(text)
+    .split(BREAKS)
+    .filter((w) => w !== "");
+
+/** Where a word too wide for a line is cut, the least it takes first: before "=", a sign, a unit, anywhere. */
+const CUTS = [
+  `(?=[=<>≤≥≈][${HOLDING}])`,
+  `(?=[-+−–][${HOLDING}])`,
+  `(?=[×·÷:][${HOLDING}])`,
+  "(?!\\d)",
+  "",
+].map((before) => new RegExp(`[${HOLDING}]+${before}`));
+
+/** A word as a line takes it: whole, or where it is too wide for any, cut at the spaces that hold it. */
+export const partsOf = (word: string, fits: (part: string) => boolean, from = 0): string[] => {
+  const cut = CUTS[from];
+  if (cut === undefined || fits(word)) return [word];
+  return word
+    .split(cut)
+    .filter((part) => part !== "")
+    .flatMap((part) => partsOf(part, fits, from + 1));
+};
+
 const LISTED = TYPE_CLASSES.length - 2;
-const RECKONED = new Map(
+/** The listed characters, each with its width; a space that holds two words together is as wide as any. */
+export const RECKONED: ReadonlyMap<string, number> = new Map(
   TYPE_CLASSES.slice(0, LISTED).flatMap((c) =>
-    Array.from(c.characters, (character) => [character, c.reckoned] as const),
+    Array.from(
+      c.name === "space" ? c.characters + HOLDING : c.characters,
+      (character) => [character, c.reckoned] as const,
+    ),
   ),
 );
 
@@ -314,6 +408,8 @@ export interface TextLine {
   readonly x: number;
   readonly y: number;
   readonly size: number;
+  /** The width the drawing keeps the line to, where it is reckoned by a face's usual letters. */
+  readonly room?: number;
 }
 
 /** Where a creature's card lays its picture, its ID and its words, from its top left corner. */
@@ -324,19 +420,22 @@ export interface CardBox {
   readonly lines: readonly TextLine[];
 }
 
-/** The words of a text, between its spaces. */
-const wordsOf = (text: string): string[] => text.split(/\s+/).filter((w) => w !== "");
-
 /** A line of marks alone, a "?" or a "." with no letter beside it. */
 const MARKS = /^\p{P}+$/u;
 
 /**
  * A text broken into lines no wider than a width at a type's size, by words, a word wider than a
- * line by characters, never inside one: each character reckoned at the widest of its class keeps
- * a line within its width in every engine. A character wider than a line takes a line alone, and
- * the marks a broken word ends with take its last letter with them where the line holds both.
+ * line at the spaces that hold it, or by characters, never inside one: each character reckoned at the
+ * widest of its class keeps a line within its width in every engine. A character wider than a line takes a line alone, and
+ * the marks a broken word ends with take its last letter with them where the line holds both. A
+ * drawing that keeps its lines to their room may reckon them by another measure, in the type's size.
  */
-export function wrap(text: string, width: number, size: number): string[] {
+export function wrap(
+  text: string,
+  width: number,
+  size: number,
+  measure: (text: string) => number = reckon,
+): string[] {
   const room = width / size;
   const lines: string[] = [];
   let line = "";
@@ -344,22 +443,23 @@ export function wrap(text: string, width: number, size: number): string[] {
     if (line !== "") lines.push(line);
     line = "";
   };
-  for (const word of wordsOf(text)) {
+  const words = wordsOf(text).flatMap((word) => partsOf(word, (part) => measure(part) <= room));
+  for (const word of words) {
     const joined = line === "" ? word : `${line} ${word}`;
-    if (reckon(joined) <= room) {
+    if (measure(joined) <= room) {
       line = joined;
       continue;
     }
     push();
     const first = lines.length;
     for (const character of Array.from(word)) {
-      if (line !== "" && reckon(line + character) > room) push();
+      if (line !== "" && measure(line + character) > room) push();
       line += character;
     }
     while (lines.length > first && MARKS.test(line)) {
       const before = Array.from(lines.at(-1) as string);
       const last = before.pop() as string;
-      if (before.length === 0 || reckon(last + line) > room) break;
+      if (before.length === 0 || measure(last + line) > room) break;
       lines[lines.length - 1] = before.join("");
       line = last + line;
     }
@@ -391,13 +491,6 @@ export function cardBox(size: CardSize, words: readonly string[], id: string | n
   };
 }
 
-/** A card of a task: its frame and its text's lines, from its top left corner. */
-export interface TaskBox {
-  readonly width: number;
-  readonly height: number;
-  readonly lines: readonly TextLine[];
-}
-
 /**
  * A task's card's sizes in CSS px: its type, the room around its text, the room above the text of a
  * card a tap chooses, and the least it is high.
@@ -415,7 +508,7 @@ interface TaskSize {
  * and the room above the text of a card a tap chooses keeps its tag, on the card's top edge, off the
  * first line from the start, so that no line moves at the tap.
  */
-const TASK: Readonly<Record<Device, Readonly<Record<"beside" | "across", TaskSize>>>> = {
+export const TASK: Readonly<Record<Device, Readonly<Record<"beside" | "across", TaskSize>>>> = {
   ipad: {
     beside: {
       size: 15,
@@ -445,42 +538,4 @@ export function typeSizes(): number[] {
     ...Object.values(TASK).flatMap((t) => [t.beside.size, t.across.size]),
   ];
   return [...new Set(sizes)].sort((a, b) => a - b);
-}
-
-/** A task's card's width, a large creature's card's at least. */
-const taskWidth = (width: number, on: Device): number =>
-  Math.max(width, CARD_SIZES[on].large.width);
-
-/** Whether a task's card of a width, side by side with others, breaks no word of its text. */
-export function holdsWords(text: string, width: number, on: Device): boolean {
-  const { size, pad } = TASK[on].beside;
-  const room = (taskWidth(width, on) - 2 * pad) / size;
-  return wordsOf(text).every((word) => reckon(word) <= room);
-}
-
-/**
- * The box of a card of a task as wide as the panel gives it, a large creature's card at least,
- * and as high as one with its ID, or as its text needs: the text alone, with no picture of it.
- * One of tasks laid one under another lies `across` the panel, as high as its text alone needs; one
- * of a group a tap chooses from, `picks`, keeps the room of the tag above its text.
- */
-export function taskBox(
-  text: string,
-  width: number,
-  on: Device,
-  across = false,
-  picks = false,
-): TaskBox {
-  const { size, pad, tagged, least } = TASK[on][across ? "across" : "beside"];
-  const wide = taskWidth(width, on);
-  const height = size * LEADING;
-  const top = picks ? tagged : pad;
-  const lines = wrap(text, wide - 2 * pad, size).map((line, i) => ({
-    look: "text" as const,
-    text: line,
-    x: pad,
-    y: top + height * i + height / 2,
-    size,
-  }));
-  return { width: wide, height: Math.max(least, top + pad + height * lines.length), lines };
 }

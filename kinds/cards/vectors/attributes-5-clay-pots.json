@@ -1,0 +1,59 @@
+{
+  "description": "A task of grade 5's topic attributes, clay pots drying: 34 have no handle, 9 of them have a lid alone, 12 a pattern alone and 7 both; how many have none of the three? The fourth part of all that lies outside one circle. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "handle"
+        },
+        {
+          "label": "lid"
+        },
+        {
+          "label": "pattern"
+        }
+      ],
+      "outside": {},
+      "regions": {
+        "in-2": 9,
+        "in-3": 12,
+        "in-2-3": 7,
+        "out": "?"
+      },
+      "totals": [
+        {
+          "label": "no handle",
+          "regions": ["in-2", "in-3", "in-2-3", "out"],
+          "total": 34
+        }
+      ]
+    },
+    "goal": {
+      "regions": ["out"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": null,
+        "in-1-2": null,
+        "in-2": 9,
+        "in-1-3": null,
+        "in-1-2-3": null,
+        "in-2-3": 7,
+        "in-3": 12,
+        "out": 6
+      }
+    }
+  }
+}

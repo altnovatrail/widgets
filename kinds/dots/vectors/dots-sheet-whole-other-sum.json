@@ -1,0 +1,42 @@
+{
+  "description": "The sum told is the one the sheet drawn makes.",
+  "scene": {
+    "sheet": {
+      "across": 80,
+      "down": 36,
+      "unit": "cm",
+      "blank": ["down"],
+      "cuts": [
+        {
+          "down": 8
+        },
+        {
+          "down": 32
+        },
+        {
+          "down": 48
+        },
+        {
+          "down": 64
+        }
+      ]
+    },
+    "goal": {
+      "whole": {
+        "sum": 500,
+        "ask": "down"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/whole/sum",
+        "message": "the ways round the parts of the sheet drawn: 520"
+      }
+    ]
+  }
+}

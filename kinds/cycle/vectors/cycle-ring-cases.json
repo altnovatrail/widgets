@@ -1,0 +1,199 @@
+{
+  "description": "The moves a ring of rests refuses: a size not offered, a whole round, a jump past the most, whole rounds, digits written, a supposition the scene does not play, and what is no move.",
+  "scene": {
+    "ring": {
+      "places": 6
+    },
+    "operations": {
+      "jump": {
+        "by": [4, 1],
+        "within": 2
+      }
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 4
+          },
+          {
+            "by": 1
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "jumps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 2
+          }
+        },
+        "refused": "no-jump"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 6
+          }
+        },
+        "refused": "no-jump"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 0
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": -1
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 4
+          }
+        },
+        "state": {
+          "jumps": [4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "state": {
+          "jumps": [4, 1]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 1
+          }
+        },
+        "refused": "too-far"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "rounds": 1
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "answer": 5
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "A"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": 4
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 4,
+            "rounds": 1
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {},
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "places": 6,
+      "jumps": [4, 1],
+      "lands": [4, 5],
+      "total": 5,
+      "rounds": 0
+    }
+  }
+}

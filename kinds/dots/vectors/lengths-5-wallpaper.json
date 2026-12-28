@@ -1,0 +1,47 @@
+{
+  "description": "Back from the ways round five pieces, 520, to the side the picture leaves blank: 160 are the two long sides, and the 360 left are ten widths of 36.",
+  "scene": {
+    "sheet": {
+      "across": 80,
+      "down": 36,
+      "unit": "cm",
+      "blank": ["down"],
+      "cuts": [
+        {
+          "down": 8
+        },
+        {
+          "down": 32
+        },
+        {
+          "down": 48
+        },
+        {
+          "down": 64
+        }
+      ]
+    },
+    "goal": {
+      "whole": {
+        "sum": 520,
+        "ask": "down"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "sum": 520,
+      "told": 160,
+      "sides": 10,
+      "side": 36
+    }
+  }
+}

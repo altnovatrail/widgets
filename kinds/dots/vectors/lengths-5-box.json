@@ -1,0 +1,152 @@
+{
+  "description": "The Box of the fifth year's lesson of lengths: the Riddle's sheet drawn apart, its number chosen before or after; 24 counts the cut once.",
+  "scene": {
+    "sheet": {
+      "across": 6,
+      "down": 4,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 3
+        }
+      ]
+    },
+    "box": [20, 24, 28, 40],
+    "operations": {
+      "apart": {},
+      "choose": {}
+    },
+    "goal": {
+      "perimeters": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": false,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": true,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "apart": true,
+          "chosen": 24
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "apart": true,
+          "chosen": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "apart": true,
+          "chosen": 40
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 28
+        },
+        "state": {
+          "apart": true,
+          "chosen": 28
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 28
+        },
+        "state": {
+          "apart": false,
+          "chosen": 28
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": true,
+          "chosen": 28
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "apart": false,
+          "chosen": 24
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "apart": false,
+          "chosen": 20
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "apart": false,
+          "chosen": 40
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "sheet": 20,
+      "cuts": [4],
+      "parts": [14, 14]
+    }
+  }
+}

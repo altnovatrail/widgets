@@ -6,10 +6,19 @@
 // with no change.
 import { isObject } from "../../cores/json.js";
 import { faceOf, five, hourMinutes } from "../../kinds/cycle/dial.js";
+import { isPair } from "../../kinds/cycle/drift.js";
 import type { DriftScene } from "../../kinds/cycle/driftScene.js";
 import { cycle } from "../../kinds/cycle/index.js";
-import { type DialScene, onDrift, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
+import {
+  type DialScene,
+  onDrift,
+  onPage,
+  onRing,
+  onWheel,
+  type Scene,
+} from "../../kinds/cycle/kind.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
+import type { RingScene } from "../../kinds/cycle/ringScene.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import { far, folds } from "./wheel.js";
 
@@ -31,7 +40,8 @@ export const SAMPLE: readonly string[] = [
   "clocks-lamb-feeds-row.json",
   "clocks-ship-at-sea-ticks.json",
   "cycle-both-box.json",
-  "cycle-drift-apart.json",
+  "cycle-digits-fork.json",
+  "cycle-digits-key-length.json",
   "cycle-drift-fork.json",
   "cycle-drift-right-at.json",
   "cycle-far-key.json",
@@ -40,6 +50,10 @@ export const SAMPLE: readonly string[] = [
   "cycle-month-key.json",
   "cycle-month-three-days.json",
   "cycle-page-asked.json",
+  "cycle-pair-apart.json",
+  "cycle-pair-fork.json",
+  "cycle-pair-hours.json",
+  "cycle-ring-key-sum.json",
   "cycle-swapped.json",
   "cycle-wheel-asked-before.json",
   "cycle-wheel-hop-and-choose.json",
@@ -56,8 +70,8 @@ export const PLAYED_AT = 640;
  */
 export const UNHANDLED: readonly string[] = [];
 
-/** The mode a vector's taps are played on: a dial, a wheel, a page or a strip, or two clocks that part. */
-type Mode = "dial" | "wheel" | "page" | "drift";
+/** The mode a vector's taps are played on: a dial, a wheel, a page or a strip, two clocks that part or a ring. */
+type Mode = "dial" | "wheel" | "page" | "drift" | "pair" | "ring";
 
 /** What a supposition plays, by the mode it is made in; a wheel plays none. */
 const SUPPOSED: Readonly<Record<Mode, string>> = {
@@ -65,12 +79,14 @@ const SUPPOSED: Readonly<Record<Mode, string>> = {
   wheel: "",
   page: "a month supposed of a length",
   drift: "a wrong clock supposed to show a time",
+  pair: "two wrong clocks supposed some minutes apart",
+  ring: "an answer of a ring supposed",
 };
 
 /** What a hop of the peg plays: a week at once where the scene has it, a day, or several. */
 function hopped(by: number, week: boolean, mode: Exclude<Mode, "dial">): string {
   const way = by > 0 ? "on" : "back";
-  if (mode === "drift") {
+  if (mode === "drift" || mode === "pair") {
     return Math.abs(by) > 1 ? "both clocks' hop of several hours" : `both clocks' hop ${way}`;
   }
   if (mode === "page") {
@@ -95,6 +111,8 @@ function played(
   const now = isObject(state) ? state : {};
   if (isObject(move.suppose)) return SUPPOSED[mode];
   if ("begin" in move) return "the 1st laid under a day";
+  if ("times" in move) return "a last digit written";
+  if (isObject(move.jump)) return "rounds" in move.jump ? "whole rounds" : "a jump round a ring";
   if (isObject(move.hop)) {
     const by = typeof move.hop.by === "number" ? move.hop.by : 0;
     if (mode !== "dial") return hopped(by, week, mode);
@@ -156,8 +174,14 @@ function pageThings(scene: PageScene, found: Set<string>): void {
 
 /** What two clocks that part draw: their faces, the table, the buttons. */
 function driftThings(scene: DriftScene, found: Set<string>): void {
-  found.add("two clocks that part");
+  found.add(isPair(scene.drift) ? "two wrong clocks" : "two clocks that part");
+  if (scene.drift.told) found.add("the true time told");
   if (scene.hops) found.add("the buttons of two clocks");
+}
+
+/** What a ring draws: its places of rests or of last digits, and its buttons. */
+function ringThings(scene: RingScene, found: Set<string>): void {
+  found.add(scene.mode === "rests" ? "a ring of rests" : "a ring of last digits");
 }
 
 /** The mode of a scene, with what it draws added to the things found. */
@@ -172,7 +196,11 @@ function sceneThings(scene: Scene, found: Set<string>): Mode {
   }
   if (onDrift(scene)) {
     driftThings(scene, found);
-    return "drift";
+    return isPair(scene.drift) ? "pair" : "drift";
+  }
+  if (onRing(scene)) {
+    ringThings(scene, found);
+    return "ring";
   }
   dialThings(scene, found);
   return "dial";
@@ -183,12 +211,12 @@ function sceneThings(scene: Scene, found: Set<string>): Mode {
  * swapped, a label, a clock to choose and one that turns, by the hour, by five minutes or by both;
  * on a wheel the wheel, a sheet with no date, a sheet asked, dates, the weeks folded, a mark of a
  * date reached, its buttons and a day to choose; on a page or a strip what its
- * dates show, its buttons and its headings to tap; of two clocks that part the two and their
- * buttons; the goal by what it asks; and each tap it plays to a state — a clock
- * supposed to keep its hour, a wrong clock at a time, a month of a length, a hop on, back or of
- * several hours, days or dates, a week on or down the dates, the 1st laid, a choice, a choice in
- * place of another and one let go. A vector the kind does not take, or with no start, draws
- * nothing.
+ * dates show, its buttons and its headings to tap; of two clocks that part the two, one wrong or
+ * both, the true time told and their buttons; of a ring its rests or its last digits; the goal by
+ * what it asks; and each tap it plays to a state — a clock supposed to keep its hour, a wrong clock
+ * at a time, a month of a length, a hop on, back or of several hours, days or dates, a week on or
+ * down the dates, the 1st laid, a choice, a choice in place of another and one let go. A vector the
+ * kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();

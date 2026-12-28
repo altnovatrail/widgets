@@ -6,7 +6,13 @@
 // to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language it
 // lacks falls back to English.
 
-import type { Scene, Tilt, Word } from "../../kinds/balance/scene.js";
+import {
+  letterOf,
+  type Scene,
+  type ThingLook,
+  type Tilt,
+  type Word,
+} from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import { type Language, thingName } from "../line/text.js";
 import type { Tap } from "./gesture.js";
@@ -65,11 +71,14 @@ const words = {
     holdsRow: (shapes: number, number: number) => `shapes: ${shapes}, together ${number}`,
     halved: (times: number) => (times === 1 ? "half taken" : `half taken, times: ${times}`),
     sharedBy: (parts: number) => `shared by ${parts}`,
+    butIs: (held: number) => `not ${held}`,
     notNow: "not now",
     joinKeys:
       "Arrows move among the rows, the button “Half” and the numbers; Enter or Space on a row adds it into the new row or takes it out, on a number chooses it.",
     lessKeys:
       "Arrows move among the rows, the button “Share” and the numbers; Enter or Space on a row puts it in the empty new row, and on another takes that one off; on a number chooses it.",
+    shareKeys:
+      "Arrows move among the rows, the button “Share” and the numbers; Enter or Space on a row adds it into the new row or takes it out, and once that is shared takes it off or puts it back; on a number chooses it.",
     question: "Question",
     askedPan: { left: "the things asked", right: "how many" },
     share: "Share",
@@ -95,7 +104,9 @@ const words = {
       "no-thing": "That thing does not lie there.",
       "nothing-joined": "The new row is empty: tap a row to put it there first.",
       "not-even": "Not every count in the new row is even: it has no half.",
-      "row-off": "A row is taken off the half: tap it to put it back first.",
+      "row-off": "A row is taken off the new row: tap it to put it back first.",
+      "unlike-counts": "The new row does not hold as many of each: add another row.",
+      "one-of-each": "The new row holds one of each: there is nothing to share.",
       "not-held":
         "This row cannot be taken off: the new row lacks some of its shapes, or nothing would be left.",
       "row-shared": "The new row is shared: tap “Share” to give the share back first.",
@@ -116,6 +127,14 @@ const words = {
     tilts: { level: "Level", left: "The left pan is lower", right: "The right pan is lower" },
     beside: "Beside the balance",
     onPan: { left: "on the left pan", right: "on the right pan" },
+    canBe: "What each can still be",
+    marks: { either: "?", lighter: "lighter?", heavier: "heavier?", cleared: "true" },
+    marksSaid: {
+      either: "could be lighter or heavier",
+      lighter: "could be lighter",
+      heavier: "could be heavier",
+      cleared: "weighs as the rest do",
+    },
     against: "against",
   },
   ru: {
@@ -162,11 +181,14 @@ const words = {
     holdsRow: (shapes: number, number: number) => `фигур: ${shapes}, вместе ${number}`,
     halved: (times: number) => (times === 1 ? "взята половина" : `половина взята, раз: ${times}`),
     sharedBy: (parts: number) => `поделено на ${parts}`,
+    butIs: (held: number) => `а не ${held}`,
     notNow: "сейчас нельзя",
     joinKeys:
       "Стрелки ведут по рядам, кнопке «Половина» и числам; Enter или пробел на ряду складывает его в новый ряд или убирает, на числе выбирает его.",
     lessKeys:
       "Стрелки ведут по рядам, кнопке «Поделить» и числам; Enter или пробел на ряду ставит его в пустой новый ряд, на другом ряду вычитает тот из нового, на числе выбирает его.",
+    shareKeys:
+      "Стрелки ведут по рядам, кнопке «Поделить» и числам; Enter или пробел на ряду складывает его в новый ряд или убирает, а из поделённого вычитает или возвращает; на числе выбирает его.",
     question: "Вопрос",
     askedPan: { left: "что взвешиваем", right: "сколько" },
     share: "Поделить",
@@ -192,7 +214,9 @@ const words = {
       "no-thing": "Этой вещи там нет.",
       "nothing-joined": "Новый ряд пуст: сначала нажми на ряд, чтобы он встал туда.",
       "not-even": "В новом ряду не всё чётно: половины у него нет.",
-      "row-off": "С половины снят ряд: сначала нажми на него, чтобы вернуть.",
+      "row-off": "Из нового ряда вычтен ряд: сначала нажми на него, чтобы вернуть.",
+      "unlike-counts": "В новом ряду не всех поровну: добавь ещё ряд.",
+      "one-of-each": "В новом ряду всех по одному: делить нечего.",
       "not-held": "Этот ряд не вычесть: в новом ряду не хватает его фигур или ничего не останется.",
       "row-shared": "Новый ряд поделён: сначала нажми «Поделить», чтобы вернуть его.",
       "two-shapes": "В новом ряду разные фигуры: сначала вычти из него ряд.",
@@ -212,6 +236,14 @@ const words = {
     tilts: { level: "Поровну", left: "Левая чаша ниже", right: "Правая чаша ниже" },
     beside: "Рядом с весами",
     onPan: { left: "на левой чаше", right: "на правой чаше" },
+    canBe: "Что ещё возможно",
+    marks: { either: "?", lighter: "легче?", heavier: "тяжелее?", cleared: "как все" },
+    marksSaid: {
+      either: "может быть легче или тяжелее",
+      lighter: "может быть легче",
+      heavier: "может быть тяжелее",
+      cleared: "весит как все",
+    },
     against: "против",
   },
 } as const;
@@ -266,8 +298,9 @@ export const sideLabel = (n: number, side: Side, lang: Language): string =>
 export const eqLabel = (n: number, lang: Language): string =>
   `${rowLabel(n, lang)}, ${words[lang].eq}`;
 
-/** A thing's word: its name where the scene gives one, else what it is in the text language. */
-export const thingWord = (look: Look<Picture>, lang: Language): string => thingName(look, lang);
+/** A thing's word: its name where the scene gives one, else what it is in the text language; a letter itself. */
+export const thingWord = (look: ThingLook, lang: Language): string =>
+  letterOf(look) ?? thingName(look as Look<Picture>, lang);
 
 /** The "?" a goal of a count asks. */
 export const askedLabel = (lang: Language): string => words[lang].question;
@@ -312,7 +345,7 @@ export function weighSaid(scene: Scene, tap: WeighTap["said"], lang: Language): 
   }
   if (typeof tap === "string") return w[tap];
   if (tap.count > 1) return w.several(tap.balance, tap.count);
-  return w.notAlone(tap.balance, thingWord(scene.things.get(tap.thing) as Look<Picture>, lang));
+  return w.notAlone(tap.balance, thingWord(scene.things.get(tap.thing) as ThingLook, lang));
 }
 
 /**

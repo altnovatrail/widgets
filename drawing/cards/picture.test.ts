@@ -1,6 +1,6 @@
 // What a card of cards shows: a creature drawn from the signs the picture knows, every other
-// value written as words, a card of a task with its text alone, the boxes of both on an iPad and
-// on a phone, and the look's classes and tokens they name, in both themes.
+// value written as words, its box on an iPad and on a phone, how a text is reckoned and broken into
+// lines, and the look's classes and tokens they name, in both themes.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { cards } from "../../kinds/cards/index.ts";
@@ -12,7 +12,6 @@ import {
   cardBox,
   creature,
   device,
-  holdsWords,
   LEADING,
   type Look,
   PHONE_MAX,
@@ -20,9 +19,9 @@ import {
   type Shape,
   describe as say,
   TYPE_CLASSES,
-  taskBox,
   typeSizes,
   VIEW,
+  wordsOf,
   wrap,
 } from "./picture.ts";
 
@@ -341,74 +340,6 @@ describe("the boxes", () => {
       expect(reckon(line.text) * line.size).toBeLessThanOrEqual(CARD_SIZES.phone.small.width - 4);
     }
   });
-
-  test("of a task's card hold its text within its frame, at least a large card's size", () => {
-    const text = "Which basket holds three apples and no pears?";
-    const within = (box: ReturnType<typeof taskBox>) => {
-      for (const line of box.lines) {
-        expect(line.look).toBe("text");
-        expect(line.x + reckon(line.text) * line.size).toBeLessThanOrEqual(box.width - line.x);
-        expect(line.y + (line.size * LEADING) / 2).toBeLessThanOrEqual(box.height);
-      }
-    };
-    for (const on of ["ipad", "phone"] as const) {
-      const box = taskBox(text, 96, on);
-      expect(box.width).toBeGreaterThanOrEqual(CARD_SIZES[on].large.width);
-      expect(box.height).toBeGreaterThanOrEqual(cardBox(CARD_SIZES[on].large, [], "A").height);
-      expect(box.lines.map((l) => l.text).join(" ")).toBe(text);
-      within(box);
-      within(taskBox("Шишка жужжит: ЖЖЖЖЖЖЖЖЖЖЖЖ ШИШКА", 104, on));
-      within(taskBox("WWWWWWWWWWWWWWWWW mmmmmmmmmmmm 🍎🍎🍎🍎🍎🍎🍎🍎🍎", 104, on));
-    }
-    expect(taskBox(text, 20, "phone").width).toBe(CARD_SIZES.phone.large.width);
-    expect(taskBox("Short?", 200, "ipad").height).toBe(
-      cardBox(CARD_SIZES.ipad.large, [], "A").height,
-    );
-    expect(taskBox(text.repeat(6), 200, "ipad").height).toBeGreaterThan(200);
-  });
-
-  test("of a task's card across the panel is as high as its text, an option's at least", () => {
-    const text = "Сложи 27 и 45 столбиком. Какая цифра в десятках ответа?";
-    const beside = taskBox(text, 286, "phone");
-    const across = taskBox(text, 286, "phone", true);
-    expect(across.width).toBe(286);
-    expect(across.lines.map((l) => l.text).join(" ")).toBe(text);
-    // The letters are larger than side by side, and the first line stays under the chosen tag.
-    expect(across.lines[0]?.size).toBeGreaterThan(beside.lines[0]?.size ?? 0);
-    expect(across.lines[0]?.x).toBeGreaterThan(beside.lines[0]?.x ?? 0);
-    const first = across.lines[0] as { x: number; size: number };
-    expect(across.height).toBeCloseTo(2 * first.x + across.lines.length * first.size * LEADING);
-    expect(taskBox("Да?", 286, "phone", true).height).toBe(36);
-    expect(taskBox("Да?", 700, "ipad", true).height).toBe(48);
-  });
-
-  test("of a task's card a tap chooses from leaves its tag room above the text on a phone alone", () => {
-    const text = "Which basket holds three apples and no pears?";
-    const still = taskBox(text, 96, "phone");
-    const picked = taskBox(text, 96, "phone", false, true);
-    const lower = (picked.lines[0]?.y ?? 0) - (still.lines[0]?.y ?? 0);
-    expect(lower).toBeGreaterThan(0);
-    expect(picked.height).toBeCloseTo(still.height + lower);
-    expect(picked.lines.map((l) => ({ ...l, y: l.y - lower }))).toEqual(
-      still.lines.map((l) => ({ ...l, y: expect.closeTo(l.y) })),
-    );
-    for (const [on, across] of [
-      ["phone", true],
-      ["ipad", true],
-      ["ipad", false],
-    ] as const) {
-      expect(taskBox(text, 230, on, across, true)).toEqual(taskBox(text, 230, on, across));
-    }
-  });
-
-  test("of a task's card beside others tell whether it holds each word of its text", () => {
-    expect(holdsWords("Add 27 and 45 in a column.", 92, "phone")).toBe(true);
-    expect(holdsWords("Сложи 27 и 45 столбиком.", 92, "phone")).toBe(false);
-    expect(holdsWords("Сложи 27 и 45 столбиком.", 230, "ipad")).toBe(true);
-    // A card is a large creature's width at least, whatever it is given.
-    expect(holdsWords("two", 1, "phone")).toBe(true);
-    expect(holdsWords("", 92, "phone")).toBe(true);
-  });
 });
 
 describe("wrapping", () => {
@@ -420,6 +351,58 @@ describe("wrapping", () => {
     ]);
     expect(wrap("  two   words ", 600, 10)).toEqual(["two words"]);
     expect(wrap("", 60, 10)).toEqual([]);
+  });
+
+  test("keeps on one line what no-break spaces hold together, till it is wider than a line", () => {
+    expect(wrap("it is 72\u00a0cm", 50, 10)).toEqual(["it is", "72\u00a0cm"]);
+    expect(wrap("so x\u202f+\u202fy = 7", 47, 10)).toEqual(["so", "x\u202f+\u202fy", "=\u00a07"]);
+    // Cut at those spaces then, and not inside a word.
+    expect(wrap("a\u00a0bcde\u00a0fghi", 36, 10)).toEqual(["a", "bcde", "fghi"]);
+    // Each as wide as a plain space.
+    expect(reckon("a\u00a0b")).toBe(reckon("a b"));
+    expect(wordsOf(" one\u00a0two\tthree\n")).toEqual(["one\u00a0two", "three"]);
+  });
+
+  test.each([
+    ["The rope is 12 cm long", ["12 cm"]],
+    ["на 100 % и 25 % от 5 м", ["100 %", "25 %", "5 м"]],
+    ["едет 60 км/ч, это 1 000 м в минуту", ["60 км/ч", "1 000 м"]],
+    ["the ratio 2 : 3 of all", ["2 : 3"]],
+    ["A + B = 12, and so", ["A + B = 12"]],
+    ["how far is + 5 there", ["+ 5"]],
+    ["ждал 5 с, и ушёл", ["5 с"]],
+    ["Which digit is hidden in 517 3★2?", ["517 3★2?"]],
+    ["the number 1★ 345 is even", ["1★ 345"]],
+    ["x + y = 21, y + z = 27, x + z = 24. One", ["x + y = 21", "y + z = 27", "x + z = 24."]],
+    // A word that only begins as a unit does, or a preposition, goes with what comes after it.
+    ["было 5 с мамой и 3 мяча, 4 mice", []],
+    ["из 6 в 7 рядов", []],
+  ])("reads as one what an author left apart in %s", (text, held) => {
+    const words = wordsOf(text).filter((word) => /\s/.test(word));
+    expect(words.map((word) => word.replace(/\s/g, " ").replace(/,$/, ""))).toEqual(held);
+    expect(wordsOf(text).join(" ").replace(/\s/g, " ")).toBe(text);
+  });
+
+  test("breaks a sum longer than half a line before its sign of equality first", () => {
+    expect(wordsOf("240 + 360 + 480 = 1080").map((w) => w.replace(/\s/g, " "))).toEqual([
+      "240 + 360 + 480",
+      "= 1080",
+    ]);
+    // A long side of it before a "+" and never within a product.
+    expect(wordsOf("2 × x + 3 × y + 4 × z = 136").map((w) => w.replace(/\s/g, " "))).toEqual([
+      "2 × x",
+      "+ 3 × y",
+      "+ 4 × z",
+      "= 136",
+    ]);
+  });
+
+  test("cuts a sum too wide for a line at its signs, and a number from its unit last", () => {
+    const lines = (text: string, width: number) =>
+      wrap(text, width, 12).map((line) => line.replace(/\s/g, " "));
+    expect(lines("5 мин + 7 мин = 12 мин", 90)).toEqual(["5 мин", "+ 7 мин", "= 12 мин"]);
+    expect(lines("7 cm + 5 cm = 12 cm", 66)).toEqual(["7 cm", "+ 5 cm", "= 12 cm"]);
+    expect(lines("1 000 000 м", 82)).toEqual(["1 000 000", "м"]);
   });
 
   test("breaks a word wider than a line by its characters, never inside one", () => {

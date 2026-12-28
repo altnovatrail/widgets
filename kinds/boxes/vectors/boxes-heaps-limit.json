@@ -1,0 +1,425 @@
+{
+  "description": "The most things and the most boxes: ten different numbers make 60, the largest at least 11.",
+  "scene": {
+    "heaps": {
+      "total": 60,
+      "boxes": 10,
+      "fives": true
+    },
+    "options": [
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      },
+      {
+        "id": "11",
+        "label": "11"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "15",
+        "label": "15"
+      },
+      {
+        "id": "60",
+        "label": "60"
+      }
+    ],
+    "moves": ["give", "take", "choose"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 10,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 0, 5],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 10,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 0, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 9,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 5, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 9,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 6, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 9,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 7, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 9,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 8, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 9,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 0, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 8,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 5, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 8,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 6, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 8,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 7, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 8,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 0, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 7,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 5, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 7,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 6, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 7,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 7, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 7,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 0, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 6,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 5, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 6,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 6, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 6,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 0, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 5, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 1, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 2, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 3, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 4, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 1, 4, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 2, 4, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [1, 2, 4, 5, 6, 7, 8, 8, 9, 10],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "heaps": [1, 2, 3, 4, 5, 7, 8, 9, 10, 11],
+      "past": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "makes": 55
+    }
+  }
+}

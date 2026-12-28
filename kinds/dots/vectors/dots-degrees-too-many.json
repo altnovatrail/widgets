@@ -1,0 +1,17 @@
+{
+  "description": "A point has fewer lines than there are points.",
+  "scene": {
+    "degrees": [4, 1, 1, 1]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/degrees/0",
+        "message": "a whole number from 0 to 3"
+      }
+    ]
+  }
+}

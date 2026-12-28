@@ -1,9 +1,9 @@
 // A scene of the kind sums, the number figure: a figure of places that hold a number, nothing or
 // the "?" — a wall of number bricks, every brick above the bottom row the sum of the two under it,
-// a magic triangle or cross of circles or a grid of boxes, each line's numbers adding up to its
-// sum, or all to one that nobody tells, or a sum, a difference or a product by one digit in
+// a magic triangle, cross or star of circles or a grid of boxes, each line's numbers adding up to its
+// sum, or all to one that nobody tells, a sum, a difference or a product by one digit in
 // columns, its digits hidden, a star or a letter among them, and a carry place over
-// each column but the ones —; the row of options of number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
+// each column but the ones, or two factors and their product in one line, digits of both hidden —; the row of options of number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
 // a number laid from a pool of digit cards, the largest or the smallest of them, or one with some
 // digits given, perhaps held to tests of what it can be shared by;
 // or a target of darts on one to four boards, with the options a task offers; and at most one goal,
@@ -13,7 +13,8 @@ import type { Read, SceneError } from "../../cores/kind.js";
 import { type Column, readColumn } from "./column.js";
 import { type ColumnGoal, readColumnGoal } from "./columnGoals.js";
 import type { Rule, Spot } from "./figure.js";
-import { type Figure, type Goal, readGoal } from "./goals.js";
+import { type Figure, type Form, type Goal, readGoal } from "./goals.js";
+import { type LineSumGoal, readEqualGoal } from "./lineSum.js";
 import {
   arms,
   cross,
@@ -23,14 +24,17 @@ import {
   type Line,
   linePart,
   type Outline,
+  points,
   type Shape,
   shapeNames,
   sides,
   slotPart,
+  star,
   tagPart,
   triangle,
 } from "./magic.js";
 import { type DigitNumber, type NumberGoal, readNumber, readNumberGoal } from "./number.js";
+import { type ApartGoal, type Product, readProduct, readProductGoal } from "./product.js";
 import {
   type Board,
   readOptions,
@@ -58,7 +62,7 @@ export const maxSum = maxNumber;
 /** A magic figure: its shape, its size and its lines, in the shape's order. */
 export interface Magic {
   readonly shape: Shape;
-  /** The circles on a triangle's side, on a cross's arm, or a grid's rows. */
+  /** The circles on a triangle's side, on a cross's arm, a star's points, or a grid's rows. */
   readonly size: number;
   /** A grid's columns; 0 on another shape. */
   readonly columns: number;
@@ -68,7 +72,7 @@ export interface Magic {
 }
 
 /** The members a magic figure may give beside its shape and its circles. */
-const magicMembers = ["sum", "sums", "equal", "side", "arm", "diagonals"];
+const magicMembers = ["sum", "sums", "equal", "side", "arm", "points", "diagonals"];
 
 export interface Scene {
   /**
@@ -82,6 +86,8 @@ export interface Scene {
   readonly magic: Magic | null;
   /** The column, or null where the figure is another. */
   readonly column: Column | null;
+  /** The product in one line, or null where the figure is another. */
+  readonly product: Product | null;
   /** The number laid of digits, or null where the figure is another. */
   readonly number: DigitNumber | null;
   /** Places whose numbers differ, a column's letters' first cells, and its clue; null where none. */
@@ -106,7 +112,7 @@ export interface Scene {
    * `"choose": false`, so that a state holds no card chosen, only fills.
    */
   readonly chooses: boolean;
-  readonly goal: Goal | ColumnGoal | NumberGoal | TargetGoal | null;
+  readonly goal: Goal | ColumnGoal | LineSumGoal | NumberGoal | ApartGoal | TargetGoal | null;
 }
 
 const brickMessage = `a whole number from 0 to ${maxNumber}, null or "?"`;
@@ -173,12 +179,13 @@ interface Sums {
 }
 
 /**
- * The sum of every line, or each line's own, by its name, or none told of a grid of three by three
- * whose lines are equal; or undefined with its errors added.
+ * The sum of every line, or each line's own, by its name, or none told where the lines are equal,
+ * of a grid only one of three by three; or undefined with its errors added.
  */
 function readSums(
   magic: Record<string, unknown>,
   { outline, size, columns }: Pick<Sized, "outline" | "size" | "columns">,
+  shape: Shape,
   errors: SceneError[],
 ): Sums | undefined {
   const names = outline.lines.map(([name]) => name);
@@ -191,9 +198,9 @@ function readSums(
     return undefined;
   }
   if (named[0] === "equal") {
-    const square = size === gridSides.most && columns === gridSides.most;
-    if (magic.equal === true && square) return { tagged: false, of: new Map() };
-    const message = square ? "true, its one value" : "equal lines only of a grid of three by three";
+    const takes = shape !== "grid" || (size === gridSides.most && columns === gridSides.most);
+    if (magic.equal === true && takes) return { tagged: false, of: new Map() };
+    const message = takes ? "true, its one value" : "equal lines of a grid only of three by three";
     errors.push({ path: "/magic/equal", message });
     return undefined;
   }
@@ -219,6 +226,7 @@ function readSums(
 const ownMembers = [
   ["side", "triangle"],
   ["arm", "cross"],
+  ["points", "star"],
   ["diagonals", "grid"],
 ] as const satisfies readonly (readonly [string, Shape])[];
 
@@ -262,9 +270,16 @@ function readGrid(members: Record<string, unknown>, errors: SceneError[]): Sized
   return { outline, size: rows.length, columns, holds, path };
 }
 
+/** The member that sizes a shape of circles, its least and most, and the shape at a size. */
+const sizes = {
+  triangle: { member: "side", ...sides, outline: triangle },
+  cross: { member: "arm", ...arms, outline: cross },
+  star: { member: "points", ...points, outline: star },
+} as const;
+
 /**
- * The shape at its size — a triangle's side, 3 or 4 circles, a cross's arm, 1 or 2, or a grid's
- * rows and columns — with its circles, as many as it has; a member of another shape refused; or
+ * The shape at its size — a triangle's side, 3 or 4 circles, a cross's arm, 1 or 2, a star's points,
+ * 5 or 6, or a grid's rows and columns — with its circles, as many as it has; a member of another shape refused; or
  * undefined with its errors added.
  */
 function readSized(
@@ -280,16 +295,13 @@ function readSized(
   }
   if (errors.length > before) return undefined;
   if (shape === "grid") return readGrid(members, errors);
-  const [name, least, most] =
-    shape === "triangle"
-      ? (["side", sides.least, sides.most] as const)
-      : (["arm", arms.least, arms.most] as const);
+  const { member, least, most, outline: of } = sizes[shape];
   const size =
-    members[name] === undefined
+    members[member] === undefined
       ? least
-      : integer(members[name], pointer("/magic", name), errors, least, most);
+      : integer(members[member], pointer("/magic", member), errors, least, most);
   if (size === undefined) return undefined;
-  const outline = shape === "triangle" ? triangle(size) : cross(size);
+  const outline = of(size);
   const holds = array(members.slots, "/magic/slots", errors, outline.slots, outline.slots);
   return { outline, size, columns: 0, holds, path: (index) => pointer("/magic/slots", index) };
 }
@@ -317,7 +329,7 @@ function unequal(slots: readonly Spot[], lines: readonly Line[], errors: SceneEr
 }
 
 /**
- * The magic figure: its shape, triangle, cross or grid, at its size; its circles, as many as the
+ * The magic figure: its shape, triangle, cross, star or grid, at its size; its circles, as many as the
  * shape has, at most one the "?"; and one sum for every line, each line's own, or none told, every
  * line making the same; a line all given adding up to its sum.
  */
@@ -334,7 +346,7 @@ function readMagic(
     return undefined;
   }
   const sized = readSized(members, shape, errors);
-  const sums = sized === undefined ? undefined : readSums(members, sized, errors);
+  const sums = sized === undefined ? undefined : readSums(members, sized, shape, errors);
   if (sized?.holds === undefined || sums === undefined) return undefined;
   const holds = sized.holds.map((item, i) => readBrick(item, sized.path(i), errors));
   if (errors.length > before) return undefined;
@@ -413,19 +425,20 @@ function readChoose(input: Record<string, unknown>, errors: SceneError[]): boole
 /** What a figure gives a scene. */
 type FigureRead = Pick<
   Scene,
-  "places" | "rules" | "magic" | "column" | "number" | "distinct" | "targets"
+  "places" | "rules" | "magic" | "column" | "product" | "number" | "distinct" | "targets"
 >;
 
 const nothing = {
   magic: null,
   column: null,
+  product: null,
   number: null,
   distinct: null,
   targets: null,
 } as const;
 
 /** The figures a scene gives one of, by their members. */
-const figureNames = ["wall", "magic", "column", "number", "targets"] as const;
+const figureNames = ["wall", "magic", "column", "product", "number", "targets"] as const;
 
 /** The figure the scene gives, its places and rules, or undefined with its errors added. */
 function readFigure(input: Record<string, unknown>, errors: SceneError[]): FigureRead | undefined {
@@ -433,7 +446,7 @@ function readFigure(input: Record<string, unknown>, errors: SceneError[]): Figur
   if (named.length !== 1) {
     errors.push({
       path: "",
-      message: 'one figure, "wall", "magic", "column", "number" or "targets"',
+      message: 'one figure, "wall", "magic", "column", "product", "number" or "targets"',
     });
     return undefined;
   }
@@ -460,6 +473,10 @@ function readFigure(input: Record<string, unknown>, errors: SceneError[]): Figur
           column: read.column,
           distinct: read.distinct,
         };
+  }
+  if (named[0] === "product") {
+    const read = readProduct(input.product, errors);
+    return read === undefined ? undefined : { ...nothing, ...read };
   }
   if (named[0] === "number") {
     const read = readNumber(input.number, errors);
@@ -491,31 +508,58 @@ function astray(name: "box" | "options", targets: boolean, errors: SceneError[])
     path: `/${name}`,
     message:
       name === "box"
-        ? "the row of options only beside a wall, a magic figure, a column or a number"
+        ? "the row of options only beside a wall, a magic figure, a column, a product or a number"
         : "options only beside a target",
   });
   return true;
 }
 
+/** The form of a figure, as its errors name it. */
+function formOf({ magic, column, product }: Pick<Scene, "magic" | "column" | "product">): Form {
+  if (magic !== null) return magic.shape === "grid" ? "grid" : "magic";
+  if (product !== null) return "product";
+  return column !== null ? "column" : "wall";
+}
+
 /** What the goals and a supposition read of a scene. */
 export const figureOf = (
-  scene: Pick<Scene, "places" | "rules" | "box" | "once" | "magic" | "column" | "distinct">,
+  scene: Pick<
+    Scene,
+    "places" | "rules" | "box" | "once" | "magic" | "column" | "product" | "distinct"
+  >,
 ): Figure => ({
   places: scene.places,
   rules: scene.rules,
   box: scene.box,
   once: scene.once,
-  form:
-    scene.magic !== null
-      ? scene.magic.shape === "grid"
-        ? "grid"
-        : "magic"
-      : scene.column !== null
-        ? "column"
-        : "wall",
+  form: formOf(scene),
   distinct: scene.distinct,
   equal: scene.magic?.equal === true ? scene.magic.lines : null,
 });
+
+/** The figure whose box is the digits from 0 to 9, in the words of an error; null where none is. */
+function digitsBeside(figure: FigureRead | undefined): string | null {
+  if (figure?.column != null) return "a column";
+  if (figure?.product != null) return "a product";
+  return figure?.number != null ? "a number" : null;
+}
+
+/** The goal of a scene, by its figure; or undefined with its errors added. */
+function readSceneGoal(
+  value: unknown,
+  scene: FigureRead & Pick<Scene, "box" | "once" | "options">,
+  errors: SceneError[],
+): Scene["goal"] | undefined {
+  const { targets, options, column, product, number, places, box, magic } = scene;
+  if (targets !== null) return readTargetGoal(value, { boards: targets, options }, errors);
+  const figure = figureOf(scene);
+  if (column !== null) return readColumnGoal(value, figure, errors);
+  if (product !== null) return readProductGoal(value, figure, product, errors);
+  if (number !== null) return readNumberGoal(value, places, number, box, errors);
+  return magic?.equal === true
+    ? readEqualGoal(value, figure, errors)
+    : readGoal(value, figure, errors);
+}
 
 /**
  * A scene of sums as its schema has it, or every error it names. Beyond the schema it refuses a
@@ -527,10 +571,11 @@ export const figureOf = (
  * with no options, options that leave the darts not exactly one total they cannot make or that
  * lack the answer, and a tie for the most or the fewest; on a column, a second "?", more than six
  * cells hidden and letters together, a column all given that does not hold, and a goal of its own
- * that the column does not tell; lines to be equal that are not, or of another figure than a grid of
- * three by three; as the schema does, a goal, a pool or no choice of a card with no
+ * that the column does not tell; a product all given that does not hold or that is told apart where
+ * its three digits are not one; lines to be equal that are not, or of a smaller grid than three by
+ * three; as the schema does, a goal, a pool or no choice of a card with no
  * box beside a figure, a box beside a target, options beside a figure, and a pool or a number past
- * 9 beside a column; on a number, fewer cards than places, a goal whose number they do not make, and
+ * 9 beside a column or a product; on a number, fewer cards than places, a goal whose number they do not make, and
  * a "?" that two digits or none may fill.
  */
 export function readScene(input: unknown): Read<Scene> {
@@ -549,18 +594,21 @@ export function readScene(input: unknown): Read<Scene> {
       ? null
       : readOptions(input.options, errors);
   const once = readOnce(input, errors);
-  const digits = figure?.column != null ? "a column" : figure?.number != null ? "a number" : null;
+  const digits = digitsBeside(figure);
   if (digits !== null && box != null) {
     for (const [i, number] of box.entries()) {
       if (number > 9)
         errors.push({ path: pointer("/box", i), message: `a digit from 0 to 9 beside ${digits}` });
     }
   }
-  // The schema refuses the member, false too, beside a column and beside a number.
+  if (figure?.product?.apart === true && box === null) {
+    errors.push({ path: "/product/apart", message: "only beside the box of digits" });
+  }
+  // The schema refuses the member, false too, beside a column, a product and a number.
   if (digits !== null && input.once !== undefined && once !== undefined) {
     const message =
       figure?.number == null
-        ? "no pool beside a column, whose box is its digits"
+        ? `no pool beside ${digits}, whose box is its digits`
         : figure.number.given
           ? "no pool beside a number with digits given, whose box is its digits"
           : "not beside a number, whose cards are always each to use once";
@@ -588,16 +636,7 @@ export function readScene(input: unknown): Read<Scene> {
   }
   const cards = figure.number !== null && !figure.number.given;
   const read = { ...figure, box, once: once || cards, chooses, options };
-  const goal =
-    input.goal === undefined
-      ? null
-      : figure.targets !== null
-        ? readTargetGoal(input.goal, { boards: figure.targets, options }, errors)
-        : figure.column !== null
-          ? readColumnGoal(input.goal, figureOf(read), errors)
-          : figure.number !== null
-            ? readNumberGoal(input.goal, figure.places, figure.number, box, errors)
-            : readGoal(input.goal, figureOf(read), errors);
+  const goal = input.goal === undefined ? null : readSceneGoal(input.goal, read, errors);
   if (goal === undefined) return { ok: false, errors };
   const asked = figure.places.findIndex((spot) => spot.holds === "?");
   const throws = goal?.asks === "impossible" ? (goal.witness.darts as number) : 0;

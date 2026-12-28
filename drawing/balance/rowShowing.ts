@@ -7,7 +7,8 @@
 // written, and the "=" of each row it breaks is ringed, with the word that it does not fit beside
 // the row. Every item keeps the box the layout gives it, so a mark of the pen never has to follow
 // one; the beam alone tips. Where the scene joins its rows the new row is drawn as they are, its
-// place while it is empty and its button with their words.
+// place while it is empty and its button with their words; what one of each is supposed to come to
+// stands at the "?", with what the new row then comes to under it, against the number it holds.
 import {
   breaksOf,
   supposedOf,
@@ -15,13 +16,15 @@ import {
   type Taken,
   takenOf,
   tipOf,
+  togetherOf,
   type Values,
   valuesOf,
 } from "../../kinds/balance/box.js";
-import { isShared } from "../../kinds/balance/join.js";
+import { isShared, joinedOf, supposedSum } from "../../kinds/balance/join.js";
 import type { Scene, State } from "../../kinds/balance/kind.js";
-import { numberPart } from "../../kinds/balance/scene.js";
-import type { Look, Picture } from "../../kinds/line/things.js";
+import { SUM } from "../../kinds/balance/parts.js";
+import { numberPart, type ThingLook } from "../../kinds/balance/scene.js";
+import { LEADING, reckon } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { bar, type Drawn, words } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
@@ -39,6 +42,14 @@ export interface RowsHeld {
   /** A shape's number supposed, and the rows it breaks, counted from 1. */
   readonly guess: { readonly shape: string; readonly number: number } | null;
   readonly breaks: readonly number[];
+  /**
+   * What one of each is supposed to come to, and what that makes of the new row, null while it does
+   * not hold as many of each.
+   */
+  readonly together: {
+    readonly number: number;
+    readonly sum: ReturnType<typeof supposedSum> | null;
+  } | null;
 }
 
 /** Nothing chosen, written, taken or supposed: a scene of moves on the rows, drawn for the pen. */
@@ -49,6 +60,7 @@ const NOTHING: RowsHeld = {
   supposed: null,
   guess: null,
   breaks: [],
+  together: null,
 };
 
 /** What a state holds on rows: a scene of the box's, read as its rules read it; nothing otherwise. */
@@ -57,6 +69,7 @@ export function rowsHeldOf(scene: Scene, state: State): RowsHeld {
   const chosen = (state as { readonly chosen?: unknown }).chosen;
   const supposed = supposedOf(scene, state);
   const guess = supposed !== null && "shape" in supposed ? supposed : null;
+  const together = togetherOf(scene, state);
   return {
     chosen: typeof chosen === "number" && scene.box.includes(chosen) ? chosen : null,
     values: valuesOf(scene, state),
@@ -64,6 +77,13 @@ export function rowsHeldOf(scene: Scene, state: State): RowsHeld {
     supposed: supposed !== null && "take" in supposed ? supposed : null,
     guess,
     breaks: guess === null ? [] : breaksOf(scene, guess, scene.found ?? []),
+    together:
+      together === null
+        ? null
+        : {
+            number: together.together,
+            sum: supposedSum(scene, joinedOf(scene, state), together) ?? null,
+          },
   };
 }
 
@@ -168,11 +188,13 @@ export function drawnItems(scene: Scene, laid: LaidRows, held: RowsHeld): readon
       const shown: RowShown =
         "thing" in t
           ? {
-              look: scene.things.get(t.thing) as Look<Picture>,
+              look: scene.things.get(t.thing) as ThingLook,
               written: h.written,
               ...(alike.has(t.thing) ? { marked: true as const } : {}),
             }
-          : t;
+          : "asked" in t && held.together !== null
+            ? { number: held.together.number }
+            : t;
       return { id: it.id, box: it.box, shown, look: h.struck ? "struck" : h.off ? "off" : "" };
     }),
   );
@@ -224,12 +246,14 @@ export function rowStrokes(scene: Scene, laid: LaidRows, held: RowsHeld): readon
 /**
  * What a state holds with the solver's numbers written over it: a shape's number supposed goes with
  * its rings and the rows it breaks where a showing writes that shape's number, since the rows then
- * read with the solver's.
+ * read with the solver's; and so does what one of each is supposed to come to where a showing writes
+ * the number asked.
  */
-export function heldUnder(held: RowsHeld, shown: Values | undefined): RowsHeld {
+export function heldUnder(held: RowsHeld, shown: Values | undefined, asked?: number): RowsHeld {
   const covered =
     held.guess !== null && shown !== undefined && Object.hasOwn(shown, held.guess.shape);
-  return covered ? { ...held, guess: null, breaks: [] } : held;
+  const under = covered ? { ...held, guess: null, breaks: [] } : held;
+  return asked === undefined ? under : { ...under, together: null };
 }
 
 /** The word beside each row a shape's number supposed breaks, in the text language. */
@@ -238,6 +262,36 @@ export const rowNotes = (laid: LaidRows, held: RowsHeld, lang: Language): readon
     .filter((row) => held.breaks.includes(row.n))
     .map(({ note }) => words("row-note", note.x, note.y, laid.sizes.note.size, said(lang).misfit));
 
+/**
+ * What a supposition of one of each makes of the new row, "3 × 75 = 225,", and the number it holds where
+ * that is another, "not 150"; nothing while the new row does not hold as many of each.
+ */
+function togetherSaid(laid: LaidRows, held: RowsHeld, lang: Language): readonly string[] {
+  const made = held.together?.sum ?? null;
+  if (made === null || held.together === null) return [];
+  const { times, number, fits } = made;
+  const reckoned = times === 1 ? `${number}` : `${times} × ${held.together.number} = ${number}`;
+  return fits ? [reckoned] : [`${reckoned},`, said(lang).butIs(sumNumber(laid))];
+}
+
+/** What a supposition of one of each makes of the new row, under the "?", red where it does not fit. */
+export function togetherNote(laid: LaidRows, held: RowsHeld, lang: Language): readonly Drawn[] {
+  const lines = togetherSaid(laid, held, lang);
+  const note = laid.sum?.note ?? null;
+  if (note === null) return [];
+  const widest = Math.max(1, ...lines.map((line) => reckon(line)));
+  const size = Math.min(laid.sizes.note.size, note.width / widest);
+  const fits = held.together?.sum?.fits === true ? " fits" : "";
+  const top = note.y - ((lines.length - 1) * size * LEADING) / 2;
+  return lines.map((line, i) =>
+    words(`row-note${fits}`, note.x, top + i * size * LEADING, size, line),
+  );
+}
+
+/** The number the new row holds, 0 while it is empty. */
+const sumNumber = (laid: LaidRows): number =>
+  laid.sum?.row?.items.reduce((n, { token }) => ("number" in token ? token.number : n), 0) ?? 0;
+
 /** The words on the place of the new row while it is empty, and on its button, in the text language. */
 export function sumWords(laid: LaidRows, lang: Language): readonly Drawn[] {
   const { sum } = laid;
@@ -245,9 +299,8 @@ export function sumWords(laid: LaidRows, lang: Language): readonly Drawn[] {
   const w = said(lang);
   const middle = (b: Box) => [b.x + b.width / 2, b.y + b.height / 2] as const;
   const { button, sizes } = sum;
-  const less = "shared" in sum.joined;
-  const empty = less ? w.emptyLess : w.emptyRow;
-  const label = less ? w.share : w.half;
+  const empty = sum.less ? w.emptyLess : w.emptyRow;
+  const label = "shared" in sum.joined ? w.share : w.half;
   return [
     ...(sum.row === null ? [words("sum-words", ...middle(sum.box), sizes.words, empty)] : []),
     ...(button === null
@@ -268,7 +321,11 @@ export function sumWords(laid: LaidRows, lang: Language): readonly Drawn[] {
  * off it; the place what it holds, or that it is empty; the button that a half or a share is taken,
  * or that none can be.
  */
-function sumLooks(laid: LaidRows, lang: Language): readonly (readonly [string, string])[] {
+function sumLooks(
+  laid: LaidRows,
+  held: RowsHeld,
+  lang: Language,
+): readonly (readonly [string, string])[] {
   const { sum } = laid;
   if (sum === null) return [];
   const w = said(lang);
@@ -280,16 +337,21 @@ function sumLooks(laid: LaidRows, lang: Language): readonly (readonly [string, s
     ...(isShared(joined) ? [taken] : []),
     ...(sum.button?.look === "cannot" ? [w.notNow] : []),
   ];
-  const number = sum.row?.items.reduce((n, { token }) => ("number" in token ? token.number : n), 0);
+  const holds = sum.row === null ? w.empty : w.holdsRow(sum.row.items.length - 1, sumNumber(laid));
+  const supposed = togetherSaid(laid, held, lang).join(" ");
   return [
     ...rows.map((n) => [`row-${n}`, off.includes(n) ? offSaid : w.joined] as const),
     ...off.map((n) => [`row-${n}`, offSaid] as const),
-    [sum.id, sum.row === null ? w.empty : w.holdsRow(sum.row.items.length - 1, number ?? 0)],
+    [sum.id, supposed === "" ? holds : `${holds}, ${w.supposed} ${supposed}`],
     ...(sum.button === null || sum.button.look === "can"
       ? []
       : [[sum.button.id, buttonSaid.join(", ")] as const]),
   ];
 }
+
+/** The "?" of the rows, by its part. */
+const askedItems = (laid: LaidRows): readonly string[] =>
+  laid.rows.flatMap((row) => row.items).flatMap((it) => ("asked" in it.token ? [it.id] : []));
 
 /**
  * What each part shows of the state, in words, by its ID: a shape the number written in it, an
@@ -315,7 +377,10 @@ export function rowLooks(
   }
   for (const [n, side] of lowerOf(scene, laid, held)) looks.set(`row-${n}`, w.tips[side]);
   for (const n of held.breaks) looks.set(`row-${n}`, w.misfit);
-  for (const [id, look] of sumLooks(laid, lang)) looks.set(id, look);
+  for (const [id, look] of sumLooks(laid, held, lang)) looks.set(id, look);
+  if (held.together !== null) {
+    for (const id of askedItems(laid)) looks.set(id, `${w.supposed} ${held.together.number}`);
+  }
   if (held.chosen !== null) looks.set(numberPart(held.chosen), w.chosen);
   return looks;
 }
@@ -323,7 +388,7 @@ export function rowLooks(
 /**
  * The marks the state and the panel lay on the rows, in order, the last over the others: the "=" of
  * a row a supposition tips, or that a shape's number supposed breaks, and every copy of that shape;
- * the number chosen; and every copy of the shape the panel holds chosen.
+ * what one of each is supposed to come to, and the new row's "=" where it does not fit; the number chosen; and every copy of the shape the panel holds chosen.
  */
 export function rowMarks(laid: LaidRows, held: RowsHeld, shape: string | null): readonly Mark[] {
   const items = rowsLaid(laid).flatMap((row) => row.items);
@@ -331,6 +396,8 @@ export function rowMarks(laid: LaidRows, held: RowsHeld, shape: string | null): 
   return [
     ...(held.supposed === null ? [] : [{ id: `row-${held.supposed.row}-eq`, kind: "break" }]),
     ...held.breaks.map((n) => ({ id: `row-${n}-eq`, kind: "break" })),
+    ...(held.together?.sum?.fits === false ? [{ id: `${SUM}-eq`, kind: "break" }] : []),
+    ...(held.together === null ? [] : askedItems(laid).map((id) => ({ id, kind: "supposed" }))),
     ...(guess === null
       ? []
       : items.filter((it) => isOf(it, guess.shape)).map((it) => ({ id: it.id, kind: "supposed" }))),

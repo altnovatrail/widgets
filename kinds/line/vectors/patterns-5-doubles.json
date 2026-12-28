@@ -1,0 +1,86 @@
+{
+  "description": "A row that doubles, 3, 6, 12, 24: its number at place 8 is 384; 192 stands a place early, 45 adds 6 each time to place 8.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n3": {
+          "card": 3
+        },
+        "n6": {
+          "card": 6
+        },
+        "n12": {
+          "card": 12
+        },
+        "n24": {
+          "card": 24
+        },
+        "c45": {
+          "card": 45
+        },
+        "c192": {
+          "card": 192
+        },
+        "c384": {
+          "card": 384
+        }
+      },
+      "holds": ["n3", "n6", "n12", "n24"],
+      "box": ["c45", "c192", "c384"],
+      "goes_on": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 8
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c192"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c192"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c384"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c384"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 384,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "times": 2
+      },
+      "row": [3, 6, 12, 24]
+    }
+  }
+}

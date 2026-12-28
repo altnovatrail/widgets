@@ -1,0 +1,34 @@
+{
+  "description": "Drawn apart, a sheet has two cuts across at most, for the room between its parts.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 10,
+      "cuts": [
+        {
+          "across": 2
+        },
+        {
+          "across": 4
+        },
+        {
+          "across": 6
+        }
+      ]
+    },
+    "operations": {
+      "apart": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/apart",
+        "message": "at most 2 cuts across and 3 down, for the room between the parts"
+      }
+    ]
+  }
+}

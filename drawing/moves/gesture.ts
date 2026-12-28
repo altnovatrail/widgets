@@ -4,10 +4,11 @@
 // the tap after it fill it too, for water comes from the tap alone. The part tapped first stays
 // chosen, and tapped again it is let go. On two ways a tap on a log not filled yet lays its way
 // whole; on a road a tap on the button runs a minute, and one on a number of a riddle's row chooses
-// it; of a train one on its button runs a second, and one on a number chooses it too. A river and a row of things turned over are
-// sidesGesture.ts's. What the panel says after a tap is what to tap next, why the rules took no
-// move, that the log had the line already, or the line the move wrote.
-import type { Move } from "../../kinds/moves/kind.js";
+// it; of a train one on its button runs a second, and one on a number chooses it too. A river and a
+// row of things turned over are sidesGesture.ts's, a board of numbers board.ts's. What the panel
+// says after a tap is what to tap next, why the rules took no move, that the log had the line
+// already, or the line the move wrote.
+import { type Move, type State, standingOf } from "../../kinds/moves/kind.js";
 import {
   CROSS,
   jugPart,
@@ -22,6 +23,8 @@ import {
 } from "../../kinds/moves/parts.js";
 import type { JugScene, RoadScene, Scene, TrainScene } from "../../kinds/moves/scene.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
+import { boardRows } from "./board.js";
+import { boardSaid } from "./boardText.js";
 import type { LaidLog } from "./logLayout.js";
 import { followed, repeated, type Seen, written } from "./rows.js";
 import { waterParts } from "./showings.js";
@@ -87,7 +90,8 @@ export function act(
 
 /**
  * The parts a move's taps land on, in their order, which a lesson's next tap marks; of a crossing
- * and of things turned over the button alone, for who goes hangs on where each one stands.
+ * and of things turned over the button alone, for who goes hangs on where each one stands, as which
+ * numbers of a board are tapped does.
  */
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
@@ -96,6 +100,7 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("choose" in move) return [optionPart(move.choose)];
   if ("lay" in move) return [wayPart(move.lay)];
   if ("cross" in move) return [CROSS];
+  if ("wipe" in move) return [];
   return "turn" in move ? [TURN] : waterParts(move);
 }
 
@@ -103,6 +108,13 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
 export function states(move: Move): number {
   if ("minute" in move) return move.minute;
   return "second" in move ? move.second : 1;
+}
+
+/** How many lines a view has written in a log. */
+function linesOf(seen: Seen, log: LaidLog): number {
+  const { scene } = seen;
+  if (scene.mode === "board") return boardRows(scene, seen, log).length;
+  return onSides(scene) ? sideRows(scene, seen, log, {}).length : written({ ...seen, scene });
 }
 
 /**
@@ -130,10 +142,7 @@ export function movedSaid(
     const first = sideRows(scene, seen, log, {})[0]?.n ?? 0;
     if (line !== undefined) return { words: repeatedSaid(line, line < first, lang), seen: true };
   }
-  const lines = onSides(scene)
-    ? sideRows(scene, seen, log, {}).length
-    : written({ ...seen, scene });
-  const slot = Math.min(lines, log.rows.length) - 1;
+  const slot = Math.min(linesOf(seen, log), log.rows.length) - 1;
   const id = log.way === null ? linePart(slot) : wayPart(log.way);
   return { words: cursorSaid(parts.find((part) => part.id === id)), seen: false };
 }
@@ -146,6 +155,7 @@ export function undoes(scene: Scene): boolean {
   if (scene.mode === "boat") return scene.cross;
   if (scene.mode === "things") return scene.turn;
   if (scene.mode === "train") return scene.second;
+  if (scene.mode === "board") return scene.wipe;
   return scene.mode === "road" ? scene.minute : scene.moves.length > 0;
 }
 
@@ -153,6 +163,7 @@ export function undoes(scene: Scene): boolean {
 export function barWords(scene: Scene, lang: Language): readonly string[] {
   if (scene.mode === "road") return scene.minute ? roadWords(scene.unit, lang) : [];
   if (scene.mode === "train") return scene.second ? [trainSaid(scene.train, lang).off] : [];
+  if (scene.mode === "board") return scene.wipe ? [boardSaid(scene, lang).second] : [];
   if (onSides(scene)) {
     const words = sidesWords(scene, lang);
     return scene.mode === "boat" && scene.cross ? [...words, repeatedSaid(88, false, lang)] : words;
@@ -160,10 +171,22 @@ export function barWords(scene: Scene, lang: Language): readonly string[] {
   return scene.moves.length > 0 ? jugWords(scene, lang) : [];
 }
 
-/** Why the rules refused a move, of a boat too heavy by what those aboard weigh. */
-export function refused(scene: Scene, reason: string, lang: Language, move?: Move): string {
+/**
+ * Why the rules refused a move, of a boat too heavy by what those aboard weigh, of two who may not
+ * be left together by where all stand at a state.
+ */
+export function refused(
+  scene: Scene,
+  reason: string,
+  lang: Language,
+  move?: Move,
+  state: State = {},
+): string {
   if (scene.mode === "train") return reason === "off" ? trainSaid(scene.train, lang).off : "";
+  // A tap on a board takes two numbers that stand there.
+  if (scene.mode === "board") return "";
   if (!onSides(scene)) return refusalSaid(scene, reason, lang);
   const aboard = move !== undefined && "cross" in move ? move.cross : {};
-  return sidesRefusal(scene, reason, aboard, lang);
+  const at = scene.mode === "boat" ? standingOf(scene, state) : undefined;
+  return sidesRefusal(scene, reason, aboard, lang, at);
 }

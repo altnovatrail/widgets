@@ -1,0 +1,303 @@
+{
+  "description": "The task ordering-five-kites-joel-colour of olympiad-tasks-5 with its options in order: five friends and five kites by their colours; Lina and Zak share green and red, one way or the other, Erin's is blue or green, Akin's not white. Two matches fit, and in both Joel's kite is white.",
+  "scene": {
+    "who": [
+      {
+        "id": "akin",
+        "name": "Akin"
+      },
+      {
+        "id": "erin",
+        "name": "Erin"
+      },
+      {
+        "id": "joel",
+        "name": "Joel"
+      },
+      {
+        "id": "lina",
+        "name": "Lina"
+      },
+      {
+        "id": "zak",
+        "name": "Zak"
+      }
+    ],
+    "what": [
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      }
+    ],
+    "clues": [
+      {
+        "id": "lina-two",
+        "who": "lina",
+        "one-of": ["green", "red"]
+      },
+      {
+        "id": "zak-two",
+        "who": "zak",
+        "one-of": ["green", "red"]
+      },
+      {
+        "id": "erin-two",
+        "who": "erin",
+        "one-of": ["blue", "green"]
+      },
+      {
+        "id": "akin-not-white",
+        "who": "akin",
+        "not": "white"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["white", "blue", "green", "yellow", "untold"],
+    "goal": {
+      "match": {
+        "what": "joel"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "white"
+        },
+        "state": {
+          "chosen": "white"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-white"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "akin",
+          "lost": ["white"],
+          "left": ["blue", "green", "red", "yellow"],
+          "by": ["akin-not-white"]
+        },
+        {
+          "name": "erin",
+          "lost": ["red", "white", "yellow"],
+          "left": ["blue", "green"],
+          "by": ["erin-two"]
+        },
+        {
+          "name": "lina",
+          "lost": ["blue", "white", "yellow"],
+          "left": ["green", "red"],
+          "by": ["lina-two"]
+        },
+        {
+          "name": "zak",
+          "lost": ["blue", "white", "yellow"],
+          "left": ["green", "red"],
+          "by": ["zak-two"]
+        },
+        {
+          "name": "erin",
+          "lost": ["green"],
+          "left": ["blue"],
+          "tried": [
+            {
+              "name": "akin",
+              "lost": ["green"],
+              "left": ["blue", "red", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "joel",
+              "lost": ["green"],
+              "left": ["blue", "red", "white", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "lina",
+              "lost": ["green"],
+              "left": ["red"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "akin",
+              "lost": ["red"],
+              "left": ["blue", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "joel",
+              "lost": ["red"],
+              "left": ["blue", "white", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "zak",
+              "lost": ["green", "red"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "akin",
+          "lost": ["blue"],
+          "left": ["green", "red", "yellow"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "joel",
+          "lost": ["blue"],
+          "left": ["green", "red", "white", "yellow"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "akin",
+          "lost": ["green"],
+          "left": ["red", "yellow"],
+          "tried": [
+            {
+              "name": "joel",
+              "lost": ["green"],
+              "left": ["red", "white", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "lina",
+              "lost": ["green"],
+              "left": ["red"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "joel",
+              "lost": ["red"],
+              "left": ["white", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "zak",
+              "lost": ["green", "red"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "akin",
+          "lost": ["red"],
+          "left": ["yellow"],
+          "tried": [
+            {
+              "name": "joel",
+              "lost": ["red"],
+              "left": ["green", "white", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "lina",
+              "lost": ["red"],
+              "left": ["green"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "joel",
+              "lost": ["green"],
+              "left": ["white", "yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "zak",
+              "lost": ["green", "red"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "joel",
+          "lost": ["yellow"],
+          "left": ["green", "red", "white"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "joel",
+          "lost": ["green"],
+          "left": ["red", "white"],
+          "tried": [
+            {
+              "name": "lina",
+              "lost": ["green"],
+              "left": ["red"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "zak",
+              "lost": ["green", "red"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "joel",
+          "lost": ["red"],
+          "left": ["white"],
+          "tried": [
+            {
+              "name": "lina",
+              "lost": ["red"],
+              "left": ["green"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "zak",
+              "lost": ["green", "red"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

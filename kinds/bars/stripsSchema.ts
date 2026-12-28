@@ -18,6 +18,8 @@ import {
   maxThin,
   minCutParts,
   reservedStrips,
+  SAME,
+  SHARE,
   stripColors,
 } from "./strips.js";
 
@@ -58,6 +60,17 @@ const form = (description: string, names: readonly string[]): Schema => ({
   required: [...names],
 });
 
+/** What stands over what a cut makes alone: what it takes, or one part of it. */
+const onCut = (condition: Schema): Schema => ({
+  description: "Over what a cut makes alone.",
+  if: condition,
+  // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+  then: {
+    description: "What a cut makes.",
+    anyOf: [form("What it takes.", ["taken"]), form("One part.", ["one"])],
+  },
+});
+
 const cuts: Schema = {
   description: `A whole cut into equal parts, some of them taken away, then what is left cut again, ${maxCuts} cuts at most, whose parts multiply to ${maxThin} at most.`,
   type: "array",
@@ -80,7 +93,14 @@ const bar: Schema = {
       id: strip("Its ID, the scene's own."),
       label: label("The name written over the strip."),
       units: whole("How many equal units.", 1, maxPieces),
-      more: whole("The number of the part beside the units.", 1, maxNumber),
+      more: {
+        description:
+          "The part beside the units: its number, or a part whose number no one tells, the same in every strip that has it, found with the unit from the braces.",
+        oneOf: [
+          whole("Its number.", 1, maxNumber),
+          { description: "The part that is the same.", const: SAME },
+        ],
+      },
       color: {
         description:
           "The colour of the units, where the things they stand for are named by theirs.",
@@ -104,7 +124,7 @@ const bar: Schema = {
 
 const brace: Schema = {
   ...closed(
-    'A brace with its number or a "?": over a strip, or a run of its units; over what a strip has more than another; by all the strips; over what is left of a whole after its cuts, or after one of them; or over what a cut takes, the last where none is named.',
+    'A brace with its number or a "?": over a strip, or a run of its units; over what a strip has more than another; by all the strips; over what is left of a whole after its cuts, or after one of them; over what a cut takes, or over one part of a cut, the last where none is named; or over the part that is the same.',
     {
       over: strip("The strip."),
       from: whole("The first unit of the run, from 1.", 1, maxPieces),
@@ -116,9 +136,16 @@ const brace: Schema = {
       after: whole("After which cut, from 1.", 1, maxCuts),
       taken: strip("The whole it is taken from."),
       cut: whole("By which cut, from 1.", 1, maxCuts),
+      one: strip("The whole one part of a cut is of."),
+      same: strip("The strip the part that is the same stands in."),
       number: {
-        description: 'The number, or "?" where the scene asks it, one at most.',
-        oneOf: [whole("The number.", 1, maxNumber), { description: "Asked.", const: "?" }],
+        description:
+          'The number, or "?" where the scene asks it, one at most; or, over what a cut takes or one part of it, the share of what was cut, as the cut tells it, 3/8.',
+        oneOf: [
+          whole("The number.", 1, maxNumber),
+          { description: "Asked.", const: "?" },
+          { description: "The share.", const: SHARE },
+        ],
       },
     },
     ["number"],
@@ -129,6 +156,15 @@ const brace: Schema = {
     form("By all the strips.", ["all"]),
     form("Over what is left.", ["left"]),
     form("Over what is taken.", ["taken"]),
+    form("Over one part of a cut.", ["one"]),
+    form("Over the part that is the same.", ["same"]),
+  ],
+  allOf: [
+    onCut({
+      description: "A brace that says a share.",
+      properties: { number: { description: "The share.", const: SHARE } },
+    }),
+    onCut(form("A brace that names a cut.", ["cut"])),
   ],
   dependentRequired: {
     from: ["over", "to"],
@@ -136,7 +172,6 @@ const brace: Schema = {
     more: ["than"],
     than: ["more"],
     after: ["left"],
-    cut: ["taken"],
   },
 };
 
@@ -202,7 +237,7 @@ export const stripsOperations: { readonly [name: string]: Schema } = {
     },
   ),
   suppose: closed(
-    'On strips: a fork\'s option may suppose a number of the unit, where it is not told, or of the "?".',
+    'On strips, on percents, on two plans and on a job: a fork\'s option may suppose a number of the unit, where it is not told, or of the "?".',
     {},
   ),
 };
@@ -301,7 +336,8 @@ export const stripsStateMembers: { readonly [name: string]: Schema } = {
     oneOf: [whole("The number.", 1, maxNumber), { description: "None.", type: "null" }],
   },
   supposed: {
-    description: "On strips that play suppose, the number supposed, or null where none is.",
+    description:
+      "On strips, on percents, on two plans and on a job that play suppose, the number supposed, or null where none is.",
     oneOf: [
       member("Of the unit.", "unit", whole("The number.", 1, maxNumber)),
       member('Of the "?".', "asked", whole("The number.", 1, maxNumber)),

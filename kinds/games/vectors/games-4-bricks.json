@@ -1,0 +1,47 @@
+{
+  "description": "The task games-bricks-two-piles of olympiad-tasks-4: 11 and 7 bricks, 4 from the first pile.",
+  "scene": {
+    "heaps": [11, 7],
+    "take": "any",
+    "thing": {
+      "picture": "brick"
+    },
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [11, 7],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 4
+          }
+        },
+        "state": {
+          "left": [6, 7],
+          "turn": "child"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "heap": 1,
+      "leaves": [7, 7]
+    }
+  }
+}

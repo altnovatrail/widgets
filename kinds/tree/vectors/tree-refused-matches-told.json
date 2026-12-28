@@ -1,0 +1,53 @@
+{
+  "description": "What a table refuses that is told of it: a match by its teams in another order, a total no table of three teams comes to, points of no team and more than a team can have.",
+  "scene": {
+    "things": {
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      }
+    },
+    "matches": {
+      "teams": ["bees", "cats", "dogs"],
+      "win": 3,
+      "results": {
+        "cats.bees": "cats"
+      },
+      "told": {
+        "total": 10,
+        "points": {
+          "owls": 3,
+          "dogs": 7
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/matches/results/cats.bees",
+        "message": "a match by its teams' IDs in their order, joined by a dot"
+      },
+      {
+        "path": "/matches/told/total",
+        "message": "a whole number from 6 to 9"
+      },
+      {
+        "path": "/matches/told/points/owls",
+        "message": "a team of the table"
+      },
+      {
+        "path": "/matches/told/points/dogs",
+        "message": "a whole number from 0 to 6"
+      }
+    ]
+  }
+}

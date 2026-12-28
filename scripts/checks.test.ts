@@ -1,7 +1,9 @@
 // The checks CI runs, held to the justfile's recipes: the tests in the browsers are dealt among
 // several jobs, so that none passes the limit of time a job has, and a recipe no job runs, or a
 // file of tests no recipe takes in an engine, would pass unseen — every check that does run green.
-import { readdirSync, readFileSync } from "node:fs";
+// So would a kind whose scene vectors no share plays, or one with fewer shares than Chromium has
+// checks for them, whose time would then lie on a few.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
@@ -116,6 +118,44 @@ async function misdealt(played: readonly Run[], files: readonly string[]) {
   };
 }
 
+/** The file of a kind's share, which plays by its own place among the kind's files. */
+const shareOf = (
+  kind: string,
+) => `// A share of the plays of the scene vectors of ${kind}, the one this file's place among the shares
+// names: what a share plays and why the plays are split into files is in play.engines.ts.
+import { expect, test } from "vitest";
+import { playShare } from "./play.engines.ts";
+
+const plays = playShare(import.meta.url);
+
+test("the share plays at least one vector", () => {
+  expect(plays).toBeGreaterThan(0);
+});
+`;
+
+/**
+ * What is wrong with the shares of the kinds that have scene vectors, for a count of checks that
+ * each play one file of every kind: a file the kind lacks or has past the count, and one that is no
+ * share as every other is. `shares` gives a kind's files of shares and what each holds.
+ */
+function misshared(
+  kinds: readonly string[],
+  count: number,
+  shares: (kind: string) => ReadonlyMap<string, string>,
+): string[] {
+  const wanted = Array.from({ length: count }, (_, i) => `vectors-${i + 1}.engines.test.ts`);
+  return kinds.flatMap((kind) => {
+    const held = shares(kind);
+    return [
+      ...wanted.filter((file) => !held.has(file)).map((file) => `${kind} lacks ${file}`),
+      ...[...held].flatMap(([file, text]) => {
+        if (!wanted.includes(file)) return [`${kind} has ${file}, which no check plays`];
+        return text === shareOf(kind) ? [] : [`${kind}'s ${file} is no share`];
+      }),
+    ];
+  });
+}
+
 /** The files of the tests in the browsers, from the root. */
 const inBrowsers = ["drawing", "scripts", "template"].flatMap((folder) =>
   (readdirSync(new URL(folder, root), { recursive: true }) as string[])
@@ -209,6 +249,38 @@ describe("the checks of CI and the justfile's recipes", () => {
       const own = played.filter((run) => run.engine === engine);
       expect(await misdealt(own, inBrowsers), engine).toEqual({ leftOut: [], twice: [] });
     }
+  });
+
+  test("tells a kind without a share a check plays, or with one no check does", () => {
+    const share = (kind: string, ...numbers: number[]) =>
+      new Map(numbers.map((n) => [`vectors-${n}.engines.test.ts`, shareOf(kind)]));
+    expect(misshared(["a"], 2, () => share("a", 1, 2))).toEqual([]);
+    expect(misshared(["a", "b"], 2, (kind) => share("a", 1, ...(kind === "a" ? [3] : [])))).toEqual(
+      [
+        "a lacks vectors-2.engines.test.ts",
+        "a has vectors-3.engines.test.ts, which no check plays",
+        "b lacks vectors-2.engines.test.ts",
+        "b's vectors-1.engines.test.ts is no share",
+      ],
+    );
+  });
+
+  test("every kind with scene vectors has a share for each of Chromium's checks of them", () => {
+    const own = JSON.parse(workflow.jobs.typescript.with.checks) as string[];
+    const count = own.filter((check) => /^vectors(-\d+)?$/.test(check)).length;
+    expect(count).toBeGreaterThan(1);
+    const kinds = readdirSync(new URL("kinds", root)).filter((kind) =>
+      existsSync(new URL(`kinds/${kind}/vectors`, root)),
+    );
+    expect(kinds.length).toBeGreaterThan(10);
+    const held = (kind: string) => {
+      const folder = new URL(`drawing/${kind}/`, root);
+      const files = existsSync(folder)
+        ? readdirSync(folder).filter((file) => /^vectors-.*\.test\.ts$/.test(file))
+        : [];
+      return new Map(files.map((file) => [file, readFileSync(new URL(file, folder), "utf8")]));
+    };
+    expect(misshared(kinds, count, held)).toEqual([]);
   });
 
   test("a check with the browsers refuses the environment's engines where they are not its own", () => {

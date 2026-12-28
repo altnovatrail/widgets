@@ -3,22 +3,25 @@
 // cross has an arm of one or two circles on each side of its middle, its circles counted row by row
 // from the top, its row and its column sharing the middle; a grid has two or three rows of two or
 // three boxes, counted row by row from the top, each from the left, its lines its rows, its columns
-// and, on a square grid where the scene asks them, its two diagonals. A circle or a box holds a
-// number, nothing, or the "?", as a brick does, and is the part `slot-<n>`. A grid of three by three
-// may tell no sum, only that every line makes the same: each two of its lines are then a rule, the
-// place they share crossed out of both.
+// and, on a square grid where the scene asks them, its two diagonals; a star has five or six points,
+// its circles counted clockwise along its outline from the top point, a point and then the inner
+// corner after it, each line four circles from a point to the next point but one. A circle or a box
+// holds a number, nothing, or the "?", as a brick does, and is the part `slot-<n>`. A grid of three
+// by three, a triangle, a cross and a star may tell no sum, only that every line makes the same:
+// each two of its lines are then a rule, the places they share crossed out of both.
 
 import type { Rule } from "./figure.js";
 
 /** The shapes of a magic figure. */
-export const shapeNames = ["triangle", "cross", "grid"] as const;
+export const shapeNames = ["triangle", "cross", "grid", "star"] as const;
 
 export type Shape = (typeof shapeNames)[number];
 
-/** The circles on a triangle's side and a cross's arm, the rows and columns of a grid: each's least and most. */
+/** The circles on a triangle's side and a cross's arm, the rows and columns of a grid, a star's points: each's least and most. */
 export const sides = { least: 3, most: 4 } as const;
 export const arms = { least: 1, most: 2 } as const;
 export const gridSides = { least: 2, most: 3 } as const;
+export const points = { least: 5, most: 6 } as const;
 
 /** A shape at its size: its count of circles and its lines, each line's circles counted from 1. */
 export interface Outline {
@@ -93,17 +96,41 @@ export function grid(rows: number, columns: number, diagonals: boolean): Outline
   return { slots: rows * columns, lines };
 }
 
-/** The most circles of a figure: a triangle of four on a side, a cross of arms of two, a grid of three by three. */
-export const maxSlots = 9;
+/** A star's line, by the point it starts from, from the top one on. */
+export const starLine = (point: number): string => `star-${point}`;
+
+/**
+ * A star of so many points, its circles clockwise along its outline from the top point: the points
+ * are the odd ones, the inner corners the even. Each line runs from a point to the next but one,
+ * over the two inner corners between, so every circle stands on two lines.
+ */
+export function star(count: number): Outline {
+  const slots = 2 * count;
+  const at = (circle: number): number => ((circle - 1) % slots) + 1;
+  return {
+    slots,
+    lines: range(1, count).map((point) => {
+      const from = 2 * point - 1;
+      return [starLine(point), [from, from + 1, from + 3, from + 4].map(at)];
+    }),
+  };
+}
+
+/**
+ * The most circles of a figure: a star of six points. A triangle of four on a side, a cross of arms
+ * of two and a grid of three by three have nine.
+ */
+export const maxSlots = 2 * points.most;
 
 /** The names of every line any shape at any size has, as a member sums may name them. */
 export const lineNames: readonly string[] = [
   ...triangle(sides.least).lines.map(([name]) => name),
   ...cross(arms.least).lines.map(([name]) => name),
   ...grid(gridSides.most, gridSides.most, true).lines.map(([name]) => name),
+  ...star(points.most).lines.map(([name]) => name),
 ];
 
-/** A circle's part, by its place clockwise from the top corner, or on a cross and a grid row by row. */
+/** A circle's part, by its place clockwise from the top corner or point, or on a cross and a grid row by row. */
 export const slotPart = (slot: number): string => `slot-${slot}`;
 
 /** A line's part, the band along its circles, and its tag's, where the scene gives each its sum. */

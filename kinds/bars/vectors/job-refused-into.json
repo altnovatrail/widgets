@@ -1,0 +1,36 @@
+{
+  "description": "A scene refused: a cut of the scene's beside slice, one that gives no whole parts, and hours with no cut.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ],
+      "into": 8
+    },
+    "operations": {
+      "slice": {
+        "into": [4, 8, 12, 16]
+      },
+      "hour": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/into",
+        "message": "no cut of the scene's beside slice"
+      }
+    ]
+  }
+}

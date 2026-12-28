@@ -1,0 +1,115 @@
+{
+  "description": "Those outside two circles of three, 5 and 6, added up, 11: met by both written by taps or by the option of their count, while the third circle asks nothing.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 15
+        },
+        {
+          "label": "b",
+          "total": 14
+        },
+        {
+          "label": "c",
+          "total": 9
+        }
+      ],
+      "outside": {
+        "total": 20
+      },
+      "miss": {
+        "label": "not"
+      }
+    },
+    "options": [
+      {
+        "id": "option-9",
+        "label": "9",
+        "number": 9
+      },
+      {
+        "id": "option-11",
+        "label": "11",
+        "number": 11
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "misses": ["circle-2", "circle-1"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "option-9"
+        },
+        "state": {
+          "chosen": ["option-9"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-3"
+        },
+        "state": {
+          "chosen": ["option-9"],
+          "missed": ["circle-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": ["option-9"],
+          "missed": ["circle-2", "circle-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": ["option-9"],
+          "missed": ["circle-1", "circle-2", "circle-3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "option-11"
+        },
+        "state": {
+          "chosen": ["option-11"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "misses": {
+        "circle-1": 5,
+        "circle-2": 6
+      },
+      "option": "option-11"
+    }
+  }
+}

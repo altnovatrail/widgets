@@ -1,0 +1,124 @@
+{
+  "description": "Rows of two letters that tell no letter alone, though the four of them together come to 34: every letter stands in two rows, 68 in all.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      },
+      "z": {
+        "letter": "z"
+      },
+      "k": {
+        "letter": "k"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          }
+        ],
+        "right": [
+          {
+            "number": 14
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          }
+        ],
+        "right": [
+          {
+            "number": 20
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "z"
+          },
+          {
+            "thing": "k"
+          }
+        ],
+        "right": [
+          {
+            "number": 20
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "k"
+          },
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "number": 14
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [17, 34, 68],
+    "goal": {
+      "together": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 34
+        },
+        "state": {
+          "chosen": 34,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 34,
+    "asks": "value",
+    "witness": {
+      "together": {
+        "joined": [1, 2, 3, 4],
+        "shared": 2,
+        "number": 34
+      }
+    }
+  }
+}

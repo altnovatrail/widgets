@@ -9,7 +9,9 @@
 // and the plan the panel keeps room for; the view the eye's view is laid beside where the scene
 // lets the building be looked at from a side; or, in place of a building, dice standing still with
 // flat faces beside them, "?" or their dots, and the supposition of dots on a flat face; a die that
-// rolls along a track of squares; a tower of dice; or a block of cubes, painted or not, or a net;
+// rolls along a track of squares; a tower of dice; a block of cubes, painted or not, told whole or
+// by its cubes without paint alone; views told with nothing standing, to build by them; a tank of
+// water with a solid beside it or in it; two blocks side by side; or a net;
 // and at most one goal: which picture shows the building from a side or from above, which side a
 // view is seen from, which building gives every view the scene lays — a scene of that goal lays no
 // building, its views standing for it —, how many cubes there are, the plan filled, how many cubes
@@ -31,10 +33,18 @@ import {
   type LiftedGoal,
   liftedError,
   maxHigh,
-  maxWhole,
   readBlock,
   readLevels,
 } from "./block.js";
+import {
+  type Build,
+  type BuildGoal,
+  type Built,
+  builtOf,
+  givesView,
+  maxFloor,
+  readBuild,
+} from "./build.js";
 import {
   type Counted,
   cardOf,
@@ -84,7 +94,30 @@ import {
   paintedCount,
   type SawnGoal,
 } from "./paint.js";
+import {
+  copiesError,
+  type Pair,
+  type Paired,
+  type PairGoal,
+  pairedOf,
+  pairGoals,
+  pairNames,
+  pairStepError,
+  readApart,
+  readPair,
+} from "./pair.js";
 import { idWhat, readId, readName, readWords } from "./read.js";
+import {
+  maxWater,
+  noStone,
+  readDepth,
+  readTank,
+  type Tank,
+  type Tanked,
+  type TankGoal,
+  tankedOf,
+  tankGoals,
+} from "./tank.js";
 import { type Lying, type LyingGoal, lyingOf, readTower, type Tower } from "./tower.js";
 import {
   readLands,
@@ -99,6 +132,7 @@ import {
   trackIdRefused,
 } from "./track.js";
 import { type From, froms, makersOf, type Rows, rowNames, sideView, topView } from "./views.js";
+import { type Edged, type EdgeGoal, edgeNames, edgeOf, type WrappedGoal } from "./wrap.js";
 
 /** The most rows of a building, from the back, and the most places in a row. */
 export const maxRows = 3;
@@ -126,11 +160,11 @@ export const maxRoom = froms.length + 1;
 /**
  * The most buildings beside the building; the greatest number two buildings' cubes give, which a
  * square of the plan is written at most and a track's prints add up to; and the greatest on a card,
- * the cubes of the largest block.
+ * the small cubes of a tank's water.
  */
 export const maxBeside = 1;
 export const maxBuilt = 2 * maxCubes;
-export const maxCard = maxWhole;
+export const maxCard = maxWater;
 
 /**
  * The most dots a goal of dice asks: 20, as the topics of dice keep a sum of faces, which a card of
@@ -210,7 +244,11 @@ export type Thing =
  * into a cube, and which cube a net makes, or which of its squares are folded; how many cubes of a
  * painted block have so many painted faces, or the block sawn apart; the dots of a face of a
  * rolling die on a square, the prints it leaves added up, or the square it has come to; the lying
- * faces of a tower.
+ * faces of a tower; the edge of the cubes without paint, or the layer laid round them; the fewest
+ * cubes the views allow, or a building that gives them; the small cubes of a tank's layer, water or
+ * stone, how far the stone lifts the water or how high the water stands in a second tank, or the
+ * stone let down or a layer lifted out; the cubes of one of two blocks, or how many
+ * of the first fill the second, or which come apart and how many layers of bricks are laid.
  */
 export type Goal =
   | { readonly view: From }
@@ -230,7 +268,12 @@ export type Goal =
   | SawnGoal
   | TrackGoal
   | SquareGoal
-  | LyingGoal;
+  | LyingGoal
+  | EdgeGoal
+  | WrappedGoal
+  | BuildGoal
+  | TankGoal
+  | PairGoal;
 
 /** The goals of dice, which a scene of dice alone asks. */
 const diceGoals = ["opposite", "seen", "hidden"] as const;
@@ -240,10 +283,14 @@ const trackGoals = ["lands", "prints", "square"] as const;
 
 /** The goals of a block of cubes and of a net, which a scene of one alone asks. */
 const blockGoals = ["left", "count", "missing", "lifted", "painted", "sawn"] as const;
+const bareGoals = ["edge", "wrapped", "painted", "sawn"] as const;
 const netGoals = ["opposite", "cube", "folded"] as const;
 
 /** The goals of a scene that lays views and no building, which the views stand for. */
-const viewsGoals = ["building", "most"] as const;
+const viewsGoals = ["building", "most", "fewest", "built"] as const;
+
+/** The goals of a building a learner builds by its views. */
+const buildGoals = ["most", "fewest", "built"] as const;
 
 /**
  * What makes the answer's view, or each view of the answer's building, by the view's ID; or what
@@ -259,7 +306,10 @@ export type Witness =
   | PaintedCount["witness"]
   | Tracked["witness"]
   | Lying["witness"]
-  | { readonly most: Rows }
+  | Edged["witness"]
+  | Built["witness"]
+  | Tanked["witness"]
+  | Paired["witness"]
   | { readonly faces: Readonly<Record<string, CubeFace>> }
   | { readonly over: Readonly<Record<string, readonly [number, number]>> };
 
@@ -292,6 +342,11 @@ export interface Scene {
   readonly block: Block | null;
   /** The net the scene lays in place of a building; null where it lays none. */
   readonly net: Net | null;
+  /** The floor a learner builds on by the views the scene tells; null where nothing is built. */
+  readonly build: Build | null;
+  /** The tank of water, and the two blocks, a scene lays in place of a building. */
+  readonly tank: Tank | null;
+  readonly pair: Pair | null;
   /** The building's caption, where the scene gives one. */
   readonly label: string | null;
   readonly beside: readonly Building[];
@@ -509,6 +564,7 @@ function readPicture(
   path: string,
   errors: SceneError[],
   tallest: number,
+  deepest = maxRows,
 ): Picture | undefined {
   const before = errors.length;
   if (Object.hasOwn(o, "shows")) {
@@ -518,7 +574,7 @@ function readPicture(
     return errors.length > before ? undefined : { shows };
   }
   const at = pointer(path, "top");
-  const lines = array(o.top, at, errors, 1, maxRows) ?? [];
+  const lines = array(o.top, at, errors, 1, deepest) ?? [];
   const top = lines.map((line, r) => {
     const squares = array(line, pointer(at, r), errors, 1, maxPlaces) ?? [];
     return squares.map((n, p) => integer(n, pointer(pointer(at, r), p), errors, 0, 1) ?? 0);
@@ -559,6 +615,7 @@ function readView(
   errors: SceneError[],
   taken: Set<string>,
   rows: Rows | undefined,
+  deepest: number,
 ): View | undefined {
   const forms = [
     ["paint", ["id", "from", "paint"]],
@@ -595,7 +652,7 @@ function readView(
   }
   const from =
     o.from === undefined ? null : string(o.from, pointer(path, "from"), errors, sides, "a side");
-  const picture = readPicture(o, path, errors, maxTower);
+  const picture = readPicture(o, path, errors, maxTower, deepest);
   if (kind === "shows" && from === null && o.label === undefined) {
     errors.push({ path, message: "a side named, or a label: a view given needs a caption" });
   }
@@ -729,7 +786,8 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
   const names = [
     ...["view", "side", "building", "count", "plan", "complete", ...diceGoals],
     ...["left", "missing", "lifted", "most", "net", "cube", "folded"],
-    ...["painted", "sawn", ...trackGoals, "lying"],
+    ...["painted", "sawn", ...trackGoals, "lying", "edge", "wrapped", "fewest", "built"],
+    ...[...tankGoals, ...pairGoals],
   ];
   const g = object(value, "/goal", errors, [], names);
   if (g === undefined) return undefined;
@@ -762,6 +820,20 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     const painted = integer(g.painted, "/goal/painted", errors, 0, maxPainted);
     return painted === undefined ? undefined : { painted };
   }
+  if (g.edge !== undefined) {
+    const edge = string(g.edge, "/goal/edge", errors, edgeNames, "inside or whole");
+    return edge === undefined ? undefined : ({ edge } as EdgeGoal);
+  }
+  if (g.cubes !== undefined) {
+    const cubes = string(g.cubes, "/goal/cubes", errors, pairNames, "first or second");
+    return cubes === undefined ? undefined : ({ cubes } as PairGoal);
+  }
+  if (g.depth !== undefined) return readDepth(g.depth, errors);
+  if (g.apart !== undefined) return readApart(g.apart, errors);
+  if (g.laid !== undefined) {
+    const laid = integer(g.laid, "/goal/laid", errors, 1, maxHigh);
+    return laid === undefined ? undefined : { laid };
+  }
   if (g[name as string] !== true) {
     errors.push({ path: pointer("/goal", name as string), message: "true" });
     return undefined;
@@ -788,12 +860,6 @@ function readComplete(value: unknown, errors: SceneError[]): Goal | undefined {
 
 /** The side or above a view given is seen from; null where the scene does not name it. */
 const fromOf = (view: View): From | null => ("top" in view ? "top" : view.from);
-
-/** Whether a building gives a view given from a side named or from above. */
-const gives = (rows: Rows, view: View) => {
-  const from = fromOf(view);
-  return from !== null && shows(view as Picture, rows, from);
-};
 
 /**
  * The things of the box that answer the goal: the picture of the building's view from its side;
@@ -823,7 +889,7 @@ function answerOf(
     );
     lacks = `the side the view "${goal.side}" is seen from`;
   } else {
-    things = box.filter((t) => "rows" in t && views.every((v) => gives(t.rows, v)));
+    things = box.filter((t) => "rows" in t && views.every((v) => givesView(t.rows, v)));
     lacks = "a building that gives every view";
   }
   const [thing] = things;
@@ -984,10 +1050,24 @@ function foldsOf(box: readonly Thing[]): NonNullable<Scene["answer"]> | SceneErr
   return { thing: net.id, value: null, witness: { over: Object.fromEntries(over) } };
 }
 
+/**
+ * What a goal of a step, which the state alone meets and no thing answers, lacks in its scene, or
+ * null; undefined for a goal of any other kind.
+ */
+function stepError(
+  goal: Goal,
+  { tank, pair }: Pick<Scene, "tank" | "pair">,
+): SceneError | null | undefined {
+  if ("sunk" in goal) return tank?.after === null ? noStone("sunk") : null;
+  if ("wrapped" in goal || "out" in goal || "built" in goal) return null;
+  if ("apart" in goal || "laid" in goal) return pair === null ? null : pairStepError(goal, pair);
+  return undefined;
+}
+
 /** What answers a goal of a number or a thing on a scene that lays one thing alone. */
 function aloneAnswer(
   goal: Goal,
-  { block, net, tower }: Pick<Scene, "block" | "net" | "tower">,
+  { block, net, tower, tank, pair }: Pick<Scene, "block" | "net" | "tower" | "tank" | "pair">,
   box: readonly Thing[],
 ): NonNullable<Scene["answer"]> | SceneError {
   const cards = cardsOf(box);
@@ -996,7 +1076,10 @@ function aloneAnswer(
       ? { path: "/block", message: 'the member "paint" is missing: the goal painted asks of it' }
       : paintedCount(goal, block, block.cubes, block.paint, cards);
   }
+  if (block !== null && "edge" in goal) return edgeOf(goal, block, cards);
   if (block !== null) return blockedOf(goal as BlockGoal, block, cards);
+  if (tank !== null) return tankedOf(goal as TankGoal, tank, cards);
+  if (pair !== null) return pairedOf(goal as { fits: true }, pair, cards);
   if (net !== null) return nettedOf(goal as { cube: true }, net, box);
   return tower === null ? foldsOf(box) : lyingOf(tower, cards);
 }
@@ -1024,11 +1107,14 @@ function netThingErrors(box: readonly Thing[], net: Net | null): SceneError[] {
 }
 
 /** The members of a building and its views, which a scene of dice lays none of. */
-const buildingMembers = ["building", "beside", "ground", "plan", "views", "look", "room"] as const;
+const buildingMembers = [
+  ...["building", "beside", "ground", "plan", "views", "look", "room", "build"],
+] as const;
 const diceMembers = ["dice", "faces", "track", "suppose"] as const;
 
 /** What a scene may lay alone in place of a building, but dice. */
-type Alone = "block" | "net" | "tower" | "shapes";
+type Alone = (typeof aloneMembers)[number] | "shapes";
+const aloneMembers = ["block", "net", "tower", "tank", "pair"] as const;
 
 /** What a scene of a block, of a net or of shapes that may fold may not lay beside it. */
 function aloneErrors(
@@ -1040,11 +1126,15 @@ function aloneErrors(
     block: "a block of cubes",
     net: "a net",
     tower: "a tower of dice",
+    tank: "a tank of water",
+    pair: "two blocks",
     shapes: "shapes to choose among",
   }[alone];
-  const others = ["block", "net", "tower"].filter((member) => member !== alone);
-  // A painted block takes a supposition, which tints its cubes.
-  const painted = alone === "block" && isObject(o.block) && o.block.paint !== undefined;
+  const others = aloneMembers.filter((member) => member !== alone);
+  // A painted block takes a supposition, which tints its cubes, and so do two blocks, copies of one.
+  const { block } = o;
+  const paint = isObject(block) && (block.paint !== undefined || block.bare !== undefined);
+  const painted = alone === "pair" || (alone === "block" && paint);
   const errors: SceneError[] = [...buildingMembers, ...diceMembers, ...others]
     .filter((member) => member in o && !(painted && member === "suppose"))
     .map((member) => ({ path: `/${member}`, message: `none: the scene lays ${what} alone` }));
@@ -1052,9 +1142,11 @@ function aloneErrors(
     errors.push({ path: "/suppose", message: "true" });
   }
   const goals: readonly string[] = {
-    block: blockGoals,
+    block: isObject(block) && block.bare !== undefined ? bareGoals : blockGoals,
     net: netGoals,
     tower: ["lying"],
+    tank: tankGoals,
+    pair: pairGoals,
     shapes: ["net"],
   }[alone];
   if (goal !== null && !goals.some((name) => name in goal)) {
@@ -1074,7 +1166,13 @@ function placeErrors(o: Readonly<Record<string, unknown>>, goal: Goal | null): S
     painted: "block",
     sawn: "block",
     lying: "tower",
+    edge: "block",
+    wrapped: "block",
+    fewest: "build",
+    built: "build",
     ...Object.fromEntries(trackGoals.map((name) => [name, "track"])),
+    ...Object.fromEntries(tankGoals.map((name) => [name, "tank"])),
+    ...Object.fromEntries(pairGoals.map((name) => [name, "pair"])),
   };
   return Object.entries(needs).flatMap(([name, member]) =>
     goal !== null && name in goal && o[member] === undefined
@@ -1115,9 +1213,10 @@ function readDiceMembers(
   if (o.suppose !== undefined && o.suppose !== true) {
     errors.push({ path: "/suppose", message: "true" });
   }
-  if (o.suppose === true && o.faces === undefined && o.track === undefined)
+  const builds = o.build !== undefined;
+  if (o.suppose === true && o.faces === undefined && o.track === undefined && !builds)
     missing("faces", "a supposition lays dots on one");
-  if (!ofDice) return { dice: [], faces: [], track: null, suppose: false };
+  if (!ofDice) return { dice: [], faces: [], track: null, suppose: builds && o.suppose === true };
   const taken = new Set<string>();
   const dice = readDice(o.dice, errors, taken);
   const laid = (Array.isArray(o.dice) ? o.dice : []).map((d) => (isObject(d) ? d.id : undefined));
@@ -1168,16 +1267,18 @@ function readRolling(
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   const members = ["building", "beside", "ground", "plan", "views", "box", "words", "room"];
-  const more = [...diceMembers, "look", "goal", "block", "net", "tower"];
+  const more = [...diceMembers, "look", "goal", "build", ...aloneMembers];
   const o = object(input, "", errors, [], [...members, ...more]);
   if (o === undefined) return { ok: false, errors };
   const asked = isObject(o.goal) ? o.goal : {};
   const alone: Alone | null =
-    (["block", "net", "tower"] as const).find((member) => o[member] !== undefined) ??
+    aloneMembers.find((member) => o[member] !== undefined) ??
     (asked.net === true && o.dice === undefined ? "shapes" : null);
   const ofDice = alone === null && o.dice !== undefined;
   const ofViews =
-    alone === null && !ofDice && viewsGoals.some((name: string) => asked[name] === true);
+    alone === null &&
+    !ofDice &&
+    (o.build !== undefined || viewsGoals.some((name: string) => asked[name] === true));
   const noBuilding = ofDice || ofViews || alone !== null;
   let rows: Rows | null | undefined = null;
   let label: string | null = null;
@@ -1186,9 +1287,9 @@ export function readScene(input: unknown): Read<Scene> {
       errors.push({
         path: `/${member}`,
         message:
-          asked.most === true
-            ? "no building: the goal asks how many cubes one may have"
-            : "no building: the goal asks which building it is",
+          asked.building === true
+            ? "no building: the goal asks which building it is"
+            : "no building: the views tell it",
       });
     }
   } else if (!noBuilding) {
@@ -1215,7 +1316,14 @@ export function readScene(input: unknown): Read<Scene> {
   if (o.views !== undefined && !ofDice && alone === null) {
     const taken = new Set<string>();
     (array(o.views, "/views", errors, 1, maxViews) ?? []).forEach((item, i) => {
-      const view = readView(item, pointer("/views", i), errors, taken, rows ?? undefined);
+      const view = readView(
+        item,
+        pointer("/views", i),
+        errors,
+        taken,
+        rows ?? undefined,
+        o.build === undefined ? maxRows : maxFloor,
+      );
       if (view === undefined) return;
       views.push(view);
       captions.push([view, pointer("/views", i)]);
@@ -1227,6 +1335,9 @@ export function readScene(input: unknown): Read<Scene> {
   const block = o.block === undefined ? null : (readBlock(o.block, errors) ?? null);
   const net = o.net === undefined || alone === "block" ? null : (readNet(o.net, errors) ?? null);
   const tower = alone === "tower" ? (readTower(o.tower, errors) ?? null) : null;
+  const tank = alone === "tank" ? (readTank(o.tank, errors) ?? null) : null;
+  const pair = alone === "pair" ? (readPair(o.pair, errors) ?? null) : null;
+  if (o.build !== undefined && o.build !== true) errors.push({ path: "/build", message: "true" });
   for (const [view, path] of captions) {
     const from = fromOf(view);
     if (view.label === null && from !== null && words[from] === undefined) {
@@ -1272,6 +1383,10 @@ export function readScene(input: unknown): Read<Scene> {
       });
     }
   }
+  const ofBuild = goal !== null && buildGoals.some((name) => name in goal);
+  if (ofViews && o.build !== undefined && goal !== null && !ofBuild) {
+    errors.push({ path: "/goal", message: `a goal of what is built: ${buildGoals.join(", ")}` });
+  }
   if (o.goal !== undefined && o.box === undefined) {
     errors.push({
       path: "",
@@ -1291,10 +1406,19 @@ export function readScene(input: unknown): Read<Scene> {
   if (rows !== null && rows !== undefined && ground !== null) {
     errors.push(...groundErrors(ground, rows, beside));
   }
+  if (pair !== null && suppose) {
+    const lacks = copiesError(pair);
+    if (lacks !== null) errors.push(lacks);
+  }
   if (errors.length > 0 || rows === undefined) return { ok: false, errors };
+  const told = o.build === undefined ? null : readBuild(views);
+  if (told !== null && "path" in told) return { ok: false, errors: [told] };
   let answer: Scene["answer"] = null;
   let wall: Wall | null = null;
-  if (goal !== null && "lifted" in goal && block !== null) {
+  const lacksOfStep = goal === null ? undefined : stepError(goal, { tank, pair });
+  if (lacksOfStep !== undefined) {
+    if (lacksOfStep !== null) return { ok: false, errors: [lacksOfStep] };
+  } else if (goal !== null && "lifted" in goal && block !== null) {
     const lacks = liftedError(goal, block);
     if (lacks !== null) return { ok: false, errors: [lacks] };
   } else if (goal !== null && "folded" in goal && net !== null) {
@@ -1309,11 +1433,11 @@ export function readScene(input: unknown): Read<Scene> {
     const lacks = squareError(goal.square, "/goal/square", track);
     if (lacks !== null) return { ok: false, errors: [lacks] };
   } else if (goal !== null && alone !== null) {
-    const found = aloneAnswer(goal, { block, net, tower }, box);
+    const found = aloneAnswer(goal, { block, net, tower, tank, pair }, box);
     if ("path" in found) return { ok: false, errors: [found] };
     answer = found;
-  } else if (goal !== null && "most" in goal) {
-    const found = mostOf(views, box);
+  } else if (goal !== null && ("fewest" in goal || "most" in goal)) {
+    const found = told === null ? mostOf(views, box) : builtOf(goal, told, cardsOf(box));
     if ("path" in found) return { ok: false, errors: [found] };
     answer = found;
   } else if (goal !== null && ofDice) {
@@ -1351,7 +1475,7 @@ export function readScene(input: unknown): Read<Scene> {
     goal,
     wall,
   };
-  const own = { dice, faces, track, tower, suppose, block, net };
+  const own = { dice, faces, track, tower, suppose, block, net, build: told, tank, pair };
   return { ok: true, scene: { ...scene, ...own, answer } };
 }
 

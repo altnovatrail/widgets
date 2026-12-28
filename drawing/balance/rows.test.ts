@@ -448,6 +448,9 @@ describe("every scene vector of rows", () => {
         if (rows.rows.some((row) => row.items.length > 5))
           expect(rows.sizes.item * rows.scale, file).toBeGreaterThanOrEqual(24);
         else if (rows.sum === null) expect(rows.scale, file).toBe(1);
+        // A sum of twelve shapes on an iPad: larger than a phone's all the same.
+        else if (scene.joinShare && width > SHEET)
+          expect(rows.sizes.item * rows.scale, file).toBeGreaterThan(29);
         else expect(rows.scale, file).toBeGreaterThan(0.92);
         const s = rows.sizes;
         for (const [i, row] of rows.rows.entries()) {
@@ -645,4 +648,15 @@ describe("the look of rows", () => {
     for (const look of looks) expect(css, look).toMatch(new RegExp(`\\.${look}[\\s,{]`));
     expect(css).toMatch(/\.thing\.struck,\s*\.thing\.off \{/);
   });
+});
+
+test("a row as wide as a phone's panel ends clear of its side, in one line still", () => {
+  const honey = read(vector("shape-sums-5-box-honey-on-both-pans").scene);
+  for (const width of [288, 298]) {
+    const { rows, scale } = rowsOf(honey, width);
+    const { beam, items, box } = rows[0] as LaidRows["rows"][number];
+    expect(width - beam.x1).toBeGreaterThan(4.9);
+    expect(scale).toBeGreaterThan(0.94);
+    expect(new Set(items.map((item) => item.box.y))).toEqual(new Set([box.y]));
+  }
 });

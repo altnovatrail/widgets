@@ -1,6 +1,6 @@
 // Lists of numbers one under the other: what the line refuses, the operation next with its room, a
 // number held against the lists, the first number in them all, and the goal common, met by a card or
-// by lists that have come to it.
+// by lists that have come to it, or asking a count the number gives.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove } from "../../cores/search.ts";
@@ -164,5 +164,71 @@ describe("the first number in every list", () => {
     expect(asks({}, { places: 5 })).toEqual(["/goal/common"]);
     // 43 is their next, past the room of five cards each.
     expect(asks({ from: 14 })).toEqual(["/goal/common"]);
+  });
+});
+
+describe("a count the number in every list gives", () => {
+  const planks = [
+    { label: "a", divisors: 72, given: 4 },
+    { label: "b", divisors: 48, given: 4 },
+  ];
+  const by = (step: number, first = step) => ({ label: "a", first, step });
+  const asking = (
+    common: object,
+    all: readonly object[] = planks,
+    box: readonly number[] = [],
+  ) => ({
+    line: {
+      places: 4 * all.length,
+      first: 1,
+      lists: all,
+      ...(box.length === 0
+        ? {}
+        : {
+            things: Object.fromEntries(box.map((n) => [`n${n}`, { card: n }])),
+            box: box.map((n) => `n${n}`),
+          }),
+    },
+    operations: box.length === 0 ? { next: {} } : { choose: {} },
+    goal: { common },
+  });
+  const keyOf = (...of: Parameters<typeof asking>) => proofJson(prove(line, asking(...of), "0"));
+
+  test("is one list's own, or the sum or the product of them all", () => {
+    expect(keyOf({ want: "one", of: 1 })).toMatchObject({ key: 3, witness: { counts: [3, 2] } });
+    expect(keyOf({ want: "one", of: 2 })).toMatchObject({ key: 2 });
+    expect(keyOf({ want: "sum" })).toMatchObject({ key: 5 });
+    expect(keyOf({ want: "product" })).toMatchObject({ key: 6 });
+    // By 30 and by 54 to 270, past the room of four cards; from 0 the counts are the same.
+    expect(keyOf({ want: "one", of: 1 }, [by(30), by(54)])).toMatchObject({ key: 9 });
+    expect(keyOf({ want: "sum", from: 1 }, [by(30, 0), by(54, 0)])).toMatchObject({ key: 9 + 5 });
+    expect(keyOf({ want: "product" }, [by(2), by(3), by(5)])).toMatchObject({ key: 15 * 10 * 6 });
+    // Bounds choose the number, and the counts are its own.
+    expect(keyOf({ want: "sum", to: 20 })).toMatchObject({ key: 72 / 12 + 48 / 12 });
+  });
+
+  test("is met by its option alone, never by the lists laid or by the number shared", () => {
+    const read5 = read(asking({ want: "sum" }, planks, [24, 5]));
+    const chosen = (id: string) => ({ ...line.start(read5), chosen: id }) as State;
+    expect([line.meets(read5, chosen("n24")), line.meets(read5, chosen("n5"))]).toEqual([
+      false,
+      true,
+    ]);
+    const bare = read(asking({ want: "sum" }));
+    expect(line.meets(bare, { ...line.start(bare), lengths: [4, 4] } as State)).toBe(false);
+  });
+
+  test("is refused with no list named or one too many, of lists that count from elsewhere, and past a card", () => {
+    const refused = (common: object, all?: readonly object[]) => errorsOf(asking(common, all));
+    expect(refused({ want: "all" })).toEqual(["/goal/common/want"]);
+    expect(refused({ of: 1 })).toEqual(["/goal/common/want"]);
+    expect(refused({ want: "one" })).toEqual(["/goal/common/of"]);
+    expect(refused({ want: "one", of: 3 })).toEqual(["/goal/common/of"]);
+    expect(refused({ want: "sum", of: 1 })).toEqual(["/goal/common/of"]);
+    expect(refused({ want: "sum" }, [fives, sixes])).toEqual(["/goal/common/want"]);
+    expect(refused({ want: "sum" }, [by(6, 0), by(8, 0)])).toEqual(["/goal/common/want"]);
+    // 8,633 is the 89th by 97 and the 97th by 89; the product of the counts of three passes a card.
+    expect(refused({ want: "product" }, [by(97), by(89)])).toEqual([]);
+    expect(refused({ want: "product" }, [by(97), by(89), by(89)])).toEqual(["/goal/common/want"]);
   });
 });

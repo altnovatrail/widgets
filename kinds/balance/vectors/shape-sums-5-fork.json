@@ -1,0 +1,314 @@
+{
+  "description": "The Fork of the fifth year's lesson of shape sums: two pencils and a notebook cost 70, a pencil and two notebooks 80. An option supposes one of each to cost 75, half of both rows: three of each would then cost 225, not the 150 the new row holds; 50 makes 150.",
+  "scene": {
+    "things": {
+      "pencil": {
+        "picture": "pencil"
+      },
+      "notebook": {
+        "picture": "notebook"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "pencil",
+            "count": 2
+          },
+          {
+            "thing": "notebook"
+          }
+        ],
+        "right": [
+          {
+            "number": 70
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pencil"
+          },
+          {
+            "thing": "notebook",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 80
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [10, 50, 75, 150],
+    "join": "share",
+    "suppose": "together",
+    "goal": {
+      "together": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      },
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "together": 75
+          }
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": {
+            "together": 75
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": {
+            "together": 75
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": {
+            "together": 75
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "together": 10
+          }
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": {
+            "together": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "together": 50
+          }
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": {
+            "together": 50
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          },
+          "supposed": {
+            "together": 50
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "chosen": 50,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          },
+          "supposed": {
+            "together": 50
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "together": 75
+          }
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 3
+          },
+          "supposed": {
+            "together": 75
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "refused": "not-held"
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          },
+          "supposed": {
+            "together": 75
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "together": 30
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "suppose": {
+            "shape": "pencil",
+            "number": 10
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "together": {
+        "joined": [1, 2],
+        "shared": 3,
+        "number": 50
+      }
+    }
+  }
+}

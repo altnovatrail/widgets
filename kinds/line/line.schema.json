@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.32/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.33/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -70,7 +70,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; on a row of cards joined in pairs, how many pairs its cards make, joined from its ends inward, each card they leave marked, the middle one too where a pair more joins it with itself, or, \"alone\", added by itself; on lists of numbers, which number stands in every one, its place in each ringed, or the two numbers it falls between; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; on a row of cards joined in pairs, how many pairs its cards make, joined from its ends inward, each card they leave marked, the middle one too where a pair more joins it with itself, or, \"alone\", added by itself, or, where the cards stand with signs, how many pairs of neighbours from the left, the last card left out, added by itself or, \"off\", taken away; on lists of numbers, which number stands in every one, its place in each ringed, or the two numbers it falls between; on a row whose steps are written, which number is the one asked, the row gone on by its rule as far as it, its place ringed, or the two numbers it falls between; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -108,12 +108,17 @@
           "unevaluatedProperties": false
         },
         "pair": {
-          "description": "Join two cards of the row in a pair, their sum on an arc over them; the same two again part. Only on a line whose cards are joined in pairs, by its member pairs; no parameters.",
+          "description": "Join two cards of the row in a pair, their sum on an arc over them; the same two again part; on a row with signs two neighbours alone, what they leave on the arc. Only on a line whose cards are joined in pairs, by its member pairs; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
         "next": {
-          "description": "Lay a list's next number behind its last, by its step, while the list has room; only on a line of lists of numbers; no parameters.",
+          "description": "Lay a list's next number behind its last, by its step or the next smaller divisor, while the list has room and numbers left; only on a line of lists of numbers; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "step": {
+          "description": "Write the next step between two cards the scene gives, from the left: how much the second is more or less; only on a line whose steps are written, by its member steps; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -184,7 +189,7 @@
           "unevaluatedProperties": false
         },
         "pattern": {
-          "description": "The row follows a rule the things the scene gives show: a part of 1 to 6 things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where \"turns\" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", or with \"at\" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row to its last place, or with \"length\" to a length past it; \"nth\", the number of the place the part continued puts the nth of a thing on; \"stage\", the number of the place the step puts a number on; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named; \"total\", what the numbers of a row that keeps a step come to together, to its last place or with \"length\" to a length past it: a state meets it by a card of the sum chosen among the options, or, on a row joined in pairs with no options, by every pair from its ends joined and a middle card left alone.",
+          "description": "The row follows a rule the things the scene gives show: a part of 1 to 6 things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, or that are each the same number of times the one before it, four of them given in a row, or, where \"turns\" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", or with \"at\" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row to its last place, or with \"length\" to a length past it; \"nth\", the number of the place the part continued puts the nth of a thing on; \"stage\", the number of the place the step puts a number on; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named; \"total\", what the numbers of a row that keeps a step come to together, each with its sign where they stand with signs, or of two rows by turns that keep a step each, three numbers of each at least, to its last place or with \"length\" to a length past it: a state meets it by a card of the sum chosen among the options, or, on a row joined in pairs with no options, by every pair from its ends joined and a middle card left alone, or with signs by every two neighbours from its left, but to a length past a row joined in pairs by none, its answer told beside the panel; \"step\", how much the number after a place is more or less than the one on it, met by its card among the options, or, on a row whose steps are written with no options, by every step between two cards given written; \"past\", the number of the first place whose number is more than a bound, met by its card among the options, or with \"ask\" number the number there.",
           "type": "object",
           "properties": {
             "ask": {
@@ -206,7 +211,7 @@
               "$ref": "#/$defs/thing-id"
             },
             "total": {
-              "description": "Whether the goal asks what the row's numbers come to together: cards in figures or in dots, or figures by their squares, that keep a step.",
+              "description": "Whether the goal asks what the row's numbers come to together: cards in figures or in dots, or figures by their squares, that keep a step, or two such rows by turns.",
               "const": true
             },
             "length": {
@@ -232,6 +237,18 @@
             },
             "stage": {
               "description": "The number whose place the goal asks, as \"which stage has 28 squares?\": the key is the number of the place the step puts it on, past the numbers the row gives, at most place 10000. An open line's, of cards or figures that keep a step.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "step": {
+              "description": "The place the goal asks the step after, by its number, at most 10000: how much the next number is more or less, as \"what is added next?\" after 4, 7, 12, 19. An open line's, of cards or figures that keep a step or a number of times.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "past": {
+              "description": "A bound that no number the row gives has passed: the key is the number of the first place whose number is more than it, as \"at which place is the first number above 100?\", or with \"ask\" number that number itself. An open line's, of cards or figures whose numbers grow.",
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
@@ -322,6 +339,32 @@
               "required": [
                 "total"
               ]
+            },
+            {
+              "description": "What the goal asks, by step.",
+              "properties": {
+                "step": {
+                  "description": "The goal's step."
+                }
+              },
+              "required": [
+                "step"
+              ]
+            },
+            {
+              "description": "What the goal asks, by past alone: the place.",
+              "properties": {
+                "past": {
+                  "description": "The goal's past."
+                },
+                "ask": {
+                  "description": "No number asked.",
+                  "not": {}
+                }
+              },
+              "required": [
+                "past"
+              ]
             }
           ],
           "dependentRequired": {
@@ -329,24 +372,168 @@
               "ask"
             ]
           },
-          "not": {
-            "properties": {
-              "length": {
-                "description": "A length."
-              },
-              "count": {
-                "description": "No count.",
-                "not": {}
-              },
-              "total": {
-                "description": "No sum.",
-                "not": {}
+          "allOf": [
+            {
+              "description": "A length beside a count or a sum alone.",
+              "not": {
+                "properties": {
+                  "length": {
+                    "description": "A length."
+                  },
+                  "count": {
+                    "description": "No count.",
+                    "not": {}
+                  },
+                  "total": {
+                    "description": "No sum.",
+                    "not": {}
+                  }
+                },
+                "required": [
+                  "length"
+                ]
               }
             },
-            "required": [
-              "length"
-            ]
-          },
+            {
+              "description": "The first number past a bound asked as a number, on no place the goal names.",
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "ask": {
+                    "description": "Another question.",
+                    "not": {
+                      "description": "Number.",
+                      "const": "number"
+                    }
+                  }
+                },
+                "required": [
+                  "past",
+                  "ask"
+                ]
+              }
+            },
+            {
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "at": {
+                    "description": "A place."
+                  }
+                },
+                "required": [
+                  "past",
+                  "at"
+                ]
+              }
+            },
+            {
+              "description": "A bound beside no other question.",
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "count": {
+                    "description": "The goal's count."
+                  }
+                },
+                "required": [
+                  "past",
+                  "count"
+                ]
+              }
+            },
+            {
+              "description": "A bound beside no other question.",
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "places": {
+                    "description": "The goal's places."
+                  }
+                },
+                "required": [
+                  "past",
+                  "places"
+                ]
+              }
+            },
+            {
+              "description": "A bound beside no other question.",
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "nth": {
+                    "description": "The goal's nth."
+                  }
+                },
+                "required": [
+                  "past",
+                  "nth"
+                ]
+              }
+            },
+            {
+              "description": "A bound beside no other question.",
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "stage": {
+                    "description": "The goal's stage."
+                  }
+                },
+                "required": [
+                  "past",
+                  "stage"
+                ]
+              }
+            },
+            {
+              "description": "A bound beside no other question.",
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "total": {
+                    "description": "The goal's total."
+                  }
+                },
+                "required": [
+                  "past",
+                  "total"
+                ]
+              }
+            },
+            {
+              "description": "A bound beside no other question.",
+              "not": {
+                "properties": {
+                  "past": {
+                    "description": "A bound."
+                  },
+                  "step": {
+                    "description": "The goal's step."
+                  }
+                },
+                "required": [
+                  "past",
+                  "step"
+                ]
+              }
+            }
+          ],
           "unevaluatedProperties": false
         },
         "order": {
@@ -552,7 +739,7 @@
           "unevaluatedProperties": false
         },
         "common": {
-          "description": "The first number that stands in every list of the line, among the first 100 of each, the key. A state meets it by a card of the number chosen among the options, or, on a line with none, where every list has laid the number, for which each has room.",
+          "description": "The first number that stands in every list of the line, the least, or of lists of divisors the greatest, among the first 100 of each, the key. A state meets it by a card of the number chosen among the options, or, on a line with none, where every list has laid the number, for which each has room. With \"want\" the key goes one step past that number, to how many times it goes into the number whose divisors a list lays, or a list's step into it: an option alone meets it, and on a line with none the answer is told beside the panel.",
           "type": "object",
           "properties": {
             "from": {
@@ -566,8 +753,55 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "want": {
+              "description": "What the goal asks of the counts the number shared gives, at most 10000: one, the count of the list \"of\"; sum, all of them together, as 5 pieces of 24 from planks of 72 and 48; product, all of them multiplied, as 35 posters of 42 by 30 in a square of 210. Of lists of divisors, or lists that each start at 0 or at their step. The number shared itself where left out.",
+              "enum": [
+                "one",
+                "sum",
+                "product"
+              ]
+            },
+            "of": {
+              "description": "The list whose count \"want\" one asks, by its number from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
             }
           },
+          "oneOf": [
+            {
+              "description": "The count of one list, which is named.",
+              "properties": {
+                "want": {
+                  "description": "One.",
+                  "const": "one"
+                },
+                "of": {
+                  "description": "The list."
+                }
+              },
+              "required": [
+                "want",
+                "of"
+              ]
+            },
+            {
+              "description": "No list named.",
+              "properties": {
+                "want": {
+                  "description": "Not one.",
+                  "not": {
+                    "const": "one"
+                  }
+                },
+                "of": {
+                  "description": "None.",
+                  "not": {}
+                }
+              }
+            }
+          ],
           "unevaluatedProperties": false
         },
         "opposite": {
@@ -1119,6 +1353,41 @@
       }
     },
     {
+      "description": "A step written only on a row whose steps are.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing step.",
+            "not": {
+              "properties": {
+                "step": {
+                  "description": "step left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "line": {
+            "description": "A line with no steps.",
+            "not": {
+              "properties": {
+                "steps": {
+                  "description": "Steps."
+                }
+              },
+              "required": [
+                "steps"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
       "description": "A value of each cut only where the scene allows cut or suppose.",
       "not": {
         "properties": {
@@ -1338,6 +1607,45 @@
                 "description": "An operation it plays.",
                 "enum": [
                   "next",
+                  "choose",
+                  "suppose"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "On a row whose steps are written step, choose and suppose alone.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "With steps.",
+            "not": {
+              "not": {
+                "properties": {
+                  "steps": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "steps"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "An operation it plays.",
+                "enum": [
+                  "step",
                   "choose",
                   "suppose"
                 ]
@@ -2094,11 +2402,28 @@
           "type": "boolean"
         },
         "pairs": {
-          "description": "Whether the cards of the row are joined in pairs, as a long row is added up from its ends: the panel keeps the room of the arcs over the row, one within the other, each with its pair's sum. An open row lying flat of 2 to 10 cards in figures, each place given one, with no posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, words under its ends, squares as parts or sign that it goes on. The operations pair, choose and suppose alone are played on it. False where left out.",
+          "description": "Whether the cards of the row are joined in pairs, as a long row is added up from its ends: the panel keeps the room of the arcs over the row, one within the other, each with its pair's sum. An open row lying flat of 2 to 10 cards in figures, with signs to 12, each place given one, with no posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, words under its ends, squares as parts or, but with signs, sign that it goes on. The operations pair, choose and suppose alone are played on it. False where left out.",
           "type": "boolean"
         },
+        "signs": {
+          "description": "Whether the cards of a row joined in pairs stand with signs, + and − in turn, the first with none, as 21 − 19 + 17 − 15: the panel writes each before its card, two neighbours alone are joined, each card with its own sign, and the arc says what they leave. Of 4 to 12 cards, with no number of a place written; the row may go on past its last card. A narrow stage lays it in two lines, none of which parts the first card from the second, the third from the fourth and so on. False where left out.",
+          "type": "boolean"
+        },
+        "steps": {
+          "description": "Whether the steps of the row are written between its cards, how much each is more than the one before it or less: a second row over the first, whose room the panel keeps from the start. An open row lying flat of 2 to 11 places whose things are cards in figures, two neighbours given at least, with no posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, words under its ends, squares as parts or pairs. The operations step, choose and suppose alone are played on it. A step stands on the gap's own part, \"3-4\".",
+          "type": "object",
+          "properties": {
+            "given": {
+              "description": "How many of the steps the scene writes from the start, from the left, none where left out: no more than its gaps between two cards given.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "unevaluatedProperties": false
+        },
         "lists": {
-          "description": "Two or three lists of numbers one under the other, each going up by its own step, as the numbers that leave 3 over by fives and those that leave 1 over by sixes. The line's places are the lists' in turn, as many in each, 4 to 8, and at most 5 where a list's last number passes 999: with ten places from 1 on, places 1 to 5 are the first list's cards and 6 to 10 the second's. Each list is a part \"list-<n>\", from 1. Beside the lists the line has only its places, its first number, and the things of its row of options; the operations next, choose and suppose alone are played on it, and the goal common alone is asked.",
+          "description": "Two or three lists of numbers one under the other, each going up by its own step, as the numbers that leave 3 over by fives and those that leave 1 over by sixes, or each the divisors of a number, the largest first, as 72, 36, 24, 18. The line's places are the lists' in turn, as many in each, 4 to 8, and at most 5 where a list's last number passes 999: with ten places from 1 on, places 1 to 5 are the first list's cards and 6 to 10 the second's. Each list is a part \"list-<n>\", from 1. Beside the lists the line has only its places, its first number, and the things of its row of options; the operations next, choose and suppose alone are played on it, and the goal common alone is asked.",
           "type": "array",
           "items": {
             "description": "A list of numbers.",
@@ -2123,6 +2448,12 @@
                 "minimum": 1,
                 "maximum": 10000
               },
+              "divisors": {
+                "description": "In place of the first number and the step, of every list or of none: the number whose divisors the list lays, the largest, the number itself, first. A list with fewer of them than its room ends at 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
               "given": {
                 "description": "How many of its numbers the scene lays from the start, 1 where left out.",
                 "type": "integer",
@@ -2131,9 +2462,47 @@
               }
             },
             "required": [
-              "label",
-              "first",
-              "step"
+              "label"
+            ],
+            "oneOf": [
+              {
+                "description": "A list that keeps a step.",
+                "properties": {
+                  "first": {
+                    "description": "Its first number."
+                  },
+                  "step": {
+                    "description": "Its step."
+                  },
+                  "divisors": {
+                    "description": "No divisors.",
+                    "not": {}
+                  }
+                },
+                "required": [
+                  "first",
+                  "step"
+                ]
+              },
+              {
+                "description": "A list of divisors.",
+                "properties": {
+                  "divisors": {
+                    "description": "Whose they are."
+                  },
+                  "first": {
+                    "description": "No first number.",
+                    "not": {}
+                  },
+                  "step": {
+                    "description": "No step.",
+                    "not": {}
+                  }
+                },
+                "required": [
+                  "divisors"
+                ]
+              }
             ],
             "unevaluatedProperties": false
           },
@@ -2478,6 +2847,9 @@
           "holds"
         ],
         "pairs": [
+          "holds"
+        ],
+        "steps": [
           "holds"
         ]
       },
@@ -3342,28 +3714,9 @@
           "description": "Pairs of an open row of a few cards lying flat, each given.",
           "not": {
             "properties": {
-              "goes_on": {
-                "description": "True.",
-                "const": true
-              },
-              "pairs": {
-                "description": "Joined in pairs.",
-                "const": true
-              }
-            },
-            "required": [
-              "goes_on",
-              "pairs"
-            ]
-          }
-        },
-        {
-          "description": "Pairs of an open row of a few cards lying flat, each given.",
-          "not": {
-            "properties": {
               "places": {
                 "description": "Too many.",
-                "minimum": 11
+                "minimum": 13
               },
               "pairs": {
                 "description": "Joined in pairs.",
@@ -3399,6 +3752,415 @@
             "required": [
               "holds",
               "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs from the ends of a row of a few cards that has them.",
+          "not": {
+            "properties": {
+              "places": {
+                "description": "Too many.",
+                "minimum": 11
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              },
+              "signs": {
+                "description": "No signs.",
+                "not": {
+                  "description": "Signs.",
+                  "const": true
+                }
+              }
+            },
+            "required": [
+              "places",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs from the ends of a row of a few cards that has them.",
+          "not": {
+            "properties": {
+              "goes_on": {
+                "description": "True.",
+                "const": true
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              },
+              "signs": {
+                "description": "No signs.",
+                "not": {
+                  "description": "Signs.",
+                  "const": true
+                }
+              }
+            },
+            "required": [
+              "goes_on",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Signs of a row of cards long enough, with no number of a place.",
+          "not": {
+            "properties": {
+              "places": {
+                "description": "Too few.",
+                "maximum": 3
+              },
+              "signs": {
+                "description": "With signs.",
+                "const": true
+              }
+            },
+            "required": [
+              "places",
+              "signs"
+            ]
+          }
+        },
+        {
+          "description": "Signs of a row of cards long enough, with no number of a place.",
+          "not": {
+            "properties": {
+              "numbers": {
+                "description": "Written.",
+                "not": {
+                  "description": "None.",
+                  "const": "none"
+                }
+              },
+              "signs": {
+                "description": "With signs.",
+                "const": true
+              }
+            },
+            "required": [
+              "numbers",
+              "signs"
+            ]
+          }
+        },
+        {
+          "description": "Signs of a row joined in pairs alone.",
+          "not": {
+            "properties": {
+              "signs": {
+                "description": "With signs.",
+                "const": true
+              },
+              "pairs": {
+                "description": "Joined in none.",
+                "not": {
+                  "description": "Joined in pairs.",
+                  "const": true
+                }
+              }
+            },
+            "required": [
+              "signs"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "posts": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "posts",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "clues": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "clues",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "story": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "story",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "gears": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "gears",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "lines": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "lines",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "each": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "each",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "braces": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "braces",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "body": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "body",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "room": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "room",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "unit": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "unit",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "notebook": {
+                "description": "Given."
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "notebook",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "True.",
+                "const": true
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "closed",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "vertical": {
+                "description": "True.",
+                "const": true
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "vertical",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "end_words": {
+                "description": "True.",
+                "const": true
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "end_words",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "squares": {
+                "description": "True.",
+                "const": true
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "squares",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "pairs": {
+                "description": "True.",
+                "const": true
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "pairs",
+              "steps"
+            ]
+          }
+        },
+        {
+          "description": "Steps of an open row of a few cards lying flat.",
+          "not": {
+            "properties": {
+              "places": {
+                "description": "Too many.",
+                "minimum": 12
+              },
+              "steps": {
+                "description": "Steps."
+              }
+            },
+            "required": [
+              "places",
+              "steps"
             ]
           }
         },
@@ -5505,7 +6267,7 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the \"?\" of a queue, the ways of the gears, the rails that join the posts, the cuts of a log, the pairs of a row, or the number in every list.",
+          "description": "Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the \"?\" of a queue, the ways of the gears, the rails that join the posts, the cuts of a log, the pairs of a row, or the number in every list or on the place asked of a row.",
           "oneOf": [
             {
               "description": "A part that repeats, where the line gives things on its places.",
@@ -5637,13 +6399,17 @@
               "type": "object",
               "properties": {
                 "pairs": {
-                  "description": "The pairs supposed, joined from the row's ends inward; on a row of an odd count one more than its pairs joins the middle card with itself.",
+                  "description": "The pairs supposed, joined from the row's ends inward; on a row of an odd count one more than its pairs joins the middle card with itself. With signs, neighbours joined from the left, no more than the row has.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 5
+                  "maximum": 6
                 },
                 "alone": {
-                  "description": "Whether the middle card, the one the pairs leave, is added alone; false where left out.",
+                  "description": "Whether the one card the pairs leave, the middle one, or with signs the last, is added alone; false where left out.",
+                  "type": "boolean"
+                },
+                "off": {
+                  "description": "Whether that card is taken away alone in place of added, of a row with signs; false where left out, and never beside alone.",
                   "type": "boolean"
                 }
               },
@@ -5652,11 +6418,11 @@
               ]
             },
             {
-              "description": "The number in every list, where the line is lists of numbers.",
+              "description": "The number in every list, where the line is lists of numbers, or on the place asked, where the row's steps are written.",
               "type": "object",
               "properties": {
                 "number": {
-                  "description": "The number held against each list.",
+                  "description": "The number held against each list, or against the row, which must come to it or past it on the places drawn.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 10000
@@ -5728,6 +6494,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 3
+        },
+        "step": {
+          "description": "The next step not written yet, from the left.",
+          "const": "next"
         }
       },
       "minProperties": 1,
@@ -5921,10 +6691,14 @@
                   "description": "The count of pairs.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 5
+                  "maximum": 6
                 },
                 "alone": {
-                  "description": "Whether the middle card, the one the pairs leave, is added alone; false where left out.",
+                  "description": "Whether the one card the pairs leave, the middle one, or with signs the last, is added alone; false where left out.",
+                  "type": "boolean"
+                },
+                "off": {
+                  "description": "Whether that card is taken away alone in place of added, of a row with signs; false where left out, and never beside alone.",
                   "type": "boolean"
                 }
               },
@@ -5933,7 +6707,7 @@
               ]
             },
             {
-              "description": "The number in every list, supposed.",
+              "description": "The number in every list, or on the place asked of a row, supposed.",
               "type": "object",
               "properties": {
                 "number": {
@@ -6005,7 +6779,7 @@
             "maxItems": 2,
             "uniqueItems": true
           },
-          "maxItems": 5
+          "maxItems": 6
         },
         "lengths": {
           "description": "How many numbers each list has laid, in the lists' order.",
@@ -6017,6 +6791,12 @@
             "maximum": 8
           },
           "maxItems": 3
+        },
+        "steps": {
+          "description": "How many steps are written, from the left, those the scene gives among them.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
         }
       },
       "required": [

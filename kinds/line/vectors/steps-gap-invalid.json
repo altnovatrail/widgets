@@ -1,0 +1,36 @@
+{
+  "description": "Steps of a row no two neighbours of which are given.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n4": {
+          "card": 4
+        },
+        "n9": {
+          "card": 9
+        }
+      },
+      "holds": ["n1", null, "n4", null, "n9"],
+      "steps": {}
+    },
+    "operations": {
+      "step": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/steps",
+        "message": "steps only of an open row lying flat of 2 to 11 places whose things are cards in figures, two neighbours given at least, with none of posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, end_words, squares or pairs"
+      }
+    ]
+  }
+}

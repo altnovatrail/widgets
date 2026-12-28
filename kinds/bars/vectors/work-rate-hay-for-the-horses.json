@@ -1,0 +1,55 @@
+{
+  "description": "A task of Сам of the lesson of working together: a big tractor, 10 hours alone, and two small ones, 20 hours each; together 5.",
+  "scene": {
+    "job": {
+      "label": "Hay",
+      "workers": [
+        {
+          "label": "Big tractor",
+          "alone": 10
+        },
+        {
+          "label": "Small tractor",
+          "alone": 20
+        },
+        {
+          "label": "Small tractor",
+          "alone": 20
+        }
+      ]
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "5"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "into": 20,
+      "each": [2, 1, 1],
+      "time": 5
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "description": "The key's one scene: 6 hours alone and 12 hours alone. Of the cuts only 12 parts give both pumps a whole number an hour, 2 and 1, and no hour goes by at the others; the tank is full after 4 hours, and a fifth is refused.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 6
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ]
+    },
+    "operations": {
+      "slice": {
+        "into": [6, 9, 12, 18]
+      },
+      "hour": {}
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cut": null,
+      "hours": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "slice": 6
+        },
+        "state": {
+          "cut": 6,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-2"
+      },
+      {
+        "move": {
+          "slice": 9
+        },
+        "state": {
+          "cut": 9,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-1"
+      },
+      {
+        "move": {
+          "slice": 18
+        },
+        "state": {
+          "cut": 18,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-2"
+      },
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": 12,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "all-done"
+      },
+      {
+        "move": {
+          "hour": -1
+        },
+        "state": {
+          "cut": 12,
+          "hours": 3
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": 12,
+          "hours": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 4
+        },
+        "state": {
+          "cut": 12,
+          "hours": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "into": 12,
+      "each": [2, 1],
+      "time": 4
+    }
+  }
+}

@@ -1,17 +1,20 @@
 // How the panel of moves goes from one state to the next over the time of a move, with no DOM: the
 // water flows from what the jugs held to what they hold, through every line of a way laid whole;
 // the two go along the road through every minute run, a train through every second; the boat
-// crosses and the things turn over, through every line of a way too. A line is written as the move
+// crosses and the things turn over, and a number of a board goes to the one it is wiped with, through
+// every line of a way too. A line is written as the move
 // that leads to it begins, so the log grows as the picture moves. A change that takes a move back
 // is laid at once.
 import type { Line } from "../../kinds/moves/jugs.js";
 import { laidOf, lineOf, type State } from "../../kinds/moves/kind.js";
-import type { JugScene, Scene } from "../../kinds/moves/scene.js";
+import type { BoardScene, JugScene, Scene } from "../../kinds/moves/scene.js";
 import { eased } from "../panel.js";
 import { isTimed, type Seen, timeOf, waterOf } from "./rows.js";
 import { onSides, type SidesScene, sideMoves } from "./sides.js";
 
-/** How long one move of water, one line of a way and one minute or second take, and the most, in ms. */
+/**
+ * How long one move of water, one line of a way and one minute or second take, and the most, in ms.
+ */
 export const MOVE_MS = 450;
 export const LINE_MS = 350;
 export const MINUTE_MS = 600;
@@ -19,11 +22,14 @@ export const MOST_MS = 3000;
 /** How long one crossing and one turning take. */
 export const CROSS_MS = 900;
 export const TURN_MS = 450;
+/** How long one number of a board goes to the other. */
+export const WIPE_MS = 600;
 
 export interface Motion {
   /**
    * What the picture goes through, one after another: the lines of the jugs, the minutes, or the
-   * places of the lines of a river's log or a row's among those the picture stands at the end of.
+   * places of the lines of a river's log, a row's or a board's among those the picture stands at
+   * the end of.
    */
   readonly path: readonly Line[];
   /** The way laid, whose log fills; none for the scene's own log. */
@@ -47,18 +53,24 @@ const motionOf = (path: readonly Line[], way: string | null, each: number): Moti
 });
 
 /** The way a state has laid and the one before it had not. */
-function newlyLaid(scene: JugScene | SidesScene, from: State, to: State): string | undefined {
+function newlyLaid(
+  scene: JugScene | SidesScene | BoardScene,
+  from: State,
+  to: State,
+): string | undefined {
   const was = laidOf(scene, from);
   return laidOf(scene, to).find((id) => !was.includes(id));
 }
 
-/** The crossings or the turnings a change made, each from its line to the next. */
+const EACH_MS = { boat: CROSS_MS, things: TURN_MS, board: WIPE_MS } as const;
+
+/** The crossings, the turnings or the numbers wiped a change made, each from its line to the next. */
 function sidesMotion(
-  scene: SidesScene,
+  scene: SidesScene | BoardScene,
   before: Pick<Seen, "state" | "trail">,
   after: Pick<Seen, "state" | "trail">,
 ): Motion | undefined {
-  const each = scene.mode === "boat" ? CROSS_MS : TURN_MS;
+  const each = EACH_MS[scene.mode];
   const lines = (from: number, to: number): readonly Line[] =>
     Array.from({ length: to - from + 1 }, (_, i) => [from + i]);
   if (scene.ways !== null) {
@@ -85,7 +97,7 @@ export function motion(
     const path = Array.from({ length: n - m + 1 }, (_, i): Line => [m + i]);
     return motionOf(path, null, MINUTE_MS);
   }
-  if (onSides(scene)) return sidesMotion(scene, before, after);
+  if (onSides(scene) || scene.mode === "board") return sidesMotion(scene, before, after);
   if (scene.ways !== null) {
     const told = scene.ways.find(({ id }) => id === newlyLaid(scene, from, to));
     return told === undefined ? undefined : motionOf(told.lines, told.id, LINE_MS);

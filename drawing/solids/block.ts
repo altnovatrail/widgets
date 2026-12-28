@@ -9,12 +9,16 @@
 // A cut is a part and a target where its cubes show, and, once it is taken, where they would show
 // were it put back, so that a tap on the hole puts it back; a layer is the rest of its cubes in
 // sight. The room holds the block with every layer lifted, and the layer on the table never moves.
-// Nothing here names the DOM.
+//
+// Of a cube told by its small cubes without paint, those alone are drawn, in the middle of the room
+// the whole takes and on no floor, which would tell the whole's size; the painted layer laid round
+// them is drawn see-through, the cubes over it. Nothing here names the DOM.
 
 import {
   type Block,
   blockCube,
   type Cut,
+  cubesAtStart,
   cutPart,
   layerPart,
   liftOf,
@@ -23,10 +27,10 @@ import {
 } from "../../kinds/solids/block.js";
 import {
   type PaintColor,
-  type PaintSupposed,
   paintedOf,
   plainPaint,
   supposesCube,
+  type Tint,
 } from "../../kinds/solids/paint.js";
 import {
   type Cube,
@@ -86,13 +90,14 @@ export interface LaidBlock {
 }
 
 /**
- * What of a block the state changes: the cuts taken, the layers lifted and the cubes a supposition
- * counts.
+ * What of a block the state changes: the cuts taken, the layers lifted, the cubes a supposition
+ * counts, and whether the painted layer is laid round the cubes without paint.
  */
 export interface BlockNow {
   readonly taken: readonly string[];
   readonly lifted: readonly number[];
-  readonly supposed?: PaintSupposed | null;
+  readonly supposed?: Tint | null;
+  readonly wrapped?: boolean;
 }
 
 export interface BlockOptions {
@@ -166,6 +171,19 @@ function glass({ long, wide, high }: Block, at: Projector): Drawn[] {
   return [top, front, right].map((face) => polygon("glass", face));
 }
 
+/** Cubes without paint, each by its faces in sight among them, the farthest first. */
+function plainCubes(cubes: readonly Cube[], at: Projector): Drawn[] {
+  const seen = new Set([...sight(cubes).values()].map(({ face, cube }) => `${cube} ${face}`));
+  return cubes
+    .map((cube, i) => ({ cube, i }))
+    .sort((a, b) => depth(a.cube) - depth(b.cube))
+    .flatMap(({ cube, i }) =>
+      FACES.filter((face) => seen.has(`${i} ${face}`)).map((face) =>
+        polygon(`cube-${face}`, corners(cube, face, at)),
+      ),
+    );
+}
+
 const holdsCube = (cut: Cut, c: Cube) =>
   cut.cubes.some((g) => g.x === c.x && g.y === c.y && g.z === c.z);
 
@@ -185,7 +203,8 @@ export function layBlock(block: Block, now: BlockNow, o: BlockOptions, at: Point
     const faces = outlined(list).map((loop) => loop.map(px));
     return { box: boxOf(faces.flat()), faces };
   };
-  const figures = ruled(long, wide, (x, y) => project(x, y, 0), "floor");
+  const inside = block.bare !== null;
+  const figures = inside ? [] : ruled(long, wide, (x, y) => project(x, y, 0), "floor");
   if (block.glass) {
     figures.push(
       ...ruled(long, high, (x, z) => project(x, 0, z), "floor glass-wall"),
@@ -193,7 +212,9 @@ export function layBlock(block: Block, now: BlockNow, o: BlockOptions, at: Point
     );
   }
 
-  const cubes = standing(block, now.taken);
+  const bare = inside && now.wrapped !== true;
+  const cubes = bare ? cubesAtStart(block) : standing(block, now.taken);
+  const clear = inside && !bare ? " clear" : "";
   const drawn = raised(block, cubes, now.lifted);
   const seen = sight(drawn);
   const own = cubes.map((): { faces: Set<Face>; triangles: Triangle[] } => ({
@@ -220,7 +241,7 @@ export function layBlock(block: Block, now: BlockNow, o: BlockOptions, at: Point
       const outline = corners(drawn[i] as Cube, face, project);
       const coloured = !tinted && painted.includes(face);
       const paint = tinted ? " tinted" : coloured ? ` ${paintLook(block.color)}` : "";
-      figures.push(polygon(`cube-${face}${toCut}${paint}`, outline));
+      figures.push(polygon(`cube-${face}${toCut}${paint}${clear}`, outline));
       // A thing's colour is one for every side: a face turned from the light is shaded.
       if (coloured && block.color !== plainPaint && face !== "top") {
         figures.push(polygon(shadeOf(face), outline));
@@ -228,6 +249,8 @@ export function layBlock(block: Block, now: BlockNow, o: BlockOptions, at: Point
     }
   }
   if (block.glass) figures.push(...glass(block, project));
+  // Over the clear layer, whose lines across the bare cubes would part them into more than there are.
+  if (inside && !bare) figures.push(...plainCubes(cubesAtStart(block), project));
 
   // A cut taken holds what it showed before any was taken, so that its hole is its own whatever
   // stands behind it; one not yet taken holds what shows of it now beside those holes.
@@ -257,7 +280,8 @@ export function layBlock(block: Block, now: BlockNow, o: BlockOptions, at: Point
     const list = [...seen].flatMap(([key, { cube }]) =>
       cubes[cube]?.z === level - 1 && !claimed.has(key) ? [readTriangle(key)] : [],
     );
-    if (list.length === 0) return [];
+    // The cubes without paint tell no layer of the whole.
+    if (list.length === 0 || bare) return [];
     return [
       {
         id: layerPart(level),

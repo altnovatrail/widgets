@@ -29,6 +29,7 @@ const words = {
     undo: "undo",
     unit: "{strip}, part {n}",
     more: "{strip}, the part more",
+    same: "{strip}, the part that is the same",
     piece: "{strip}, piece {n}",
     rest: "{strip}, what is left over",
     part: "{strip}, cut {k}, part {n}",
@@ -41,9 +42,12 @@ const words = {
       left: "brace: what is left of {strip}",
       leftAfter: "brace: what is left of {strip} after cut {k}",
       taken: "brace: what cut {k} takes of {strip}",
+      one: "brace: one part of cut {k} of {strip}",
+      same: "brace: the part that is the same, {strip}",
     },
     units: "{n} equal parts",
     beside: "a part of {n}",
+    besideSame: "the part that is the same",
     piecesOff: "{n} pieces of {size} cut off",
     cutsMade: "{n} cuts made",
     taken: "crossed out",
@@ -78,6 +82,7 @@ const words = {
     undo: "отменить",
     unit: "{strip}, часть {n}",
     more: "{strip}, часть сверх равных",
+    same: "{strip}, одинаковая у полосок часть",
     piece: "{strip}, кусок {n}",
     rest: "{strip}, остаток",
     part: "{strip}, разрез {k}, часть {n}",
@@ -90,9 +95,12 @@ const words = {
       left: "скобка: что осталось, {strip}",
       leftAfter: "скобка: что осталось после разреза {k}, {strip}",
       taken: "скобка: что забрали после разреза {k}, {strip}",
+      one: "скобка: одна часть разреза {k}, {strip}",
+      same: "скобка: одинаковая у полосок часть, {strip}",
     },
     units: "равных частей: {n}",
     beside: "и ещё {n}",
+    besideSame: "и одинаковая часть",
     piecesOff: "отрезано кусков по {size}: {n}",
     cutsMade: "разрезов: {n}",
     taken: "зачёркнута",
@@ -174,7 +182,7 @@ export const writeLabel = (n: number, lang: Language): string => filled(words[la
 export function pieceLabel(
   scene: Pick<StripsScene, "strips">,
   strip: string,
-  is: "unit" | "more" | "piece" | "rest" | "part",
+  is: "unit" | "more" | "same" | "piece" | "rest" | "part",
   at: { readonly n: number; readonly k?: number },
   lang: Language,
 ): string {
@@ -191,7 +199,10 @@ export function braceLabel(scene: Pick<StripsScene, "strips">, over: Over, lang:
   }
   const strip = name(over.strip);
   if (over.of === "units") return filled(w.units, { strip, from: over.from, to: over.to });
-  if (over.of === "taken") return filled(w.taken, { strip, k: over.cut });
+  if (over.of === "taken" || over.of === "one") {
+    return filled(w[over.of], { strip, k: over.cut });
+  }
+  if (over.of === "same") return filled(w.same, { strip });
   if (over.of === "strip") return filled(w.strip, { strip });
   const whole = scene.strips.find((one) => one.id === over.strip);
   const last = whole?.form === "into" && over.after === whole.cuts.length;
@@ -210,6 +221,7 @@ export function stripLook(
     return [
       ...(strip.units > 0 ? [filled(w.units, { n: strip.units })] : []),
       ...(strip.more > 0 ? [filled(w.beside, { n: strip.more })] : []),
+      ...(strip.same ? [w.besideSame] : []),
     ].join(", ");
   }
   if (strip.form === "by") {

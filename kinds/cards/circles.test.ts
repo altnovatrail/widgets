@@ -166,13 +166,12 @@ describe("two circles", () => {
     });
   });
 
-  test("refuse a bound whose ways pass the limit of work", () => {
-    expect(
-      errorsOf({
-        circles: { sets: [{ label: "a" }, { label: "b" }], outside: { total: 100 } },
-        goal: { regions: ["in-1-2"], bound: "most" },
-      }),
-    ).toEqual([{ path: "/goal", message: "a goal of parts past the limit of work" }]);
+  test("bound a count told by the box alone, and refuse givens at odds", () => {
+    const all = read({
+      circles: { sets: [{ label: "a" }, { label: "b" }], outside: { total: 100 } },
+      goal: { regions: ["in-1-2"], bound: "most" },
+    });
+    expect(all.answer?.value).toBe(100);
     expect(
       errorsOf({
         circles: {
@@ -239,7 +238,9 @@ describe("two circles", () => {
     // Two wrong counts whose sum is right are no answer: the givens tell each part.
     expect(cards.meets(scene, { chosen: [], filled: { "in-1-2": 3, "in-2": 5 } })).toBe(false);
     const most = read({ ...key, goal: { regions: ["in-1-2", "in-2"], bound: "most" } });
-    expect(cards.meets(most, { chosen: [], filled: { "in-1-2": 3, "in-2": 5 } })).toBe(true);
+    expect(cards.meets(most, { chosen: [], filled: { "in-1-2": 5, "in-2": 3 } })).toBe(true);
+    // Nor are they under a bound, where no way of filling the parts has them.
+    expect(cards.meets(most, { chosen: [], filled: { "in-1-2": 3, "in-2": 5 } })).toBe(false);
   });
 
   test("count none in a part of the circles' cards that holds none, nothing written and no slot", () => {
@@ -697,6 +698,34 @@ describe("the steps of the lessons on signs that wait on a state", () => {
       ["circle-1: 23, not 18"],
       ["circle-1: 23, not 18", "circle-2: 20, not 15", "circle-3: 16, not 11", "total-1: 0, not 7"],
     ]);
+  });
+
+  test("break what the words of grade 5's fork say each way breaks", () => {
+    const fork = read(scene("attributes-5-fork"));
+    const broken = fork.circles?.suppose.map((way) =>
+      brokenBy(fork, way).map(({ id, holds, total }) => `${id}: ${holds}, not ${total}`),
+    );
+    const all = ["circle-1: 33, not 19", "circle-2: 33, not 18", "circle-3: 33, not 20"];
+    expect(broken).toEqual([[], [], [...all, "outside: 33, not 24"]]);
+  });
+
+  test("take grade 5's example filled whole, beside who cannot, and no other filling of its row", () => {
+    // The scene's goal, the least in the middle, would take a 5 with the other parts empty.
+    const goal = { regions: ["in-1", "in-1-2", "in-2"], bound: "most" };
+    const own = read({ ...scene("attributes-5-box"), goal });
+    expect(own.answer?.value).toBe(12);
+    const row = [undefined, ...(own.circles?.fill?.numbers ?? [])];
+    const met = row.flatMap((a) =>
+      row.flatMap((m) =>
+        row
+          .map((b) => ({ "in-1": a, "in-1-2": m, "in-2": b }))
+          .map((filled) => JSON.parse(JSON.stringify(filled)) as Record<string, number>)
+          .filter((filled) =>
+            cards.meets(own, { ...state(filled), missed: ["circle-1", "circle-2"] }),
+          ),
+      ),
+    );
+    expect(met).toEqual([{ "in-1": 3, "in-1-2": 5, "in-2": 4 }]);
   });
 
   test.each(steps)("take $step, and none of the wrong ones, by the step's own goal", (step) => {

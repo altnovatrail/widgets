@@ -1,0 +1,28 @@
+{
+  "description": "Heaps the kind refuses: numbers no total of 9 makes different in 4 boxes, taking with no giving.",
+  "scene": {
+    "heaps": {
+      "total": 9,
+      "boxes": 4
+    },
+    "moves": ["take"],
+    "goal": {
+      "emptiest": "most"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/emptiest",
+        "message": "a total that different numbers in every box make"
+      },
+      {
+        "path": "/moves",
+        "message": "take only beside give"
+      }
+    ]
+  }
+}

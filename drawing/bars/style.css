@@ -280,6 +280,7 @@ body {
 .strip-part,
 .strip-taken,
 .strip-piece,
+.strip-same,
 .strip-rest {
   stroke: var(--ink);
   stroke-width: 1px;
@@ -301,6 +302,10 @@ body {
 }
 .strip-more {
   fill: var(--tint-1);
+}
+/* The part whose number no one tells, one look in every strip that has it. */
+.strip-same {
+  fill: var(--tint-6);
 }
 .strip-part {
   fill: var(--tint-3);
@@ -349,6 +354,10 @@ body {
   fill: var(--ink);
   font-weight: 700;
 }
+/* The line between the two numbers of a share. */
+.share-line {
+  fill: var(--ink);
+}
 .brace-number.asked,
 .brace-number.trying {
   fill: var(--violet);
@@ -358,6 +367,90 @@ body {
 }
 .spent {
   opacity: 0.4;
+}
+/* A ratio before a change and after it, and a number with its changes by percents: a line of words
+   from its left end; the two amounts of a ratio, where the scene names no colours; the edges of a
+   ratio's own parts over the cells they are cut into; what a change brought or moved under slanted
+   strokes, what it took away dashed. */
+.row-words {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: start;
+}
+.row-words.end {
+  text-anchor: end;
+}
+.row-words.quiet {
+  fill: var(--muted);
+}
+.strip-unit.second {
+  fill: var(--tint-1);
+}
+.strip-bound {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.strip-hatch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25px;
+  opacity: 0.35;
+}
+.strip-came {
+  fill: var(--added);
+}
+.strip-span {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.strip-gone {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25px;
+  stroke-dasharray: 3 3;
+}
+/* Two plans and a job: what is missing of a plan, dashed; a line where both strips end alike, and in
+   red how far apart they end under a number supposed; a part of a job no one has done yet, what the
+   second and the third do, and what was undone of the last hour. */
+.strip-missing,
+.strip-undone {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.25px;
+  stroke-dasharray: 4 3;
+}
+.strip-undone {
+  fill: var(--strip);
+  fill-opacity: 0.35;
+}
+.plan-even {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.plan-apart {
+  fill: var(--red);
+  font-weight: 700;
+}
+.strip-bare {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1px;
+}
+.strip-unit.job-2 {
+  fill: var(--tint-1);
+}
+.strip-unit.job-3 {
+  fill: var(--tint-5);
+}
+.strip-whole.trying {
+  fill: var(--strip);
+  stroke-dasharray: 5 3;
 }
 /* Points: a kind's name and the words of the line under the heads, from their left end; a tray with
    a place for every head; a card in its kind's colour, covered on the button's ground; its bare
@@ -406,7 +499,7 @@ body {
   fill: var(--tint-2);
   stroke: var(--ink);
 }
-[data-host-moves] :is(.number-card, .number-face) {
+[data-host-moves] :is(.number-card, .number-face, .mover) {
   visibility: hidden;
 }
 /* The solver's showings, in its green: a thing of the answer faded, its picture and its strip; the

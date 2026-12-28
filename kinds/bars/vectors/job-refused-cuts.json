@@ -1,0 +1,34 @@
+{
+  "description": "A scene refused: no number offered gives both whole parts an hour.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ]
+    },
+    "operations": {
+      "slice": {
+        "into": [4, 8, 16]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/slice/into",
+        "message": "one at least that is a multiple of 12, of whose parts everyone does a whole number in an hour"
+      }
+    ]
+  }
+}

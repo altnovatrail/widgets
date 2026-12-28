@@ -1,0 +1,23 @@
+{
+  "description": "A height stands dashed, or the member is left out.",
+  "scene": {
+    "triangle": {
+      "base": 10,
+      "height": 6,
+      "tops": [4],
+      "unit": "cm",
+      "dashed": false
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/triangle/dashed",
+        "message": "true, or left out"
+      }
+    ]
+  }
+}

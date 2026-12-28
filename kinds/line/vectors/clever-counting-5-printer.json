@@ -1,0 +1,56 @@
+{
+  "description": "The fourth task of the stage solved alone in grade 5's lesson of clever counting, the twin of clever-counting-printer-stops-at-twenty-five: 12, 78, 16, 74, 20, 70, two rows by turns, one 4 more each time and one 4 less, to 25 numbers: twelve pairs of 90 and the 60 alone, 1140.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n12": {
+          "card": 12
+        },
+        "n78": {
+          "card": 78
+        },
+        "n16": {
+          "card": 16
+        },
+        "n74": {
+          "card": 74
+        },
+        "n20": {
+          "card": 20
+        },
+        "n70": {
+          "card": 70
+        }
+      },
+      "holds": ["n12", "n78", "n16", "n74", "n20", "n70"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 25
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1140,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "turns": [4, -4]
+      },
+      "row": [12, 78, 16, 74, 20, 70]
+    }
+  }
+}

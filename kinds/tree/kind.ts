@@ -18,8 +18,23 @@
 // many ways pay a price is read off the scene too, and met by the option chosen or by the table: a
 // tap keeps the tray's payment as a line of it, keep, refused where it is not the price or stands
 // already. A fork's option lays a line on the tray, suppose, whether or not the scene can pay it.
+// Two modes more have rules of their own: the places whose choices multiply, one branch drawn for
+// all like it, kinds/tree/choicesPlay.ts, and a table of matches, kinds/tree/matchesPlay.ts.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import { type Claim, claimed, waysIn } from "./choices.js";
+import {
+  type ChoicesScene,
+  claimEnds,
+  claimOf,
+  frameSame,
+  inPlaces,
+  openNext,
+  type PlacesPlayed,
+  placesHeld,
+  placesMeet,
+  placesState,
+} from "./choicesPlay.js";
 import {
   biggestFirst,
   type Coins,
@@ -40,6 +55,19 @@ import {
   takenJson,
   takenOf,
 } from "./coins.js";
+import type { Results } from "./matches.js";
+import {
+  inMatches,
+  isFilled,
+  lay,
+  type MatchesScene,
+  matchesAnswer,
+  resultsJson,
+  stillToTurn,
+  tableIn,
+  turn,
+} from "./matchesPlay.js";
+import { readMatchesScene, readPlacesScene } from "./otherScenes.js";
 import {
   byUnits,
   drawable,
@@ -71,7 +99,8 @@ import {
  * lays options, the one that answers — whose ID is the count or the number, or the holder's ID, or
  * whose picture shows the way missing. Null each where the goal asks none, the option where the
  * scene lays none. And the ways to pay where the goal of coins asks them, in the table's order;
- * none else.
+ * none else. And the tables of matches the goal goes by, where the points of teams are told: the one
+ * that tells the points asked, or every one that meets a table to fill.
  */
 export type Scene = SceneRead & {
   readonly count: number | null;
@@ -80,6 +109,7 @@ export type Scene = SceneRead & {
   readonly witness: { readonly [member: string]: Json } | null;
   readonly answering: string | null;
   readonly payments: readonly Line[];
+  readonly tables: readonly Results[];
 };
 
 /** Whether an option's picture shows a leaf's way: its things, in their order where a way is a list. */
@@ -136,23 +166,30 @@ function missingOf(
  * the tree is laid in, where it plays grow-all; the coins taken, where it plays take; the value on
  * the hidden coins, or null, where it plays guess; the payments kept, lines of the table in its
  * order, where it plays keep; the line supposed on the tray, or null, where it plays suppose; the
- * option chosen, by its ID, or null, where it plays choose.
+ * option chosen, by its ID, or null, where it plays choose. Of places, how many stand open, whether
+ * the ends of one set are framed, and how a fork's option counts them, or null; of matches, the
+ * results of those the statement does not tell, by their parts.
  */
 export type State = {
   readonly grown?: readonly string[];
   readonly order?: Order;
   readonly taken?: { readonly [holder: string]: readonly number[] };
   readonly kept?: readonly Line[];
-  readonly supposed?: Line | null;
+  readonly supposed?: Line | Claim | null;
   readonly guess?: number | null;
+  readonly open?: number;
+  readonly same?: boolean;
+  readonly results?: { readonly [match: string]: string };
   readonly chosen?: string | null;
 };
 
 /**
  * A tap on a node, by its ID; every node of one group grown in an order, the scene's where it names
  * none; a tap on a coin or a kind of the strip, by its part; a value put on the hidden coins; the
- * tray's payment kept as a line of the table; a line laid on the tray, as a fork's option has it;
- * or a tap on an option, by its ID.
+ * tray's payment kept as a line of the table; a line laid on the tray, or a way to count the ends of
+ * the places, as a fork's option has it; the next place opened; the ends of one set framed; a match,
+ * by a cell of it, given its next result; a table of matches laid whole, by its results; or a tap on
+ * an option, by its ID.
  */
 export type Move =
   | { readonly grow: string }
@@ -160,7 +197,11 @@ export type Move =
   | { readonly take: string }
   | { readonly guess: number }
   | { readonly keep: true }
-  | { readonly suppose: Line }
+  | { readonly suppose: Line | Claim }
+  | { readonly open: true }
+  | { readonly same: true }
+  | { readonly turn: string }
+  | { readonly lay: { readonly [match: string]: string } }
   | { readonly choose: string };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
@@ -572,9 +613,53 @@ function keepsNext(scene: Scene, coins: Coins, state: State, taken: Taken): bool
   return next !== undefined && sameLine(next, lineOf(kindsOf(coins), taken));
 }
 
+/** A move of the places, by what the state holds of them; none of a scene of another mode. */
+function playPlaces(
+  scene: ChoicesScene,
+  state: State,
+  m: { readonly [name: string]: unknown },
+): Played<State> {
+  const held = placesHeld(scene, state, chosenOf(scene, state));
+  let next: PlacesPlayed = "op-not-in-scene";
+  if (Object.hasOwn(m, "open")) next = openNext(scene, held, m.open);
+  if (Object.hasOwn(m, "same")) next = frameSame(scene, held, m.same);
+  if (Object.hasOwn(m, "suppose")) next = claimEnds(scene, held, m.suppose);
+  if (typeof next === "string") return refuse(next);
+  return { ok: true, state: placesState(scene, next) as State };
+}
+
+/** The state of a table of matches: its results where the scene plays a move on it, the option. */
+const matchesState = (scene: MatchesScene, table: Results, chosen: string | null): State =>
+  ({
+    ...(scene.turn || scene.lay ? { results: resultsJson(scene.matches, table) } : {}),
+    ...(scene.choose ? { chosen } : {}),
+  }) as State;
+
+/** A move of the matches on the table a state holds. */
+function playMatches(
+  scene: MatchesScene,
+  state: State,
+  m: { readonly [name: string]: unknown },
+): Played<State> {
+  const table = tableIn(scene, state);
+  let next: Results | string = "op-not-in-scene";
+  if (Object.hasOwn(m, "turn")) next = turn(scene, table, m.turn);
+  if (Object.hasOwn(m, "lay")) next = lay(scene, m.lay);
+  if (typeof next === "string") return refuse(next);
+  return { ok: true, state: matchesState(scene, next, chosenOf(scene, state)) };
+}
+
+/** The moves of places and of matches, which no other mode plays. */
+const OTHER_MOVES = ["open", "same", "turn", "lay"] as const;
+
 function play(scene: Scene, state: State, played: Move): Played<State> {
   const m: unknown = played;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
+  if (inPlaces(scene) && Object.hasOwn(m, "suppose")) return playPlaces(scene, state, m);
+  if (OTHER_MOVES.some((name) => Object.hasOwn(m, name))) {
+    if (inPlaces(scene)) return playPlaces(scene, state, m);
+    return inMatches(scene) ? playMatches(scene, state, m) : refuse("op-not-in-scene");
+  }
   if (Object.hasOwn(m, "grow")) return grow(scene, state, m.grow);
   if (Object.hasOwn(m, "grow-all")) return growAll(scene, state, m["grow-all"]);
   if (Object.hasOwn(m, "take")) return take(scene, state, m.take);
@@ -589,8 +674,54 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   }
   const chosen = chosenOf(scene, state) === m.choose ? null : m.choose;
   if (scene.coins !== null) return coinsNext(scene, scene.coins, state, { chosen });
+  if (inPlaces(scene)) {
+    return { ok: true, state: placesState(scene, placesHeld(scene, state, chosen)) as State };
+  }
+  if (inMatches(scene)) {
+    return { ok: true, state: matchesState(scene, tableIn(scene, state), chosen) };
+  }
   const { order, grown } = positionOf(scene, state);
   return { ok: true, state: stateOf(scene, order, grown, chosen) };
+}
+
+/** What a scene reads as before its goal is answered. */
+const UNANSWERED = {
+  ...{ count: null, missing: null, holder: null, witness: null, answering: null },
+  ...{ payments: [], tables: [] },
+};
+
+/**
+ * A scene whose goal asks a number, with the option whose ID is it; refused where the scene lays
+ * options none of which is.
+ */
+function numbered(scene: Scene): Read<Scene> {
+  const answering = scene.options?.find((option) => option.id === String(scene.count)) ?? null;
+  if (scene.count !== null && scene.options !== null && answering === null) {
+    const message = "an option whose ID is the answer, in figures";
+    return { ok: false, errors: [{ path: "/options", message }] };
+  }
+  return { ok: true, scene: { ...scene, answering: answering?.id ?? null } };
+}
+
+/**
+ * A scene of places with what its goal reads off it: the ways, the ends or the orders of one set,
+ * the choices of each place its witness; the places open and the frame are the search's.
+ */
+function placesAnswered(scene: Scene & ChoicesScene): Read<Scene> {
+  const { goal, choices } = scene;
+  if (goal?.choices === undefined || goal.choices === "open" || goal.choices === "same") {
+    return { ok: true, scene };
+  }
+  const { orders } = choices;
+  const count = { count: waysIn(choices), ends: claimed(choices, "ends"), orders }[goal.choices];
+  const each = choices.places.map((place) => place.count);
+  return numbered({ ...scene, count, witness: { choices: each, orders } });
+}
+
+/** A scene of a table of matches with what its goal reads off it, as matchesAnswer has it. */
+function matchesAnswered(scene: Scene & MatchesScene): Read<Scene> {
+  const found = matchesAnswer(scene);
+  return found.ok ? numbered({ ...scene, ...found.scene }) : found;
 }
 
 /**
@@ -603,7 +734,10 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
  * hidden, a value every coin of which in its holder is taken, taken, a tap with the tray full,
  * full, a guess the strip lacks, not-in-strip, a payment to keep that is not the price, not-price,
  * or that the table holds, kept, and a line supposed that is none of the scene's kinds or passes
- * the tray, no-line. As it reads, beyond the scene's own refusals, it refuses a count with options
+ * the tray, no-line; of places, one more to open where every one stands open, open, the ends framed
+ * before that, not-open, and a count the places cannot be claimed by, no-claim; of matches, a part
+ * that is none, no-match, a result none of its teams gives, no-result, and a match whose result the
+ * statement tells, told. As it reads, beyond the scene's own refusals, it refuses a count with options
  * none of which is the count; of the way missing, a way shown that the tree does not count, ways
  * shown that miss none or more than one, and options none or two of which show the way missing; and
  * of the hidden coins, a money no value alike makes with the coins shown, a strip a guess cannot
@@ -619,10 +753,15 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
     workLimit,
 
     read(input: unknown): Read<Scene> {
-      const read = readScene(input);
+      const given = isObject(input) ? input : {};
+      let read: Read<SceneRead>;
+      if (Object.hasOwn(given, "choices")) read = readPlacesScene(given);
+      else if (Object.hasOwn(given, "matches")) read = readMatchesScene(given);
+      else read = readScene(input);
       if (!read.ok) return read;
-      const none = { count: null, missing: null, holder: null, witness: null, answering: null };
-      const scene: Scene = { ...read.scene, ...none, payments: [] };
+      const scene: Scene = { ...read.scene, ...UNANSWERED };
+      if (inPlaces(scene)) return placesAnswered(scene);
+      if (inMatches(scene)) return matchesAnswered(scene);
       const goal = scene.goal;
       if (goal?.coins === "missing" && scene.coins !== null) {
         return hiddenOf(scene, scene.coins, goal.price ?? 0);
@@ -660,10 +799,13 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       };
     },
 
-    start: (scene: Scene): State =>
-      scene.coins === null
+    start(scene: Scene): State {
+      if (inPlaces(scene)) return placesState(scene, placesHeld(scene, null, null)) as State;
+      if (inMatches(scene)) return matchesState(scene, tableIn(scene, null), null);
+      return scene.coins === null
         ? stateOf(scene, scene.order, new Set(scene.grown), null)
-        : coinsStateOf(scene, scene.coins, NOTHING_HELD),
+        : coinsStateOf(scene, scene.coins, NOTHING_HELD);
+    },
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
@@ -672,7 +814,9 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
     // each order that changes the tree; then each option. Of coins, each holder in the scene's
     // order, each value not all taken, biggest first, by its first coin, then each kind of the
     // strip, taken or guessed; then the next way of the table, once the tray pays it; then each
-    // option. A line supposed is a fork's, and the solver tries none.
+    // option. A line supposed is a fork's, and the solver tries none. Of places, the next opened,
+    // then the frame; of matches, where a table is to fill, the next tap toward the nearest table
+    // that meets the goal, and none where a number is asked, which no table changes.
     moves(scene: Scene, state: State): readonly Move[] {
       const options = (scene.choose ? (scene.options ?? []) : []).map(
         (option): Move => ({ choose: option.id }),
@@ -691,6 +835,19 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
           ...keeps,
           ...options,
         ];
+      }
+      if (inPlaces(scene)) {
+        const held = placesHeld(scene, state, null);
+        const own: Move[] = [];
+        if (scene.open && typeof openNext(scene, held, true) !== "string") own.push({ open: true });
+        if (scene.same && typeof frameSame(scene, held, true) !== "string")
+          own.push({ same: true });
+        return [...own, ...options];
+      }
+      if (inMatches(scene)) {
+        const filling = scene.goal?.matches === "fill";
+        const next = filling ? stillToTurn(scene, tableIn(scene, state)).slice(0, 1) : [];
+        return [...next.map((match) => ({ turn: match })), ...options];
       }
       const { order, grown } = positionOf(scene, state);
       const nodes = scene.grow
@@ -712,15 +869,25 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       ];
     },
 
-    // A line supposed reads as none: no goal asks it, and the solver lists no move that makes one.
-    graphState: (scene: Scene, state: State): State =>
-      supposedOf(scene, state) === null ? state : { ...state, supposed: null },
+    // A line supposed, or a claim, reads as none: no goal asks it, and the solver lists no move that
+    // makes one.
+    graphState(scene: Scene, state: State): State {
+      const supposed = inPlaces(scene) ? claimOf(scene, state) : supposedOf(scene, state);
+      return supposed === null ? state : { ...state, supposed: null };
+    },
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets(scene: Scene, state: State): boolean {
       // The option chosen is the learner's answer, a guess only a value tried on the coins: it
       // answers where no option is chosen.
+      if (inPlaces(scene)) {
+        const met = placesMeet(scene, state);
+        if (met !== null) return met;
+      }
+      if (inMatches(scene) && scene.goal?.matches === "fill") {
+        return isFilled(scene, tableIn(scene, state));
+      }
       if (scene.goal?.coins === "missing") {
         const chosen = chosenOf(scene, state);
         return chosen === null ? guessOf(scene, state) === scene.count : chosen === scene.answering;

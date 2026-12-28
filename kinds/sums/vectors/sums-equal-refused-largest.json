@@ -1,0 +1,26 @@
+{
+  "description": "The largest sum of a line with a card too many.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [null, null, null, null, null, null],
+      "equal": true
+    },
+    "box": [1, 2, 3, 4, 5, 6, 7],
+    "once": true,
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/largest",
+        "message": "true, beside a pool of cards, \"once\": true, with one for each of the 6 places to fill"
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "description": "The task ratio-sharing-boats-between-harbours, difficulty 4, in the lesson ratio-sharing of grade 5: the boats of the east to those of the west 5 : 1, 84 sail over, then 4 : 5. Both together stay, 6 parts and 9, so 18 small ones: the west grows from 3 to 10, a small part is 12, and 120 boats lie there after. The panel plays no move: the cut is the child's to find.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "east",
+          "label": "East"
+        },
+        {
+          "id": "west",
+          "label": "West"
+        }
+      ],
+      "before": [5, 1],
+      "after": [4, 5],
+      "stays": "both",
+      "change": 84
+    },
+    "goal": {
+      "amount": {
+        "of": "west",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 120,
+    "asks": "value",
+    "witness": {
+      "before": [15, 3],
+      "after": [8, 10],
+      "moved": 7,
+      "part": 12
+    }
+  }
+}

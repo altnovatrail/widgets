@@ -1,0 +1,108 @@
+{
+  "description": "The second task of grade 5's lesson of missing digits, the twin of missing-digits-orchard-three-same-digits: a number that ends in 4, times 12, is one digit three times, 74, for 74 × 12 = 888. By way of 24 and 64.",
+  "scene": {
+    "product": {
+      "factors": [[null, 4], [1, 2]],
+      "result": ["A", "A", "A"]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-3": 8,
+            "cell-3-2": 8,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-3-3": 8,
+            "cell-3-2": 8,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6,
+            "cell-3-3": 8,
+            "cell-3-2": 8,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 7,
+            "cell-3-3": 8,
+            "cell-3-2": 8,
+            "cell-3-1": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 74,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-2", "cell-1-1"],
+      "fillings": 1,
+      "ends": {
+        "cell-3-1": [8]
+      }
+    }
+  }
+}

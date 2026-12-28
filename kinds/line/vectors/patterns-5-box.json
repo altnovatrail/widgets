@@ -1,0 +1,65 @@
+{
+  "description": "The last stage's second step: the riddle's row, its four steps written, and the number on the \"?\", 18; 17 goes on by the last step once more, 22 adds the two last cards.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n3": {
+          "card": 3
+        },
+        "n4": {
+          "card": 4
+        },
+        "n6": {
+          "card": 6
+        },
+        "n9": {
+          "card": 9
+        },
+        "n13": {
+          "card": 13
+        },
+        "c17": {
+          "card": 17
+        },
+        "c18": {
+          "card": 18
+        },
+        "c22": {
+          "card": 22
+        }
+      },
+      "holds": ["n3", "n4", "n6", "n9", "n13", "?"],
+      "box": ["c17", "c18", "c22"],
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1,
+        "grows": 1
+      },
+      "row": [3, 4, 6, 9, 13, 18]
+    }
+  }
+}

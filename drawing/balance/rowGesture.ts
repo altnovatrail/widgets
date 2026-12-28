@@ -8,9 +8,10 @@
 // its option, the tutor by its handle. Where the scene joins its rows no number is written in a
 // shape, so a tap on a row, wherever on it, adds it into the new row or takes it out, the move join,
 // and a tap on the button takes half of the new row or gives it back, the move halve; where a row
-// comes off a row, a tap on a row takes it off, and the button shares what is left, the move share:
-// one tap one step, as a solution goes. Nothing here names the DOM.
+// comes off a row, a tap on a row takes it off, and the button shares what is left, the move share, as
+// it does the sum of the rows where the scene shares that: one tap one step, as a solution goes. Nothing here names the DOM.
 import { asksValues } from "../../kinds/balance/box.js";
+import { sharesSum } from "../../kinds/balance/join.js";
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box } from "../frame.js";
 import type { LaidRows } from "./rows.js";
@@ -36,7 +37,7 @@ export function rowTargets(scene: Scene, laid: LaidRows): readonly RowTarget[] {
   const numbers = laid.numbers.map((n) => ({ id: n.id, box: n.box, number: n.n }));
   if (laid.sum !== null) {
     const { button } = laid.sum;
-    const takes = scene.joinLess ? "share" : "halve";
+    const takes = sharesSum(scene) ? "share" : "halve";
     return [
       ...laid.rows.filter((r) => !r.asked).map((r) => ({ id: r.id, box: r.box, join: r.n })),
       ...(button === null ? [] : [{ id: button.id, box: button.box, button: takes } as const]),

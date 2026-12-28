@@ -1,0 +1,44 @@
+{
+  "description": "Moves and a goal the places refuse: a tree to grow, a frame of ends and the orders of one set where nothing is used up, and an answer none of the options is.",
+  "scene": {
+    "choices": {
+      "count": 4,
+      "places": [{}, {}]
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      }
+    ],
+    "moves": ["grow", "same", "choose"],
+    "goal": {
+      "choices": {
+        "ask": "orders"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "grow is no move of this mode"
+      },
+      {
+        "path": "/moves",
+        "message": "same only where every place has the same choices, each used up once taken, three places at most"
+      },
+      {
+        "path": "/goal/choices/ask",
+        "message": "orders only where every place has the same choices, each used up once taken"
+      }
+    ]
+  }
+}

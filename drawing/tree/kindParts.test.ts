@@ -1,19 +1,29 @@
 // The parts of a scene of tree as the kind gives them from the scene and a state, which a module's
 // gate holds a step's names to, against those the panel reports on a phone's sheet, the test host
 // and an iPad, at the start and at every state the vector's sequences reach: the same IDs in the
-// same order on every scene vector of both modes; and every part the lesson of coins taps or hints.
+// same order on every scene vector of every mode; and every part the lesson of coins taps or hints.
 import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/tree/kind.ts";
 import { parts } from "../../kinds/tree/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { laidFor, partsAt } from "./modes.ts";
-import { coinVectors, named, namedCoins, PANEL, vectors } from "./vectors.fixture.ts";
+import {
+  coinVectors,
+  matchVectors,
+  named,
+  namedCoins,
+  PANEL,
+  placeVectors,
+  vectors,
+} from "./vectors.fixture.ts";
 
 const ids = (list: readonly { readonly id: string }[]): string[] => list.map((p) => p.id);
 
 describe("the parts of the kind", () => {
   test.each(
-    [...vectors, ...coinVectors].map(({ file, scene, states }) => [file, scene, states] as const),
+    [...vectors, ...coinVectors, ...placeVectors, ...matchVectors].map(
+      ({ file, scene, states }) => [file, scene, states] as const,
+    ),
   )("are those the panel reports at every state of %s", (_file, scene, states) => {
     for (const width of [PANEL, PAGE_WIDTH, 1024]) {
       for (const state of states) {

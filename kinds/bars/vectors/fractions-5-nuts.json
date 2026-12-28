@@ -1,0 +1,170 @@
+{
+  "description": "Step 1 of the last stage of the lesson fractions, grade 5, the riddle's nuts again: both cuts, one part crossed out at each, meet the goal; the first cut alone and two parts of the second do not.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "nuts",
+          "label": "All the nuts",
+          "into": [
+            {
+              "parts": 2
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "nuts",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "nuts",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "left": "nuts",
+          "number": "?"
+        },
+        {
+          "over": "nuts",
+          "number": 24
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "nuts": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "nuts",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "nuts": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "nuts",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "nuts": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "nuts",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "nuts": [1, 0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "nuts",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "nuts": [1, 1]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "nuts",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "nuts": [1, 2]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "nuts",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "nuts": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "nuts",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "nuts": [2]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "nuts": 24
+      }
+    }
+  }
+}

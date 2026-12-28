@@ -19,10 +19,11 @@ import { listsRules, listsSchema } from "./lists.js";
 import { lookSchema, maxBodyPlaces } from "./look.js";
 import { onwardRules, onwardSchema } from "./onward.js";
 import { allows, holding, type Registry, type Schema } from "./operation.js";
-import { pairsRules, pairsSchema } from "./pairs.js";
+import { pairsRules, pairsSchema, signsSchema } from "./pairs.js";
 import { lineCounters, ofEveryRow } from "./posts.js";
 import { ringRules, ringSchema } from "./ring.js";
 import { rowsRules, rowsSceneRules, rowsSchema } from "./rows.js";
+import { stepsRules, stepsSchema } from "./steps.js";
 import { storySchema } from "./story.js";
 import { idPattern, thingsSchema, UNTOLD } from "./things.js";
 
@@ -144,6 +145,11 @@ export function lineSchema(registry: Registry): Schema {
           "On lists of numbers next, choose and suppose alone.",
           holding("With lists.", "lists", { description: "Given." }),
           ["next", "choose", "suppose"],
+        ],
+        [
+          "On a row whose steps are written step, choose and suppose alone.",
+          holding("With steps.", "steps", { description: "Given." }),
+          ["step", "choose", "suppose"],
         ],
       ] as const
     ).map(
@@ -328,6 +334,8 @@ export function lineSchema(registry: Registry): Schema {
           squares: squaresSchema,
           goes_on: onwardSchema,
           pairs: pairsSchema,
+          signs: signsSchema,
+          steps: stepsSchema,
           lists: listsSchema(),
           rows: rowsSchema,
           hops: hopsSchema,
@@ -343,12 +351,14 @@ export function lineSchema(registry: Registry): Schema {
           squares: ["things"],
           goes_on: ["holds"],
           pairs: ["holds"],
+          steps: ["holds"],
         },
         allOf: [
           ...ringRules(),
           ...bracesRules(),
           ...onwardRules(),
           ...pairsRules(),
+          ...stepsRules(),
           ...listsRules(),
           ...rowsRules(ofEveryRow(registry)),
           ...hopsRules(),

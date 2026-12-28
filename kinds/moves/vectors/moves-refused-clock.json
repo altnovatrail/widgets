@@ -1,0 +1,41 @@
+{
+  "description": "A road refused: no such hour, and a gap that is not true.",
+  "scene": {
+    "road": {
+      "length": 100,
+      "clock": 24,
+      "gap": "yes",
+      "movers": [
+        {
+          "id": "a",
+          "picture": "dog",
+          "at": 0,
+          "speed": 5,
+          "goes": "right"
+        },
+        {
+          "id": "b",
+          "picture": "cat",
+          "at": 100,
+          "speed": 5,
+          "goes": "left"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/road/clock",
+        "message": "a whole number from 0 to 23"
+      },
+      {
+        "path": "/road/gap",
+        "message": "true or false"
+      }
+    ]
+  }
+}

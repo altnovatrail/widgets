@@ -1,0 +1,151 @@
+{
+  "description": "The fourth step of the lesson's Ключ: draws made until all the teams have 27, any three, by three taps.",
+  "scene": {
+    "things": {
+      "ants": {
+        "name": "Ants"
+      },
+      "bees": {
+        "picture": "bee"
+      },
+      "cats": {
+        "picture": "cat"
+      },
+      "dogs": {
+        "picture": "dog"
+      },
+      "ducks": {
+        "picture": "duck"
+      }
+    },
+    "matches": {
+      "teams": ["ants", "bees", "cats", "dogs", "ducks"],
+      "win": 3,
+      "won": true,
+      "told": {
+        "total": 27
+      }
+    },
+    "moves": ["turn"],
+    "goal": {
+      "matches": {
+        "ask": "fill",
+        "total": 27
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "results": {
+        "ants.bees": "ants",
+        "ants.cats": "ants",
+        "ants.dogs": "ants",
+        "ants.ducks": "ants",
+        "bees.cats": "bees",
+        "bees.dogs": "bees",
+        "bees.ducks": "bees",
+        "cats.dogs": "cats",
+        "cats.ducks": "cats",
+        "dogs.ducks": "dogs"
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": "ants.bees"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "cats",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "cats.dogs"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "bees",
+            "cats.dogs": "draw",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": "bees.ducks"
+        },
+        "state": {
+          "results": {
+            "ants.bees": "draw",
+            "ants.cats": "ants",
+            "ants.dogs": "ants",
+            "ants.ducks": "ants",
+            "bees.cats": "bees",
+            "bees.dogs": "bees",
+            "bees.ducks": "draw",
+            "cats.dogs": "draw",
+            "cats.ducks": "cats",
+            "dogs.ducks": "dogs"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "turn": "ants.bees"
+        },
+        {
+          "turn": "ants.cats"
+        },
+        {
+          "turn": "ants.dogs"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "results": {
+          "ants.bees": "draw",
+          "ants.cats": "draw",
+          "ants.dogs": "draw",
+          "ants.ducks": "ants",
+          "bees.cats": "bees",
+          "bees.dogs": "bees",
+          "bees.ducks": "bees",
+          "cats.dogs": "cats",
+          "cats.ducks": "cats",
+          "dogs.ducks": "dogs"
+        }
+      }
+    ]
+  }
+}

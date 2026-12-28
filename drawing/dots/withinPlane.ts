@@ -17,6 +17,7 @@ import {
   strips,
 } from "../../kinds/dots/areas.js";
 import type { Scene } from "../../kinds/dots/kind.js";
+import { numbersOf } from "../../kinds/dots/measured.js";
 import type { Place } from "../../kinds/dots/pieces.js";
 import type { Plane, Way } from "../../kinds/dots/plane.js";
 import { measuredSides } from "../../kinds/dots/scaled.js";
@@ -115,7 +116,7 @@ function laidMeasures(
   if (!scene.plays.has("measure") && !asks) return [];
   const wide = Math.max(
     CHIP[device],
-    ...scene.box.map((number) => wordsWidth(String(number), size) + 2 * PAD),
+    ...numbersOf(scene).map((number) => wordsWidth(String(number), size) + 2 * PAD),
   );
   return measuredSides(plane).map(({ id, from, to }) => {
     const [a, b] = [at(from), at(to)];

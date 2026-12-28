@@ -1,0 +1,83 @@
+{
+  "description": "Step 2 of the fork of the lesson percents, grade 5: how many percent of the old price, 550, the 440 is: 80. 20 is what went off, 100 the new price as a whole of its own, 120 more than the old one. The kind's goals ask an amount, and this is a percent, so the scene has no goal.",
+  "scene": {
+    "percent": {
+      "label": "Old price",
+      "changes": [
+        {
+          "down": 20
+        }
+      ],
+      "last": 440,
+      "found": [1],
+      "options": [
+        {
+          "id": "20",
+          "label": "20"
+        },
+        {
+          "id": "80",
+          "label": "80"
+        },
+        {
+          "id": "100",
+          "label": "100"
+        },
+        {
+          "id": "120",
+          "label": "120"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "100"
+        },
+        "state": {
+          "chosen": "100"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "chosen": "20"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "120"
+        },
+        "state": {
+          "chosen": "120"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "80"
+        },
+        "state": {
+          "chosen": "80"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

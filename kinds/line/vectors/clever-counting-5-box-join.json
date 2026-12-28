@@ -1,0 +1,115 @@
+{
+  "description": "The last stage's first step: the riddle's six cards joined by neighbours, three pairs of 1; pairs that begin with a way down are no answer.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n9": {
+          "card": 9
+        },
+        "n8": {
+          "card": 8
+        },
+        "n7": {
+          "card": 7
+        },
+        "n6": {
+          "card": 6
+        },
+        "n5": {
+          "card": 5
+        },
+        "n4": {
+          "card": 4
+        }
+      },
+      "holds": ["n9", "n8", "n7", "n6", "n5", "n4"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [2, 3]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[2, 3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[2, 3], [4, 5]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -1
+      },
+      "row": [9, 8, 7, 6, 5, 4]
+    }
+  }
+}

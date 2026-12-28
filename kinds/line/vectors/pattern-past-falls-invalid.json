@@ -1,0 +1,53 @@
+{
+  "description": "A bound asked of a row that falls.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n40": {
+          "card": 40
+        },
+        "n37": {
+          "card": 37
+        },
+        "n34": {
+          "card": 34
+        },
+        "n31": {
+          "card": 31
+        },
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        },
+        "c5": {
+          "card": 5
+        }
+      },
+      "holds": ["n40", "n37", "n34", "n31"],
+      "box": ["c3", "c4", "c5"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "past": 100
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/past",
+        "message": "a bound of a row whose numbers grow"
+      }
+    ]
+  }
+}

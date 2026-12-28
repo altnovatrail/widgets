@@ -1,6 +1,6 @@
 // The handles of boxes through the shell, in Node with a panel that lays nothing: the file keeps the
-// schema of handles and leads with the shell's own, its arguments the kind's schema's; the three
-// moves play every scene vector as the rules do; the worst luck and the answer give the panel what
+// schema of handles and leads with the shell's own, its arguments the kind's schema's; the moves
+// play every scene vector as the rules do; the worst luck and the answer give the panel what
 // they read off the bag's line, or are refused; a hint is a highlight of a part the panel lays, by
 // the brief of the lesson; and on a task's scene in child mode the shell's handles pass while the
 // kind's, of the class solve, are refused.
@@ -8,7 +8,7 @@ import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/boxes/boxes.handles.json" with { type: "json" };
 import schema from "../../kinds/boxes/boxes.schema.json" with { type: "json" };
-import type { Move, Scene, State } from "../../kinds/boxes/kind.ts";
+import type { AnyMove, AnyScene, AnyState } from "../../kinds/boxes/modes.ts";
 import { Handles } from "../../shell/handles.ts";
 import {
   fileOfHandles,
@@ -19,9 +19,8 @@ import {
 } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
 import { boxesHandles, spec } from "./handles.ts";
-import { layout } from "./layout.ts";
+import { laidFor, partsAt } from "./modes.ts";
 import { answerShown, type Showing, unluckyShown } from "./showings.ts";
-import { partsOf } from "./shown.ts";
 import { named } from "./vectors.fixture.ts";
 import { boxesWidget } from "./widget.ts";
 
@@ -30,22 +29,30 @@ const folder = new URL("../../kinds/boxes/vectors/", import.meta.url);
 // A panel that lays nothing: its parts are those of the state at the test host's width, without
 // those the lesson's step hides.
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) =>
-    partsOf(layout(view.scene, 640, hiddenOf(view)), view.scene, view.state, "en"),
+  new Stand<AnyScene, AnyState, AnyMove, Showing>((view) =>
+    partsAt(laidFor(view.scene, 640, hiddenOf(view), false, "en"), view.scene, view.state, "en"),
   );
 const widget = () => boxesWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(boxesWidget, stand, params);
-const vectors = vectorsWithStart<Json, State, Move>(folder);
+const vectors = vectorsWithStart<Json, AnyState, AnyMove>(folder);
 const scene = (name: string): Json =>
   (vectors.find((v) => v.name === `${name}.json`)?.vector.scene ?? null) as Json;
 
 // The handle that plays a move, its arguments the move's as the vector writes them, which may be
 // what no schema takes.
-function handleOf(move: Move): { readonly name: string; readonly args: Json } {
+function handleOf(move: AnyMove): { readonly name: string; readonly args: Json } {
   if (typeof move !== "object" || move === null || Object.keys(move).length !== 1) {
     return { name: "", args: {} };
   }
-  if ("out" in move) return { name: "out", args: { color: move.out } };
+  if ("out" in move) {
+    const [color = "", hand] = String(move.out).split("-");
+    return { name: "out", args: { color, ...(hand === undefined ? {} : { hand }) } };
+  }
+  if ("round" in move) return { name: "round", args: { count: move.round } };
+  if ("put" in move) return { name: "put", args: { count: move.put } };
+  if ("give" in move) return { name: "give", args: { ...move.give } };
+  if ("take" in move) return { name: "take", args: { ...move.take } };
+  if ("suppose" in move) return { name: "suppose", args: { ...move.suppose } };
   if ("draw" in move) return { name: "draw", args: { count: move.draw } };
   if ("choose" in move) return { name: "choose", args: { option: move.choose } };
   return { name: "", args: {} };
@@ -71,7 +78,29 @@ describe("the arguments of the handles of boxes", () => {
     for (const args of [{}, { count: 1 }, { count: 24 }]) {
       expect(handles.fits("draw", args), JSON.stringify(args)).toBe(true);
     }
+    for (const [handle, args] of [
+      ["out", { color: "black", hand: "left" }],
+      ["round", {}],
+      ["round", { count: 5 }],
+      ["put", { count: 4 }],
+      ["give", { box: 1 }],
+      ["give", { box: 10, count: 5 }],
+      ["take", { box: 2, count: 1 }],
+      ["suppose", { fullest: 7 }],
+      ["suppose", { emptiest: 6 }],
+    ] as const) {
+      expect(handles.fits(handle, args as Json), `${handle} ${JSON.stringify(args)}`).toBe(true);
+    }
     const past: [string, unknown][] = [
+      ["out", { color: "black", hand: "both" }],
+      ["round", { count: 0 }],
+      ["put", { count: 61 }],
+      ["give", {}],
+      ["give", { box: 0 }],
+      ["give", { box: 11 }],
+      ["take", { box: 1, count: 2 }],
+      ["suppose", { fullest: 0 }],
+      ["suppose", { middle: 3 }],
       ["out", {}],
       ["out", { color: "grey" }],
       ["out", { color: "red", count: 2 }],
@@ -89,20 +118,18 @@ describe("the arguments of the handles of boxes", () => {
     }
   });
 
-  test("are three moves and two showings, all of the class solve", () => {
-    expect(boxesHandles.map((h) => [h.name, h.class])).toEqual([
-      ["out", "solve"],
-      ["draw", "solve"],
-      ["choose", "solve"],
-      ["show_unlucky", "solve"],
-      ["show_answer", "solve"],
+  test("are the moves of every mode and two showings, all of the class solve", () => {
+    expect(boxesHandles.map((h) => h.name)).toEqual([
+      ...["out", "draw", "round", "put", "give", "take", "suppose", "choose"],
+      ...["show_unlucky", "show_answer"],
     ]);
+    expect(boxesHandles.every((h) => h.class === "solve")).toBe(true);
   });
 });
 
 describe("the handles of boxes through the shell", () => {
   test("play every scene vector as the rules do, in grown-up mode", async () => {
-    const all = vectorsWithStart<Scene, State, Move>(folder);
+    const all = vectorsWithStart<AnyScene, AnyState, AnyMove>(folder);
     expect(all.length).toBeGreaterThan(30);
     expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(100);
   }, 60_000);
@@ -207,6 +234,9 @@ describe("the handles of boxes through the shell", () => {
     const args: { [handle: string]: Json } = {
       out: { color: "green" },
       draw: {},
+      give: { box: 1 },
+      take: { box: 1 },
+      suppose: { fullest: 4 },
       choose: { option: "9" },
     };
     for (const handle of boxesHandles) {

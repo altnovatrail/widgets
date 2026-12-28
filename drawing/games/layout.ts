@@ -1,11 +1,13 @@
 // Where the panel of games lays a scene, in CSS pixels, from the scene and the width, top to bottom:
-// the line that says whose turn it is and how many are left; the heap in rows of ten, or
-// the strip with its counter over the cells; the buttons of the takes, the undo and reset beside
-// them where they leave room; the table of numbers; and the log, a column for each round. The room
+// the line that says whose turn it is and how many are left; the heap in rows of ten, or two so, one
+// under the other from one left end, each under a line of its own, or the strip with its counter
+// over the cells; the buttons of the takes, or beside two heaps the one that takes the things
+// chosen, the undo and reset beside them where they leave room; the table of numbers; and the log, a column for each round. The room
 // is the scene's alone, so nothing moves as a game goes; a section a lesson's step hides keeps its
 // room while something shown lies under it, and a button always. What a state lays on it is shown.ts's.
-import { ANSWER, LOG, TABLE, takePart } from "../../kinds/games/parts.js";
-import { playsGame, rounds, type Scene } from "../../kinds/games/scene.js";
+import type { Heap } from "../../kinds/games/game.js";
+import { ANSWER, entries, GO, LOG, TABLE, takePart } from "../../kinds/games/parts.js";
+import { buttonTakes, playsGame, rounds, type Scene } from "../../kinds/games/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 
@@ -22,8 +24,18 @@ export interface Sizes {
     readonly widest: number;
     readonly left: number;
   };
-  /** The heap: how many in a row, the room of a thing at most, and its side. */
-  readonly heap: { readonly row: number; readonly pitch: number; readonly side: number };
+  /**
+   * A heap: how many in a row, the room of a thing at most, and its side; of two, the height of the
+   * line over each, its type, and the room between them.
+   */
+  readonly heap: {
+    readonly row: number;
+    readonly pitch: number;
+    readonly side: number;
+    readonly name: number;
+    readonly size: number;
+    readonly between: number;
+  };
   /** The strip: a cell's width at most and height, the band of the counter, its side, the dots' line. */
   readonly strip: {
     readonly cell: number;
@@ -74,7 +86,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     top: 4,
     gap: 7,
     turn: { height: 22, size: 14, widest: 480, left: 88 },
-    heap: { row: 10, pitch: 29, side: 27 },
+    heap: { row: 10, pitch: 29, side: 27, name: 17, size: 14, between: 2 },
     strip: { cell: 40, height: 32, band: 30, side: 28, dots: 9, size: 15 },
     button: {
       ...{ height: 36, least: 84, most: 130, otherLeast: 150, otherMost: 220 },
@@ -88,7 +100,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     top: 10,
     gap: 14,
     turn: { height: 28, size: 18, widest: 560, left: 120 },
-    heap: { row: 10, pitch: 41, side: 38 },
+    heap: { row: 10, pitch: 41, side: 38, name: 24, size: 17, between: 6 },
     strip: { cell: 52, height: 42, band: 44, side: 42, dots: 12, size: 19 },
     button: {
       ...{ height: 44, least: 80, most: 150, otherLeast: 180, otherMost: 260 },
@@ -124,7 +136,10 @@ export interface LaidStrip {
 
 export interface LaidLog {
   readonly box: Box;
-  /** The lines: what the learner took, what it left, what the opponent took, what that left. */
+  /**
+   * The lines: what the learner took, what it left, what the opponent took, what that left; of two
+   * heaps a line for what is left in each.
+   */
   readonly rows: readonly Box[];
   /** The columns of the rounds: each its left end; and their width. */
   readonly rounds: readonly number[];
@@ -138,6 +153,13 @@ export interface LaidButton {
   readonly box: Box;
 }
 
+/** A heap: its things from the first, each its room, and the line over one of two. */
+export interface LaidHeap {
+  readonly heap: Heap;
+  readonly name: Box | null;
+  readonly things: readonly Box[];
+}
+
 export interface Layout {
   readonly device: Device;
   readonly width: number;
@@ -145,12 +167,14 @@ export interface Layout {
   /** The line of the turn, and at its end how many are left; none where the scene plays no game. */
   readonly turn: Box | null;
   readonly left: Box | null;
-  /** The things of the heap from the first, each its room. */
-  readonly heap: readonly Box[];
+  /** The heap, or each of two; none beside a strip. */
+  readonly heaps: readonly LaidHeap[];
   readonly strip: LaidStrip | null;
   /** The button of each take, and in their room the one of the opponent's turn. */
   readonly buttons: readonly LaidButton[];
   readonly answer: Box | null;
+  /** Beside two heaps the button that takes the things chosen, in the room of the opponent's. */
+  readonly go: Box | null;
   /** The right end of the undo and reset beside the buttons, at their middle; null for a bar over the panel. */
   readonly undo: Point | null;
   /** The numbers of the table from 0, each its box. */
@@ -158,16 +182,20 @@ export interface Layout {
   readonly log: LaidLog | null;
 }
 
-/** Rooms in rows of so many from the left, the rows centred together in the width, each as wide as tall at most. */
+/**
+ * Rooms in rows of so many from the left, the rows centred together in the width as if the longest
+ * held so many as `widest`, each as wide as tall at most.
+ */
 function inRows(
   count: number,
   width: number,
   edge: number,
   top: number,
   { row, pitch }: { readonly row: number; readonly pitch: number },
+  widest = count,
 ): Box[] {
   const across = Math.min(pitch, (width - 2 * edge) / row);
-  const left = (width - Math.min(count, row) * across) / 2;
+  const left = (width - Math.min(widest, row) * across) / 2;
   return Array.from({ length: count }, (_, i) => ({
     x: left + (i % row) * across,
     y: top + Math.floor(i / row) * pitch,
@@ -179,6 +207,23 @@ function inRows(
 /** The foot of boxes, a top where there is none. */
 const foot = (boxes: readonly Box[], top: number): number =>
   Math.max(top, ...boxes.map(({ y, height }) => y + height));
+
+/** The heap from a top, or two, one under the other, from one left end so that the eye compares them. */
+function layHeaps({ board }: Scene, width: number, top: number, s: Sizes): readonly LaidHeap[] {
+  if (board.of === "strip") return [];
+  if (board.of === "heap") {
+    return [{ heap: 1, name: null, things: inRows(board.count, width, s.edge, top, s.heap) }];
+  }
+  const { counts } = board;
+  const { name, between } = s.heap;
+  const laid = (heap: Heap, count: number, from: number): LaidHeap => ({
+    heap,
+    name: { x: s.edge, y: from, width: width - 2 * s.edge, height: name },
+    things: inRows(count, width, s.edge, from + name, s.heap, Math.max(...counts)),
+  });
+  const first = laid(1, counts[0], top);
+  return [first, laid(2, counts[1], foot(first.things, top) + between)];
+}
 
 function layStrip(cells: number, width: number, top: number, s: Sizes): LaidStrip {
   const across = Math.min(s.strip.cell, (width - 2 * s.edge) / cells);
@@ -200,16 +245,18 @@ function layStrip(cells: number, width: number, top: number, s: Sizes): LaidStri
 
 /**
  * The buttons of the takes in one row from a top, centred, or moved to the left for the undo and
- * reset beside them where each keeps its least width; the opponent's button in their middle.
+ * reset beside them where each keeps its least width; the opponent's button in their middle, and
+ * beside two heaps the one that takes the things chosen in its room.
  */
 function layButtons(
-  { rule }: Scene,
+  scene: Scene,
   width: number,
   top: number,
   s: Sizes,
-): Pick<Layout, "buttons" | "answer" | "undo"> {
+): Pick<Layout, "buttons" | "answer" | "go" | "undo"> {
   const b = s.button;
-  const count = rule.take.length;
+  const takes = buttonTakes(scene);
+  const count = Math.max(1, takes.length);
   const between = (count - 1) * b.gap;
   const room = width - 2 * s.edge;
   const each = (free: number): number => Math.min(b.most, (free - between) / count);
@@ -220,12 +267,14 @@ function layButtons(
   const start = Math.min((width - all) / 2, s.edge + beside - all);
   const other = Math.min(b.otherMost, beside, Math.max(b.otherLeast, all));
   const from = Math.min((width - other) / 2, s.edge + beside - other);
+  const answer = { x: from, y: top, width: other, height: b.height };
   return {
-    buttons: rule.take.map((take, i) => ({
+    buttons: takes.map((take, i) => ({
       take,
       box: { x: start + i * (own + b.gap), y: top, width: own, height: b.height },
     })),
-    answer: { x: from, y: top, width: other, height: b.height },
+    answer,
+    go: scene.board.of === "heaps" ? answer : null,
     undo: beside < room ? { x: width - s.edge, y: top + b.height / 2 } : null,
   };
 }
@@ -236,10 +285,11 @@ function layLog(scene: Scene, width: number, top: number, s: Sizes): LaidLog {
   const own = Math.min(g.round, (width - 2 * s.edge - g.names) / count);
   const all = g.names + count * own;
   const x = (width - all) / 2;
+  const lines = 2 * entries(scene.board).length;
   const row = (i: number): Box => ({ x, y: top + i * g.row, width: all, height: g.row });
   return {
-    box: { x, y: top, width: all, height: 4 * g.row },
-    rows: [0, 1, 2, 3].map(row),
+    box: { x, y: top, width: all, height: lines * g.row },
+    rows: Array.from({ length: lines }, (_, i) => row(i)),
     rounds: Array.from({ length: count }, (_, i) => x + g.names + i * own),
     width: own,
     names: g.names,
@@ -271,12 +321,14 @@ export function layout(
     if (count > 0) left = { ...turn, x: x + own - count, width: count };
     top += s.turn.height + s.gap / 2;
   }
-  const heap = board.of === "heap" ? inRows(board.count, width, s.edge, top, s.heap) : [];
+  const heaps = layHeaps(scene, width, top, s);
   const strip = board.of === "strip" ? layStrip(board.cells, width, top, s) : null;
-  let bottom = strip === null ? foot(heap, top) : strip.dots + s.strip.dots / 2;
-  let buttons: Pick<Layout, "buttons" | "answer" | "undo"> = {
+  let bottom =
+    strip === null ? foot(heaps.at(-1)?.things ?? [], top) : strip.dots + s.strip.dots / 2;
+  let buttons: Pick<Layout, "buttons" | "answer" | "go" | "undo"> = {
     buttons: [],
     answer: null,
+    go: null,
     undo: null,
   };
   if (scene.plays.has("take") && !hosted) {
@@ -285,6 +337,7 @@ export function layout(
       ...all,
       buttons: all.buttons.filter(({ take }) => !hidden.includes(takePart(take))),
       answer: hidden.includes(ANSWER) ? null : all.answer,
+      go: hidden.includes(GO) ? null : all.go,
     };
     bottom += s.gap + s.button.height;
   }
@@ -301,7 +354,7 @@ export function layout(
     height: last + s.top,
     turn,
     left,
-    heap,
+    heaps,
     strip,
     ...buttons,
     table: table.map((box) => {

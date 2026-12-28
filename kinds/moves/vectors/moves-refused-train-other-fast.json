@@ -1,0 +1,25 @@
+{
+  "description": "Another train the same way refused: no slower than the one that is to pass it.",
+  "scene": {
+    "train": {
+      "length": 120,
+      "speed": 20,
+      "other": {
+        "length": 180,
+        "speed": 20,
+        "goes": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/train/other/speed",
+        "message": "a pace less than that of the train that passes it"
+      }
+    ]
+  }
+}

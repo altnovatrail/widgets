@@ -1,0 +1,59 @@
+{
+  "description": "The twin of the task clocks-twins-alarm-clocks: two clocks set right at 7:20, of which one loses 2 minutes in every hour and the other 6, are 24 minutes apart after six hours, past midnight, at 1:20. The clocks stand as they were set, and none turns.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "N",
+          "time": "7:20",
+          "label": "Nell"
+        },
+        {
+          "id": "F",
+          "time": "7:20",
+          "label": "Finn"
+        }
+      ],
+      "rows": [["N", "F"]]
+    },
+    "goal": {
+      "later": {
+        "from": "N",
+        "minutes": [360]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "N",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 20],
+    "asks": "values",
+    "witness": {
+      "from": "N",
+      "start": [7, 20],
+      "by": 6,
+      "lands": [8, 9, 10, 11, 12, 1],
+      "time": [1, 20],
+      "long": 4,
+      "short": [1, 2]
+    }
+  }
+}

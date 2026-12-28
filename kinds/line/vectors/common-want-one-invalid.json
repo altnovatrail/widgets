@@ -1,0 +1,49 @@
+{
+  "description": "One count asked of no list named.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Divisors of 72",
+          "divisors": 72,
+          "given": 4
+        },
+        {
+          "label": "Divisors of 48",
+          "divisors": 48,
+          "given": 4
+        }
+      ],
+      "things": {
+        "n3": {
+          "card": 3
+        },
+        "n5": {
+          "card": 5
+        }
+      },
+      "box": ["n3", "n5"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "common": {
+        "want": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/common/of",
+        "message": "a whole number from 1 to 2"
+      }
+    ]
+  }
+}

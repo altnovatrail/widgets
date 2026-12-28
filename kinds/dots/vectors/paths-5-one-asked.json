@@ -1,0 +1,43 @@
+{
+  "description": "One point's number asked, by the lines there are: 7 lines have 14 ends, the others 12 of them, so 2.",
+  "scene": {
+    "degrees": [4, 3, 3, 2, "?"],
+    "box": [1, 2, 3],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "wanted": {
+        "lines": 7
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "chosen": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "ends": 14,
+      "told": 12
+    }
+  }
+}

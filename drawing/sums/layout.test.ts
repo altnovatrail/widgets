@@ -395,7 +395,7 @@ describe("the row of options", () => {
 });
 
 describe("every vector of a wall or a magic figure", () => {
-  test("the vectors hold every figure: walls of two to four rows, triangles, crosses, grids, columns and numbers", {
+  test("the vectors hold every figure: walls of two to four rows, triangles, crosses, stars, grids, columns, products and numbers", {
     timeout: 60_000,
   }, () => {
     const forms = new Set(vectors.map((v) => layout(v.scene, PANEL).form));
@@ -404,6 +404,8 @@ describe("every vector of a wall or a magic figure", () => {
       "cross",
       "grid",
       "number",
+      "product",
+      "star",
       "triangle",
       "wall",
     ]);
@@ -454,7 +456,9 @@ describe("every vector of a wall or a magic figure", () => {
       expect(targets.length, at).toBe(
         scene.box === null
           ? 0
-          : scene.places.filter((p) => typeof p.holds !== "number").length + scene.box.length,
+          : scene.places.filter((p) => typeof p.holds !== "number").length +
+              (scene.product?.apart === true ? 1 : 0) +
+              scene.box.length,
       );
       for (const [i, t] of targets.entries()) {
         expect(t.box.width, at).toBeGreaterThanOrEqual(TARGET);

@@ -1,0 +1,73 @@
+{
+  "description": "The pairs of the upright lines of a strip of 1 row by 5: 15, a state with two upright lines and no level one one of them.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 5
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "upright"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v1", "v4"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h0"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v1", "v4", "h0"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "lines": 6
+    }
+  }
+}

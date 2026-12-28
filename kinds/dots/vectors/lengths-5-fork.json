@@ -1,0 +1,144 @@
+{
+  "description": "The Fork of the fifth year's lesson of lengths: two cuts side by side, and the ways round the parts 40 more than the sheet's; a cut is 10, since two cuts make four edges, and one of 20 would make 80 more.",
+  "scene": {
+    "sheet": {
+      "across": 14,
+      "down": 10,
+      "unit": "cm",
+      "blank": ["down"],
+      "cuts": [
+        {
+          "down": 5
+        },
+        {
+          "down": 9
+        }
+      ]
+    },
+    "box": [10, 20],
+    "operations": {
+      "apart": {},
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "cut": {
+        "more": 40
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": false,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "cut": 20
+          }
+        },
+        "state": {
+          "apart": false,
+          "supposed": {
+            "cut": 20
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": true,
+          "supposed": {
+            "cut": 20
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cut": 10
+          }
+        },
+        "state": {
+          "apart": true,
+          "supposed": {
+            "cut": 10
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cut": 10
+          }
+        },
+        "state": {
+          "apart": true,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "apart": true,
+          "supposed": null,
+          "chosen": 10
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "cut": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1"]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "cut": 3000
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "more": 40,
+      "sides": 4
+    }
+  }
+}

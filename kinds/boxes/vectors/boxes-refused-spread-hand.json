@@ -1,0 +1,23 @@
+{
+  "description": "A number the ten things given cannot make sure.",
+  "scene": {
+    "spread": {
+      "things": 10,
+      "boxes": 5
+    },
+    "goal": {
+      "enough": 4
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/enough",
+        "message": "a number that 10 things make sure"
+      }
+    ]
+  }
+}

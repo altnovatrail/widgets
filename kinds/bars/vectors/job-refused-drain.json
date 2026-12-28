@@ -1,0 +1,29 @@
+{
+  "description": "A scene refused: the drain is faster than the tap.",
+  "scene": {
+    "job": {
+      "workers": [
+        {
+          "label": "Tap",
+          "alone": 12
+        },
+        {
+          "label": "Drain",
+          "alone": 4,
+          "drains": true
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/workers",
+        "message": "a job done after a whole time, 1 to 24, and never below nothing"
+      }
+    ]
+  }
+}

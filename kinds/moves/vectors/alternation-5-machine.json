@@ -1,0 +1,96 @@
+{
+  "description": "A task solved alone: a machine makes of two cards one with their sum and 2 more. Whichever two it is fed, 4, 7, 1, 9, 5 and 8 end at 44, 34 and five times 2.",
+  "scene": {
+    "board": {
+      "numbers": [4, 7, 1, 9, 5, 8],
+      "sum": 2,
+      "on": "cards"
+    },
+    "moves": ["wipe"],
+    "log": 5,
+    "goal": {
+      "comes": {
+        "among": [24, 34, 36, 44, 46]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [1, 4, 5, 7, 8, 9]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [7, 4]
+        },
+        "state": {
+          "board": [1, 5, 8, 9, 13]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [9, 8]
+        },
+        "state": {
+          "board": [1, 5, 13, 19]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [5, 1]
+        },
+        "state": {
+          "board": [8, 13, 19]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [13, 8]
+        },
+        "state": {
+          "board": [19, 23]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [23, 19]
+        },
+        "state": {
+          "board": [44]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 44,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "wipe": [4, 1]
+        },
+        {
+          "wipe": [7, 5]
+        },
+        {
+          "wipe": [8, 7]
+        },
+        {
+          "wipe": [14, 9]
+        },
+        {
+          "wipe": [25, 17]
+        }
+      ]
+    }
+  }
+}

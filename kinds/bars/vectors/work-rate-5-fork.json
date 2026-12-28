@@ -1,0 +1,107 @@
+{
+  "description": "The fork: three robots of 6, 9 and 18 minutes alone, 3 minutes together. 11, the sum shared by three, 33, the sum, and 6, the quickest one alone, all run past the end of the strip.",
+  "scene": {
+    "job": {
+      "label": "Gym",
+      "unit": "minute",
+      "workers": [
+        {
+          "label": "First robot",
+          "alone": 6
+        },
+        {
+          "label": "Second robot",
+          "alone": 9
+        },
+        {
+          "label": "Third robot",
+          "alone": 18
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 11
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 11
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 3
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 3
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 33
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 33
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 6
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 6
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "into": 18,
+      "each": [3, 2, 1],
+      "time": 3
+    }
+  }
+}

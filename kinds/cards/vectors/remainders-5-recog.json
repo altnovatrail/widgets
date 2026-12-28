@@ -1,0 +1,182 @@
+{
+  "description": "Узнай of grade 5's lesson on remainders: four cards of tasks, each its statement's text and its topic, two of them, th1 and th3, of today's class: chairs left over from two colours together, and a weekday after 20 trips of 15 days. The last digit of twenty threes goes round with the powers, and the two buses meet at a common multiple. A tap chooses a card, a second lets it go.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "squares-and-powers",
+            "label": "The last digit"
+          },
+          {
+            "id": "remainders",
+            "label": "The remainder is enough"
+          },
+          {
+            "id": "gcd-lcm",
+            "label": "What two numbers share"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "Twenty threes are multiplied: 3 × 3 × 3 and on. What is the last digit?",
+            "signs": {
+              "class": "squares-and-powers"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "Chairs in rows of 6: 5 red ones are left over, and 4 blue ones. All together in rows of 6: how many are left over?",
+            "signs": {
+              "class": "remainders"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "One bus comes every 12 minutes, another every 18. Both are here now. When are both here again?",
+            "signs": {
+              "class": "gcd-lcm"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "A ship leaves on a Tuesday for 20 trips of 15 days, with no stop. On which weekday does it end?",
+            "signs": {
+              "class": "remainders"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "many": true
+    },
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "remainders"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th3"
+        },
+        "state": {
+          "chosen": ["th1", "th3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th0", "th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th3"
+        },
+        "state": {
+          "chosen": ["th3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1", "th3"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1", "th3"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "remainders"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        },
+        {
+          "card": "th3",
+          "fits": [true]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "description": "The same board, asked to end at four: its sum is odd whatever is wiped, so no moves reach it.",
+  "scene": {
+    "board": {
+      "numbers": [2, 3, 5, 6, 9]
+    },
+    "moves": ["wipe"],
+    "goal": {
+      "last": 4
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [2, 3, 5, 6, 9]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [2, 9]
+        },
+        "state": {
+          "board": [3, 5, 6, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [7, 7]
+        },
+        "refused": "not-there"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 10, 27, 19, 5]
+    },
+    "ends": []
+  }
+}

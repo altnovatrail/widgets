@@ -1,0 +1,22 @@
+{
+  "description": "The lines told leave the point asked a number it may have.",
+  "scene": {
+    "degrees": [2, 2, "?"],
+    "goal": {
+      "wanted": {
+        "lines": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/wanted/lines",
+        "message": "lines that the points told can have: the one asked would have -2"
+      }
+    ]
+  }
+}

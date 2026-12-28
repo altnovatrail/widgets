@@ -1,0 +1,264 @@
+{
+  "description": "The moves a tree refuses: two at once, a move of another name, a split by a prime the row lacks, a prime put in and taken back at once, a tray that is not there, a prime in no tray taken back, a prime past those on the tree, a third number with two trays, numbers that are not made of its primes, none at all.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "factors": {
+        "number": 12,
+        "below": 7,
+        "no_zero": true
+      }
+    },
+    "goal": {
+      "factors_done": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "factors": {
+        "leaves": [12],
+        "trays": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 2,
+            "suppose": [2]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "factors": {
+            "merge": 2
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 17
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 6],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "from": [2]
+            }
+          }
+        },
+        "refused": "tree-first"
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 2, 3],
+            "trays": []
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": [],
+              "from": [2]
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": [3]
+            }
+          }
+        },
+        "refused": "no-tray"
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "from": [2]
+            }
+          }
+        },
+        "refused": "not-in-tray"
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": []
+            }
+          }
+        },
+        "refused": "no-leaf"
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 2, 3],
+            "trays": [[2]]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 2,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [2, 2, 3],
+            "trays": [[2], [2]]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "to": []
+            }
+          }
+        },
+        "refused": "no-empty-tray"
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 3,
+              "from": [2]
+            }
+          }
+        },
+        "refused": "not-in-tray"
+      },
+      {
+        "move": {
+          "factors": {
+            "suppose": [5]
+          }
+        },
+        "refused": "not-its-primes"
+      },
+      {
+        "move": {
+          "factors": {
+            "suppose": [2, 2, 3]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "factors": {
+            "suppose": []
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "factors": {
+            "split": 2
+          }
+        },
+        {
+          "factors": {
+            "split": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "factors": {
+          "leaves": [2, 2, 3],
+          "trays": []
+        }
+      }
+    ]
+  }
+}

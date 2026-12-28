@@ -1,0 +1,103 @@
+{
+  "description": "The Key, step 3: how many flags in all, 5 × 4 × 3 = 60, beside 12, the choices added, 20, the bottom stripe forgotten, and 125, a colour that comes again.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "yellow": {
+        "shape": "square",
+        "color": "yellow"
+      },
+      "white": {
+        "shape": "square",
+        "color": "white"
+      }
+    },
+    "choices": {
+      "from": ["red", "green", "blue", "yellow", "white"],
+      "once": true,
+      "places": [
+        {
+          "label": "Top"
+        },
+        {
+          "label": "Middle"
+        },
+        {
+          "label": "Bottom"
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "20",
+        "label": "20"
+      },
+      {
+        "id": "60",
+        "label": "60"
+      },
+      {
+        "id": "125",
+        "label": "125"
+      }
+    ],
+    "moves": ["open"],
+    "goal": {
+      "choices": {
+        "ask": "ends"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "open": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "open": true
+        },
+        "state": {
+          "open": 3
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "choices": [5, 4, 3],
+      "orders": 6
+    }
+  }
+}

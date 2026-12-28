@@ -1,0 +1,126 @@
+{
+  "description": "A sum of two rests on a ring of nine: 7 left over and 5 left over, laid one after the other, stop at 3, past the whole nine; the same two the other way round land elsewhere and stop there too.",
+  "scene": {
+    "ring": {
+      "places": 9
+    },
+    "operations": {
+      "jump": {
+        "by": [7, 5],
+        "within": 2
+      }
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 7
+          },
+          {
+            "by": 5
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "jumps": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [7, 5]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "state": {
+          "jumps": [5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [5, 7]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 7
+          }
+        },
+        "state": {
+          "jumps": [7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": {
+            "by": 5
+          }
+        },
+        "refused": "too-far"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "places": 9,
+      "jumps": [7, 5],
+      "lands": [7, 3],
+      "total": 12,
+      "rounds": 1
+    }
+  }
+}

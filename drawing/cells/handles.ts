@@ -14,7 +14,9 @@
 // `bad-arguments`, as the panel lays no tap on it.
 import type { Json } from "../../cores/kind.js";
 import { CARD } from "../../kinds/cells/card.js";
+import { FACTORS } from "../../kinds/cells/factors.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
+import { LINES } from "../../kinds/cells/lines.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
 import { boxPart, hiddenParts, shapePart, shapesOf, UNTOLD_PART } from "../../kinds/cells/parts.js";
 import { UNTOLD } from "../../kinds/cells/pile.js";
@@ -139,6 +141,8 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("count_from", as("count_from")),
   shownOnly("lay_on", as("lay_on"), piecesNamed),
   shownOnly(WALK_OPTION, as(WALK_OPTION), (args) => [optionPart(String(args.option))]),
+  move(FACTORS, as(FACTORS)),
+  move(LINES, as(LINES)),
   move("rectangle", as("rectangle")),
   shownOnly(
     "polyomino_lay",

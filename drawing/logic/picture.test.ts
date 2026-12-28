@@ -6,7 +6,7 @@
 // showing of the solver.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import type { Thing } from "../../kinds/logic/scene.ts";
+import { isWorded, type Thing, type Worded } from "../../kinds/logic/scene.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { bounds } from "../line/shapes.ts";
 import { thingFigures } from "../line/thing.ts";
@@ -26,9 +26,11 @@ import {
 import { answerShown, stepShown, toldLaid } from "./told.ts";
 import { jsonOf, named, PANEL, sceneOf, vectors } from "./vectors.fixture.ts";
 
-const thingOf = (file: string, id: string): Thing => {
+type Drawable = Exclude<Thing, Worded>;
+
+const thingOf = (file: string, id: string): Drawable => {
   const thing = named(file).what.find((m) => m.id === id);
-  if (thing === undefined) throw new Error(`no thing ${id}`);
+  if (thing === undefined || isWorded(thing)) throw new Error(`no thing ${id}`);
   return thing;
 };
 
@@ -56,7 +58,7 @@ describe("a thing", () => {
 
   test("of a row is its place's picture", () => {
     const scene = named("logic-lesson-fork");
-    const house = thingPictured(scene, scene.what[0] as Thing);
+    const house = thingPictured(scene, scene.what[0] as Drawable);
     expect(house).toEqual({
       look: "thing",
       figures: thingFigures({ picture: "house" }),
@@ -95,7 +97,7 @@ describe("a card of a creature", () => {
       id: "nib",
       name: "Nib",
       signs: new Map([["voice", "loud"]]),
-    } as unknown as Thing;
+    } as unknown as Drawable;
     const signs = [
       { id: "voice", label: "voice", values: [{ id: "loud", label: "a loud voice" }] },
     ] as never;

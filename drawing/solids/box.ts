@@ -68,9 +68,16 @@ export interface LaidBox {
   readonly bottom: number;
 }
 
+/** How wide the longest number of a row's cards is, in its type's size, so that all are alike. */
+const numberWidth = (box: readonly Thing[]): number =>
+  Math.max(0, ...box.map((thing) => ("number" in thing ? reckon(String(thing.number)) : 0)));
+
 /** The cell the box's things take: number cards', up to three things', or more things'. */
 export function cellOf(box: readonly Thing[], s: Sizes): Cell {
-  if (box.every((thing) => "number" in thing)) return s.card;
+  if (box.every((thing) => "number" in thing)) {
+    const width = Math.max(s.card.width, numberWidth(box) * s.cardNumber + 3 * s.pad);
+    return { width, height: s.card.height };
+  }
   return box.length <= 3 ? s.few : s.many;
 }
 
@@ -194,6 +201,7 @@ function ownIn(
   }
   if ("number" in thing) {
     const inset = s.pad / 2;
+    const size = Math.min(s.cardNumber, (cell.width - 3 * s.pad) / numberWidth(scene.box));
     return {
       label: String(thing.number),
       figures: [
@@ -209,7 +217,7 @@ function ownIn(
           "card-number",
           cell.x + cell.width / 2,
           cell.y + cell.height / 2,
-          s.cardNumber,
+          size,
           String(thing.number),
         ),
       ],
@@ -292,7 +300,9 @@ export function layBox(
   if (n === 0 || off.whole) return null;
   const shown = (i: number) => !off.members.has(boxPart(scene.box[i]?.id ?? ""));
   const cell = cellOf(scene.box, s);
-  const cellWidth = Math.min(cell.width, (width - (n - 1) * HAIR) / n);
+  // Cards widened for a long number keep off the panel's edges.
+  const edge = cell.width > s.card.width && cell.height === s.card.height ? 2 * s.pad : 0;
+  const cellWidth = Math.min(cell.width, (width - edge - (n - 1) * HAIR) / n);
   const total = n * cellWidth + (n - 1) * HAIR;
   const x0 = (width - total) / 2;
   const y = top + HAIR + s.boxGap;

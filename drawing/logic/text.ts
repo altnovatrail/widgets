@@ -10,6 +10,7 @@
 
 import type { Break, Tried } from "../../kinds/logic/cases.js";
 import {
+  isWorded,
   type Lists,
   type Scene,
   type Thing,
@@ -61,6 +62,14 @@ const words = {
     first: "Tap a slot first, then a name or a thing.",
     taken: "That one is given already: it goes in no slot.",
     refused: "That tap is not allowed.",
+    assume: (name: string) => `Suppose: ${name}`,
+    drop: "Take it back",
+    assumePlace: (name: string) => `Tap a place for ${name}.`,
+    stands: "Take the supposition back first.",
+    stays: (name: string) => `${name} stays: we supposed it. Fill the others.`,
+    after: "put after the supposition",
+    crossed: (name: string) => `${name}: crossed out`,
+    lying: "Lying",
   },
   ru: {
     panel: "У кого что.",
@@ -102,6 +111,14 @@ const words = {
     first: "Сначала нажми на ячейку, потом на имя или вещь.",
     taken: "Это уже дано: в ячейку оно не ставится.",
     refused: "Так нажать нельзя.",
+    assume: (name: string) => `Предположим: ${name}`,
+    drop: "Убрать предположение",
+    assumePlace: (name: string) => `${name}: нажми на место.`,
+    stands: "Сначала убери предположение.",
+    stays: (name: string) => `${name}: место предположили. Заполни другие.`,
+    after: "поставлено после предположения",
+    crossed: (name: string) => `${name}: зачёркнуто`,
+    lying: "Лгут",
   },
 } as const;
 
@@ -119,6 +136,7 @@ export const placeLabel = (place: string, lang: Language): string =>
 export function thingWords(scene: Pick<Scene, "row">, thing: Thing, lang: Language): string {
   if (scene.row !== null) return placeLabel(thing.id, lang);
   if ("signs" in thing) return thing.name;
+  if (isWorded(thing)) return thing.words;
   return thingName(thing, lang);
 }
 
@@ -185,9 +203,10 @@ export function speaker(truth: Tellers, key: string, lang: Language): string {
 export const markLabel = (truth: Tellers, key: string, lang: Language): string =>
   `${words[lang].mark}: ${speaker(truth, key, lang)}`;
 
-/** A case of the tellers in words: "The prize: B", "Kai: true", "sign 3: false". */
+/** A case of the tellers in words: "The prize: B", "Kai: true", "sign 3: false", "Lying: 3". */
 export function caseWords(truth: Tellers, tried: Case, lang: Language): string {
   const w = words[lang];
+  if (tried.is === "lie") return `${w.lying}: ${tried.count}`;
   if (tried.is !== "in") return `${speaker(truth, tried.teller, lang)}: ${w[tried.is]}`;
   const label = truth.tellers.find((t) => t.id === tried.teller)?.label ?? tried.teller;
   return `${w.prizeIn}: ${label}`;
@@ -199,7 +218,7 @@ export function caseWords(truth: Tellers, tried: Case, lang: Language): string {
  */
 function breakSaid(
   truth: Tellers,
-  breaks: Exclude<Break, { readonly rule: true }>,
+  breaks: Exclude<Break, { readonly rule: true } | { readonly count: true }>,
   truths: Tried["truths"],
   lang: Language,
 ): string {
@@ -217,14 +236,23 @@ function breakSaid(
  * be is named by its teller, with no count, which would say nothing; and a case that leaves a
  * sentence open has none, since a count short of it would speak against the rule. Where each teller
  * says one true thing and one false, the first whose two come out alike is named, with which they
- * are; a count of all would say nothing of the rule.
+ * are; a count of all would say nothing of the rule. A count of liars supposed opens the line, for
+ * nothing on the panel shows it: "Lying: 5? True: 1, false: 4. Does not fit."
  */
 export function triedSaid(truth: Tellers, tried: Tried, lang: Language): string {
-  const { truths, breaks } = tried;
+  const said = triedEnd(truth, tried, lang);
+  return tried.case.is === "lie" ? `${caseWords(truth, tried.case, lang)}? ${said}` : said;
+}
+
+/** What a case tried comes to. */
+function triedEnd(truth: Tellers, { truths, breaks }: Tried, lang: Language): string {
   const w = words[lang];
-  if (breaks !== null && !("rule" in breaks)) return breakSaid(truth, breaks, truths, lang);
+  if (breaks !== null && !("rule" in breaks) && !("count" in breaks)) {
+    return breakSaid(truth, breaks, truths, lang);
+  }
   if (truth.rule.is === HALF_TRUE) return w.pairsFit;
-  const end = breaks === null ? w.fits : w.ruleBroken;
+  const broken = breaks !== null && "count" in breaks ? `${w.notFit}.` : w.ruleBroken;
+  const end = breaks === null ? w.fits : broken;
   if (truths.includes(null)) return end;
   const count = (is: boolean) => truths.filter((t) => t === is).length;
   const counts = `${w.true}: ${count(true)}, ${w.false}: ${count(false)}.`;
@@ -232,8 +260,11 @@ export function triedSaid(truth: Tellers, tried: Tried, lang: Language): string 
 }
 
 /** A step of the tellers' solution, a case of the table tried: "Step 1. The prize: A. …". */
-export const caseStepSaid = (truth: Tellers, n: number, tried: Tried, lang: Language): string =>
-  `${words[lang].step} ${n}. ${caseWords(truth, tried.case, lang)}. ${triedSaid(truth, tried, lang)}`;
+export function caseStepSaid(truth: Tellers, n: number, tried: Tried, lang: Language): string {
+  const said = triedSaid(truth, tried, lang);
+  const of = tried.case.is === "lie" ? said : `${caseWords(truth, tried.case, lang)}. ${said}`;
+  return `${words[lang].step} ${n}. ${of}`;
+}
 
 /** A row of the table, by its name: "Row: Kit". */
 export const rowLabel = (name: string, lang: Language): string => `${words[lang].row}: ${name}`;
@@ -311,19 +342,39 @@ export function stepSaid(
 /** What a screen reader hears of a slot chosen: its label, then what the line under the panel says. */
 export const pickedHeard = (label: string, line: string): string => `${label}. ${line}`;
 
-/**
- * What the panel says after a tap, on the line under it: that a slot is chosen and which group's
- * member of the row of options goes there, why the item tapped goes in no slot, that a slot comes first,
- * that the rules refused its move, or nothing.
- */
-export function tapSaid(
-  tap: { readonly said?: "picked" | "words" | "given" | "first" },
-  box: Scene["boxGroup"],
-  taken: boolean,
+/** The words of the button of the supposition: the name to suppose, or, while it stands, to take it back. */
+export function assumeWords(
+  scene: Pick<Scene, "who" | "assume">,
+  stands: boolean,
   lang: Language,
 ): string {
   const w = words[lang];
-  if (!taken) return w.refused;
+  return stands ? w.drop : w.assume(assumedName(scene));
+}
+
+/** The name the scene lets a learner suppose, as the scene gives it. */
+export const assumedName = (scene: Pick<Scene, "who" | "assume">): string =>
+  scene.who.find((m) => m.id === scene.assume)?.name ?? "";
+
+/**
+ * What the panel says after a tap, on the line under it: that a slot is chosen and which group's
+ * member of the row of options goes there, that a place is to be tapped for the name supposed, why
+ * the item tapped goes in no slot, that a slot comes first, why the rules refused its move, by
+ * their reason, or nothing. A move that would shift the name supposed is sent to the button that
+ * takes the supposition back only where the panel lays it; where a step hides it, to the other places.
+ */
+export function tapSaid(
+  tap: { readonly said?: "picked" | "words" | "given" | "first" | "assume" },
+  scene: Pick<Scene, "boxGroup" | "who" | "assume">,
+  refused: string | undefined,
+  lang: Language,
+  button = true,
+): string {
+  const w = words[lang];
+  const box = scene.boxGroup;
+  if (refused === "assumed") return button ? w.stands : w.stays(assumedName(scene));
+  if (refused !== undefined) return w.refused;
+  if (tap.said === "assume") return w.assumePlace(assumedName(scene));
   if (tap.said === "picked") return box === "what" ? w.pickedThing : w.pickedName;
   if (tap.said === "words") return w.words;
   if (tap.said === "first") return w.first;

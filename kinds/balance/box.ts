@@ -10,7 +10,8 @@
 // showing lays. A row may take a term away, "square − circle = 9", a weight of its own sign; a
 // fork may suppose a shape's number in place of a take, "the square is 1", and the rows it
 // breaks are those its number does not keep level. Where a scene joins its rows into a new one, the
-// moves are those of join.ts and a number chosen, and no number is written, taken or supposed.
+// moves are those of join.ts and a number chosen, and no number is written, taken or supposed but,
+// for a fork, what one of each shape comes to together.
 import { isObject } from "../../cores/json.js";
 import type { Played } from "../../cores/kind.js";
 import { paramsOf } from "./chain.js";
@@ -23,6 +24,7 @@ import {
   joinPlay,
   joinStart,
   type Open,
+  type Together,
   type ToldJoined,
   toldByJoining,
 } from "./join.js";
@@ -67,7 +69,7 @@ export type BoxMove =
   | { readonly choose: number }
   | { readonly swap: { readonly shape: string; readonly number: number } }
   | { readonly take: { readonly thing: string; readonly row: number } }
-  | { readonly suppose: Supposition }
+  | { readonly suppose: Supposition | Together }
   | JoinMove;
 
 /** A shape's number as a row tells it, the row counted from 1, or as rows joined tell it. */
@@ -439,9 +441,17 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
   return { ok: false, reason: "not-a-move" };
 }
 
+/** What a state supposes one of each to come to, a number of the box, or null. */
+export function togetherOf(scene: Scene, state: unknown): Together | null {
+  const given = isObject(state) && scene.supposeTogether ? state.supposed : null;
+  const n = paramsOf(given, ["together"])?.together;
+  return typeof n === "number" && scene.box.includes(n) ? { together: n } : null;
+}
+
 /**
  * A move of a scene that joins its rows: a number chosen, but where the goal asks the new row, whose
- * state a step compares whole, or a move on the new row.
+ * state a step compares whole, what one of each comes to supposed, where the scene lays that, or a
+ * move on the new row.
  */
 function playJoining(
   scene: Scene,
@@ -449,17 +459,26 @@ function playJoining(
   m: Readonly<Record<string, unknown>>,
 ): Played<Joining> {
   const [chosen, joined] = [chosenOf(scene, state), joinedOf(scene, state)];
+  const beside = (supposed: Together | null) => (scene.supposeTogether ? { supposed } : {});
+  const kept = beside(togetherOf(scene, state));
   if (Object.hasOwn(m, "choose")) {
     if (asksJoined(scene)) return { ok: false, reason: "op-not-in-scene" };
     const n = m.choose;
     if (typeof n !== "number" || !scene.box.includes(n)) return { ok: false, reason: "not-in-box" };
-    return { ok: true, state: { chosen: chosen === n ? null : n, joined } };
+    return { ok: true, state: { chosen: chosen === n ? null : n, joined, ...kept } };
+  }
+  const together = scene.supposeTogether ? paramsOf(m.suppose, ["together"]) : undefined;
+  if (together !== undefined) {
+    const supposed = togetherOf(scene, { supposed: together });
+    return supposed === null
+      ? { ok: false, reason: "not-in-box" }
+      : { ok: true, state: { chosen, joined, ...beside(supposed) } };
   }
   if (["swap", "take", "suppose"].some((name) => Object.hasOwn(m, name))) {
     return { ok: false, reason: "op-not-in-scene" };
   }
   const done = joinPlay(scene, state, m);
-  return done.ok ? { ok: true, state: { chosen, joined: done.state } } : done;
+  return done.ok ? { ok: true, state: { chosen, joined: done.state, ...kept } } : done;
 }
 
 /**
@@ -470,12 +489,19 @@ function playJoining(
  * off both sides of each row, where it lies on both and leaves something; and where the scene lays
  * a supposition, each thing, then each number, a side adds, of each side of each row, left first,
  * or each shape with each number of the box, but the one supposed. A scene that joins its rows lists
- * the numbers, but where the goal asks the new row, then the moves on it.
+ * the numbers, but where the goal asks the new row, then the moves on it, then each number supposed
+ * of one of each, but the one supposed.
  */
 export function boxMoves(scene: Scene, state: unknown): BoxMove[] {
   if (scene.join) {
     const numbers = asksJoined(scene) ? [] : scene.box.map((n) => ({ choose: n }));
-    return [...numbers, ...joinMoves(scene, state)];
+    const supposed = togetherOf(scene, state)?.together;
+    const guesses = scene.supposeTogether ? scene.box.filter((n) => n !== supposed) : [];
+    return [
+      ...numbers,
+      ...joinMoves(scene, state),
+      ...guesses.map((n) => ({ suppose: { together: n } })),
+    ];
   }
   const [values, taken, supposed] = [
     valuesOf(scene, state),

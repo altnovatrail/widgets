@@ -14,6 +14,8 @@ import {
   brokenBy,
   filledOf,
   knownCounts,
+  missedOf,
+  missOf,
   partsOf,
   wayOf,
 } from "../../kinds/cards/circles.js";
@@ -31,10 +33,13 @@ import {
 } from "../../kinds/cards/kind.js";
 import { cellId, type Part, parts } from "../../kinds/cards/parts.js";
 import {
+  type CircleId,
+  type Circles,
   type Counts,
   circleIds,
   type Domino,
   type Half,
+  missId,
   numberId,
   type RegionId,
   regionIn,
@@ -73,6 +78,18 @@ export function chosenOf(scene: Scene, state: State): ReadonlySet<string> {
     ...(count === undefined ? [] : [count]),
     ...scene.options.filter((o) => trial !== undefined && o.try === trial).map((o) => o.id),
   ]);
+}
+
+/** The counts outside the circles a state has written, by their parts' IDs. */
+export function missesOf(scene: Scene, state: State): ReadonlyMap<string, number> {
+  const circles = scene.circles;
+  return new Map(
+    circles === null
+      ? []
+      : missedOf(circles, state.missed).map(
+          (at) => [missId(circleIds.indexOf(at)), missOf(circles, at)] as const,
+        ),
+  );
 }
 
 /** What a state shows of the tiles: each tile's halves, the tile laid or tried in each gap. */
@@ -186,7 +203,8 @@ function regionName(at: RegionId, labels: readonly string[], said: Words): strin
  * Every part of the scene in its order, with its label and its box: a card and an option show
  * whether it is chosen, numbered or faded, the gap chosen for a tile as chosen and a gap a tile is
  * tried in as tried; a tile and its halves say the dots they show; a joint a tried tile breaks
- * shows it; a part of the circles or a circle's total the number filled in it, a part supposed its
+ * shows it; a part of the circles or a circle's total the number filled in it, the count outside a
+ * circle the number written, a part supposed its
  * count, and a circle or a total of parts a supposition breaks what its parts hold; every other
  * part nothing of the state.
  */
@@ -202,7 +220,10 @@ export function panelParts(
   const chosen = chosenOf(scene, state);
   const { numbers, faded } = numbersOf(scene, state);
   const tiles = tilesShown(scene, state);
-  const filled = filledOf(scene.circles, state.filled);
+  const filled = new Map<string, number>([
+    ...filledOf(scene.circles, state.filled),
+    ...missesOf(scene, state),
+  ]);
   const way = wayOf(scene.circles, state.supposed);
   const broken = new Map<string, Broken>(brokenBy(scene, way).map((b) => [b.id, b]));
   const look = (id: string) => {
@@ -275,6 +296,10 @@ export function panelParts(
           : (n ?? (slots.has(part.region) ? null : undefined));
         return shows === undefined ? name : `${name}: ${said.shows(shows, undefined)}`;
       }
+      case "miss": {
+        const name = `${sets[part.circle - 1]?.label ?? part.id}, ${scene.circles?.miss ?? ""}`;
+        return filled.has(part.id) ? name : `${name}: ${said.asked}`;
+      }
       case "total": {
         const total = scene.circles?.totals[part.total];
         return total === undefined
@@ -300,7 +325,7 @@ export function panelParts(
 /**
  * The parts a tap acts on: the card or the option it chooses, the gap and the tile of the box a
  * tile is laid by, the gap whose tile it turns, the option that tries a tile, the slot of the
- * circles and the number of their box it is filled with.
+ * circles and the number of their box it is filled with, the count outside a circle it writes.
  */
 export const tapped =
   (scene: Scene) =>
@@ -313,9 +338,14 @@ export const tapped =
           readonly turn?: { readonly at?: unknown };
           readonly try?: { readonly card?: unknown };
           readonly fill?: { readonly at?: unknown; readonly number?: unknown };
+          readonly miss?: unknown;
         }
       | undefined;
     if (typeof move?.choose === "string") return [move.choose];
+    if (typeof move?.miss === "string") {
+      const i = circleIds.indexOf(move.miss as CircleId);
+      return i === -1 ? [] : [missId(i)];
+    }
     if (move?.fill !== undefined) {
       const n = move.fill.number;
       return [
@@ -383,7 +413,7 @@ export interface AnswerShown {
   /**
    * The count of each part of the circles, each circle's total and each total of parts the scene
    * does not tell and the answer finds, by the part's ID, and the total of the box round them as
-   * `outside`.
+   * `outside`; or, on a goal of those outside some circles, how many are outside each.
    */
   readonly regions?: readonly { readonly id: string; readonly n: number }[];
 }
@@ -400,8 +430,9 @@ export interface Showings {
 /**
  * The answer read off the scene, the cards that meet the goal — on a goal of counts, the cards it
  * counts numbered and the option of its answer; on a goal of parts of the circles, the counts it
- * finds and the option of its answer — and a tick or a cross for each cell of the table by its
- * column's sign; none where the scene has no goal.
+ * finds, of those outside some circles how many are outside each, and the option of its answer —
+ * and a tick or a cross for each cell of the table by its column's sign; none where the scene has
+ * no goal.
  */
 export function answerShown(scene: Scene): AnswerShown | null {
   const found = scene.answer;
@@ -421,6 +452,18 @@ export function answerShown(scene: Scene): AnswerShown | null {
         goal.bound === null
           ? regionsFound(scene, found.witness)
           : boundFound(scene, goal.regions, found.value),
+    };
+  }
+  if (goal !== null && "misses" in goal) {
+    const circles = scene.circles as Circles;
+    return {
+      parts: found.option === null ? [] : [found.option],
+      numbers: [],
+      cells,
+      regions: goal.misses.map((at) => ({
+        id: missId(circleIds.indexOf(at)),
+        n: missOf(circles, at),
+      })),
     };
   }
   if (goal === null || !("counts" in goal)) return { parts: found.parts, numbers: [], cells };

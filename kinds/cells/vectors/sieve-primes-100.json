@@ -1,0 +1,125 @@
+{
+  "description": "The sieve that leaves the primes: a width counted out crosses out each number it goes into but itself, and 1 is crossed out from the start. Once 2, 3, 5 and 7 are counted out, the least number left above 90 is 97.",
+  "scene": {
+    "sheet": {
+      "rows": 10,
+      "cols": 10,
+      "numbers": {
+        "first": 1
+      }
+    },
+    "operations": {
+      "sieve": {
+        "by": [2, 3, 5, 7],
+        "primes": true
+      }
+    },
+    "goal": {
+      "sieve_least": {
+        "above": 90
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "sieve": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sieve": {
+            "by": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 2
+          }
+        },
+        "refused": "counted"
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 3
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2, 3]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2, 3, 5]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 7
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2, 3, 5, 7]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 97,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "sieve": {
+            "by": 2
+          }
+        },
+        {
+          "sieve": {
+            "by": 3
+          }
+        },
+        {
+          "sieve": {
+            "by": 5
+          }
+        },
+        {
+          "sieve": {
+            "by": 7
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "sieve": [2, 3, 5, 7]
+      }
+    ]
+  }
+}

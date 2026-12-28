@@ -1,0 +1,116 @@
+{
+  "description": "Step 6 of the key of the lesson fractions, grade 5: one eighth is 30, so all the tickets are 240. 400 is 8 parts of 50, 180 is 150 and one part more, 90 were sold on Monday.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tickets",
+          "label": "All the tickets",
+          "into": [
+            {
+              "parts": 8,
+              "taken": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "tickets",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "one": "tickets",
+          "cut": 1,
+          "number": 30
+        },
+        {
+          "left": "tickets",
+          "number": 150
+        },
+        {
+          "over": "tickets",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "90",
+          "label": "90"
+        },
+        {
+          "id": "180",
+          "label": "180"
+        },
+        {
+          "id": "240",
+          "label": "240"
+        },
+        {
+          "id": "400",
+          "label": "400"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "400"
+        },
+        "state": {
+          "chosen": "400"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "180"
+        },
+        "state": {
+          "chosen": "180"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "90"
+        },
+        "state": {
+          "chosen": "90"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "240"
+        },
+        "state": {
+          "chosen": "240"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 240,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "tickets": 240
+      }
+    }
+  }
+}

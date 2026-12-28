@@ -12,6 +12,7 @@ import { type Way, wayPart } from "../../kinds/line/gears.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace } from "../../kinds/line/line.js";
 import { boxPart, parts } from "../../kinds/line/parts.js";
+import { NEXT } from "../../kinds/line/step.js";
 import { moveHandle, solverHandle } from "../handles.js";
 import type { Shown } from "../solver.js";
 import { gearsGoal } from "./chain.js";
@@ -173,6 +174,7 @@ export const lineHandles: readonly LineHandle[] = [
   move("cross_out", (args) => ({ cross_out: args })),
   move("pair", (args) => ({ pair: args.places as Json })),
   move("next", (args) => ({ next: args.list as Json })),
+  move("step", () => ({ step: NEXT })),
   showing("show_best_path", "best_path"),
   showing("show_outcomes", "outcomes"),
   showing("show_distance", "distance"),

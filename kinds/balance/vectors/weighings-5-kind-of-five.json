@@ -1,0 +1,121 @@
+{
+  "description": "The kind asked among five: two weighings are sure to tell lighter from heavier, and it stays open which one it is.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "shell"
+      },
+      "letters": ["A", "B", "C", "D", "E"],
+      "odd": "unknown",
+      "log": 2
+    },
+    "goal": {
+      "kind": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2],
+            "right": [3, 4]
+          }
+        },
+        "state": {
+          "left": [1, 2],
+          "right": [3, 4],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2],
+              "right": [3, 4],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [2]
+          }
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2],
+              "right": [3, 4],
+              "tilt": "left"
+            },
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "weigh": {
+              "left": [1, 2],
+              "right": [3, 4]
+            }
+          },
+          "answer": "left"
+        },
+        {
+          "move": {
+            "weigh": {
+              "left": [1],
+              "right": [2]
+            }
+          },
+          "answer": "level"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [1],
+        "right": [2],
+        "weighed": true,
+        "log": [
+          {
+            "left": [1, 2],
+            "right": [3, 4],
+            "tilt": "left"
+          },
+          {
+            "left": [1],
+            "right": [2],
+            "tilt": "level"
+          }
+        ]
+      }
+    ]
+  }
+}

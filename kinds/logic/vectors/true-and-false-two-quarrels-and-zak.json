@@ -1,0 +1,141 @@
+{
+  "description": "The task true-and-false-two-quarrels-and-zak of olympiad-tasks-5 with its options in order: two pairs who call each other liars, one liar in each, and Zak, who says at least 2 of the five are. Four ways fit, and in each there are 3 knights.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "kim",
+          "label": "Kim",
+          "picture": "girl",
+          "text": "Oz is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "oz"
+          }
+        },
+        {
+          "id": "rae",
+          "label": "Rae",
+          "picture": "girl",
+          "text": "Tom is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "tom"
+          }
+        },
+        {
+          "id": "zak",
+          "label": "Zak",
+          "picture": "boy",
+          "text": "At least 2 of us are liars.",
+          "says": {
+            "at-least": {
+              "liars": 2
+            }
+          }
+        },
+        {
+          "id": "oz",
+          "label": "Oz",
+          "picture": "boy",
+          "text": "Kim is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "kim"
+          }
+        },
+        {
+          "id": "tom",
+          "label": "Tom",
+          "picture": "boy",
+          "text": "Rae is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "rae"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each is a knight, who always tells the truth, or a liar, who always lies."
+      },
+      "marks": true
+    },
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["1", "3", "2", "4", "untold"],
+    "goal": {
+      "how-many": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-kim",
+          "truths": {
+            "kim": true,
+            "rae": null,
+            "zak": true,
+            "oz": false,
+            "tom": null
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-kim",
+          "truths": {
+            "kim": false,
+            "rae": null,
+            "zak": true,
+            "oz": true,
+            "tom": null
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "description": "The fork of the lesson: 42 children and the 7 days of the week; six rounds end even, so 6; 7 in one day asks a child that is not there; 8 no day can hold.",
+  "scene": {
+    "spread": {
+      "things": 42,
+      "boxes": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    },
+    "moves": ["suppose"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 6
+          }
+        },
+        "state": {
+          "rounds": 6,
+          "more": 0,
+          "supposed": 6
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 7
+          }
+        },
+        "state": {
+          "rounds": 6,
+          "more": 0,
+          "supposed": 7
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 5
+          }
+        },
+        "state": {
+          "rounds": 5,
+          "more": 0,
+          "supposed": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "fullest": 8
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "suppose": {
+            "emptiest": 5
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "rounds": 6,
+      "more": 0
+    }
+  }
+}

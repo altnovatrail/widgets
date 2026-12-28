@@ -1,0 +1,16 @@
+{
+  "description": "How long a goods train at 20 metres a second is, when a train of 120 metres that comes up behind it at 35 has passed it in 30 seconds: 330 metres.",
+  "scene": {
+    "train": {
+      "length": 120,
+      "speed": 35,
+      "other": { "length": 330, "speed": 20, "goes": "right" }
+    },
+    "log": 1,
+    "goal": { "length": "other" }
+  },
+  "seed": "0",
+  "start": { "state": { "second": 0 }, "goal": false },
+  "sequences": [],
+  "proof": { "key": 330, "asks": "value", "witness": { "second": 30 } }
+}

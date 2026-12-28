@@ -1,0 +1,61 @@
+{
+  "description": "The fork's second step: what the nine steps 1, 2, 3 and on to 9 come to together, 45; 36 stops a step early, 55 takes a tenth.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n3": {
+          "card": 3
+        },
+        "n4": {
+          "card": 4
+        },
+        "c36": {
+          "card": 36
+        },
+        "c45": {
+          "card": 45
+        },
+        "c55": {
+          "card": 55
+        }
+      },
+      "holds": ["n1", "n2", "n3", "n4"],
+      "box": ["c36", "c45", "c55"],
+      "goes_on": true,
+      "numbers": "none"
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 9
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 45,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1
+      },
+      "row": [1, 2, 3, 4]
+    }
+  }
+}

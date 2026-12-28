@@ -51,6 +51,8 @@ test("a sieve's move acts on the cell whose number it counts out by, on a table 
   expect(moveParts(numbered, { sieve: { by: 6 } })).toEqual(["A2"]);
   expect(moveParts(numbered, { sieve: { by: 10 } })).toEqual(["B3"]);
   expect(moveParts(numbered, { sieve: { by: 11 } })).toEqual([]);
+  // A width below the table's first number has no cell: it acts on the numbers it goes into.
+  expect(moveParts(numbered, { sieve: { by: 3 } })).toEqual(["A2", "B2"]);
   expect(moveParts(shown, { sieve: { by: 6 } })).toEqual([]);
 });
 

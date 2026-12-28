@@ -1,0 +1,89 @@
+{
+  "description": "The gap stays: 2 : 5, 9 more to each, 5 : 8. Three parts between them in both rows, so every part is one size as it is, and three came to each: one is 3, and 21 were there at first.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "ada",
+          "label": "Ada"
+        },
+        {
+          "id": "bo",
+          "label": "Bo"
+        }
+      ],
+      "before": [2, 5],
+      "after": [5, 8],
+      "stays": "gap",
+      "change": 9,
+      "options": [
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "21",
+          "label": "21"
+        },
+        {
+          "id": "39",
+          "label": "39"
+        }
+      ]
+    },
+    "goal": {
+      "amount": {
+        "of": "both",
+        "at": "before"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "39"
+        },
+        "state": {
+          "chosen": "39"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "21"
+        },
+        "state": {
+          "chosen": "21"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "21"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "before": [2, 5],
+      "after": [5, 8],
+      "moved": 3,
+      "part": 3
+    }
+  }
+}

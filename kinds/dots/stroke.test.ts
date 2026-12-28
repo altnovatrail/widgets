@@ -54,7 +54,7 @@ const squares = {
 
 function figureOf(scene: { points: unknown; lines: unknown }): Drawing {
   const errors: SceneError[] = [];
-  const figure = readFigure(scene.points, scene.lines, errors);
+  const figure = readFigure(scene.points, scene.lines, true, errors);
   if (figure === undefined) throw new Error(JSON.stringify(errors));
   return figure;
 }

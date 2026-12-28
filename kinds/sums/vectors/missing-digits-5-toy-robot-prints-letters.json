@@ -1,0 +1,122 @@
+{
+  "description": "The fourth task of grade 5's lesson of missing digits, the twin of missing-digits-toy-robot-prints-letters: 1A × BC is one digit three times, that same A, so 15 × 37 = 555 and BC is 37. The A goes in once, into all its four cells; by way of 74, which leaves A no digit.",
+  "scene": {
+    "product": {
+      "factors": [[1, "A"], ["B", "C"]],
+      "result": ["A", "A", "A"]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "number": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 7,
+            "cell-2-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 3,
+            "cell-2-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 3,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 5,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 5,
+            "cell-3-2": 5,
+            "cell-3-1": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 37,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-2-2", "cell-2-1"],
+      "fillings": 1,
+      "ends": {
+        "cell-1-1": [0, 2, 3, 4, 5, 6, 7, 8, 9],
+        "cell-2-1": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "cell-3-1": [0, 2, 3, 4, 5, 6, 7, 8, 9]
+      }
+    }
+  }
+}

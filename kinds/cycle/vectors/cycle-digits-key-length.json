@@ -1,0 +1,94 @@
+{
+  "description": "How many last digits the powers of 13 have: 3, 9, 7, 1, and then 3 comes again.",
+  "scene": {
+    "ring": {
+      "times": 3
+    },
+    "operations": {
+      "times": {}
+    },
+    "goal": {
+      "length": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "times": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 1
+        },
+        "state": {
+          "times": 5
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "times": 3
+        },
+        "state": {
+          "times": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "times": 3
+        },
+        "refused": "closed"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "digits": [3, 9, 7, 1]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "description": "The way round a sheet with both its lengths written is told already.",
+  "scene": {
+    "sheet": {
+      "across": 6,
+      "down": 4,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 3
+        }
+      ]
+    },
+    "goal": {
+      "whole": {
+        "sum": 28,
+        "ask": "round"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/whole/ask",
+        "message": "a length the picture leaves blank, or the way round it hides"
+      }
+    ]
+  }
+}

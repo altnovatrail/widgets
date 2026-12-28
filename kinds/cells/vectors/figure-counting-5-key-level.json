@@ -1,0 +1,73 @@
+{
+  "description": "The fourth step of the key of grade 5's lesson of counting figures: 3 level lines of 2 rows by 4 make 3 pairs, 1 and 2, 1 and 3, 2 and 3.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "level"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "suppose": ["h0", "h1"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["h0", "h1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["h0", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "suppose": ["h1", "h2"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["h1", "h2"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "lines": 3
+    }
+  }
+}

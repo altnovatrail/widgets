@@ -7,7 +7,9 @@
 // number starts with 0. The number is found on the core of constraints, the first place first, as
 // a child lays it: at each place the best digit of the box with which some digits still fill the
 // places after it, so a condition on the ones changes the choice as late as it can. A test by 2, 5
-// or 10 is read off the ones, by 3 or 9 off the sum of the digits, a variable of its own.
+// or 10 is read off the ones, by 4 or 25 off the last two digits, by 8 off the last three, by 3 or 9
+// off the sum of the digits, a variable of its own, and by 11 off another, the sum of every second
+// digit from the first less the sum of the others. The scene may have those two sums written.
 import {
   type Constraint,
   constraintsLimit,
@@ -28,7 +30,7 @@ export const minPlaces = 2;
 export const maxPlaces = 4;
 
 /** The numbers a test asks whether the number can be shared by, and how many tests it has at most. */
-export const testNumbers = [2, 3, 5, 9, 10] as const;
+export const testNumbers = [2, 3, 4, 5, 8, 9, 10, 11, 25] as const;
 export type TestNumber = (typeof testNumbers)[number];
 export const maxTests = 2;
 
@@ -37,6 +39,24 @@ export const placePart = (column: number): string => `place-${column}`;
 
 /** The part of the sum of the digits, written under the number. */
 export const DIGIT_SUM = "digit-sum";
+
+/** The part of the sums of the digits taken by turns, written under the number with their gap. */
+export const ALTERNATING = "alternating";
+
+/** How many of the last digits a test reads as a number of its own; the others read it otherwise. */
+const lastRead: { readonly [by: number]: number } = { 4: 2, 25: 2, 8: 3 };
+
+/** What a test reads of the digits laid as a number of its own: the last two, or three; else null. */
+export const readBy = (digits: readonly number[], by: number): string | null => {
+  const count = lastRead[by];
+  return count === undefined ? null : digits.slice(-count).join("");
+};
+
+/** The two sums of the digits taken by turns: of the first, the third and so on, and of the others. */
+export const byTurns = <T>(digits: readonly T[]): readonly [readonly T[], readonly T[]] => [
+  digits.filter((_, i) => i % 2 === 0),
+  digits.filter((_, i) => i % 2 === 1),
+];
 
 /** A test's part, by the number the figure is to be shared by. */
 export const testPart = (by: number): string => `test-${by}`;
@@ -50,6 +70,8 @@ export interface DigitNumber {
   readonly by: readonly TestNumber[];
   /** Whether the sum of its digits is written beside it. */
   readonly digitSum: boolean;
+  /** Whether the sums of its digits taken by turns are written beside it, and their gap. */
+  readonly alternating: boolean;
 }
 
 /** A place of a number: its part and its column from the right. */
@@ -126,7 +148,7 @@ export function readNumber(
   value: unknown,
   errors: SceneError[],
 ): { readonly number: DigitNumber; readonly places: readonly DigitPlace[] } | undefined {
-  const members = object(value, "/number", errors, ["places"], ["by", "digit_sum"]);
+  const members = object(value, "/number", errors, ["places"], ["by", "digit_sum", ALTERNATING]);
   if (members?.places === undefined) return undefined;
   const before = errors.length;
   const holds = readPlaces(members.places, errors);
@@ -135,12 +157,17 @@ export function readNumber(
   if (typeof digitSum !== "boolean") {
     errors.push({ path: "/number/digit_sum", message: "true or false" });
   }
+  const alternating = members.alternating ?? false;
+  if (typeof alternating !== "boolean") {
+    errors.push({ path: "/number/alternating", message: "true or false" });
+  }
   if (errors.length > before || holds === undefined || by === undefined) return undefined;
   const number = {
     places: holds.length,
     given: Array.isArray(members.places),
     by,
     digitSum: digitSum === true,
+    alternating: alternating === true,
   };
   const places = holds.map((held, i): DigitPlace => {
     const column = holds.length - i;
@@ -170,12 +197,21 @@ const digits = Array.from({ length: 10 }, (_, n) => n);
 interface NumberProblem {
   readonly problem: Problem;
   readonly clues: readonly string[];
+  /** The parts the variables after the places stand for, in their order. */
+  readonly sums: readonly string[];
 }
+
+/** Every row of so many digits that make a number shared by a test with none left over. */
+const lastRows = (count: number, by: number): readonly (readonly number[])[] =>
+  Array.from({ length: Math.ceil(Number(`1${"0".repeat(count)}`) / by) }, (_, n) =>
+    [...String(n * by).padStart(count, "0")].map(Number),
+  );
 
 /**
  * The places as a problem of the core, a variable for each, its values the digits it may hold; the
  * cards of a pool, where the box is one, kept to; and the conditions. A test by 3 or 9 brings one
- * variable more, the sum of the digits.
+ * variable more, the sum of the digits, and one by 11 another, what the first, the third and so on
+ * come to less what the others do.
  */
 function numberProblem(
   domains: readonly (readonly number[])[],
@@ -196,23 +232,47 @@ function numberProblem(
     const values = digits.filter((digit) => isOf(parity, digit));
     add(parity, { kind: "in", variable: ones, values });
   }
-  const totals = Array.from({ length: 9 * domains.length + 1 }, (_, n) => n);
-  const bySum = by.filter((n) => n % 3 === 0);
+  const sums: string[] = [];
+  const more: (readonly number[])[] = [];
+  const sumOf = (part: string, values: readonly number[]): number => {
+    if (!sums.includes(part)) {
+      sums.push(part);
+      more.push(values);
+    }
+    return domains.length + sums.indexOf(part);
+  };
+  const most = 9 * domains.length;
+  const totals = Array.from({ length: most + 1 }, (_, n) => n);
+  // The others are never one more than the first, the third and so on.
+  const less = 9 * Math.floor(domains.length / 2);
+  const gaps = Array.from({ length: most + 1 }, (_, n) => n - less);
   for (const n of by) {
-    const [variable, values] = bySum.includes(n) ? [domains.length, totals] : [ones, digits];
+    const count = Math.min(domains.length, lastRead[n] ?? 0);
+    if (count > 0) {
+      add(testPart(n), { kind: "together", variables: at.slice(-count), rows: lastRows(count, n) });
+      continue;
+    }
+    const [variable, values] =
+      n === 11
+        ? [sumOf(ALTERNATING, gaps), gaps]
+        : n % 3 === 0
+          ? [sumOf(DIGIT_SUM, totals), totals]
+          : [ones, digits];
     add(testPart(n), { kind: "in", variable, values: values.filter((value) => value % n === 0) });
   }
-  if (bySum.length === 0) return { problem: { domains, constraints }, clues };
-  add(DIGIT_SUM, {
-    kind: "linear",
-    terms: [
-      ...at.map((variable) => ({ variable, factor: 1 })),
-      { variable: domains.length, factor: -1 },
-    ],
-    relation: "equal",
-    total: 0,
-  });
-  return { problem: { domains: [...domains, totals], constraints }, clues };
+  for (const [i, part] of sums.entries()) {
+    const turn = (place: number): number => (part === ALTERNATING && place % 2 === 1 ? -1 : 1);
+    add(part, {
+      kind: "linear",
+      terms: [
+        ...at.map((variable) => ({ variable, factor: turn(variable) })),
+        { variable: domains.length + i, factor: -1 },
+      ],
+      relation: "equal",
+      total: 0,
+    });
+  }
+  return { problem: { domains: [...domains, ...more], constraints }, clues, sums };
 }
 
 /** A number laid: its digits from the first place, and what was tried before each and let go. */
@@ -270,11 +330,11 @@ export interface ToldDigit {
 
 /**
  * Every place to fill that the digits given and the tests leave one digit, whatever the box holds,
- * in the order they are settled; each with the tests that tell it, and the sum of the digits where
- * a test reads it.
+ * in the order they are settled; each with the tests that tell it, and the sum of the digits, or
+ * those taken by turns, where a test reads it.
  */
 export function digitsTold(places: readonly Spot[], number: DigitNumber): readonly ToldDigit[] {
-  const { problem, clues } = placesProblem(places, number.by);
+  const { problem, clues, sums } = placesProblem(places, number.by);
   const derived = derive(problem, constraintsLimit);
   if ("undecided" in derived) return [];
   const cluesOf = (variable: number, last: number): string[] =>
@@ -286,8 +346,15 @@ export function digitsTold(places: readonly Spot[], number: DigitNumber): readon
     if (left.length !== 1 || variable >= places.length) return [];
     if (!toFill(places[variable] as Spot)) return [];
     const own = cluesOf(variable, last);
-    const told = new Set(own.includes(DIGIT_SUM) ? [...own, ...cluesOf(places.length, last)] : own);
-    const parts = [...number.by.map(testPart), ...(number.digitSum ? [DIGIT_SUM] : [])];
+    const told = new Set([
+      ...own,
+      ...sums.flatMap((part, i) => (own.includes(part) ? cluesOf(places.length + i, last) : [])),
+    ]);
+    const parts = [
+      ...number.by.map(testPart),
+      ...(number.digitSum ? [DIGIT_SUM] : []),
+      ...(number.alternating ? [ALTERNATING] : []),
+    ];
     return [
       { place: variable, digit: left[0] as number, by: parts.filter((part) => told.has(part)) },
     ];
@@ -324,7 +391,7 @@ function readDigit(
     errors.push({ path, message });
     return undefined;
   }
-  const { problem, clues } = placesProblem(places, number.by);
+  const { problem, clues, sums } = placesProblem(places, number.by);
   const told = tell(problem, { variable: at }, constraintsLimit);
   if ("undecided" in told || told.outcome !== "told") {
     const none = !("undecided" in told) && told.outcome === "none";
@@ -341,7 +408,7 @@ function readDigit(
     return undefined;
   }
   const stepJson = (step: Step): Json => ({
-    place: places[step.variable]?.id ?? DIGIT_SUM,
+    place: places[step.variable]?.id ?? (sums[step.variable - places.length] as string),
     lost: [...step.lost],
     left: [...step.left],
     ...("by" in step

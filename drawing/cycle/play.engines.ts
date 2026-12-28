@@ -11,6 +11,9 @@ import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import { isObject } from "../../cores/json.ts";
 import { buttonPart, hourButtonPart, hourMinutes } from "../../kinds/cycle/dial.ts";
 import { headPart } from "../../kinds/cycle/page.ts";
+import { jumpPart, roundPart } from "../../kinds/cycle/parts.ts";
+import { roundsOffered } from "../../kinds/cycle/ringPlay.ts";
+import { readRingScene } from "../../kinds/cycle/ringScene.ts";
 import {
   conformance,
   parts as partsOf,
@@ -104,6 +107,10 @@ type Move =
   | { suppose: { clock: string; by: number; hour: "kept" } }
   | { suppose: { by: number; time: string } }
   | { suppose: { length: number } }
+  | { suppose: { by: number; apart: number } }
+  | { suppose: { answer: number } }
+  | { jump: { by: number } | { rounds: number } }
+  | { times: number }
   | { begin: string }
   | { choose: string };
 export type Vector = Played<unknown, Move>;
@@ -124,14 +131,16 @@ const weekly = (scene: unknown): boolean =>
 /**
  * The parts a move's taps land on, in turn: a clock's button, of the move's hop where it turns by
  * both, the way it turns, a tap a hop; the
- * peg's «+7» for each week on where the scene has it, then «+1» or «−1» a day a tap; or the clock or
- * the day to choose, or the heading the 1st is laid under. No tap supposes: the tutor's handle
- * does.
+ * peg's «+7» for each week on where the scene has it, then «+1» or «−1» a day a tap; or the clock
+ * or the day to choose, or the heading the 1st is laid under; or on a ring the button of the jump,
+ * of the rounds or of the next digit. No tap supposes: the tutor's handle does.
  */
 export function tapsOf(move: Move, scene?: unknown): string[] {
   if ("choose" in move) return [move.choose];
   if ("begin" in move) return [headPart(move.begin)];
   if ("suppose" in move) return [];
+  if ("times" in move) return Array.from({ length: move.times }, () => "times");
+  if ("jump" in move) return jumpTaps(move.jump, scene);
   const { hop } = move;
   const days = Math.abs(hop.by);
   const way = hop.by < 0 ? "back" : "on";
@@ -144,6 +153,26 @@ export function tapsOf(move: Move, scene?: unknown): string[] {
     ...Array.from({ length: weeks }, () => "week"),
     ...Array.from({ length: days - 7 * weeks }, () => way),
   ];
+}
+
+/** The rounds a scene's panel has a button for; none where the scene is no ring of digits. */
+function roundButtons(scene: unknown): readonly number[] {
+  const read = readRingScene(scene);
+  return read.ok && read.scene.mode === "digits" ? roundsOffered(read.scene) : [];
+}
+
+/**
+ * The button of a ring a jump taps, and how often: a size of its own, so many rounds where the panel
+ * has a button for them, or rounds and places by one.
+ */
+function jumpTaps(jump: { by: number } | { rounds: number }, scene: unknown): string[] {
+  const rests = isObject(scene) && isObject(scene.ring) && "places" in scene.ring;
+  if ("by" in jump) {
+    return rests ? [jumpPart(jump.by)] : Array.from({ length: jump.by }, () => "on");
+  }
+  return roundButtons(scene).includes(jump.rounds)
+    ? [roundPart(jump.rounds)]
+    : Array.from({ length: jump.rounds }, () => roundPart(1));
 }
 
 /** The most taps a move is made by: a year's 365 are the handle's, as a fork's option makes them. */

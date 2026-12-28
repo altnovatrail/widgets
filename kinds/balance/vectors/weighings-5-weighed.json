@@ -1,0 +1,138 @@
+{
+  "description": "Three against three of eight with nobody knowing which way the one differs: a tilt leaves all six on the pans, level the two beside.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H"],
+      "odd": "unknown",
+      "log": 1,
+      "marks": true
+    },
+    "goal": {
+      "weighed": 3
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": 1,
+          "on": "left"
+        },
+        "state": {
+          "left": [1],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 4,
+          "on": "right"
+        },
+        "state": {
+          "left": [1],
+          "right": [4],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 2],
+          "right": [4],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 5,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 2],
+          "right": [4, 5],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 3,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 6,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "possible": {
+        "level": 2,
+        "left": 6,
+        "right": 6
+      }
+    }
+  }
+}

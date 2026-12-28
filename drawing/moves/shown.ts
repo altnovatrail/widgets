@@ -3,11 +3,20 @@
 // told and still to make, and the answer's; every part with its label and what it shows; and what a
 // tap acts on. A number a lesson's step hides is written as "?". At a moment of a motion the picture
 // stands between two states, and the lines not reached yet are not written. A river and a row of
-// things turned over are sidesShown.ts's, the picture of a train trainShown.ts's.
+// things turned over are sidesShown.ts's, the picture of a train trainShown.ts's, a board of numbers
+// boardShown.ts's.
 import type { Water } from "../../kinds/moves/jugs.js";
 import { signOf } from "../../kinds/moves/jugs.js";
-import { chosenOf, laidOf, lineOf, minuteOf, type State } from "../../kinds/moves/kind.js";
 import {
+  chosenOf,
+  laidOf,
+  lineOf,
+  type Move,
+  minuteOf,
+  type State,
+} from "../../kinds/moves/kind.js";
+import {
+  CHANGE,
   GAP,
   jugPart,
   LOG,
@@ -26,12 +35,16 @@ import {
   TAP,
   wayPart,
 } from "../../kinds/moves/parts.js";
-import { gapAt, gone } from "../../kinds/moves/road.js";
+import { gapAt, gone, widestGap } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene, TrainScene } from "../../kinds/moves/scene.js";
+import { wrap } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, rect } from "../line/shapes.js";
+import { wordsWidth } from "../line/words.js";
 import type { Aimed, LaidPill, StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
+import { boardMoved } from "./board.js";
+import { boardAnswered, boardItems, boardParts, boardTargets } from "./boardShown.js";
 import {
   ASKED,
   arrow,
@@ -75,17 +88,20 @@ import { onSides } from "./sides.js";
 import { sidesAnswered, sidesItems, sidesMoved, sidesParts, sidesTargets } from "./sidesShown.js";
 import {
   cellsSaid,
+  changeSaid,
   jugLabel,
   type Language,
   lengthSaid,
   litres,
   minuteSaid,
+  moverLabel,
   moverName,
   moveSaid,
   paceSaid,
   roadSaid,
   said,
   takesSaid,
+  timeSaid,
 } from "./text.js";
 import { askedRest, trainItems, trainParts } from "./trainShown.js";
 import { headSaid, trainSaid } from "./trainText.js";
@@ -158,7 +174,8 @@ function moveItems(scene: JugScene, move: Water, row: Box, log: LaidLog, l: Layo
 /** What the lines of a log are numbered by: moves, or the time a road or a train is told in. */
 function timeHead(scene: Plain["scene"], lang: Language): string {
   if (scene.mode === "train") return trainSaid(scene.train, lang).time;
-  return scene.mode === "jugs" ? said(lang).number : roadSaid(scene.unit, lang).time;
+  if (scene.mode === "jugs") return said(lang).number;
+  return scene.clock === null ? roadSaid(scene.unit, lang).time : said(lang).clock;
 }
 
 /** The head of a log: the numbers' name, the move's, and over each column whose numbers it holds. */
@@ -182,8 +199,8 @@ function headItems(scene: Plain["scene"], log: LaidLog, l: Layout, lang: Languag
     return items;
   }
   if (scene.mode === "train") {
-    const heads = log.columns.map(({ id, x, width }) =>
-      roomed("log-head", at(x, width - 4), s.small, headSaid(scene.train, id, lang)),
+    const heads = log.columns.flatMap(({ id, x, width }) =>
+      headWords(headSaid(scene.train, id, lang), at(x, width - 4), s.small),
     );
     return [...items, ...heads];
   }
@@ -204,6 +221,20 @@ const askedColumn = (scene: Scene): string | undefined =>
 /** Whether a line of a train's log asks what is not off yet, as it would tell the length asked. */
 const restAsked = (scene: TrainScene, row: Row, column: string, over: Over): boolean =>
   column === REST && askedRest(scene, row.cells?.[1] ?? 0, over);
+
+/** The number of a line, or the time of day it is told by where the road has a clock. */
+const lineSaid = (scene: Plain["scene"], n: number): string =>
+  scene.mode === "road" ? timeSaid(scene, n) : String(n);
+
+/** The room of the bar of a gap at the foot of its cell, clear of the number over it. */
+const BAR = 5;
+
+/** The bar of the gap under its number, as long as the gap is to the widest the road comes to. */
+function gapBar(scene: RoadScene, gap: number, cell: Box): Item[] {
+  if (gap === 0) return [];
+  const width = ((cell.width - 8) * gap) / widestGap(scene.road);
+  return [rect("gap-bar", cell.x + 4, cell.y + cell.height - BAR - 1, width, BAR - 1, 2)];
+}
 
 /** A line's numbers, each in its column. */
 function numberItems(
@@ -228,7 +259,32 @@ function numberItems(
     }
     if (row.cells === null) return [];
     const look = row.made === "answer" ? "num answer" : "num";
-    return [roomed(look, at, s.size, String(row.cells[i] as number))];
+    const n = row.cells[i] as number;
+    const bars = scene.mode === "road" && scene.gap && column.id === GAP;
+    if (!bars) return [roomed(look, at, s.size, String(n))];
+    return [
+      ...gapBar(scene, n, at),
+      roomed(look, { ...at, height: at.height - BAR }, s.size, String(n)),
+    ];
+  });
+}
+
+/** The room between the words of two heads, and that over and under a head of two lines. */
+const HEADS_APART = 8;
+const HEAD_PAD = 2;
+
+/**
+ * A head's words in its box, clear of its neighbours': on one line, or where that is too long for
+ * the box in two, in type their lines take, for a line squeezed into it runs into the next head.
+ */
+function headWords(head: string, box: Box, size: number): Item[] {
+  const room = box.width - HEADS_APART;
+  const lines = wrap(head, room, size, (text) => wordsWidth(text, 1));
+  if (lines.length !== 2 || lines.join(" ") !== head) return [roomed("log-head", box, size, head)];
+  const height = (box.height - HEAD_PAD) / 2;
+  return lines.map((line, i) => {
+    const y = box.y + HEAD_PAD / 2 + i * height;
+    return roomed("log-head", { ...box, y, height }, Math.min(size, height - 1), line);
   });
 }
 
@@ -250,7 +306,7 @@ function logItems(seen: Plain, log: LaidLog, l: Layout, over: Over): Item[] {
   ];
   rows.forEach((row, slot) => {
     const box = log.rows[slot] as Box;
-    items.push(roomed("log-n", indexBox(log, box), s.small, String(row.n)));
+    items.push(roomed("log-n", indexBox(log, box), s.small, lineSaid(scene, row.n)));
     if (scene.mode === "jugs" && row.move !== null) {
       items.push(...moveItems(scene, row.move, box, log, l));
     }
@@ -288,6 +344,9 @@ const buttonItems = (box: Box, size: number, face: string): Item[] => [
   roomed("button-face", box, size, face),
 ];
 
+/** The room between the letter of a road's end and the end. */
+const LETTER_GAP = 4;
+
 /** The box of a mover's picture at a minute. */
 function moverBox(scene: RoadScene, l: Layout, road: LaidRoad, lane: 0 | 1, minute: number): Box {
   const side = SIZES[l.device].road.picture;
@@ -295,18 +354,30 @@ function moverBox(scene: RoadScene, l: Layout, road: LaidRoad, lane: 0 | 1, minu
   return { x: middle - side / 2, y: road.lanes[lane].y, width: side, height: side };
 }
 
-/** The gap's number: in the middle of the two, kept within the road. */
+/** The boxes of the letters of the road's ends, in the band beyond the way of a mover's middle. */
+function letterBoxes({ letters }: RoadScene, { from, to, band }: LaidRoad): Box[] {
+  const width = from - band.x - LETTER_GAP;
+  return letters.map((_, i) => ({ ...band, x: i === 0 ? band.x : to + LETTER_GAP, width }));
+}
+
+/** The gap's number: in the middle of the two, kept within the road and clear of its letters. */
 function gapBox(scene: RoadScene, l: Layout, road: LaidRoad, minute: number): Box {
   const { gapSize } = SIZES[l.device].road;
   const width = (scene.unit === "km" ? 4.2 : 3.6) * gapSize;
   const [a, b] = [middleAt(road, scene.road, 0, minute), middleAt(road, scene.road, 1, minute)];
+  const [left, right] = letterBoxes(scene, road);
+  const [low, high] = [left?.width ?? 0, right?.width ?? 0];
   const x = Math.min(
-    Math.max((a + b) / 2 - width / 2, road.band.x),
-    road.band.x + road.band.width - width,
+    Math.max((a + b) / 2 - width / 2, road.band.x + low),
+    road.band.x + road.band.width - high - width,
   );
   const height = 1.5 * gapSize;
   return { x, y: road.band.y + (road.band.height - height) / 2, width, height };
 }
+
+/** What the last minute did to the gap, in words; none at the start. */
+const changeOf = ({ road, unit }: RoadScene, minute: number, lang: Language): string =>
+  minute === 0 ? "" : changeSaid(gapAt(road, minute) - gapAt(road, minute - 1), unit, lang);
 
 /**
  * The road with the two on it, the gap between them, their paces and the button of a minute, or the
@@ -334,8 +405,12 @@ function roadItems(scene: RoadScene, state: State, l: Layout, over: Over): Item[
   for (const lane of lanes) {
     const mover = scene.road.movers[lane];
     items.push(moverAt(moverBox(scene, l, road, lane, minute), mover.picture, mover.goes));
-    items.push(roomed("pace", road.lanes[lane].line, s.size, paceSaid(mover, scene.unit, lang)));
+    const pace = paceSaid(mover, scene, lang);
+    items.push(roomed("pace", road.lanes[lane].line, s.size, pace));
   }
+  letterBoxes(scene, road).forEach((box, i) => {
+    items.push(roomed("letter", box, s.gapSize, scene.letters[i] as string));
+  });
   const pill = gapBox(scene, l, road, minute);
   const hides = over.hidden.has(GAP);
   items.push(rect("gap-pill", pill.x, pill.y, pill.width, pill.height, pill.height / 2));
@@ -344,6 +419,10 @@ function roadItems(scene: RoadScene, state: State, l: Layout, over: Over): Item[
   if (over.showing?.minute === true) {
     const words = minuteSaid(minuteOn(scene.road, now), scene.unit, lang);
     items.push(roomed("minute-said", road.note, s.size, words));
+  } else if (scene.gap && now > 0) {
+    const asks = over.hidden.has(CHANGE);
+    const words = asks ? ASKED : changeOf(scene, now, lang);
+    items.push(roomed(asks ? "change asked" : "change", road.note, s.size, words));
   }
   if (road.button !== null) {
     items.push(...buttonItems(road.button, s.buttonSize, roadSaid(scene.unit, lang).button));
@@ -368,6 +447,7 @@ function pictureItems(scene: Plain["scene"], state: State, l: Layout, over: Over
 export function shownItems(seen: Seen, l: Layout, over: Over): Item[] {
   const { scene, state } = seen;
   if (onSides(scene)) return sidesItems(scene, seen, l, over);
+  if (scene.mode === "board") return boardItems(scene, seen, l, over);
   return [
     ...pictureItems(scene, state, l, over),
     ...l.logs.flatMap((log) => logItems({ ...seen, scene }, log, l, over)),
@@ -378,11 +458,12 @@ export function shownItems(seen: Seen, l: Layout, over: Over): Item[] {
  * The parts the answer rings: the jug's number that is the amount, in the line that brings it; the
  * litres asked after the moves told; the line of the meeting; the gap at the minute asked; of a
  * train the line it is off at, or the length asked; on a river and of things what sidesShown.ts
- * says.
+ * says, on a board what boardShown.ts does.
  */
 export function answered(seen: Seen, l: Layout, showing: Showing): readonly string[] {
   const { scene } = seen;
   if (onSides(scene)) return sidesAnswered(scene, seen, l, showing);
+  if (scene.mode === "board") return boardAnswered(scene, seen, l, showing);
   const [log] = l.logs;
   if (showing.answer === null || scene.goal === null || log === undefined) return [];
   const { goal } = scene;
@@ -399,13 +480,24 @@ export function answered(seen: Seen, l: Layout, showing: Showing): readonly stri
     .map(({ id }) => numberPart(slot, id));
 }
 
+/**
+ * The parts a move's taps land on where they hang on what stands where: on a river, in a row of
+ * things and on a board; undefined on any other scene.
+ */
+export function standingParts(
+  seen: Seen,
+  move: Move,
+  over: Pick<Over, "picks" | "chosen">,
+): readonly string[] | undefined {
+  const { scene } = seen;
+  if (scene.mode === "board") return boardMoved(scene, seen, move, over);
+  return onSides(scene) ? sidesMoved(scene, seen, move, over) : undefined;
+}
+
 /** The parts of the next move a showing rings. */
-function nextOf(seen: Seen, { showing, picks, chosen }: Over): readonly string[] {
-  const move = showing?.next ?? null;
-  if (move === null) return [];
-  return onSides(seen.scene)
-    ? sidesMoved(seen.scene, seen, move, { picks, chosen })
-    : nextParts(move);
+function nextOf(seen: Seen, over: Over): readonly string[] {
+  const move = over.showing?.next ?? null;
+  return move === null ? [] : (standingParts(seen, move, over) ?? nextParts(move));
 }
 
 /** The marks of a showing: the next move's parts and the answer's ringed. */
@@ -458,7 +550,7 @@ function logParts(seen: Plain, log: LaidLog, over: Over): Map<string, Told> {
     const cells = shown.map((n) => (n === null ? ASKED : cellsSaid([n], unit, lang)));
     const move = scene.mode === "jugs" && row?.move != null ? moveSaid(scene, row.move, lang) : "";
     const numbers = row?.cells == null ? "" : cells.join(", ");
-    const label = `${w.line} ${row?.n ?? slot}`;
+    const label = `${w.line} ${lineSaid(scene, row?.n ?? slot)}`;
     const look = [move, numbers].filter((said) => said !== "").join(": ");
     parts.set(linePart(slot, log.way), { label, look, box });
     if (log.way !== null) return;
@@ -513,13 +605,17 @@ function pictured(seen: Plain, l: Layout, over: Over): Map<string, Told> {
     for (const lane of [0, 1] as const) {
       const mover = scene.road.movers[lane];
       parts.set(moverPart(mover.id), {
-        label: moverName(mover, lang),
+        label: moverLabel(mover, scene, lang),
         look: lengthSaid(gone(mover, minute), scene.unit, lang),
         box: moverBox(scene, l, road, lane, minute),
       });
     }
     const gap = lengthSaid(gapAt(scene.road, minute), scene.unit, lang);
     parts.set(GAP, { label: w.gap, look: gap, box: gapBox(scene, l, road, minute) });
+    if (scene.gap) {
+      const look = changeOf(scene, minute, lang);
+      parts.set(CHANGE, { label: w.change, look, box: road.note });
+    }
     const { button } = roadSaid(scene.unit, lang);
     if (road.button !== null) parts.set(MINUTE, { label: button, look: "", box: road.button });
     const guesses = guessParts(road.options, chosenOf(scene, state), w.chosen);
@@ -532,6 +628,7 @@ function pictured(seen: Plain, l: Layout, over: Over): Map<string, Told> {
 function laidParts(seen: Seen, l: Layout, over: Over): ReadonlyMap<string, Told> {
   const { scene } = seen;
   if (onSides(scene)) return sidesParts(scene, seen, l, over);
+  if (scene.mode === "board") return boardParts(scene, seen, l, over);
   const plain = { ...seen, scene };
   const laid = pictured(plain, l, over);
   for (const log of l.logs) for (const [id, part] of logParts(plain, log, over)) laid.set(id, part);
@@ -569,7 +666,8 @@ const widened = (b: Box): Box => {
 /**
  * What a tap acts on, from the left and then down: the tap where the scene fills, each jug where it
  * plays any move of water, the sink where it empties; a way not laid yet; the button of a minute or
- * of a second, or each number of a riddle's row; on a river and of things what sidesShown.ts says.
+ * of a second, or each number of a riddle's row; on a river and of things what sidesShown.ts says,
+ * on a board what boardShown.ts does.
  */
 export function targetsOf(
   seen: Seen,
@@ -580,6 +678,7 @@ export function targetsOf(
   if (onSides(scene)) {
     return sidesTargets(scene, seen, l, { lang: "en", hidden: new Set(), ...over });
   }
+  if (scene.mode === "board") return boardTargets(scene, seen, l, over);
   if (isTimed(scene)) {
     const laid = scene.mode === "train" ? l.train : l.road;
     const button = laid?.button ?? null;

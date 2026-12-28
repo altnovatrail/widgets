@@ -1,0 +1,24 @@
+{
+  "description": "Seven cubes without paint, which make no cube, beside a size.",
+  "scene": {
+    "block": {
+      "bare": 7,
+      "size": [4, 4, 4]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/size",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/block/bare",
+        "message": "1, 8 or 27: the cubes of a cube"
+      }
+    ]
+  }
+}

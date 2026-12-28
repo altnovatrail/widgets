@@ -4,7 +4,8 @@
 // each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's, on several
 // lists a row through every table and a list's columns after those of the one before; each slot of
 // the group the scene fills, by the member it stands for, "slot:drum", that of a member the scene
-// gives among them, where the scene plays fill; the row of options, "box", and each item,
+// gives among them, where the scene plays fill; the button of the learner's supposition, "assume",
+// where the scene names a name to assume; the row of options, "box", and each item,
 // "box-remy", "box-untold". On tellers: the rule's words, "rule"; each teller, "teller:a", its
 // sentence, "says:a", and, where the scene asks squares for the learner's marks, its square,
 // "mark:a"; of a teller of two sentences the two together, "says:a", and each, "says:a:1" and
@@ -15,7 +16,8 @@
 //
 // A lesson's step may hide the row of options whole, by "box", or an item of it by its own name, so that the
 // box comes on one scene from a later step with every other part where it stood; a box whose every
-// item is hidden goes whole. No other part of logic hides.
+// item is hidden goes whole. The button of the supposition hides alone, by "assume". No other part
+// of logic hides.
 import { cellId, columnId, rowId } from "../cards/parts.js";
 import { hiddenSection } from "../hidden.js";
 import { boxPart, type Lists, type Scene, thingsOf } from "./scene.js";
@@ -30,6 +32,7 @@ export type Part = {
     | "column"
     | "cell"
     | "slot"
+    | "button"
     | "box"
     | "item"
     | "rule"
@@ -56,6 +59,9 @@ export const saysPart = (key: string): string => `says:${key}`;
 /** The part of a sentence's square for the learner's tick or cross, by its key: "mark:<id>". */
 export const markPart = (key: string): string => `mark:${key}`;
 
+/** The part of the button that supposes the scene's name at a place, or takes that back. */
+export const ASSUME_PART = "assume";
+
 /** The part of the row of options, round its cells. */
 export const BOX_PART = "box";
 
@@ -63,12 +69,12 @@ export const BOX_PART = "box";
  * Every part of the scene, in the order the panel reports them: the rule, then each teller, its
  * sentence and its square, then the table of their cases; or the places of the row; the
  * table's heads — the names, then the things —, its rows, its columns and its cells, row by row;
- * the slots, where the scene plays fill, in the order of the group it fills; the row of options and its
- * items in the box's order. The box or an item of it that the step's hidden parts name is left
- * out; any other name hides nothing.
+ * the slots, where the scene plays fill, in the order of the group it fills; the button of the
+ * supposition; the row of options and its items in the box's order. The button, the box or an item
+ * of it that the step's hidden parts name is left out; any other name hides nothing.
  */
 export function parts(
-  scene: Lists & Pick<Scene, "who" | "row" | "table" | "fill" | "box" | "truth">,
+  scene: Lists & Pick<Scene, "who" | "row" | "table" | "fill" | "assume" | "box" | "truth">,
   hidden: readonly string[] = [],
 ): Part[] {
   const out: Part[] = [];
@@ -86,6 +92,7 @@ export function parts(
   if (scene.fill !== null) {
     for (const member of scene[scene.fill]) out.push({ id: slotPart(member.id), of: "slot" });
   }
+  if (assumeShown(scene, hidden)) out.push({ id: ASSUME_PART, of: "button" });
   const box = boxHidden(scene, hidden);
   if (box.whole) return out;
   out.push({ id: BOX_PART, of: "box" });
@@ -94,6 +101,10 @@ export function parts(
   }
   return out;
 }
+
+/** Whether a panel lays the button of the supposition: where the scene has it and no step hides it. */
+export const assumeShown = (scene: Pick<Scene, "assume">, hidden: readonly string[]): boolean =>
+  scene.assume !== null && !hidden.includes(ASSUME_PART);
 
 /** What a lesson's step hides of the row of options: the box whole, or which of its items by their parts. */
 export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>

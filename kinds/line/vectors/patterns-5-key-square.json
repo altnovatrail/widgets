@@ -1,0 +1,66 @@
+{
+  "description": "The key's fourth step: the row without its 3, 1, 4, 9, 16, 25, each place times itself, its steps the same 3, 5, 7, 9; the number at place 11 is 121. 100 is place 10, 144 place 12.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n4": {
+          "card": 4
+        },
+        "n9": {
+          "card": 9
+        },
+        "n16": {
+          "card": 16
+        },
+        "n25": {
+          "card": 25
+        },
+        "q100": {
+          "card": 100
+        },
+        "q121": {
+          "card": 121
+        },
+        "q144": {
+          "card": 144
+        }
+      },
+      "holds": ["n1", "n4", "n9", "n16", "n25"],
+      "box": ["q100", "q121", "q144"],
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 11
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 121,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3,
+        "grows": 2
+      },
+      "row": [1, 4, 9, 16, 25]
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "description": "A row that falls by less each time: 30, 23, 17, 12, its steps 7, 6 and 5 less, then 4 less: 8.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n30": {
+          "card": 30
+        },
+        "n23": {
+          "card": 23
+        },
+        "n17": {
+          "card": 17
+        },
+        "n12": {
+          "card": 12
+        },
+        "c6": {
+          "card": 6
+        },
+        "c7": {
+          "card": 7
+        },
+        "c8": {
+          "card": 8
+        }
+      },
+      "holds": ["n30", "n23", "n17", "n12", "?"],
+      "box": ["c6", "c7", "c8"],
+      "steps": {
+        "given": 1
+      }
+    },
+    "operations": {
+      "choose": {},
+      "step": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "steps": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": "next"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "steps": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": "next"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "steps": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": "next"
+        },
+        "refused": "steps-full"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "c8"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c8",
+          "steps": 1
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -7,
+        "grows": 1
+      },
+      "row": [30, 23, 17, 12, 8]
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "description": "A task of grade 5's lesson of primes and factors solved alone, the twin of the task mosaic-longer-side: a rectangle of 1015 tiles, each side at least 20, which is each side below 51; the longer asked: 35 beside 29. 7 put to 29 makes 203, which breaks the rule.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "factors": {
+        "number": 1015,
+        "below": 51
+      }
+    },
+    "goal": {
+      "factors_gather": {
+        "number": "largest"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "factors": {
+        "leaves": [1015],
+        "trays": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "factors": {
+            "split": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 203],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "split": 7
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 7, 29],
+            "trays": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 29,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 7, 29],
+            "trays": [[29]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 7,
+              "to": [29]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 7, 29],
+            "trays": [[7, 29]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 7,
+              "from": [7, 29]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 7, 29],
+            "trays": [[29]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 5,
+              "to": []
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 7, 29],
+            "trays": [[5], [29]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "factors": {
+            "gather": {
+              "prime": 7,
+              "to": [5]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "factors": {
+            "leaves": [5, 7, 29],
+            "trays": [[29], [5, 7]]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 35,
+    "asks": "value",
+    "witness": {
+      "trays": [[29], [5, 7]],
+      "numbers": [29, 35],
+      "ways": 3
+    }
+  }
+}

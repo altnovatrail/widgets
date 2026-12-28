@@ -20,6 +20,8 @@ const words = {
     tap: "tap",
     sink: "sink",
     gap: "between them",
+    change: "what it did to the way between them",
+    clock: "time",
     riddle: "Two on a road and numbers to choose among.",
     numberKeys: "Arrows move among the numbers; Enter or Space chooses one.",
     log: "log of the moves",
@@ -45,6 +47,8 @@ const words = {
     tap: "кран",
     sink: "раковина",
     gap: "между ними",
+    change: "как изменилось расстояние между ними",
+    clock: "время",
     riddle: "Двое на дороге и числа на выбор.",
     numberKeys: "Стрелки ведут по числам; Enter или пробел выбирает число.",
     log: "запись ходов",
@@ -101,6 +105,8 @@ interface Told {
   /** A pace's time and a change's, after the metres. */
   readonly pace: string;
   readonly change: string;
+  /** The time of one move, after what it did to the gap. */
+  readonly each: string;
   readonly button: string;
   /** The head of the log's column of times, and a time waited. */
   readonly time: string;
@@ -114,6 +120,7 @@ const told: Readonly<Record<Language, Readonly<Record<Unit, Told>>>> = {
       length: "m",
       pace: "each minute",
       change: "each minute",
+      each: "in a minute",
       button: "+1 minute",
       time: "min",
       tooLong: "That is a whole hour already.",
@@ -123,6 +130,7 @@ const told: Readonly<Record<Language, Readonly<Record<Unit, Told>>>> = {
       length: "km",
       pace: "each hour",
       change: "each hour",
+      each: "in an hour",
       button: "+1 hour",
       time: "h",
       tooLong: "That is 60 hours already.",
@@ -134,6 +142,7 @@ const told: Readonly<Record<Language, Readonly<Record<Unit, Told>>>> = {
       length: "м",
       pace: "в минуту",
       change: "за минуту",
+      each: "за минуту",
       button: "+1 минута",
       time: "мин",
       tooLong: "Прошёл уже целый час.",
@@ -143,6 +152,7 @@ const told: Readonly<Record<Language, Readonly<Record<Unit, Told>>>> = {
       length: "км",
       pace: "в час",
       change: "за час",
+      each: "за час",
       button: "+1 час",
       time: "ч",
       tooLong: "Прошло уже 60 часов.",
@@ -242,13 +252,59 @@ export function moverName(mover: Mover<MoverPicture>, lang: Language): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+/**
+ * A mover's name for a screen reader, with the letter of the road's end it stands at first, which
+ * the panel draws there: "Bus, from A", «Автобус, из А».
+ */
+export function moverLabel(
+  mover: Mover<MoverPicture>,
+  { road, letters }: Pick<RoadScene, "road" | "letters">,
+  lang: Language,
+): string {
+  const letter = letters[[0, road.length].indexOf(mover.at)];
+  const from = letter === undefined ? "" : `, ${lang === "ru" ? "из" : "from"} ${letter}`;
+  return moverName(mover, lang) + from;
+}
+
 const arrows: Readonly<Record<Way, string>> = { left: "←", right: "→" };
 
-/** A mover's name, pace and side, and how much later it sets out: "Dog: 7 m each minute →". */
-export function paceSaid(mover: Mover<MoverPicture>, unit: Unit, lang: Language): string {
+/** The minutes of an hour, and the hours of a day. */
+const HOUR = 60;
+const DAY = 24;
+
+/** A minute or an hour of a road by its clock, "7:00" or "7:05"; its number where it has none. */
+export function timeSaid({ clock, unit }: Pick<RoadScene, "clock" | "unit">, n: number): string {
+  if (clock === null) return String(n);
+  const at = clock * HOUR + (unit === "km" ? n * HOUR : n);
+  return `${Math.floor(at / HOUR) % DAY}:${String(at % HOUR).padStart(2, "0")}`;
+}
+
+/** What the last minute did to the gap: "30 km less in an hour". */
+export function changeSaid(by: number, unit: Unit, lang: Language): string {
+  const { each } = roadSaid(unit, lang);
+  if (by === 0) return lang === "ru" ? `столько же ${each}` : `as far as before ${each}`;
+  const length = lengthSaid(Math.abs(by), unit, lang);
+  if (lang === "ru") return `на ${length} ${by < 0 ? "меньше" : "больше"} ${each}`;
+  return `${length} ${by < 0 ? "less" : "more"} ${each}`;
+}
+
+/**
+ * A mover's name, pace and side, and how much later it sets out: "Dog: 7 m each minute →"; on a road
+ * with a clock when each sets out, "from 8:00".
+ */
+export function paceSaid(
+  mover: Mover<MoverPicture>,
+  road: Pick<RoadScene, "clock" | "unit">,
+  lang: Language,
+): string {
+  const { unit } = road;
   const { pace, time } = roadSaid(unit, lang);
-  const late = `, ${lang === "ru" ? "ждёт" : "waits"} ${mover.waits} ${time}`;
   const main = `${moverName(mover, lang)}: ${lengthSaid(mover.speed, unit, lang)} ${pace}`;
+  if (road.clock !== null) {
+    const from = `${lang === "ru" ? "с" : "from"} ${timeSaid(road, mover.waits)}`;
+    return `${main}, ${from} ${arrows[mover.goes]}`;
+  }
+  const late = `, ${lang === "ru" ? "ждёт" : "waits"} ${mover.waits} ${time}`;
   return `${main}${mover.waits === 0 ? "" : late} ${arrows[mover.goes]}`;
 }
 
@@ -261,7 +317,9 @@ export interface Minute {
   readonly joined: "+" | "−";
 }
 
-/** What a minute does, in the words the tutor's showing writes: "Closer by 7 + 5 = 12 m each minute". */
+/**
+ * What a minute does, in the words the tutor's showing writes: "Closer by 7 + 5 = 12 m each minute".
+ */
 export function minuteSaid({ by, how, paces, joined }: Minute, unit: Unit, lang: Language): string {
   const starts = {
     en: { closer: "Closer by", farther: "Farther by", same: "As far:" },

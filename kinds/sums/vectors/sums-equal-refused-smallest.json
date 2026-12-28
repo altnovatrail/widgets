@@ -1,0 +1,26 @@
+{
+  "description": "The smallest sum of a line where no laying of the cards makes the lines equal.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [null, null, null, null, null, null],
+      "equal": true
+    },
+    "box": [1, 1, 1, 1, 1, 9],
+    "once": true,
+    "goal": {
+      "smallest": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/smallest",
+        "message": "a figure the cards of the box fill, each once"
+      }
+    ]
+  }
+}

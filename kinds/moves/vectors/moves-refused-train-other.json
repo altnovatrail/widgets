@@ -1,0 +1,35 @@
+{
+  "description": "Another train refused: beside a bridge with its letters.",
+  "scene": {
+    "train": {
+      "length": 120,
+      "speed": 20,
+      "bridge": 200,
+      "letters": ["A", "B"],
+      "other": {
+        "length": 180,
+        "speed": 20,
+        "goes": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/train/bridge",
+        "message": "no bridge beside another train"
+      },
+      {
+        "path": "/train/letters",
+        "message": "no letters beside another train"
+      },
+      {
+        "path": "/train/speed",
+        "message": "the last carriage off at a whole second, 60 at most"
+      }
+    ]
+  }
+}

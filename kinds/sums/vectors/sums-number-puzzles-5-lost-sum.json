@@ -1,0 +1,124 @@
+{
+  "description": "The largest sum of a side where the first that shares out evenly is out of reach: the numbers 1, 2, 3, 4, 6 and 7 would come to 13 a side with 3, 6 and 7 in the corners, and 3 and 7 on one side then ask for a second 3; so 12, with 2, 6 and 7 there.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [null, null, null, null, null, null],
+      "equal": true
+    },
+    "box": [1, 2, 3, 4, 6, 7],
+    "once": true,
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-3": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-3": 7,
+            "slot-5": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-2": 3,
+            "slot-3": 7,
+            "slot-5": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-2": 3,
+            "slot-3": 7,
+            "slot-5": 6,
+            "slot-6": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "all": 23,
+      "shared": ["slot-1", "slot-3", "slot-5"],
+      "bound": 17,
+      "lost": [13],
+      "places": ["slot-1", "slot-3", "slot-5", "slot-2", "slot-4", "slot-6"],
+      "example": [2, 4, 7, 6, 1, 3]
+    }
+  }
+}

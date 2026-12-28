@@ -1,0 +1,52 @@
+{
+  "description": "A table the kind refuses, with every error at its place: a team named twice, one the scene lacks, one by the word of a draw, a name too long for a row, a win of 4 points and matches won by no truth.",
+  "scene": {
+    "things": {
+      "bees": {
+        "picture": "bee"
+      },
+      "draw": {
+        "name": "Draw"
+      },
+      "owls": {
+        "name": "The old owls"
+      }
+    },
+    "matches": {
+      "teams": ["bees", "bees", "cats", "draw", "owls"],
+      "win": 4,
+      "won": "yes"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/matches/teams/1",
+        "message": "a team named once"
+      },
+      {
+        "path": "/matches/teams/2",
+        "message": "a thing of the scene"
+      },
+      {
+        "path": "/matches/teams/3",
+        "message": "a team by another ID than draw"
+      },
+      {
+        "path": "/matches/teams/4",
+        "message": "a team that is a name alone has at most 9 characters"
+      },
+      {
+        "path": "/matches/win",
+        "message": "2 or 3 points"
+      },
+      {
+        "path": "/matches/won",
+        "message": "true or false"
+      }
+    ]
+  }
+}

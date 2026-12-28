@@ -102,6 +102,21 @@ export function readPaintColor(value: unknown, errors: SceneError[]): PaintColor
  */
 export type PaintSupposed = { readonly painted: readonly number[]; readonly all?: true };
 
+/**
+ * The cubes along the edges of a painted block, supposed, each edge counted with its two corners,
+ * so that a corner counts once for each of its three.
+ */
+export type EdgesSupposed = { readonly edges: true };
+export const isEdgesSuppose = (value: unknown): value is EdgesSupposed =>
+  isObject(value) && Object.keys(value).length === 1 && value.edges === true;
+
+/** What a supposition tints on a painted block. */
+export type Tint = PaintSupposed | EdgesSupposed;
+
+/** How many edges of the whole block a cube lies on: three at a corner. */
+export const edgesOf = (size: BlockSize, c: Cube): number =>
+  [0, 0, 1, 3][facesOf(size, c).length] ?? 0;
+
 /** Whether a move's value supposes cubes by their painted faces: {painted}, or {painted, all}. */
 export const isPaintSuppose = (value: unknown): value is PaintSupposed =>
   isObject(value) &&
@@ -131,9 +146,12 @@ export const countsOfPaint: readonly number[] = Array.from({ length: maxPainted 
 export const supposesCube = (
   size: BlockSize,
   paint: readonly BlockFace[],
-  { painted, all }: PaintSupposed,
+  tint: Tint,
   c: Cube,
-): boolean => painted.includes(paintedOf(size, all === true ? blockFaces : paint, c).length);
+): boolean =>
+  "edges" in tint
+    ? edgesOf(size, c) > 0
+    : tint.painted.includes(paintedOf(size, tint.all === true ? blockFaces : paint, c).length);
 
 /** The places a cube of a block has, by how many of the block's faces it lies on: 0 to 3. */
 export const placeNames = ["inside", "middles", "edges", "corners"] as const;

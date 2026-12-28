@@ -1,0 +1,340 @@
+{
+  "description": "The moves on a job and their refusals: cuts, a cut undone, hours before a cut or by one that serves not everyone, past the end and before the start, hours supposed, an option, and the moves of other modes.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        }
+      ]
+    },
+    "operations": {
+      "slice": {
+        "into": [4, 8, 12, 16]
+      },
+      "hour": {},
+      "suppose": {}
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cut": null,
+      "hours": 0,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "slice": 4
+        },
+        "state": {
+          "cut": 4,
+          "hours": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "not-whole-2"
+      },
+      {
+        "move": {
+          "slice": 4
+        },
+        "state": {
+          "cut": null,
+          "hours": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slice": 5
+        },
+        "refused": "no-cut"
+      },
+      {
+        "move": {
+          "slice": "4"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": 12,
+          "hours": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hour": -1
+        },
+        "refused": "not-begun"
+      },
+      {
+        "move": {
+          "hour": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hour": 25
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hour": 4
+        },
+        "refused": "all-done"
+      },
+      {
+        "move": {
+          "hour": 3
+        },
+        "state": {
+          "cut": 12,
+          "hours": 3,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "all-done"
+      },
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": null,
+          "hours": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 8
+          }
+        },
+        "state": {
+          "cut": null,
+          "hours": 0,
+          "supposed": {
+            "asked": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slice": 8
+        },
+        "state": {
+          "cut": 8,
+          "hours": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 16
+          }
+        },
+        "state": {
+          "cut": 8,
+          "hours": 0,
+          "supposed": {
+            "asked": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 5
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 5,
+            "unit": 5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 2
+          }
+        },
+        "state": {
+          "cut": 8,
+          "hours": 0,
+          "supposed": {
+            "asked": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "cut": 8,
+          "hours": 0,
+          "supposed": null,
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "cut": 8,
+          "hours": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "cut": 8,
+          "hours": 0,
+          "supposed": null,
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "a",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hour": 1,
+          "choose": "3"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "turn": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "into": 12,
+      "each": [3, 1],
+      "time": 3
+    }
+  }
+}

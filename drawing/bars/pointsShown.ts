@@ -6,7 +6,7 @@
 // option; and the marks.
 import { optionPart } from "../../kinds/bars/parts.js";
 import type { HeadKind, PointsMove, PointsScene, PointsState } from "../../kinds/bars/points.js";
-import { SUM_PART } from "../../kinds/bars/pointsParts.js";
+import { kindSum, SUM_PART } from "../../kinds/bars/pointsParts.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
@@ -20,6 +20,7 @@ import {
   chosenLook,
   headLabel,
   type Language,
+  nowLabel,
 } from "./pointsText.js";
 
 /** The answer the tutor shows: how many heads are of the kind asked; the option ringed. */
@@ -99,7 +100,7 @@ export function pointsFigures(l: PointsLayout, showing: PointsShowing | undefine
         : []),
     ]),
     ...l.numbers.flatMap(({ id, frame, number, size }): Drawn[] => [
-      ...(id === SUM_PART ? [boxed("cell", frame, 6)] : []),
+      ...(id.startsWith(SUM_PART) ? [boxed("cell", frame, 6)] : []),
       words(
         "point-number",
         frame.x + frame.width / 2,
@@ -116,6 +117,12 @@ export function pointsFigures(l: PointsLayout, showing: PointsShowing | undefine
       .filter(({ option }) => option.id === l.chosen)
       .map(({ box }) => chosenRing(box, box.height / 2)),
   ];
+}
+
+/** The words of the points now of one kind, which stand beside its name with none of their own. */
+function nowOf({ kinds }: PointsLayout, id: string, lang: Language): string {
+  const of = kinds.find(({ kind }) => kind !== null && kindSum(kind.id) === id);
+  return nowLabel(of?.kind?.label ?? "", lang);
 }
 
 /** Every part the panel shows, in the kind's order, with its label and what it shows. */
@@ -148,7 +155,7 @@ export function pointsReported(
     ]),
     ...l.numbers.map(({ id, words: before, number, box }) => ({
       id,
-      label: before.map(({ text }) => text).join(" "),
+      label: before.length === 0 ? nowOf(l, id, lang) : before.map(({ text }) => text).join(" "),
       look: String(number),
       box,
     })),

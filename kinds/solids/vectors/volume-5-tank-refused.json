@@ -1,0 +1,21 @@
+{
+  "description": "A tank whose water with the stone in it runs over.",
+  "scene": {
+    "tank": {
+      "size": [10, 10, 7],
+      "water": 6,
+      "after": 7
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tank/size",
+        "message": "a tank higher than its water, so that none runs over"
+      }
+    ]
+  }
+}

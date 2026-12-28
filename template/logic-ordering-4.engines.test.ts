@@ -45,9 +45,10 @@ describe.each(engines())("grade 4's lesson of three lists on logic in %s", (engi
     await frameWidth(tab(), "298px");
     await quiet(tab());
   };
+  // A row of a phone's two bands is ringed in each, any other part once.
   const hinted = async (part: string, version: number, step: number) => {
     expect(await hint([part], version, step), part).toEqual({ outcome: "done", version });
-    expect(await drawn("rect.mark.highlight"), part).toBe(1);
+    expect(await drawn("rect.mark.highlight"), part).toBe(part.startsWith("row:") ? 2 : 1);
   };
 
   test(

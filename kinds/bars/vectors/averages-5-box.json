@@ -1,0 +1,128 @@
+{
+  "description": "The last stage of the lesson averages, grade 5, the riddle's hives again: the number tapped is written in the part of the other hive. Both give 20, for the mean counts them both, so 8 fits beside the 12; 10 is the mean, 11 halfway from it to 12, 2 how much 12 is over it.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "two",
+          "label": "Two hives",
+          "units": 1,
+          "more": 12
+        },
+        {
+          "id": "even",
+          "label": "Shared evenly",
+          "by": 10
+        }
+      ],
+      "braces": [
+        {
+          "over": "two",
+          "from": 1,
+          "to": 1,
+          "number": "?"
+        },
+        {
+          "over": "two",
+          "number": 20
+        },
+        {
+          "over": "even",
+          "number": 20
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [2, 8, 10, 11]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 10
+        },
+        "state": {
+          "written": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 11
+        },
+        "state": {
+          "written": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 2
+        },
+        "state": {
+          "written": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 8
+        },
+        "state": {
+          "written": 8
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 8
+        },
+        "state": {
+          "written": 8
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 8
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 20
+        },
+        "refused": "no-number"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "unit": 8,
+      "bars": {
+        "two": 20,
+        "even": 20
+      }
+    }
+  }
+}

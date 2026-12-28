@@ -11,8 +11,9 @@
 // painted one with a side of one cube or a face out of sight with no paint and no caption, a
 // supposition beside paint of the tint's colour, a track that comes to a square twice or to one the die hides, a tower whose highest die is none, a cut
 // past it or out of sight, a layer to lift with no cube, a shape of squares that do not join, a net
-// that does not close, two views of no one building, a goal no thing of the box answers or two do —
-// may still match it.
+// that does not close, two views of no one building or on a floor too large to build on, a tank that
+// runs over or holds more than its limit, two blocks of more cubes than theirs, a brick that leaves
+// room in its box, a goal no thing of the box answers or two do — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { colors, idPattern, maxIdLength, maxWords, pictures } from "../line/things.js";
@@ -23,10 +24,12 @@ import {
   maxCuts,
   maxHigh,
   maxLong,
+  maxSawn,
   maxWhole,
   maxWide,
   tunnels,
 } from "./block.js";
+import { maxFloor, maxStands, placePattern } from "./build.js";
 import { maxWall } from "./count.js";
 import { maxDots, outOfSight } from "./dice.js";
 import { maxNetSide, squaresInNet } from "./net.js";
@@ -38,6 +41,7 @@ import {
   paintColors,
   plainPaint,
 } from "./paint.js";
+import { maxPair, pairNames } from "./pair.js";
 import {
   besideIdStart,
   dieIdRefused,
@@ -58,12 +62,14 @@ import {
   squarePattern,
   viewIdEnd,
 } from "./scene.js";
+import { maxTank, maxWater } from "./tank.js";
 import { leastTower, mostTower } from "./tower.js";
 import { dieFaces, maxRolls, trackIdRefused, ways } from "./track.js";
 import { froms } from "./views.js";
+import { bareCounts, edgeNames } from "./wrap.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.6";
+export const version = "1.7";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -169,6 +175,85 @@ const view = (
 
 const label = words("The view's caption.");
 
+/** The things a scene lays alone, and what no scene of one of them lays beside it. */
+const aloneNames = ["dice", "tower", "block", "net", "tank", "pair"] as const;
+const besideOf = (member: string, ...more: readonly string[]): readonly string[] => [
+  ...["building", "views", "build", "room", ...more],
+  ...aloneNames.filter((name) => name !== member),
+];
+
+// A length in small cubes.
+const cubes = (description: string, maximum: number): Schema => ({
+  description,
+  type: "integer",
+  minimum: 1,
+  maximum,
+});
+
+// A block of the two: its three lengths and its caption.
+const solid = (description: string): Schema => ({
+  description,
+  type: "object",
+  properties: {
+    size: {
+      description: `How many small cubes long, from the left to the right, at most ${maxLong}; wide, from the back to the front, at most ${maxWide}; and high, at most ${maxHigh}.`,
+      type: "array",
+      items: cubes("Small cubes.", maxLong),
+      minItems: 3,
+      maxItems: 3,
+    },
+    label: words("Its caption in the lesson's language."),
+  },
+  required: ["size"],
+  unevaluatedProperties: false,
+});
+
+// A place of the floor a learner builds on, by its part.
+const place = (description: string): Schema => ({
+  description,
+  type: "string",
+  pattern: placePattern.source,
+});
+
+// Heights of a building on the floor the views tell, rows from the back.
+const stands = (description: string): Schema => ({
+  description,
+  type: "array",
+  items: {
+    description: "A row of towers, places from the left.",
+    type: "array",
+    items: {
+      description: "How many cubes stand on the place.",
+      type: "integer",
+      minimum: 0,
+      maximum: maxStands,
+    },
+    minItems: 1,
+    maxItems: maxFloor,
+  },
+  minItems: 1,
+  maxItems: maxFloor,
+});
+
+// The blocks of two taken apart.
+const apartList = (description: string, minItems: number): Schema => ({
+  description,
+  type: "array",
+  items: { description: "A block.", enum: [...pairNames] },
+  minItems,
+  maxItems: pairNames.length,
+  uniqueItems: true,
+});
+
+// A move that says nothing more than its name.
+const plainMove = (move: string, description: string): Schema => ({
+  description,
+  type: "object",
+  properties: { [move]: { description: "The move.", const: true } },
+  required: [move],
+  maxProperties: 1,
+});
+
 // Whole numbers of painted faces of a cube.
 const paintedFaces = (description: string): Schema => ({
   description,
@@ -272,7 +357,7 @@ export function solidsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind solids",
     description:
-      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; one die that rolls along a track of squares, and the supposition of it standing otherwise on the next; a tower of dice; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts, or with paint on its faces, which a learner saws apart, and the supposition that tints cubes by their painted faces; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, the shape of the box that folds into a cube, how many cubes of a painted block have so many painted faces, the block sawn apart, what the die shows on a square of its track, the prints it leaves added up, the square it has come to, or the dots on the lying faces of a tower. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; one die that rolls along a track of squares, and the supposition of it standing otherwise on the next; a tower of dice; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts, or with paint on its faces, which a learner saws apart, and the supposition that tints cubes by their painted faces; or a net of six squares, which a learner folds from its bottom; or a painted cube by its small cubes without paint alone, round which a learner lays the painted layer; the floor of a building a learner builds by two or three of its views; a tank of water with a stone to let down and a layer to lift out; or two blocks a learner takes apart into layers, or a brick and the box it fills; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, the shape of the box that folds into a cube, how many cubes of a painted block have so many painted faces, the block sawn apart, what the die shows on a square of its track, the prints it leaves added up, the square it has come to, the dots on the lying faces of a tower, an edge of a painted cube or its layer laid, the fewest cubes the views allow or a building of them, the small cubes of a tank's layer, water or stone, how far a stone lifts the water or how high the water stands in a second tank, the small cubes of one of two blocks, how many of the first fill the second, or a step that lets a stone down, lifts a layer out, takes a block apart or lays bricks. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       building: {
@@ -339,7 +424,7 @@ export function solidsSchema(): Schema {
         ],
       },
       block: {
-        description: `A block of cubes by its three sizes, in place of a building, ${maxBlock} cubes at most, or ${maxWhole} painted with nothing to saw or lift: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.`,
+        description: `A block of cubes by its three sizes, in place of a building, ${maxBlock} cubes at most, or painted ${maxSawn} to saw and ${maxWhole} with nothing to saw or lift: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far; or a painted cube by its small cubes without paint alone, bare, round which a learner lays the painted layer by the move wrap, its button's part wrap. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.`,
         type: "object",
         properties: {
           size: {
@@ -348,6 +433,11 @@ export function solidsSchema(): Schema {
             items: { description: "Cubes.", type: "integer", minimum: 1, maximum: maxLong },
             minItems: 3,
             maxItems: 3,
+          },
+          bare: {
+            description:
+              "How many small cubes without paint the painted cube has inside, themselves a cube, in place of its size, which a learner finds: the panel draws them alone until the painted layer is laid round them on every side, the whole then painted on every face and two small cubes longer along each edge, to saw only then, and none to saw round 27.",
+            enum: Object.keys(bareCounts).map(Number),
           },
           label: words("Its caption in the lesson's language."),
           out: {
@@ -429,8 +519,37 @@ export function solidsSchema(): Schema {
             const: true,
           },
         },
-        required: ["size"],
-        dependentRequired: { glass: ["holds"], saw: ["paint"], color: ["paint"] },
+        oneOf: [
+          {
+            description: "A block by its size.",
+            properties: { size: named("Its size.") },
+            required: ["size"],
+            dependentRequired: { glass: ["holds"], saw: ["paint"], color: ["paint"] },
+          },
+          {
+            description: "A painted cube by its cubes without paint, its paint on every face.",
+            properties: { bare: named("The cubes without paint.") },
+            required: ["bare"],
+            not: {
+              description:
+                "A member of a block whose size is given, or a saw where the whole is too large.",
+              anyOf: [
+                ...["out", "cuts", "lift", "holds", "paint", "glass"].map(has),
+                {
+                  description: "The largest cube, sawn.",
+                  properties: {
+                    bare: {
+                      description: "The cubes without paint.",
+                      minimum: Math.max(...Object.keys(bareCounts).map(Number)),
+                    },
+                    saw: named("The block sawn."),
+                  },
+                  required: ["bare", "saw"],
+                },
+              ],
+            },
+          },
+        ],
         not: {
           description:
             "The cubes that stand beside what is gone or a cut, a layer to lift in a glass box or off a block to saw, or paint on a block not whole.",
@@ -462,6 +581,47 @@ export function solidsSchema(): Schema {
             },
           ],
         },
+        unevaluatedProperties: false,
+      },
+      build: {
+        description: `A learner builds the building the views tell, in place of one laid: the floor is as long and as wide as the views, at most ${maxFloor} places by ${maxFloor} rows, no tower higher than the tallest column of a view or than ${maxStands} cubes; the move put puts a cube on a place and remove takes one off, and each view shows what stands over what it tells. Two or three views, one from the front or the back and one from the left or the right. Its parts are the building, stands, each place of the floor seen from above, place-<place>-<row>, the row from the back, and the button that has a tap take a cube off, take-off.`,
+        const: true,
+      },
+      tank: {
+        description: `A tank of water, in place of a building, counted in small cubes a unit of length along each edge, ${maxWater} at most under its water's highest line. Its parts are tank, the stone where it has one, stone, the layer lifted out, water-layer, and the buttons sink and lift-out.`,
+        type: "object",
+        properties: {
+          size: {
+            description:
+              "Its inside: how long and how wide its bottom is, and how high it is, higher than its water.",
+            type: "array",
+            items: cubes("Units of length.", maxTank),
+            minItems: 3,
+            maxItems: 3,
+          },
+          water: cubes("How high the water stands with no stone in it.", maxTank),
+          after: cubes(
+            "How high the water stands with the stone in it, higher than without: a learner lets the stone down by the move sink, and takes it out by it again. No stone where left out.",
+            maxTank,
+          ),
+          label: words("Its caption in the lesson's language."),
+        },
+        required: ["size", "water"],
+        unevaluatedProperties: false,
+      },
+      pair: {
+        description: `Two blocks of small cubes beside each other, in place of a building, ${maxPair} small cubes at most in the two: a learner takes each apart into its layers by the move apart, and puts it together by it again; or, with brick, a brick and the box it fills. Its parts are block-first and block-second, and with brick the buttons lay and lay-off.`,
+        type: "object",
+        properties: {
+          first: solid("The block at the left, or the brick."),
+          second: solid("The block at the right, or the box."),
+          brick: {
+            description:
+              "The first is a brick that a learner lays in the second, a layer at a time, by the move lay: it fills the second as it stands, never turned, each side of the second a side of the brick so many times.",
+            const: true,
+          },
+        },
+        required: ["first", "second"],
         unevaluatedProperties: false,
       },
       tower: {
@@ -602,8 +762,16 @@ export function solidsSchema(): Schema {
               },
             ),
             view(
-              "A view given from above, the building's.",
-              { top: { description: "Its squares.", $ref: "#/$defs/top" } },
+              `A view given from above, the building's; ${maxRows} rows at most but where a learner builds.`,
+              {
+                top: {
+                  description: "Its squares.",
+                  type: "array",
+                  items: { description: "A row of squares.", $ref: "#/$defs/top-row" },
+                  minItems: 1,
+                  maxItems: maxFloor,
+                },
+              },
               ["top"],
             ),
           ],
@@ -804,12 +972,12 @@ export function solidsSchema(): Schema {
       },
       suppose: {
         description:
-          'The move suppose lays dots on a flat face of "?", a tint on the cubes of a painted block with so many painted faces, or the die standing otherwise on the next square of its track, as a fork\'s options play it, and the next move clears it.',
+          'The move suppose lays dots on a flat face of "?", a tint on the cubes of a painted block with so many painted faces or along its edges, the die standing otherwise on the next square of its track, another building in place of the one a learner builds, or so many of the first of two blocks in the second, as a fork\'s options play it, and the next move clears it.',
         const: true,
       },
       goal: {
         description:
-          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one, how many cubes of a painted block have so many painted faces, the block sawn apart, what a die shows on a square of its track or leaves on them all, the square it has come to, or the dots on the lying faces of a tower. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan, of layers lifted, of squares folded, of a block sawn apart and of a square come to is the fewest moves to them.",
+          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one, how many cubes of a painted block have so many painted faces, the block sawn apart, what a die shows on a square of its track or leaves on them all, the square it has come to, the dots on the lying faces of a tower, an edge of a painted cube told by its cubes without paint, the fewest cubes two or three views allow, the small cubes of a tank's layer, water or stone or of one of two blocks, how far a stone lifts the water, how high the water stands in a second tank, or how many of the first fill the second. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall where the cubes added make it, and for the most and the fewest cubes where a building of so many that gives every view is built; the key of the plan, of layers lifted, of squares folded, of a block sawn apart, of a square come to and of every other goal of a step is the fewest moves to them.",
         oneOf: [
           { description: "The picture of a side.", $ref: "#/$defs/view-goal" },
           { description: "The side of a view.", $ref: "#/$defs/side-goal" },
@@ -833,6 +1001,21 @@ export function solidsSchema(): Schema {
           { description: "The prints of the die added up.", $ref: "#/$defs/prints-goal" },
           { description: "The square the die has come to.", $ref: "#/$defs/square-goal" },
           { description: "The lying faces of a tower.", $ref: "#/$defs/lying-goal" },
+          { description: "An edge told by the bare cubes.", $ref: "#/$defs/edge-goal" },
+          { description: "The painted layer laid round.", $ref: "#/$defs/wrapped-goal" },
+          { description: "The fewest cubes the views allow.", $ref: "#/$defs/fewest-goal" },
+          { description: "A building of the views.", $ref: "#/$defs/built-goal" },
+          { description: "A layer of a tank's water.", $ref: "#/$defs/layer-goal" },
+          { description: "The water of a tank.", $ref: "#/$defs/water-goal" },
+          { description: "The stone.", $ref: "#/$defs/stone-goal" },
+          { description: "How far the water rises.", $ref: "#/$defs/rises-goal" },
+          { description: "The water in a second tank.", $ref: "#/$defs/depth-goal" },
+          { description: "The stone let down.", $ref: "#/$defs/sunk-goal" },
+          { description: "The layer lifted out.", $ref: "#/$defs/out-goal" },
+          { description: "The cubes of one of two blocks.", $ref: "#/$defs/cubes-goal" },
+          { description: "How many of the first fill the second.", $ref: "#/$defs/fits-goal" },
+          { description: "The blocks taken apart.", $ref: "#/$defs/apart-goal" },
+          { description: "The layers of bricks laid.", $ref: "#/$defs/laid-goal" },
         ],
         unevaluatedProperties: false,
       },
@@ -848,21 +1031,24 @@ export function solidsSchema(): Schema {
     allOf: [
       {
         description:
-          "A supposition lays dots on a flat face, a tint on a painted block or a die on a track.",
+          "A supposition lays dots on a flat face, a tint on a painted block, a die on a track, a building or copies of a block.",
         not: {
           description: "A supposition with none of them.",
           ...has("suppose"),
           not: {
-            description: "A flat face, a track or a painted block.",
+            description:
+              "A flat face, a track, a floor to build on, two blocks or a painted block.",
             anyOf: [
               has("faces"),
               has("track"),
+              has("build"),
+              has("pair"),
               {
                 description: "A painted block.",
                 properties: {
                   block: {
                     description: "The block.",
-                    anyOf: [has("paint")],
+                    anyOf: [has("paint"), has("bare")],
                   },
                 },
                 required: ["block"],
@@ -979,6 +1165,8 @@ export function solidsSchema(): Schema {
       needs("lands", ["track"], "What a die shows on a square is asked of a track."),
       needs("prints", ["track"], "The prints are left on a track."),
       needs("square", ["track"], "The square the die has come to is a track's."),
+      needs("fewest", ["build"], "The fewest cubes are a building's that a learner builds."),
+      needs("built", ["build"], "A building of the views is one that a learner builds."),
       {
         description: "The dots out of sight ask every die in view.",
         not: {
@@ -1001,46 +1189,59 @@ export function solidsSchema(): Schema {
     oneOf: [
       {
         description:
-          "A building, and no goal of a building its views stand for or of a shape, and no dice, tower, block or net.",
+          "A building, and no goal of a building its views stand for or of a shape, and nothing laid alone.",
         properties: { building: named("The building.") },
         required: ["building"],
         not: {
-          description: "Such a goal, dice, a tower, a block or a net.",
+          description: "Such a goal, a floor to build on, or a thing laid alone.",
           anyOf: [
             goalOf("A goal of no building laid.", "building", "most", "net"),
-            ...["dice", "tower", "block", "net"].map(has),
+            has("build"),
+            ...aloneNames.map(has),
           ],
         },
       },
       alone(
         "dice",
         "Dice in place of a building: no building, views or room, and a goal of dice where the scene gives one.",
-        ["building", "views", "room", "tower", "block", "net"],
+        besideOf("dice"),
         ...["opposite", "seen", "hidden", "lands", "prints", "square"],
       ),
       alone(
         "tower",
         "A tower of dice in place of a building, alone, and its goal where the scene gives one.",
-        ["building", "views", "room", "plan", "dice", "suppose", "block", "net"],
+        besideOf("tower", "plan", "suppose"),
         "lying",
       ),
       alone(
         "block",
         "A block of cubes in place of a building, alone, and a goal of it where the scene gives one.",
-        ["building", "views", "room", "plan", "dice", "tower", "net"],
-        ...["left", "count", "missing", "lifted", "painted", "sawn"],
+        besideOf("block", "plan"),
+        ...["left", "count", "missing", "lifted", "painted", "sawn", "edge", "wrapped"],
       ),
       alone(
         "net",
         "A net in place of a building, alone, and a goal of it where the scene gives one.",
-        ["building", "views", "room", "plan", "dice", "tower", "suppose", "block"],
+        besideOf("net", "plan", "suppose"),
         ...["opposite", "cube", "folded"],
+      ),
+      alone(
+        "tank",
+        "A tank of water in place of a building, alone, and a goal of it where the scene gives one.",
+        besideOf("tank", "plan", "suppose"),
+        ...["layer", "water", "stone", "rises", "depth", "sunk", "out"],
+      ),
+      alone(
+        "pair",
+        "Two blocks in place of a building, alone, and a goal of them where the scene gives one.",
+        besideOf("pair", "plan"),
+        ...["cubes", "fits", "apart", "laid"],
       ),
       {
         ...goalOf("Shapes of six squares among the options alone, one of them a net.", "net"),
         not: {
           description: "Another thing laid.",
-          anyOf: ["building", "views", "room", "plan", "dice", "tower", "block", "net"].map(has),
+          anyOf: ["building", "views", "build", "room", "plan", ...aloneNames].map(has),
         },
       },
       {
@@ -1069,8 +1270,47 @@ export function solidsSchema(): Schema {
         },
         required: ["goal", "views"],
         not: {
-          description: "A building, dice, a tower, a block or a net.",
-          anyOf: ["building", "dice", "tower", "block", "net"].map(has),
+          description: "A building, a floor to build on, or a thing laid alone.",
+          anyOf: ["building", "build", ...aloneNames].map(has),
+        },
+      },
+      {
+        description:
+          "A floor a learner builds on, no building laid, and the two or three views given that tell one, each from a side named or from above.",
+        properties: {
+          build: named("The floor."),
+          views: {
+            description: "The views told.",
+            minItems: 2,
+            maxItems: 3,
+            items: {
+              description: "A view given from a side named or from above.",
+              anyOf: [
+                {
+                  description: "From a side named.",
+                  properties: { shows: named("Its columns."), from: named("Its side.") },
+                  required: ["shows", "from"],
+                },
+                {
+                  description: "From above.",
+                  properties: { top: named("Its squares.") },
+                  required: ["top"],
+                },
+              ],
+            },
+          },
+          goal: {
+            description: "A goal of what is built.",
+            anyOf: ["most", "fewest", "built"].map((goal) => ({
+              description: `The goal ${goal}.`,
+              $ref: `#/$defs/${goal}-goal`,
+            })),
+          },
+        },
+        required: ["build", "views"],
+        not: {
+          description: "A building or a thing laid alone.",
+          anyOf: ["building", "beside", "ground", "plan", "look", ...aloneNames].map(has),
         },
       },
     ],
@@ -1208,9 +1448,111 @@ export function solidsSchema(): Schema {
         properties: { lifted: { description: "The layers asked.", $ref: "#/$defs/levels" } },
         required: ["lifted"],
       },
+      "edge-goal": {
+        description:
+          "How many small cubes are along an edge: of the cube the bare ones make, or of the whole painted cube round them: met where the card of that number is chosen.",
+        type: "object",
+        properties: { edge: { description: "Which cube's edge.", enum: [...edgeNames] } },
+        required: ["edge"],
+      },
+      "wrapped-goal": plainGoal(
+        "wrapped",
+        "The painted layer laid round the cubes without paint, as a step of a lesson asks before the count: met whatever is chosen, the key the fewest moves to it.",
+        "The layer laid asked.",
+      ),
+      "fewest-goal": plainGoal(
+        "fewest",
+        "The fewest cubes a building of every view told may have: met where the card of that number is chosen, or where a building of so many that gives them all is built.",
+        "The fewest cubes asked.",
+      ),
+      "built-goal": plainGoal(
+        "built",
+        "A building that gives every view told, however many cubes it has, as a step of a lesson asks: met whatever is chosen, the key the fewest moves to one.",
+        "The building asked.",
+      ),
+      "layer-goal": plainGoal(
+        "layer",
+        "How many small cubes one layer of a tank's water has, a unit of length high: met where the card of that number is chosen.",
+        "The layer asked.",
+      ),
+      "water-goal": plainGoal(
+        "water",
+        "How many small cubes a tank's water has with no stone in it: met where the card of that number is chosen.",
+        "The water asked.",
+      ),
+      "stone-goal": plainGoal(
+        "stone",
+        "How many small cubes the stone is worth, the layers the water rises by: met where the card of that number is chosen.",
+        "The stone asked.",
+      ),
+      "rises-goal": plainGoal(
+        "rises",
+        "How far the stone lifts the water, in units of length: met where the card of that number is chosen.",
+        "The rise asked.",
+      ),
+      "depth-goal": {
+        description:
+          "How high the tank's water, with no stone in it, stands once all of it is poured into a second tank, which the panel does not draw: a whole number of units of length, met where the card of that number is chosen.",
+        type: "object",
+        properties: {
+          depth: {
+            description: "The second tank.",
+            type: "object",
+            properties: {
+              into: {
+                description: "How long and how wide its bottom is.",
+                type: "array",
+                items: cubes("Units of length.", maxTank),
+                minItems: 2,
+                maxItems: 2,
+              },
+              water: cubes("How high water stands in it before. None where left out.", maxTank),
+            },
+            required: ["into"],
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["depth"],
+      },
+      "sunk-goal": plainGoal(
+        "sunk",
+        "The stone let down, as a step of a lesson asks before the question: met whatever is chosen, the key the fewest moves to it.",
+        "The stone let down asked.",
+      ),
+      "out-goal": plainGoal(
+        "out",
+        "A layer of the water lifted out beside the tank, as a step of a lesson asks before the question: met whatever is chosen, the key the fewest moves to it.",
+        "The layer lifted out asked.",
+      ),
+      "cubes-goal": {
+        description:
+          "How many small cubes one of the two blocks holds: met where the card of that number is chosen.",
+        type: "object",
+        properties: { cubes: { description: "Which block.", enum: [...pairNames] } },
+        required: ["cubes"],
+      },
+      "fits-goal": plainGoal(
+        "fits",
+        "How many of the first block fill the second, never turned: met where the card of that number is chosen.",
+        "The count of them asked.",
+      ),
+      "apart-goal": {
+        description:
+          "These of the two blocks taken apart into their layers and no other, as a step of a lesson asks before the count: met whatever is chosen, the key the fewest moves to it.",
+        type: "object",
+        properties: { apart: apartList("The blocks asked.", 1) },
+        required: ["apart"],
+      },
+      "laid-goal": {
+        description:
+          "So many layers of bricks laid in the box, as a step of a lesson asks before the count: met whatever is chosen, the key the fewest moves to it.",
+        type: "object",
+        properties: { laid: cubes("How many layers.", maxHigh) },
+        required: ["laid"],
+      },
       "most-goal": plainGoal(
         "most",
-        "The most cubes a building of two views may have, one from the front or the back and one from the left or the right: met where the card of that number is chosen.",
+        "The most cubes a building of two views may have, one from the front or the back and one from the left or the right, or of every view told where a learner builds: met where the card of that number is chosen, or a building of so many is built.",
         "The most cubes asked.",
       ),
       "net-goal": plainGoal(
@@ -1330,7 +1672,7 @@ export function solidsSchema(): Schema {
       "card-id": {
         description: "A card's ID: its number in figures.",
         type: "string",
-        pattern: "^(0|[1-9][0-9]?)$",
+        pattern: `^(0|[1-9][0-9]{0,${String(maxCard).length - 2}}|${maxCard})$`,
       },
       shows: {
         description:
@@ -1362,15 +1704,16 @@ export function solidsSchema(): Schema {
         description:
           "A view from above: rows of squares from the back, each of as many from the left, 1 where a tower stands and 0 where none.",
         type: "array",
-        items: {
-          description: "A row of squares, from the left.",
-          type: "array",
-          items: { description: "Whether a tower stands there.", enum: [0, 1] },
-          minItems: 1,
-          maxItems: maxPlaces,
-        },
+        items: { description: "A row of squares.", $ref: "#/$defs/top-row" },
         minItems: 1,
         maxItems: maxRows,
+      },
+      "top-row": {
+        description: "A row of squares, from the left.",
+        type: "array",
+        items: { description: "Whether a tower stands there.", enum: [0, 1] },
+        minItems: 1,
+        maxItems: maxPlaces,
       },
       square: {
         description:
@@ -1380,7 +1723,7 @@ export function solidsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing among the options, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; dots supposed on a flat face; a cut taken out of a block or put back; a layer of it lifted or laid back; a square of a net folded or unfolded; a painted block sawn apart or put together; or the die rolled to a square next to its own.",
+          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing among the options, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; dots supposed on a flat face; a cut taken out of a block or put back; a layer of it lifted or laid back; a square of a net folded or unfolded; a painted block sawn apart or put together; the die rolled to a square next to its own; the painted layer laid round the cubes without paint; a cube put on a place of the floor or taken off it; a tank's stone let down, or a layer of its water lifted out; one of two blocks taken apart; or a layer of bricks laid or taken off.",
         oneOf: [
           {
             description: "A tap on a square of a grid to paint.",
@@ -1454,7 +1797,7 @@ export function solidsSchema(): Schema {
           },
           {
             description:
-              'Dots supposed on a flat face of "?", cubes tinted by their painted faces or the die supposed on the next square, which no tap makes: the same again leaves it, and the next move clears it.',
+              'What a fork\'s option supposes — dots on a flat face of "?", cubes tinted by their painted faces or along the edges, the die on the next square, another building, copies of a block —, which no tap makes: the same again leaves it, and the next move clears it.',
             type: "object",
             properties: {
               suppose: {
@@ -1502,6 +1845,56 @@ export function solidsSchema(): Schema {
             type: "object",
             properties: { roll: squareOfTrack("The square it comes to, by its number.", 1) },
             required: ["roll"],
+            maxProperties: 1,
+          },
+          plainMove(
+            "wrap",
+            "A tap on the button: the painted layer laid round the cubes without paint, or taken off, but not while the whole is sawn apart.",
+          ),
+          {
+            description:
+              "A tap on a place of the floor: a cube put on its tower, up to the tallest the views tell.",
+            type: "object",
+            properties: { put: place("The place, by its part.") },
+            required: ["put"],
+            maxProperties: 1,
+          },
+          {
+            description: "A cube taken off the top of a tower.",
+            type: "object",
+            properties: { remove: place("The place, by its part.") },
+            required: ["remove"],
+            maxProperties: 1,
+          },
+          plainMove(
+            "sink",
+            "A tap on the button: the stone let down into the tank, or taken out of it.",
+          ),
+          plainMove(
+            "layer",
+            "A tap on the button: one layer of the water, a unit of length high, lifted out beside the tank, or laid back.",
+          ),
+          {
+            description:
+              "A tap on one of two blocks: taken apart into its layers, or put together.",
+            type: "object",
+            properties: { apart: { description: "The block.", enum: [...pairNames] } },
+            required: ["apart"],
+            maxProperties: 1,
+          },
+          {
+            description:
+              "A tap on a button: bricks laid up to so many layers, one more than lie there or one less.",
+            type: "object",
+            properties: {
+              lay: {
+                description: "How many layers lie then.",
+                type: "integer",
+                minimum: 0,
+                maximum: maxHigh,
+              },
+            },
+            required: ["lay"],
             maxProperties: 1,
           },
         ],
@@ -1561,11 +1954,31 @@ export function solidsSchema(): Schema {
             },
             required: ["top", "front"],
           },
+          {
+            description:
+              "A tint on the cubes along the edges of a painted block, each edge counted with its corners, so that a corner counts three times.",
+            type: "object",
+            properties: { edges: { description: "The edges.", const: true } },
+            required: ["edges"],
+          },
+          {
+            description: "Another building on the floor in place of the one that stands.",
+            type: "object",
+            properties: { stands: stands("The building, rows from the back.") },
+            required: ["stands"],
+          },
+          {
+            description:
+              "So many of the first of two blocks laid in the second, from its floor up, no more than fill it.",
+            type: "object",
+            properties: { copies: cubes("How many.", maxWhole) },
+            required: ["copies"],
+          },
         ],
       },
       state: {
         description:
-          "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it; on a scene whose goal is a wall, the cubes added; on a scene that names the supposition, the dots supposed; on a block, the cuts taken where it names some and the layers lifted where they lift, or whether a painted one is sawn apart; on a net with a bottom, the squares folded; and on a track, the square the die stands on.",
+          "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it; on a scene whose goal is a wall, the cubes added; on a scene that names the supposition, the dots supposed; on a block, the cuts taken where it names some and the layers lifted where they lift, or whether a painted one is sawn apart; on a net with a bottom, the squares folded; on a track, the square the die stands on; on a block told by its cubes without paint, whether the painted layer is laid round them; where a learner builds, how many cubes stand on each place; on a tank, whether a layer is lifted out, and its stone, where it has one, let down; and on two blocks, those taken apart, or how many layers of bricks are laid.",
         type: "object",
         properties: {
           painted: {
@@ -1657,12 +2070,26 @@ export function solidsSchema(): Schema {
           },
           sawn: { description: "Whether the painted block is sawn apart.", type: "boolean" },
           square: squareOfTrack("The square of the track the die stands on, by its number.", 1),
+          wrapped: {
+            description: "Whether the painted layer is laid round the cubes without paint.",
+            type: "boolean",
+          },
+          stands: stands("How many cubes stand on each place of the floor, rows from the back."),
+          sunk: { description: "Whether the stone is let down.", type: "boolean" },
+          out: { description: "Whether a layer of the water is lifted out.", type: "boolean" },
+          apart: apartList("The blocks taken apart into their layers, the first before.", 0),
+          laid: {
+            description: "How many layers of bricks are laid.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxHigh,
+          },
         },
         required: ["painted", "chosen", "eye"],
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled, to the layers lifted, to the squares folded, to the block sawn apart or to the square come to; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing, the most or the fewest, or any other number a goal asks, read off the scene, or the fewest moves to the plan filled, to the layers lifted, to the squares folded, to the block sawn apart, to the square come to or to what any other goal of a step asks; or unreachable, where no moves reach it.",
         oneOf: [
           // The search core's whole number and its unreachable.
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,

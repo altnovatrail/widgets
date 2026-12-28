@@ -1,0 +1,126 @@
+{
+  "description": "One unknown part the same in two strips: three books and the parcel cost 50, five books and the parcel 70. Two books are 20, one is 10, the parcel 20.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "mia",
+          "label": "Mia",
+          "units": 3,
+          "more": "same"
+        },
+        {
+          "id": "leo",
+          "label": "Leo",
+          "units": 5,
+          "more": "same"
+        }
+      ],
+      "braces": [
+        {
+          "over": "mia",
+          "number": 50
+        },
+        {
+          "over": "leo",
+          "number": 70
+        },
+        {
+          "same": "mia",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "20",
+          "label": "20"
+        },
+        {
+          "id": "30",
+          "label": "30"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 30
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 30
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 10
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 10
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "20"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "unit": 10,
+      "bars": {
+        "mia": 50,
+        "leo": 70
+      }
+    }
+  }
+}

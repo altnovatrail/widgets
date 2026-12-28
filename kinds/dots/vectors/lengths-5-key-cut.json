@@ -1,0 +1,61 @@
+{
+  "description": "A cut of the Key's sheet that runs across is as long as the sheet is: 12.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 8
+        },
+        {
+          "across": 4
+        }
+      ]
+    },
+    "box": [4, 9, 12],
+    "operations": {
+      "apart": {},
+      "choose": {}
+    },
+    "goal": {
+      "cut": {
+        "of": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": false,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "apart": false,
+          "chosen": 12
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "cut": 3,
+      "as": "across"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "description": "The moves the lines refuse: a line the grid lacks, a move of two names, of none, three lines of a kind supposed, one twice.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {}
+    },
+    "goal": {
+      "lines_count": {
+        "of": "squares",
+        "side": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "lines": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lines": {
+            "line": "v3"
+          }
+        },
+        "refused": "not-lines"
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v0:A"
+          }
+        },
+        "refused": "not-lines"
+      },
+      {
+        "move": {
+          "lines": {
+            "line": "v0",
+            "suppose": []
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lines": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v1", "v2"]
+          }
+        },
+        "refused": "not-lines"
+      },
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v0"]
+          }
+        },
+        "refused": "not-lines"
+      },
+      {
+        "move": {
+          "lines": {
+            "suppose": ["v0", "v2", "h0", "h2"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": ["v0", "v2", "h0", "h2"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lines": {
+            "suppose": []
+          }
+        },
+        "state": {
+          "marks": {},
+          "lines": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "sides": [
+        {
+          "side": 2,
+          "count": 1
+        }
+      ]
+    }
+  }
+}

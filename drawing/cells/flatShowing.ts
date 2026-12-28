@@ -10,8 +10,10 @@
 // over the hole, and the solver's lines under the panel. Every mark lies inside its part or on its sides, and none changes a box.
 import { isObject } from "../../cores/json.js";
 import { CARD, type Lie } from "../../kinds/cells/card.js";
+import { FACTORS } from "../../kinds/cells/factors.js";
 import { linesOf } from "../../kinds/cells/fill.js";
 import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
+import { LINES } from "../../kinds/cells/lines.js";
 import { OPTION, type Options, optionPart } from "../../kinds/cells/options.js";
 import { OVERLAY } from "../../kinds/cells/overlay.js";
 import {
@@ -42,6 +44,8 @@ import { resultFigures } from "./flatCard.js";
 import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
 import { coverFigures, slotBox } from "./flatCover.js";
 import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
+import { factorsMoveParts, type TreeHeld, treeHeld, treeOf } from "./flatFactors.js";
+import { linesMoveParts } from "./flatLines.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
 import { onlyShown, unfolds } from "./flatPaper.js";
 import { optionPictures, type SheetDrawn } from "./flatPictures.js";
@@ -234,9 +238,11 @@ const members = (value: unknown): Readonly<Record<string, unknown>> =>
  * over another and that piece, or of a part of the sheet laid over another the letter of each, ⟳
  * for a turn of the card and the mirror for a mirror; the leaf of a pile chosen, lifted off, laid
  * back or put in its row, or "It cannot be told", and the clear card laid; the line, the cell or
- * the button of paper that opens fold by fold; a count from an end acts on no part.
+ * the button of paper that opens fold by fold; the prime of the row a tree is split by, or the leaf
+ * put in a tray, with the tray, or taken back, by what the panel keeps of the tree before the move,
+ * and the line chosen, by its end; a count from an end acts on no part.
  */
-export function moveParts(scene: Scene, move: Move): readonly string[] {
+export function moveParts(scene: Scene, move: Move, tree?: TreeHeld): readonly string[] {
   const [name] = Object.keys(move);
   const held = (move as Record<string, unknown>)[name as string];
   if (name === OPTION) return typeof held === "string" ? [optionPart(held)] : [];
@@ -249,6 +255,8 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
     if (typeof id !== "string") return [];
     return [inner.leaf === UNTOLD ? UNTOLD_PART : leafPart(id)];
   }
+  if (name === FACTORS) return factorsMoveParts(scene.sheet, inner, tree);
+  if (name === LINES) return linesMoveParts(scene.sheet, inner);
   if (name === OVERLAY) return typeof inner.card === "number" ? [cardPart(inner.card)] : [];
   if (name === CARD) return [inner.mirror === undefined ? TURN_PART : MIRROR_PART];
   if (name === "lay_on" && inner.part !== undefined) {
@@ -388,6 +396,8 @@ export interface FlatAsked {
   readonly names: boolean;
   /** The part of the leaf of a pile the state holds chosen, whose ring its marks leave in sight. */
   readonly chosen?: string;
+  /** What the panel keeps of a tree of factors, by which a move's leaf is told from its copies. */
+  readonly tree?: TreeHeld | undefined;
   /** The cells a walker that faces a way stands on, whose thing gave way to the upper left corner. */
   readonly given?: ReadonlySet<number>;
 }
@@ -467,8 +477,12 @@ export function shownFigures(
         ];
       })
     : [];
+  const tree = treeOf(scene);
+  // A move further on the best path acts on the tree as the moves before it leave it.
+  const treeAt = (before: State | undefined): TreeHeld | undefined =>
+    tree === undefined || before === undefined ? asked.tree : treeHeld(tree, before, asked.tree);
   const marks = allMarks<State, Move>(
-    (stage: Stage<State, Move>) => moveParts(scene, stage.move),
+    (stage: Stage<State, Move>, before?: State) => moveParts(scene, stage.move, treeAt(before)),
     asked.lesson,
     asked.showing?.solver,
     asked.highlights,

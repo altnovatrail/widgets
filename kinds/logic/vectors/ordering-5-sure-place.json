@@ -1,0 +1,323 @@
+{
+  "description": "A row of five whose order cannot be told, though one place is sure: Ned is at an end, if he is first Ola is last, and Pia is right after Ola, so Ned is last. A state with him last and the rest in any order that keeps the clues meets the goal, and one that breaks a clue does not.",
+  "scene": {
+    "who": [
+      {
+        "id": "ned",
+        "name": "Ned"
+      },
+      {
+        "id": "ola",
+        "name": "Ola"
+      },
+      {
+        "id": "pia",
+        "name": "Pia"
+      },
+      {
+        "id": "raj",
+        "name": "Raj"
+      },
+      {
+        "id": "sam",
+        "name": "Sam"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "house",
+        "count": 5
+      }
+    },
+    "clues": [
+      {
+        "id": "ned-end",
+        "who": "ned",
+        "at": ["1", "5"]
+      },
+      {
+        "id": "if-ned-first",
+        "if": {
+          "who": "ned",
+          "at": ["1"]
+        },
+        "then": {
+          "who": "ola",
+          "at": ["5"]
+        }
+      },
+      {
+        "id": "pia-after-ola",
+        "who": "pia",
+        "right-after": "ola"
+      }
+    ],
+    "box": ["ned", "ola", "pia", "raj", "sam", "untold"],
+    "operations": {
+      "fill": {
+        "into": "what"
+      }
+    },
+    "goal": {
+      "match": {
+        "at": "5"
+      }
+    },
+    "words": {
+      "untold": "It cannot be told"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "5",
+            "thing": "ned"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "1",
+            "thing": "raj"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "raj": "1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "2",
+            "thing": "ola"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "ola": "2",
+            "raj": "1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "3",
+            "thing": "pia"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "ola": "2",
+            "pia": "3",
+            "raj": "1"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "4",
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "ola": "2",
+            "pia": "3",
+            "raj": "1",
+            "sam": "4"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "3",
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "ola": "2",
+            "raj": "1",
+            "sam": "3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "4",
+            "thing": "pia"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "ola": "2",
+            "pia": "4",
+            "raj": "1",
+            "sam": "3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "2",
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "pia": "4",
+            "raj": "1",
+            "sam": "2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "3",
+            "thing": "ola"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ned": "5",
+            "ola": "3",
+            "pia": "4",
+            "raj": "1",
+            "sam": "2"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "ned"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "ned"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ned"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ned",
+          "lost": ["2", "3", "4"],
+          "left": ["1", "5"],
+          "by": ["ned-end"]
+        },
+        {
+          "name": "ola",
+          "lost": ["5"],
+          "left": ["1", "2", "3", "4"],
+          "by": ["pia-after-ola"]
+        },
+        {
+          "name": "ned",
+          "lost": ["1"],
+          "left": ["5"],
+          "by": ["if-ned-first"]
+        },
+        {
+          "name": "pia",
+          "lost": ["1", "5"],
+          "left": ["2", "3", "4"],
+          "by": ["pia-after-ola", "one-each"]
+        },
+        {
+          "name": "ola",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["pia-after-ola"]
+        },
+        {
+          "name": "raj",
+          "lost": ["5"],
+          "left": ["1", "2", "3", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "sam",
+          "lost": ["5"],
+          "left": ["1", "2", "3", "4"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

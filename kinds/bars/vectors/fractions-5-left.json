@@ -1,0 +1,105 @@
+{
+  "description": "Steps 2 and 3 of the last stage of the lesson fractions, grade 5: 8 nuts are left. 4 takes the third of all 24, 12 is what was left after the first part.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "nuts",
+          "label": "All the nuts",
+          "into": [
+            {
+              "parts": 2
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "nuts",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "nuts",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "left": "nuts",
+          "number": "?"
+        },
+        {
+          "over": "nuts",
+          "number": 24
+        }
+      ],
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "nuts": 24
+      }
+    }
+  }
+}

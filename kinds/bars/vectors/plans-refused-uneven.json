@@ -1,0 +1,30 @@
+{
+  "description": "A scene refused: 15 do not share out by 2 each.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8
+        },
+        {
+          "each": 7,
+          "short": 7
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plans/shares",
+        "message": "plans that use as many things for 1 to 12 who get them"
+      }
+    ]
+  }
+}

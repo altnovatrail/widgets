@@ -1,7 +1,8 @@
 // Where the panel of cards lays each part, in CSS pixels, from the scene and the width alone: the
 // groups that only show, side by side in a band of small cards split by hairlines; each group of
 // cards to choose or to mark on its own, its heading above, its cards in centred lines, large up
-// to five and medium past them, those of tasks one under another where a line would break a word;
+// to five and medium past them, those of tasks one under another where a line would break a word or,
+// on a phone, a text would take more than a few lines;
 // the options as pills; and the table of signs, a row for each card and a column for each
 // condition; a group of tiles apart, end to end or round a ring, by tiles.ts; circles first, their
 // cards in their parts, two by circles.ts and three by three.ts, the totals of some parts together
@@ -32,6 +33,7 @@ import {
   type Card,
   type Group,
   type Holder,
+  missIds,
   numberBox,
   numberId,
 } from "../../kinds/cards/scene.js";
@@ -45,14 +47,13 @@ import {
   creature,
   type Device,
   device,
-  holdsWords,
   LEADING,
   reckon,
-  taskBox,
   wrap,
 } from "./picture.js";
+import { holdsWords, taskBox } from "./task.js";
 import { below, holdersInLine, isThings, perLine, share, THING_SIZES } from "./things.js";
-import { layThree, layTotals, type PartsTotalLaid } from "./three.js";
+import { isTight, layThree, layTotals, type PartsTotalLaid } from "./three.js";
 import {
   apart,
   endToEnd,
@@ -73,6 +74,8 @@ export interface Text {
   readonly y: number;
   readonly size: number;
   readonly anchor: "middle" | "start" | "end";
+  /** The width the drawing squeezes the line into where its face lays it wider. */
+  readonly room?: number;
 }
 
 /** A hairline between parts. */
@@ -253,7 +256,8 @@ const ID_GAP = 3;
 /**
  * What a tap acts on, in no order: the cards and options a tap chooses, the options whose count it
  * lays or whose tile it tries, where a tap lays tiles, the gaps and the tiles of the box, and,
- * where a tap fills the circles, the slots and the numbers of their box.
+ * where a tap fills the circles, the slots and the numbers of their box; and the count outside each
+ * circle, where a tap writes it.
  */
 export function acted(scene: Scene): ReadonlySet<string> {
   return new Set([
@@ -263,6 +267,7 @@ export function acted(scene: Scene): ReadonlySet<string> {
     ...(scene.box.length > 0 ? [...scene.gaps, ...scene.box] : []),
     ...(scene.circles?.fill?.at ?? []),
     ...(scene.circles?.fill?.numbers ?? []).map(numberId),
+    ...missIds(scene.circles),
   ]);
 }
 
@@ -371,8 +376,9 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     const most = Math.ceil(group.cards.length / count);
     // A card of a task takes its share of the line, as wide as the room lets the most of them.
     const taskWidth = (n: number) => Math.max(slot, (room0 - gap * (n - 1)) / n);
-    // Tasks side by side whose cards would break a word are laid one under another, each across the
-    // room and as high as its text needs: a word cut in two is hard for a child to read.
+    // Tasks side by side whose cards would break a word, or on a phone stand as columns of a word or
+    // two a line, are laid one under another, each across the room and as high as its text needs: a
+    // word cut in two is hard for a child to read.
     const stacked =
       most > 1 &&
       group.cards.some((c) => c.text !== null && !holdsWords(c.text, taskWidth(most), on));
@@ -445,6 +451,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
                 y: l.y + top,
                 size: l.size,
                 anchor: l.look === "text" ? ("start" as const) : ("middle" as const),
+                ...(l.room === undefined ? {} : { room: l.room }),
               })),
               choosable: choosable.has(b.card.id),
               learn,
@@ -583,7 +590,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   if (circles !== null) {
     const parts = laidIn(scene);
     const lay = (y: number) =>
-      circles.sets.length === 3
+      circles.sets.length === 3 || isTight(circles, parts)
         ? layThree(circles, parts, { x: room.side, y }, inner, on, scene.options.length > 0)
         : layCircles(circles, parts, { x: room.side, y }, inner, on);
     const height = lay(0).box.height;
@@ -1065,6 +1072,7 @@ export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
       boxes.set(c.id, { x: c.centre.x - r, y: c.centre.y - r, width: 2 * r, height: 2 * r });
     }
     for (const region of l.circles.regions) boxes.set(region.id, region.box);
+    for (const { miss } of l.circles.circles) if (miss !== null) boxes.set(miss.id, miss.box);
     for (const total of l.totals) boxes.set(total.id, total.box);
   }
   if (l.numbers !== null) {

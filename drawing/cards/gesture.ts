@@ -5,22 +5,23 @@
 // it, and the gap chosen tapped again turns the tile in it, or, empty, is let go. Where a tap fills
 // the circles, a part or a circle's total is chosen alike, and a number of the box tapped then is
 // written there, or taken back where it is written there already; the slot chosen tapped again
-// stays chosen. The arrows move a cursor along what a tap acts on, in the scene's order, and Enter
-// or Space taps there. Nothing here names the DOM.
+// stays chosen. A tap on a circle's name, where the scene lets it, writes beside it how many are
+// outside the circle. The arrows move a cursor along what a tap acts on, in the scene's order, and
+// Enter or Space taps there. Nothing here names the DOM.
 
 import { partsOf } from "../../kinds/cards/circles.js";
 import { lying, type Move, type Scene, type State } from "../../kinds/cards/kind.js";
 import { laidOptions } from "../../kinds/cards/parts.js";
-import { circleIds, numberId } from "../../kinds/cards/scene.js";
+import { circleIds, type missId, missIds, numberId } from "../../kinds/cards/scene.js";
 import type { Point } from "../frame.js";
 import { type Aimed, inAimed, tappedOn } from "../panel.js";
 import type { CirclesLaid } from "./circles.js";
 import { acted, type Layout, partBoxes } from "./layout.js";
 import { regionAt } from "./three.js";
 
-/** What a tap acts on: by its box, or, a part of three circles, by the whole of its shape. */
+/** What a tap acts on: by its box, or, a part of circles laid so, by the whole of its shape. */
 export interface Target extends Aimed {
-  /** The circles whose part it is, of three alone. */
+  /** The circles whose part it is, found by its shape. */
   readonly circles?: CirclesLaid;
 }
 
@@ -31,12 +32,21 @@ export const holds = (target: Target, p: Point): boolean =>
 /** Whether a tap fills the circles with numbers of their box. */
 export const fills = (scene: Scene): boolean => (scene.circles?.fill ?? null) !== null;
 
-/** The slots a tap fills and the parts it chooses of the circles, then their box's numbers. */
+/**
+ * What a tap acts on in the circles: a total to fill, a count outside a circle it writes, then the
+ * parts it fills or chooses — after those counts, as they stand in the shape of the part outside —,
+ * then the numbers of their box.
+ */
 function circleTargets(scene: Scene): readonly string[] {
   const circles = scene.circles;
   if (circles === null) return [];
   const totals = circleIds.slice(0, circles.sets.length);
-  return [...totals, ...partsOf(circles), ...(circles.fill?.numbers ?? []).map(numberId)];
+  return [
+    ...totals,
+    ...missIds(circles),
+    ...partsOf(circles),
+    ...(circles.fill?.numbers ?? []).map(numberId),
+  ];
 }
 
 /**
@@ -59,8 +69,9 @@ export function targets(scene: Scene): readonly string[] {
 /**
  * What a tap acts on with its box on the stage, in the scene's order: none on a heading, a hairline
  * or the table, nor on a card or an option a tap does not act on. A circle's total is aimed at by
- * its box over the circle, not by the circle, whose room its parts share; a part of three circles by
- * its whole shape, since its cards lie wider than the room of its count.
+ * its box over the circle, not by the circle, whose room its parts share; a part of three circles
+ * by its whole shape, since its cards lie wider than the room of its count; the count outside a
+ * circle by the circle's name and total with it, a part under them coming before it.
  */
 export function aimed(scene: Scene, l: Layout): readonly Target[] {
   const boxes = partBoxes(l);
@@ -69,20 +80,27 @@ export function aimed(scene: Scene, l: Layout): readonly Target[] {
       c.total === null ? [] : [[c.id, c.total.box] as const],
     ),
   );
+  const names = new Map(
+    (l.circles?.circles ?? []).flatMap(({ miss }) =>
+      miss === null ? [] : [[miss.id, miss.touch] as const],
+    ),
+  );
   return targets(scene).flatMap((id) => {
-    const box = totals.get(id) ?? boxes.get(id);
+    const box = totals.get(id) ?? names.get(id) ?? boxes.get(id);
     if (box === undefined) return [];
     const c = l.circles;
-    const shaped = c?.circles.length === 3 && c.regions.some((region) => region.id === id);
+    const shaped = c?.shaped === true && c.regions.some((region) => region.id === id);
     return [shaped ? { id, box, circles: c } : { id, box }];
   });
 }
 
 /**
  * The move of a tap on what it acts on with no gap chosen: the count an option names, the tile it
- * tries, else the choice of it.
+ * tries, the count outside the circle it is, else the choice of it.
  */
 export function moveOf(scene: Scene, id: string): Move {
+  const circle = missIds(scene.circles).indexOf(id as ReturnType<typeof missId>);
+  if (circle !== -1) return { miss: circleIds[circle] as (typeof circleIds)[number] };
   const counter = scene.counters.find((c) => c.id === id);
   if (counter !== undefined) return { count: counter.json };
   const tried = scene.options.find((o) => o.id === id)?.try ?? null;

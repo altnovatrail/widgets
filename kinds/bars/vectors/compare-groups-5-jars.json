@@ -1,0 +1,109 @@
+{
+  "description": "Step 2 of the fork of the lesson compare-groups, grade 5: the three jars at first, 39, 36 and 15, are 90, as many as now, for a move leaves the sum as it was. 99 counts the 9 in both jars, 66 takes the beads that moved off, 114 adds them.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "first",
+          "label": "Jar 1 at first",
+          "more": 39
+        },
+        {
+          "id": "second",
+          "label": "Jar 2 at first",
+          "more": 36
+        },
+        {
+          "id": "third",
+          "label": "Jar 3 at first",
+          "more": 15
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "66",
+          "label": "66"
+        },
+        {
+          "id": "90",
+          "label": "90"
+        },
+        {
+          "id": "99",
+          "label": "99"
+        },
+        {
+          "id": "114",
+          "label": "114"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "99"
+        },
+        "state": {
+          "chosen": "99"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "66"
+        },
+        "state": {
+          "chosen": "66"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "114"
+        },
+        "state": {
+          "chosen": "114"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "90"
+        },
+        "state": {
+          "chosen": "90"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 90,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "first": 39,
+        "second": 36,
+        "third": 15
+      }
+    }
+  }
+}

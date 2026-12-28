@@ -1,0 +1,111 @@
+{
+  "description": "The fork of two ratios: 5 : 1, then 12 pass from the first to the second, 2 : 1. Both together stay, 6 parts and 3, so every part after is cut in two, 4 : 2; one part passed, 12, and in all there are 72.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "left",
+          "label": "Left box"
+        },
+        {
+          "id": "right",
+          "label": "Right box"
+        }
+      ],
+      "before": [5, 1],
+      "after": [2, 1],
+      "stays": "both",
+      "change": 12,
+      "options": [
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        },
+        {
+          "id": "72",
+          "label": "72"
+        }
+      ]
+    },
+    "operations": {
+      "split": {}
+    },
+    "goal": {
+      "amount": {
+        "of": "both",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "split": {
+        "before": 1,
+        "after": 1
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 2
+          },
+          "chosen": "24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "72"
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 2
+          },
+          "chosen": "72"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 72,
+    "asks": "value",
+    "witness": {
+      "before": [5, 1],
+      "after": [4, 2],
+      "moved": 1,
+      "part": 12
+    }
+  }
+}

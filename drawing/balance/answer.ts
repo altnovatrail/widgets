@@ -191,10 +191,11 @@ export function shownItems(
   const tokens = rowsLaid(laid).flatMap((r) => r.items.map((it) => it.token));
   return drawnItems(scene, laid, held).flatMap((item, i): ShownItem[] => {
     const s = item.shown;
-    if ("asked" in s) {
+    const token = tokens[i];
+    // The token tells the "?", where a supposition may show a number.
+    if (token !== undefined && "asked" in token) {
       return asked === undefined ? [] : [{ ...item, shown: { number: asked } }];
     }
-    const token = tokens[i];
     if (!("look" in s) || token === undefined || !("thing" in token)) return [];
     // A thing's ID may name a member every object has, as "constructor".
     const number = Object.hasOwn(values, token.thing) ? values[token.thing] : undefined;

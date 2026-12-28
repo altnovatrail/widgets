@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type {
+  BoardScene,
   BoatScene,
   JugScene,
   RoadScene,
@@ -178,6 +179,7 @@ describe("what the panel says", () => {
         boat: () => (scene as BoatScene).cross,
         things: () => (scene as ThingsScene).turn,
         train: () => (scene as TrainScene).second,
+        board: () => (scene as BoardScene).wipe,
       };
       expect(some, file).toBe(plays[scene.mode]());
       expect(undoes(scene), file).toBe(some);
@@ -208,9 +210,17 @@ describe("what the panel says", () => {
     const [car] = (named("moves-motion-before") as RoadScene).road.movers;
     expect(moverName(car, "ru")).toBe("Машина");
     const [, bicycle] = (named("moves-motion-late") as RoadScene).road.movers;
-    expect(paceSaid(bicycle, "m", "ru")).toBe("Велосипед: 100 м в минуту, ждёт 4 мин →");
-    expect(paceSaid(bicycle, "m", "en")).toBe("Bicycle: 100 m each minute, waits 4 min →");
-    expect(paceSaid(bicycle, "km", "en")).toBe("Bicycle: 100 km each hour, waits 4 h →");
-    expect(paceSaid(bicycle, "km", "ru")).toBe("Велосипед: 100 км в час, ждёт 4 ч →");
+    expect(paceSaid(bicycle, { clock: null, unit: "m" }, "ru")).toBe(
+      "Велосипед: 100 м в минуту, ждёт 4 мин →",
+    );
+    expect(paceSaid(bicycle, { clock: null, unit: "m" }, "en")).toBe(
+      "Bicycle: 100 m each minute, waits 4 min →",
+    );
+    expect(paceSaid(bicycle, { clock: null, unit: "km" }, "en")).toBe(
+      "Bicycle: 100 km each hour, waits 4 h →",
+    );
+    expect(paceSaid(bicycle, { clock: null, unit: "km" }, "ru")).toBe(
+      "Велосипед: 100 км в час, ждёт 4 ч →",
+    );
   });
 });

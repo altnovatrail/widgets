@@ -1,0 +1,109 @@
+{
+  "description": "Step 1 of the fork of the lesson averages, grade 5: six small hives with a mean of 8, three large ones with a mean of 14, and all nine, 90 jars, in nine equal parts. The scene has no goal, so that a number supposed tells no answer. 11, halfway between the means, makes 99, and 45, the share of one of the two groups, 405, and both break the brace of the 90; 10 breaks none. The 42 of the large hives and the 42 all nine have more than the small tie the strips, and a view hides them.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "small",
+          "label": "6 small hives",
+          "by": 8
+        },
+        {
+          "id": "large",
+          "label": "3 large hives",
+          "by": 14
+        },
+        {
+          "id": "nine",
+          "label": "All nine, shared evenly",
+          "units": 9
+        }
+      ],
+      "braces": [
+        {
+          "over": "nine",
+          "from": 1,
+          "to": 1,
+          "number": "?"
+        },
+        {
+          "over": "nine",
+          "number": 90
+        },
+        {
+          "more": "nine",
+          "than": "small",
+          "number": 42
+        },
+        {
+          "over": "large",
+          "number": 42
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 11
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 11
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 45
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 45
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 10
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 10
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "description": "A task of the lesson's Сам: 20 caps in five baskets come out even, so 4 and no one more; the panel lays no button.",
+  "scene": {
+    "spread": {
+      "things": 20,
+      "boxes": 5
+    },
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "rounds": 4,
+      "more": 0
+    }
+  }
+}

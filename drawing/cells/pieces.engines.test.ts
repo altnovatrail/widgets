@@ -119,11 +119,16 @@ bundleInEngines("cells", (on) => {
       await tapOn("figure-c");
       await said().toBe("C, 4 squares, chosen, turned a quarter");
       await onBar().toBe("");
-      await settled(tab);
-      const turned = await parts();
-      const [was, now] = [before.get("figure-c") as Box, turned.get("figure-c") as Box];
+      // The words are read in the widget's frame and the parts on the host's page, which may get them
+      // later: only the parts themselves say that they are the turned piece's.
+      const lies = async () => {
+        const { width, height } = (await parts()).get("figure-c") as Box;
+        return [width, height].map(Math.round);
+      };
+      const was = before.get("figure-c") as Box;
       expect([was.width, was.height].map(Math.round)).toEqual([96, 144]);
-      expect([now.width, now.height].map(Math.round)).toEqual([144, 96]);
+      await expect.poll(lies, POLL).toEqual([144, 96]);
+      const turned = await parts();
       for (const [id, box] of before) {
         if (id !== "figure-c") expect(turned.get(id), id).toEqual(box);
       }

@@ -1,0 +1,39 @@
+{
+  "description": "Сам, task 4: three of nine lamps lit at the same moment, so that no order counts: 9 × 8 × 7 = 504, six orders of each, 84 signals.",
+  "scene": {
+    "choices": {
+      "count": 9,
+      "once": true,
+      "ways": "sets",
+      "places": [{}, {}, {}]
+    },
+    "goal": {
+      "choices": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "open": true
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 84,
+    "asks": "value",
+    "witness": {
+      "choices": [9, 8, 7],
+      "orders": 6
+    }
+  }
+}

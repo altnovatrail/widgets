@@ -4,7 +4,7 @@
 // of a number among the options; a teller, a box, a door, a chest or a person; the tick of a pair in its cell of the table, and the cross of a pair a
 // name has lost. Nothing here names the DOM: the drawing lays each in a group scaled to its box.
 
-import type { Name, Scene, Thing } from "../../kinds/logic/scene.js";
+import type { Name, Scene, Thing, Worded } from "../../kinds/logic/scene.js";
 import type { Teller, TellerLook } from "../../kinds/logic/truth.js";
 import { creature, type Shape } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -35,10 +35,11 @@ function shapeDrawn(shape: Shape): Drawn {
  * A thing of the group what as it is drawn: a card of a creature by the signs the picture of cards
  * knows, in a group of its colour's class, with the labels of the values it does not show, in the
  * scene's order of signs; any other thing, a place of a row among them, by its look, with no words.
+ * A thing known by words alone has no picture.
  */
 export function thingPictured(
   scene: Pick<Scene, "signs">,
-  thing: Thing,
+  thing: Exclude<Thing, Worded>,
 ): Pictured & { readonly words: readonly string[] } {
   if (!("signs" in thing))
     return { look: "thing", figures: thingFigures(thing, TABLE_MARKS), words: [] };

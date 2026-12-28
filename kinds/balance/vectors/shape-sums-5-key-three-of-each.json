@@ -1,0 +1,248 @@
+{
+  "description": "The Key's first step: all four rows joined, three of each letter, 252.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      },
+      "z": {
+        "letter": "z"
+      },
+      "k": {
+        "letter": "k"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          }
+        ],
+        "right": [
+          {
+            "number": 60
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          },
+          {
+            "thing": "k"
+          }
+        ],
+        "right": [
+          {
+            "number": 66
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "z"
+          },
+          {
+            "thing": "k"
+          },
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "number": 72
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "k"
+          },
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          }
+        ],
+        "right": [
+          {
+            "number": 54
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "join": "share",
+    "box": [18, 84, 126, 252],
+    "goal": {
+      "joined": [
+        {
+          "thing": "x",
+          "count": 3
+        },
+        {
+          "thing": "y",
+          "count": 3
+        },
+        {
+          "thing": "z",
+          "count": 3
+        },
+        {
+          "thing": "k",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 4
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "join": 1
+        },
+        {
+          "join": 2
+        },
+        {
+          "join": 3
+        },
+        {
+          "join": 4
+        }
+      ]
+    },
+    "ends": [
+      {
+        "chosen": null,
+        "joined": {
+          "rows": [1, 2, 3, 4],
+          "off": [],
+          "shared": 1
+        }
+      }
+    ]
+  }
+}

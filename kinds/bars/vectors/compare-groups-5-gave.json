@@ -1,0 +1,112 @@
+{
+  "description": "Step 2 of the key of the lesson compare-groups, grade 5: shelf 1 in three lines, at first, after the first move and now, 40 in each part; it gave 14, so it had 54. 26 takes the 14 off again, 40 is what it holds now, 60 adds the 6 that left shelf 2.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "Shelf 1 at first",
+          "units": 1,
+          "more": 14
+        },
+        {
+          "id": "between",
+          "label": "After the first move",
+          "units": 1
+        },
+        {
+          "id": "now",
+          "label": "Shelf 1 now",
+          "units": 1
+        }
+      ],
+      "unit": 40,
+      "braces": [
+        {
+          "over": "before",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "26",
+          "label": "26"
+        },
+        {
+          "id": "40",
+          "label": "40"
+        },
+        {
+          "id": "54",
+          "label": "54"
+        },
+        {
+          "id": "60",
+          "label": "60"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "26"
+        },
+        "state": {
+          "chosen": "26"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "40"
+        },
+        "state": {
+          "chosen": "40"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "60"
+        },
+        "state": {
+          "chosen": "60"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "54"
+        },
+        "state": {
+          "chosen": "54"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 54,
+    "asks": "value",
+    "witness": {
+      "unit": 40,
+      "bars": {
+        "before": 54,
+        "between": 40,
+        "now": 40
+      }
+    }
+  }
+}

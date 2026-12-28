@@ -1,0 +1,34 @@
+{
+  "description": "A scene refused: the one that has more before has less after.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 3],
+      "after": [3, 2],
+      "stays": "gap",
+      "change": 8
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ratio/stays",
+        "message": "a gap the same way in both rows"
+      }
+    ]
+  }
+}

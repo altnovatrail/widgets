@@ -15,6 +15,7 @@ import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import { linePattern } from "../../kinds/cells/line.ts";
+import { gridLinePattern } from "../../kinds/cells/lines.ts";
 import { OPTION } from "../../kinds/cells/options.ts";
 import type { Square } from "../../kinds/cells/polyomino.ts";
 import { registry } from "../../kinds/cells/registry.ts";
@@ -170,7 +171,10 @@ describe("the arguments of the handles of cells", () => {
     };
     for (const handle of cellsHandles) walk(handle.inputSchema);
     expect([...patterns].sort()).toEqual(
-      [defs.cell.pattern, line, linePattern.source, defs.side.pattern, option].sort(),
+      [
+        ...[defs.cell.pattern, line, linePattern.source, defs.side.pattern, option],
+        gridLinePattern.source,
+      ].sort(),
     );
   });
 
@@ -244,6 +248,8 @@ describe("the handles of cells through the shell", () => {
       count_from: { end: "left" },
       lay_on: { piece: "a" },
       walk_option: { option: "a" },
+      factors: { split: 2 },
+      lines: { line: "v0" },
       strip_fill: { at: 1, arrow: "up" },
       mirror: { edge: "right" },
       option: { id: "a" },

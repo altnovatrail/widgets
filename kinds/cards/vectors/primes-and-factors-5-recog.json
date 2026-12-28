@@ -1,0 +1,182 @@
+{
+  "description": "Узнай of grade 5's lesson of primes and factors: four cards of tasks, each its statement's text and its topic, two of them, th0 and th3, of today's class: a product is given and its numbers are hidden. The pens and pencils ask what two numbers share, and the hidden digit is found by a test. A tap chooses a card, a second lets it go.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "gcd-lcm",
+            "label": "What two numbers share"
+          },
+          {
+            "id": "primes-and-factors",
+            "label": "Primes and factors"
+          },
+          {
+            "id": "divisibility",
+            "label": "Tests of divisibility"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "Two numbers, one right after the other, multiply to 1406. Which are they?",
+            "signs": {
+              "class": "primes-and-factors"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "36 pens and 48 pencils go into packs, all alike, with none left over. How many packs at most?",
+            "signs": {
+              "class": "gcd-lcm"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "7★36 can be shared equally by 11. Which digit is ★?",
+            "signs": {
+              "class": "divisibility"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "Four numbers multiply to 462, and none of them is 1. Which are they?",
+            "signs": {
+              "class": "primes-and-factors"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "many": true
+    },
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "primes-and-factors"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th3"
+        },
+        "state": {
+          "chosen": ["th0", "th3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th1", "th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th3"
+        },
+        "state": {
+          "chosen": ["th3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0", "th3"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th0", "th3"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "primes-and-factors"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [true]
+        },
+        {
+          "card": "th1",
+          "fits": [false]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        },
+        {
+          "card": "th3",
+          "fits": [true]
+        }
+      ]
+    }
+  }
+}

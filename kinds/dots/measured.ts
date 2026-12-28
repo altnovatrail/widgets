@@ -11,7 +11,11 @@ import type { Scene } from "./scene.js";
 /** How many short sides a side is, one for each side measured in order; null where none is said. */
 export type Measures = readonly (number | null)[];
 
-type Ground = Pick<Scene, "plane" | "box" | "plays">;
+type Ground = Pick<Scene, "plane" | "box" | "plays" | "sideNumbers">;
+
+/** The numbers of the box said of sides: those the operation lists, or every one. */
+export const numbersOf = (scene: Pick<Scene, "box" | "sideNumbers">): readonly number[] =>
+  scene.sideNumbers ?? scene.box;
 
 /**
  * What the sides round the part, or the figure, are in short ones; null where one is no whole
@@ -28,7 +32,7 @@ export function measuresOf(scene: Ground, value: unknown): Measures {
   if (scene.plane === null || !scene.plays.has("measure")) return [];
   return measuredSides(scene.plane).map((_, i) => {
     const shorts: unknown = Array.isArray(value) ? value[i] : null;
-    return scene.box.includes(shorts as number) ? (shorts as number) : null;
+    return numbersOf(scene).includes(shorts as number) ? (shorts as number) : null;
   });
 }
 
@@ -36,7 +40,7 @@ export function measuresOf(scene: Ground, value: unknown): Measures {
  * The numbers after a side is said, `{side, shorts}`, by its part: in place of the one said there,
  * and the very number said there let go. Or the code of its refusal: a move of another form,
  * not-a-move, what is no side of the figure, no-side, a side the part has not, not-in-part, and a
- * number the box lacks, not-in-box.
+ * number the box lacks, not-in-box, or one it holds as an answer alone, an-answer.
  */
 export function measure(scene: Ground, held: Measures, value: unknown): Measures | string {
   if (!isObject(value) || Object.keys(value).length !== 2) return "not-a-move";
@@ -46,7 +50,9 @@ export function measure(scene: Ground, held: Measures, value: unknown): Measures
   const plane = scene.plane as Plane;
   const at = measuredSides(plane).findIndex((one) => one.id === side);
   if (at === -1) return isSide(plane, side) ? "not-in-part" : "no-side";
-  if (!scene.box.includes(shorts as number)) return "not-in-box";
+  if (!numbersOf(scene).includes(shorts as number)) {
+    return scene.box.includes(shorts as number) ? "an-answer" : "not-in-box";
+  }
   return held.map((one, i) => (i !== at ? one : one === shorts ? null : (shorts as number)));
 }
 
@@ -79,7 +85,15 @@ export function nextMeasure(
  */
 export function unmeasuredOf(scene: Ground): SceneError | undefined {
   if (scene.plane === null || !scene.plays.has("measure")) return undefined;
-  const lacking = roundShorts(scene.plane)?.find((shorts) => !scene.box.includes(shorts));
+  const stray = scene.sideNumbers?.find((number) => !scene.box.includes(number));
+  if (stray !== undefined) {
+    return {
+      path: "/operations/measure/shorts",
+      message: `numbers of the box: it holds no ${stray}`,
+    };
+  }
+  const numbers = numbersOf(scene);
+  const lacking = roundShorts(scene.plane)?.find((shorts) => !numbers.includes(shorts));
   return lacking === undefined
     ? undefined
     : {

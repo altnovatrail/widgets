@@ -1,0 +1,162 @@
+{
+  "description": "The largest sum of a line of a cross of the numbers from 1 to 5: the middle is on both lines, so 5 there leaves 1 and 4, 2 and 3, 10 a line.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "slots": [null, null, null, null, null],
+      "equal": true
+    },
+    "box": [1, 2, 3, 4, 5],
+    "once": true,
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 4,
+            "slot-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 4,
+            "slot-3": 5,
+            "slot-5": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 4,
+            "slot-2": 2,
+            "slot-3": 5,
+            "slot-5": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 4,
+            "slot-2": 2,
+            "slot-3": 5,
+            "slot-4": 3,
+            "slot-5": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-3",
+            "number": 5
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-3",
+            "number": 4
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "all": 15,
+      "shared": ["slot-3"],
+      "bound": 5,
+      "lost": [],
+      "places": ["slot-3", "slot-1", "slot-2", "slot-4", "slot-5"],
+      "example": [5, 1, 2, 3, 4]
+    }
+  }
+}

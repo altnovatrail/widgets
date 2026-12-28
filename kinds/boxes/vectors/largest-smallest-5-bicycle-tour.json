@@ -1,0 +1,39 @@
+{
+  "description": "A task of the lesson's Сам: a tour of 52 in four parts, the shortest as long as it can be, 11.",
+  "scene": {
+    "heaps": {
+      "total": 52,
+      "boxes": 4
+    },
+    "goal": {
+      "emptiest": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "heaps": [11, 12, 13, 16],
+      "past": [12, 13, 14, 15],
+      "makes": 54
+    }
+  }
+}

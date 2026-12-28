@@ -1,13 +1,13 @@
 // The kind cards: a scene of cards in groups, options and a table of signs, a tap that chooses a
 // card or an option, lays the count an option names, lays a tile of the box in a gap and turns it,
 // or tries the tile an option names, chooses a part of the circles or fills a part or a circle's
-// total with a number of the box, or, in a fork, supposes the parts' counts by a way of the scene;
-// a state of what is chosen, counted, laid, tried, filled and supposed; and a goal whose answer is
-// the cards that meet it, a count of them, what the tiles' dots tell, read off the scene by the
-// solver with no search, or the count in parts of the circles, which the core of constraints tells
-// from the totals. Its state graph is what a learner's taps can reach, which the search core still
-// lays and holds within the kind's limits, so that a lesson's walkthrough leads to the answer by
-// taps.
+// total with a number of the box, writes beside a circle how many are outside it, or, in a fork,
+// supposes the parts' counts by a way of the scene; a state of what is chosen, counted, laid,
+// tried, filled, written and supposed; and a goal whose answer is the cards that meet it, a count
+// of them, what the tiles' dots tell, read off the scene by the solver with no search, or the count
+// in parts of the circles, worked out from the totals, or of those outside them. Its state graph is
+// what a learner's taps can reach, which the search core still lays and holds within the kind's
+// limits, so that a lesson's walkthrough leads to the answer by taps.
 import { isObject } from "../../cores/json.js";
 import { canonicalKey } from "../../cores/key.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
@@ -16,7 +16,9 @@ import {
   filledAnswer,
   filledOf,
   fillsGoal,
+  isMissesGoal,
   isRegionsGoal,
+  missedOf,
   partsOf,
   wayOf,
 } from "./circles.js";
@@ -24,6 +26,7 @@ import { countJson, type Laid, lay } from "./counts.js";
 import { type Answer, answer } from "./goal.js";
 import {
   type Card,
+  type CircleId,
   type Count,
   circleIds,
   type Scene as Given,
@@ -70,7 +73,8 @@ export interface Scene extends Given {
  * What is chosen, by the IDs of the cards and options, sorted by UTF-16 code units; where a tap has
  * laid a count, the count, as the move names it; the tile of the box laid in each gap that holds
  * one, by the gap's ID; the tile tried in the gap; the number filled in each slot of the circles;
- * and the way their parts are supposed. A state leaves out each member but the first that it holds
+ * the circles beside which a tap has written how many are outside them; and the way their parts are
+ * supposed. A state leaves out each member but the first that it holds
  * nothing of.
  */
 export type State = {
@@ -79,13 +83,15 @@ export type State = {
   readonly laid?: { readonly [gap: string]: Lying };
   readonly tried?: string;
   readonly filled?: { readonly [slot: string]: number };
+  readonly missed?: readonly CircleId[];
   readonly supposed?: Way;
 };
 
 /**
  * A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the
  * box laid in a gap as it lies; the tile in a gap turned round; a tile tried in the gap; a number
- * filled in a slot of the circles; or their parts supposed by a way of the scene.
+ * filled in a slot of the circles; a tap on a circle's name, which writes beside it how many are
+ * outside it; or the circles' parts supposed by a way of the scene.
  */
 export type Move =
   | { readonly choose: string }
@@ -94,6 +100,7 @@ export type Move =
   | { readonly turn: { readonly at: string } }
   | { readonly try: { readonly card: string } }
   | { readonly fill: { readonly at: string; readonly number: number } }
+  | { readonly miss: CircleId }
   | { readonly suppose: Way };
 
 const byCodeUnits = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -259,12 +266,14 @@ function kept(scene: Scene, state: State): Omit<State, "chosen"> {
   const laid = lying(scene, state);
   const tile = triedOf(scene, state);
   const filled = filledOf(scene.circles, state.filled);
+  const missed = missedOf(scene.circles, state.missed);
   const way = wayOf(scene.circles, state.supposed);
   return {
     ...(count === undefined ? {} : { counted: count.json }),
     ...(laid.size === 0 ? {} : { laid: Object.fromEntries(laid) }),
     ...(tile === undefined ? {} : { tried: tile }),
     ...(filled.size === 0 ? {} : { filled: Object.fromEntries(filled) }),
+    ...(missed.length === 0 ? {} : { missed }),
     ...(way === null ? {} : { supposed: way }),
   };
 }
@@ -316,6 +325,26 @@ function playSuppose(scene: Scene, state: State, value: unknown): Played<State> 
   if (way === null) return { ok: false, reason: "not-supposable" };
   const { supposed: before, ...rest } = { chosen: chosen(scene, state), ...kept(scene, state) };
   return { ok: true, state: before === way ? rest : { ...rest, supposed: way } };
+}
+
+/**
+ * How many are outside a circle, written beside it by a tap on its name. A second tap leaves it: it
+ * is read off the circle and the box, not chosen, so there is nothing to take back, and a tap
+ * astray on a later step must not wipe what the step before wrote.
+ */
+function playMiss(scene: Scene, state: State, value: unknown): Played<State> {
+  if (typeof value !== "string") return { ok: false, reason: "not-a-move" };
+  const circles = scene.circles;
+  const own = circles === null ? [] : circleIds.slice(0, circles.sets.length);
+  const at = own.find((id) => id === value);
+  if (at === undefined) return { ok: false, reason: "no-part" };
+  if (circles?.miss == null) return { ok: false, reason: "not-missable" };
+  const { supposed, ...now } = { chosen: chosen(scene, state), ...kept(scene, state) };
+  const missed = missedOf(circles, [...(now.missed ?? []), at]);
+  return {
+    ok: true,
+    state: { ...now, missed, ...(supposed === undefined ? {} : { supposed }) },
+  };
 }
 
 /** A member of a move: an object of the members named, each a string, or a boolean where asked. */
@@ -382,7 +411,8 @@ function playTiles(
  * the scene lays none, not-placeable, on a card that is no gap, not-a-gap, from outside the box,
  * not-in-box, or turned where none is laid, not-laid; a tile no option tries, not-triable; a
  * number written in a slot the scene does not fill, not-fillable, or one its box lacks, not-in-box;
- * and parts supposed by no way of the scene, not-supposable.
+ * those outside a circle written where the scene lets no tap write them, not-missable; and parts
+ * supposed by no way of the scene, not-supposable.
  */
 export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -444,7 +474,13 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
       // chooses one, and never none, which the scene's own state would meet before any tap; or the
       // cards a count an option names numbers; or the option that names a count's number; or the
       // one tile that fills the gap, laid there. A tile tried is a supposition, never an answer.
-      if (found !== null && (scene.choose !== null || counters.length > 0 || box.length > 0)) {
+      // Those outside the circles a goal adds are written by taps on their names, whatever else is.
+      const written = isMissesGoal(scene.goal);
+      if (
+        found !== null &&
+        !written &&
+        (scene.choose !== null || counters.length > 0 || box.length > 0)
+      ) {
         const byChoice =
           scene.choose !== null &&
           ((byCards(scene) &&
@@ -486,6 +522,7 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
         return playTiles(scene, state, m);
       }
       if (Object.hasOwn(m, "fill")) return playFill(scene, state, m.fill);
+      if (Object.hasOwn(m, "miss")) return playMiss(scene, state, m.miss);
       if (Object.hasOwn(m, "suppose")) return playSuppose(scene, state, m.suppose);
       const rest = kept(scene, state);
       const { counted: before, ...keep } = rest;
@@ -532,6 +569,9 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
       };
     },
 
+    // A goal of those outside the circles reads what the taps on their names write and none of the
+    // circles' numbers and ways, every other goal those and not what the names write: the moves
+    // list what the goal reads, so that either graph stays as small as it is without the other's.
     moves: (scene: Scene): readonly Move[] => [
       ...scene.choosable.map((id) => ({ choose: id })),
       ...scene.counters.map((c) => ({ count: c.json })),
@@ -540,17 +580,38 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
         ...(scene.box.length > 0 ? [{ turn: { at } }] : []),
       ]),
       ...scene.tries.map((card) => ({ try: { card } })),
-      ...(scene.circles?.fill?.at ?? []).flatMap((at) =>
-        (scene.circles?.fill?.numbers ?? []).map((number) => ({ fill: { at, number } })),
-      ),
-      ...(scene.circles?.suppose ?? []).map((way) => ({ suppose: way })),
+      ...(isMissesGoal(scene.goal)
+        ? circleIds.slice(0, scene.circles?.sets.length).map((at) => ({ miss: at }))
+        : [
+            ...(scene.circles?.fill?.at ?? []).flatMap((at) =>
+              (scene.circles?.fill?.numbers ?? []).map((number) => ({ fill: { at, number } })),
+            ),
+            ...(scene.circles?.suppose ?? []).map((way) => ({ suppose: way })),
+          ]),
     ],
+
+    graphState(scene: Scene, state: State): State {
+      if (isMissesGoal(scene.goal)) {
+        const { filled, supposed, ...read } = state;
+        return filled === undefined && supposed === undefined ? state : read;
+      }
+      const { missed, ...read } = state;
+      return missed === undefined ? state : read;
+    },
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets(scene: Scene, state: State): boolean {
       // A scene only for the pen has nothing a state could hold chosen, counted or laid.
       const found = scene.answer;
+      if (isMissesGoal(scene.goal)) {
+        const missed = missedOf(scene.circles, state.missed);
+        const option = found?.option ?? null;
+        return (
+          (option !== null && sameList(chosen(scene, state), [option])) ||
+          scene.goal.misses.every((at) => missed.includes(at))
+        );
+      }
       const fills = scene.circles?.fill !== null && scene.circles?.fill !== undefined;
       if (
         found === null ||

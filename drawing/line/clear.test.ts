@@ -133,3 +133,16 @@ test("a row with no words under its things keeps its marks round them", () => {
   const l = layout(vector("alternation-2-key").line, 630);
   expect(runOutline(l, 6, 8, 20, 20, 8)).toBe(loop(l, 6, 8, 20, 20, 8));
 });
+
+test("an outline at the end of a row keeps within the stage, closed", () => {
+  const scene = vector("clever-counting-5-key");
+  const l = layout(scene.line, 250);
+  const end = (l.lines?.rows[0]?.[1] ?? 0) as number;
+  const across = placeRing(l, "highlight");
+  // As far out as elsewhere it would pass the stage's side.
+  expect((l.spots[end]?.at.x ?? 0) + across).toBeGreaterThan(l.width);
+  const drawn = runOutline(l, end - 1, end, across, across, across) ?? "";
+  const xs = [...drawn.matchAll(/[ML] (-?[\d.]+) /g)].map(([, x]) => Number(x));
+  expect(Math.max(...xs)).toBeLessThanOrEqual(l.width - 2);
+  expect(Math.max(...xs)).toBeGreaterThan((l.spots[end]?.at.x ?? 0) + l.thing / 2 + 2);
+});

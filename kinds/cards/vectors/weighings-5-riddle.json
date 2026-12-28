@@ -1,0 +1,122 @@
+{
+  "description": "The Riddle of grade 5's lesson of weighings: three friends say how few weighings are sure to find the odd ring of three, nobody knowing whether it is lighter or heavier, and a tap chooses the one who is right; Nora is, since a pan that goes down leaves two rings. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "advice",
+        "values": [
+          {
+            "id": "one",
+            "label": "One"
+          },
+          {
+            "id": "three",
+            "label": "Three"
+          },
+          {
+            "id": "two",
+            "label": "Two"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "friends",
+        "cards": [
+          {
+            "id": "mia",
+            "text": "Mia: “1. The pan with the odd ring will move.”",
+            "signs": {
+              "says": "one"
+            }
+          },
+          {
+            "id": "leo",
+            "text": "Leo: “3. Every ring against every other.”",
+            "signs": {
+              "says": "three"
+            }
+          },
+          {
+            "id": "nora",
+            "text": "Nora: “2. The first one may not say it all.”",
+            "signs": {
+              "says": "two"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "two"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "mia"
+        },
+        "state": {
+          "chosen": ["mia"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "leo"
+        },
+        "state": {
+          "chosen": ["leo"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nora"
+        },
+        "state": {
+          "chosen": ["nora"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["nora"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "two"
+      },
+      "rows": [
+        {
+          "card": "mia",
+          "fits": [false]
+        },
+        {
+          "card": "leo",
+          "fits": [false]
+        },
+        {
+          "card": "nora",
+          "fits": [true]
+        }
+      ]
+    }
+  }
+}

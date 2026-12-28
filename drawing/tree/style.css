@@ -28,6 +28,8 @@
   --red: #d23f2a;
   --amber: #d9881a;
   --green: #1d7a52;
+  --told: #e4e6e0;
+  --draw: #ffe3b0;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -45,6 +47,8 @@
   --red: #ff7a5f;
   --amber: #ffb04a;
   --green: #3fae7a;
+  --told: #323b36;
+  --draw: #5e4716;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -222,6 +226,115 @@ body {
   stroke: var(--red);
   stroke-width: 2.5px;
 }
+/* The mode of places: a place still to open an empty dashed row; the choice the branch takes ringed
+   and one used up struck through; a tuft of short lines under a choice whose branches are alike; a
+   place's label and its count on a halo of the stage, over the branches; a number on its disc; the
+   numbers a fork's option makes, and the frame of one set. */
+.place-closed {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.25px;
+  stroke-dasharray: 5 4;
+}
+.place-taken {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5px;
+}
+.place-gone {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+.branch.tuft {
+  opacity: 0.7;
+}
+.place-label,
+.place-count {
+  fill: var(--ink);
+  font-weight: 600;
+  stroke: var(--stage);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.place-label,
+.team-name.row,
+.all-together {
+  text-anchor: start;
+}
+.place-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.place-disc {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.place-number {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.claim {
+  fill: var(--violet);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.set-frame {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+}
+/* The table of matches: a cell white with a hairline edge, a result told on grey, a draw's two cells
+   tinted, a team's own cell filled; the names, the points and the words over them; a number told
+   that a full table does not keep, ringed. */
+.match {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.match.told {
+  fill: var(--told);
+}
+.match.draw {
+  fill: var(--draw);
+}
+.self {
+  fill: var(--hair);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.match-face,
+.points {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.match-face.loss {
+  fill: var(--muted);
+  font-weight: 500;
+}
+.points.told,
+.over-points {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.points.told {
+  font-weight: 700;
+}
+.team-name,
+.all-together,
+.draws-told {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.unmet {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5px;
+}
 /* The solver's showings, in green: the tree laid whole, its branches not grown faded; a way's
    number in a white badge at its leaf; a way the table lacks on its line; the money counted on under
    a coin of the change laid faded;
@@ -240,6 +353,9 @@ body {
   font-weight: 700;
 }
 .tray-count.shown,
+.place-count.shown,
+.claim.shown,
+.match-face.shown,
 .way-cell.shown {
   fill: var(--green);
 }

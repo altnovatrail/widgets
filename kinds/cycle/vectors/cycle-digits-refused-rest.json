@@ -1,0 +1,29 @@
+{
+  "description": "A goal of rests on a ring of last digits.",
+  "scene": {
+    "ring": {
+      "times": 3,
+      "taken": 5
+    },
+    "goal": {
+      "rest": {
+        "jumps": [
+          {
+            "by": 3
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rest",
+        "message": "a ring of rests"
+      }
+    ]
+  }
+}

@@ -661,6 +661,37 @@ As the script prints it — the frames in flight below upright, past upright, at
 - A lesson's file takes 8 to 49 s in Chromium, and spec's conformance tests, one file, 190 s there, 201 in WebKit and 234 in Firefox.
 - The size of a lesson's file tells nothing of its time: over the 90 files the correlation is 0.10 in Chromium, 0.11 in WebKit and 0.08 in Firefox.
 
+### 5.8. A grade's vectors, and the checks cut at half of the limit
+
+**The measurement.** On `main` before and after epic E62, which brought grade 4 — 749 scene vectors more, 3,268 for 2,519, 37 files of walks more and a kind —, the runs of the workflow CI 51670907264, 2026-12-24, and 51786558967, 2026-12-25: each job from its `startedAt` to its `completedAt`, and each file's time from the jobs' logs. The checks cut anew are worked out from the times of the second run: each kind's shares together, dealt in eight, 3 s more for each file's own browsers; three files at once, the shares in any order, the worst given; the lessons' files dealt by the pinned Vitest's `--shard`, each at the longer of its times in two runs. A grade more is as many seconds more as grade 4 brought each file, and twice the lessons of grade 4. Laid so, sixteen checks as they ran come out within 4% of Vitest's `Duration`, and `ci-test`, whose coverage is reckoned after its files, 104 s under it.
+
+| Check, as it ran | The job before grade 4 | The job after |
+|---|---|---|
+| "TypeScript / vectors", Chromium | 12 min 32 s | 19 min 17 s; 19 min 41 s on the pull request |
+| "TypeScript / vectors-even", Chromium | 14 min 2 s | 18 min 38 s |
+| "TypeScript / cells-vectors", Chromium | 8 min 50 s | 9 min 12 s |
+| "TypeScript / test", Chromium and Node | 12 min 37 s | 16 min 7 s |
+| "TypeScript / webkit-vectors" | 8 min 36 s | 11 min 42 s |
+| "TypeScript / firefox-vectors" | 8 min 44 s | 9 min 45 s |
+| the longest part of the lessons, three an engine | — | 9 min 0 s, "TypeScript / webkit-lessons" |
+
+| Cut anew, Vitest's time worked out | Now | With a grade more |
+|---|---|---|
+| each of the eight checks of Chromium's shares | 378 s | 457 s |
+| `ci-drawings` and its `-2` | 306, 308 s | 380, 371 s |
+| `ci-test`, with the 104 s | 374 s | 466 s |
+| `ci-webkit-vectors`, each of its two | 416 s | 514 s |
+| `ci-firefox-vectors`, each of its two | 356 s | 397 s |
+| `ci-engines`, `ci-firefox` | 236, 262 s | 261, 284 s |
+| the longest of the four parts of the lessons with spec's conformance tests: Chromium, WebKit, Firefox | 346, 372, 403 s | 443, 478, 490 s |
+| the longest of three parts, for the choice | 428, 466, 480 s | 551, 599, 611 s |
+
+- A job adds 57 to 79 s to Vitest's time, so with a grade more the longest check, WebKit's shares, is a job of at most 10 of its 20 minutes in the worst order of its files, and every other is under it; with three parts the longest of the lessons would be past half.
+- Spec's conformance tests take 212 s in WebKit and 253 in Firefox. With them "TypeScript / firefox" ran 497 s, 96 s past a third of its files' time together: Vitest starts the largest files first, and theirs is small.
+- Node's tests are 662 s of the 2,408 of `ci-test`'s files, from 410 before grade 4.
+- The coverage. The report of the tests in Node alone lacks 70 of the 51,562 lines that the one with the tests of the drawings, the test host and the scripts in Chromium holds as run, all of them in `template/harness.ts`, `scripts/constraints.ts`, `scripts/games.ts` and `scripts/graphs.ts`; the tests of the test host and of the scripts in Chromium, which stay in `ci-test`, run 69 of them, and the one left is the body of `settled` of `template/harness.ts`, a wait only a drawing's test calls.
+- The tests of the shares by their names, listed by Vitest before and after, are the same 5,046 in Chromium, each once, and the 1,049 of WebKit's job.
+- Here, in the container of the stage `toolchain` of 20 processors, 2026-12-28, each recipe once with `VITEST_MAX_WORKERS=3`, three recipes at a time beside other sessions' work, the load average 10 to 75, by Vitest's `Duration`: the eight checks of Chromium's shares 361 to 483 s, `ci-drawings` and its `-2` 392 and 353, WebKit's shares 434 and 426, Firefox's 444 and 394, `ci-firefox` 391 — a file longer here than on the runner, by a fifth to a half, and each still under half of the limit.
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`
@@ -1264,3 +1295,26 @@ The showings:
 - A tint and a die supposed add no state: with them listed as moves `views-4-fork` had 310 states and 1.6 million units of work.
 - The largest is under a tenth of the states and of the work the limits allow.
 - The times are of a loaded machine, and scatter more than the scenes differ; the key, the fork, the tower and the foam die of `nets` were measured at a load average of 65.
+
+### 16.4. A cube by its bare cubes, a building by its views, a tank and two blocks
+
+**The measurement.** As 16.3, on 2026-12-28, the load average 83, but by a temporary Vitest file. The scenes are the vectors of the topics `views` and `volume` of grade 5; and every pair of a front view and a view from the left of four columns each, up to four cubes high with a tower of four in both, 361 pairs up to the order of the columns, whose views allow more than sixty buildings of the fewest cubes, beside six cards.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `views-5-key`, wrapped and sawn or not, four cards | 15 | 12,432 | 1.9 |
+| `views-5-fork`, the fewest, three cards | 28 | 16,605 | 10.8 |
+| `views-5-fork-most`, three cards | 60 | 32,509 | 8.1 |
+| `views-5-three-views-built`, a step's goal | 16 | 3,885 | 3.7 |
+| `views-5-floor-of-four`, three cards | 44 | 26,488 | 22.0 |
+| `views-5-block-of-64-sawn`, three cards | 8 | 4,192 | 11.3 |
+| `volume-5-key-layer`, four cards | 20 | 15,360 | 30.0 |
+| `volume-5-key-stone`, three cards | 16 | 10,260 | 1.5 |
+| `volume-5-fork-fits`, two blocks, three cards | 16 | 10,960 | 3.6 |
+| `volume-5-bricks`, two layers, four cards | 15 | 8,912 | 4.2 |
+| the floors of four by four, the fewest, the largest | 175 | 186,702 | 179.8 |
+| a floor of four by four four high, the most, six cards | 455 | 487,142 | 585.9 |
+
+- The most buildings of the fewest cubes that two views allow on that floor is 224, and reading them takes 8 ms at most; the graph follows one, so its states are the cubes of that building and one more, times the options and none.
+- The largest is the most cubes of a full floor, 64 put one at a time: under a tenth of the states and a twentieth of the work the limits allow.
+- The times are of a loaded machine.

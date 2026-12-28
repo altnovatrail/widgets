@@ -1,6 +1,7 @@
 // What the reading of every mode of moves shares: an ID and a text, what a tap plays, the one goal
-// named, the lines of the log, two ways told side by side and a riddle's row of numbers. Each reader takes a value and where
-// it stands in the scene, adds an error for each thing wrong with it, and gives the value read.
+// named, the lines of the log, two ways told side by side and a riddle's row of numbers. Each
+// reader takes a value and where it stands in the scene, adds an error for each thing wrong with
+// it, and gives the value read.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -65,6 +66,22 @@ export function readText(
   return value;
 }
 
+/** The letters a task names its places by, so many, each a letter of its own. */
+export function readLetters(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  count: number,
+): readonly string[] | undefined {
+  const items = array(value, path, errors, count, count);
+  if (items === undefined) return undefined;
+  const letters = items.flatMap((item, i) => readText(item, pointer(path, i), errors, 1) ?? []);
+  if (letters.length < items.length) return undefined;
+  if (new Set(letters).size === letters.length) return letters;
+  errors.push({ path, message: "two different letters" });
+  return undefined;
+}
+
 /** What `read` makes of a member, null where the scene leaves it out. */
 export const optional = <T>(
   value: unknown,
@@ -90,6 +107,56 @@ export function readMoves<Name extends string>(
     moves.add(name);
   }
   return errors.length > before ? undefined : names.filter((name) => moves.has(name));
+}
+
+/** Whole numbers in the order given, each once but where `alike` lets some stand twice. */
+export function readNumbers(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  size: readonly [number, number],
+  range: readonly [number, number],
+  alike = false,
+): readonly number[] | undefined {
+  const items = array(value, path, errors, ...size);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const numbers: number[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer(path, i);
+    const n = integer(item, at, errors, ...range);
+    if (n === undefined) continue;
+    if (!alike && numbers.includes(n)) errors.push({ path: at, message: "a number named once" });
+    numbers.push(n);
+  }
+  return errors.length > before ? undefined : numbers;
+}
+
+/** The numbers among which one is asked for: the fewest and the most. */
+export const minAmong = 2;
+export const maxAmong = 6;
+
+/**
+ * The member `among` of a goal at a path: some numbers, and the one of them that alone can come, or
+ * alone never can, by those that `can`; `does` says in words what a number then does.
+ */
+export function readAmong(
+  asks: "comes" | "never",
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  range: readonly [number, number],
+  can: ReadonlyMap<number, unknown> | undefined,
+  does: string,
+): { readonly among: readonly number[]; readonly number: number } | undefined {
+  const at = pointer(path, "among");
+  const among = readNumbers(value, at, errors, [minAmong, maxAmong], range);
+  if (among === undefined || can === undefined) return undefined;
+  const [number, ...more] = among.filter((n) => can.has(n) === (asks === "comes"));
+  if (number !== undefined && more.length === 0) return { among, number };
+  const what = asks === "comes" ? `that can ${does}` : `that never can ${does}`;
+  errors.push({ path: at, message: `exactly one number ${what}` });
+  return undefined;
 }
 
 /** The one goal of a scene by its name, with what it is given. */
@@ -190,7 +257,9 @@ export function readBox(
   return items === undefined || errors.length > before ? undefined : [...box];
 }
 
-/** How many lines the log keeps room for beside its first: the scene's, or what its told moves need. */
+/**
+ * How many lines the log keeps room for beside its first: the scene's, or what its told moves need.
+ */
 export function readLog(value: unknown, errors: SceneError[], told: number): number | undefined {
   if (value === undefined) return Math.max(usualLog, told);
   const lines = integer(value, "/log", errors, minLog, maxLog);

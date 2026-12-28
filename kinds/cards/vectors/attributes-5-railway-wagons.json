@@ -1,0 +1,57 @@
+{
+  "description": "A task of grade 5's topic attributes, 48 wagons, 43 with a roof, 40 with a bell and 41 with a ladder: the fewest that have all three. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "roof",
+          "total": 43
+        },
+        {
+          "label": "bell",
+          "total": 40
+        },
+        {
+          "label": "ladder",
+          "total": 41
+        }
+      ],
+      "outside": {
+        "label": "48 wagons",
+        "total": 48
+      },
+      "regions": {
+        "in-1-2-3": "?"
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2-3"],
+      "bound": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 0,
+        "in-1-2": 7,
+        "in-2": 0,
+        "in-1-3": 8,
+        "in-1-2-3": 28,
+        "in-2-3": 5,
+        "in-3": 0,
+        "out": 0
+      },
+      "bound": "least"
+    }
+  }
+}

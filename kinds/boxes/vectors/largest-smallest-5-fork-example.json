@@ -1,0 +1,154 @@
+{
+  "description": "After the fork, the example laid: 5, 6, 7 and 8.",
+  "scene": {
+    "heaps": {
+      "total": 26,
+      "boxes": 4,
+      "fives": true
+    },
+    "moves": ["give", "take"],
+    "goal": {
+      "emptiest": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heaps": [0, 0, 0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 5, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 6, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 5, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 6, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [5, 6, 7, 8]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "heaps": [5, 6, 7, 8],
+      "past": [6, 7, 8, 9],
+      "makes": 30
+    }
+  }
+}

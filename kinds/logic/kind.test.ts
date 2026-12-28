@@ -523,9 +523,9 @@ describe("a row of places", () => {
   });
 
   test("refuses a row it cannot read, the clues and the goal of a table, and a box or a fill a row cannot take", () => {
-    expect(errorsOf({ ...houses, what: { row: { picture: "dragon", count: 5 } } })).toEqual([
+    expect(errorsOf({ ...houses, what: { row: { picture: "dragon", count: 6 } } })).toEqual([
       { path: "/what/row/picture", message: "a picture of the set" },
-      { path: "/what/row/count", message: "a whole number from 2 to 4" },
+      { path: "/what/row/count", message: "a whole number from 2 to 5" },
     ]);
     expect(errorsOf({ ...houses, what: { row: { picture: "house", count: 3 } } })).toContainEqual({
       path: "/what",
@@ -545,7 +545,7 @@ describe("a row of places", () => {
       {
         path: "/clues/0",
         message:
-          'a clue of one form on a row: "at" or "not-at" places, "next-to" or "not-next-to" a name',
+          'a clue of one form on a row: "at" or "not-at" places, "next-to", "not-next-to", "right-after" or "after" a name, or an "if" with its "then"',
       },
       { path: "/clues/1/at/0", message: "a place of the row, by its number" },
       { path: "/clues/1/at/2", message: "a place named twice" },
@@ -555,7 +555,8 @@ describe("a row of places", () => {
     expect(errorsOf({ ...key, clues: [{ id: "a", who: "kit", at: ["1"] }] })).toEqual([
       {
         path: "/clues/0",
-        message: 'a clue of one form on a table: "has" or "not" a thing, or "one-of" several',
+        message:
+          'a clue of one form on a table: "has" or "not" a thing, "one-of" several, or an "if" with its "then"',
       },
     ]);
     expect(errorsOf({ ...houses, goal: { match: { whose: "3" } } })).toEqual([
@@ -868,7 +869,7 @@ describe("the schema", () => {
       false,
       false,
     ],
-    ["a row of five", { ...houses, what: { row: { picture: "house", count: 5 } } }, false, false],
+    ["a row of six", { ...houses, what: { row: { picture: "house", count: 6 } } }, false, false],
     ["a row with no count", { ...houses, what: { row: { picture: "house" } } }, false, false],
     [
       "a row's member more",
@@ -891,7 +892,7 @@ describe("the schema", () => {
     ["a goal of a table on a row", { ...houses, goal: { match: { whose: "3" } } }, false, false],
     ["a goal of a row on a table", { ...key, goal: { match: { at: "1" } } }, false, false],
     ["a card in a table's box", { ...key, box: ["kit", "remy", "zuri", "1"] }, false, false],
-    ["a place past four", { ...houses, given: { una: "5" } }, false, false],
+    ["a place past five", { ...houses, given: { una: "6" } }, false, false],
     [
       "places not as many as the names",
       { ...houses, what: { row: { picture: "house", count: 3 } } },
@@ -921,6 +922,9 @@ describe("the schema", () => {
       { choose: "3" },
       { suppose: { pairs: { mae: "2" } } },
       { suppose: { pairs: { kit: "drum", zuri: "kite" } } },
+      { suppose: { case: "lie-5" } },
+      { assume: { at: "5" } },
+      { drop: {} },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -930,7 +934,10 @@ describe("the schema", () => {
       { choose: 3 },
       { choose: "kit", more: 1 },
       { choose: "10" },
-      { fill: { at: "5", thing: "teo" } },
+      { fill: { at: "6", thing: "teo" } },
+      { assume: {} },
+      { assume: { at: "kit" } },
+      { drop: { at: "1" } },
       {},
       { suppose: { pairs: {} } },
       { suppose: { pairs: { mae: 2 } } },
@@ -946,6 +953,8 @@ describe("the schema", () => {
       { pairs: { lio: "2", mae: "1" }, chosen: "3" },
       { pairs: {}, chosen: null, supposed: null },
       { pairs: {}, chosen: null, supposed: { pairs: { mae: "1" } } },
+      { pairs: { ana: "1" }, chosen: null, assumed: ["ana"], crossed: ["2"] },
+      { pairs: {}, chosen: null, assumed: null, crossed: [] },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -955,11 +964,13 @@ describe("the schema", () => {
       { chosen: null, more: 1 },
       { chosen: null, supposed: { pairs: {} } },
       { chosen: null, supposed: { pairs: { mae: "1" }, more: 1 } },
+      { chosen: null, assumed: [], crossed: [] },
+      { chosen: null, assumed: null, crossed: ["6"] },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
     for (const k of [["box-remy"], 0, 3, "untold"] as Json[]) expect(keyValid(k)).toBe(true);
-    for (const k of [-1, 5, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
+    for (const k of [-1, 6, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

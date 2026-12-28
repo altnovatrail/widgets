@@ -1,0 +1,144 @@
+{
+  "description": "Recognize of grade 5's lesson of weighings: four cards of tasks, two of today's class, the keys, th0, and the buttons, th2, where one thing is odd and nobody knows which way. The pairs of fruit are told by their weights, and the friends' words are true or false.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "shape-sums",
+            "label": "One of each"
+          },
+          {
+            "id": "weighings",
+            "label": "Lighter or heavier?"
+          },
+          {
+            "id": "true-and-false",
+            "label": "How many of us lie?"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "7 keys look alike, one weighs less or more. 2 lie on each pan, and the pans are level. Which keys can still be the odd one?",
+            "signs": {
+              "class": "weighings"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "A plum and a fig weigh 50 g, a fig and a lime 90 g, a plum and a lime 80 g. How much do all three weigh?",
+            "signs": {
+              "class": "shape-sums"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "10 buttons look alike. How few weighings are sure to tell whether the odd one is lighter or heavier?",
+            "signs": {
+              "class": "weighings"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "Ida: “Leo lies.” Leo: “Nora lies.” Nora: “They both lie.” Who tells the truth?",
+            "signs": {
+              "class": "true-and-false"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "many": true
+    },
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "weighings"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0", "th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th0", "th2"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th0", "th2"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "weighings"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [true]
+        },
+        {
+          "card": "th1",
+          "fits": [false]
+        },
+        {
+          "card": "th2",
+          "fits": [true]
+        },
+        {
+          "card": "th3",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

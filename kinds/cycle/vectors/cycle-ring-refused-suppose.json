@@ -1,0 +1,25 @@
+{
+  "description": "An answer supposed on a ring with no goal whose count it closes.",
+  "scene": {
+    "ring": {
+      "places": 5
+    },
+    "operations": {
+      "jump": {
+        "by": [2]
+      },
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "the operation jump beside it, and a goal whose answer is a place"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "description": "A brick that leaves room in its box.",
+  "scene": {
+    "pair": {
+      "first": {
+        "size": [3, 2, 2],
+        "label": "A brick"
+      },
+      "second": {
+        "size": [6, 3, 4]
+      },
+      "brick": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/pair",
+        "message": "a first block that fills the second as it stands, with no room left"
+      }
+    ]
+  }
+}

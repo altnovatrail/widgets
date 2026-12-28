@@ -1,0 +1,375 @@
+{
+  "description": "The task ordering-water-bucket-goat-place of olympiad-tasks-5 with its options in order, numbers of places: five animals in a queue; the cow is before the sheep, the sheep before the pig and not next to it, the horse next to the cow. The cow and the horse stand either way round, and the goat is at place 4 in both orders.",
+  "scene": {
+    "who": [
+      {
+        "id": "cow",
+        "name": "Cow"
+      },
+      {
+        "id": "goat",
+        "name": "Goat"
+      },
+      {
+        "id": "horse",
+        "name": "Horse"
+      },
+      {
+        "id": "pig",
+        "name": "Pig"
+      },
+      {
+        "id": "sheep",
+        "name": "Sheep"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "flag",
+        "count": 5
+      }
+    },
+    "clues": [
+      {
+        "id": "sheep-behind-cow",
+        "who": "sheep",
+        "after": "cow"
+      },
+      {
+        "id": "pig-behind-sheep",
+        "who": "pig",
+        "after": "sheep"
+      },
+      {
+        "id": "sheep-not-by-pig",
+        "who": "sheep",
+        "not-next-to": "pig"
+      },
+      {
+        "id": "horse-by-cow",
+        "who": "horse",
+        "next-to": "cow"
+      }
+    ],
+    "box": ["1", "2", "3", "4", "5"],
+    "goal": {
+      "match": {
+        "place-of": "goat"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "cow",
+          "lost": ["5"],
+          "left": ["1", "2", "3", "4"],
+          "by": ["sheep-behind-cow"]
+        },
+        {
+          "name": "pig",
+          "lost": ["1"],
+          "left": ["2", "3", "4", "5"],
+          "by": ["pig-behind-sheep"]
+        },
+        {
+          "name": "sheep",
+          "lost": ["1", "5"],
+          "left": ["2", "3", "4"],
+          "by": ["sheep-behind-cow", "pig-behind-sheep"]
+        },
+        {
+          "name": "cow",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["sheep-behind-cow"]
+        },
+        {
+          "name": "horse",
+          "lost": ["5"],
+          "left": ["1", "2", "3", "4"],
+          "by": ["horse-by-cow"]
+        },
+        {
+          "name": "pig",
+          "lost": ["2"],
+          "left": ["3", "4", "5"],
+          "by": ["pig-behind-sheep"]
+        },
+        {
+          "name": "cow",
+          "lost": ["3"],
+          "left": ["1", "2"],
+          "tried": [
+            {
+              "name": "goat",
+              "lost": ["3"],
+              "left": ["1", "2", "4", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "horse",
+              "lost": ["1", "3"],
+              "left": ["2", "4"],
+              "by": ["horse-by-cow"]
+            },
+            {
+              "name": "pig",
+              "lost": ["3"],
+              "left": ["4", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "sheep",
+              "lost": ["2", "3"],
+              "left": ["4"],
+              "by": ["sheep-behind-cow"]
+            },
+            {
+              "name": "goat",
+              "lost": ["4"],
+              "left": ["1", "2", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "horse",
+              "lost": ["4"],
+              "left": ["2"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "goat",
+              "lost": ["2"],
+              "left": ["1", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "pig",
+              "lost": ["4", "5"],
+              "left": [],
+              "by": ["pig-behind-sheep", "sheep-not-by-pig"]
+            }
+          ]
+        },
+        {
+          "name": "horse",
+          "lost": ["4"],
+          "left": ["1", "2", "3"],
+          "by": ["horse-by-cow"]
+        },
+        {
+          "name": "horse",
+          "lost": ["3"],
+          "left": ["1", "2"],
+          "tried": [
+            {
+              "name": "cow",
+              "lost": ["1"],
+              "left": ["2"],
+              "by": ["horse-by-cow"]
+            },
+            {
+              "name": "goat",
+              "lost": ["2", "3"],
+              "left": ["1", "4", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "pig",
+              "lost": ["3"],
+              "left": ["4", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "sheep",
+              "lost": ["2", "3"],
+              "left": ["4"],
+              "by": ["sheep-behind-cow", "one-each"]
+            },
+            {
+              "name": "goat",
+              "lost": ["4"],
+              "left": ["1", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "pig",
+              "lost": ["4", "5"],
+              "left": [],
+              "by": ["pig-behind-sheep", "sheep-not-by-pig"]
+            }
+          ]
+        },
+        {
+          "name": "pig",
+          "lost": ["3"],
+          "left": ["4", "5"],
+          "tried": [
+            {
+              "name": "goat",
+              "lost": ["3"],
+              "left": ["1", "2", "4", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "sheep",
+              "lost": ["2", "3", "4"],
+              "left": [],
+              "by": ["pig-behind-sheep", "sheep-not-by-pig"]
+            }
+          ]
+        },
+        {
+          "name": "pig",
+          "lost": ["4"],
+          "left": ["5"],
+          "tried": [
+            {
+              "name": "goat",
+              "lost": ["4"],
+              "left": ["1", "2", "3", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "sheep",
+              "lost": ["3", "4"],
+              "left": ["2"],
+              "by": ["pig-behind-sheep", "sheep-not-by-pig"]
+            },
+            {
+              "name": "cow",
+              "lost": ["2"],
+              "left": ["1"],
+              "by": ["sheep-behind-cow"]
+            },
+            {
+              "name": "goat",
+              "lost": ["1", "2"],
+              "left": ["3", "5"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "horse",
+              "lost": ["1", "2"],
+              "left": [],
+              "by": ["horse-by-cow", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "goat",
+          "lost": ["5"],
+          "left": ["1", "2", "3", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "sheep",
+          "lost": ["4"],
+          "left": ["2", "3"],
+          "by": ["sheep-not-by-pig"]
+        },
+        {
+          "name": "sheep",
+          "lost": ["2"],
+          "left": ["3"],
+          "tried": [
+            {
+              "name": "cow",
+              "lost": ["2"],
+              "left": ["1"],
+              "by": ["sheep-behind-cow"]
+            },
+            {
+              "name": "goat",
+              "lost": ["1", "2"],
+              "left": ["3", "4"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "horse",
+              "lost": ["1", "2"],
+              "left": [],
+              "by": ["horse-by-cow", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "goat",
+          "lost": ["3"],
+          "left": ["1", "2", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "goat",
+          "lost": ["1"],
+          "left": ["2", "4"],
+          "tried": [
+            {
+              "name": "cow",
+              "lost": ["1"],
+              "left": ["2"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "horse",
+              "lost": ["1", "2"],
+              "left": [],
+              "by": ["horse-by-cow", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "goat",
+          "lost": ["2"],
+          "left": ["4"],
+          "tried": [
+            {
+              "name": "cow",
+              "lost": ["2"],
+              "left": ["1"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "horse",
+              "lost": ["1", "2"],
+              "left": [],
+              "by": ["horse-by-cow", "one-each"]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "description": "The triangle's half of the rectangle to the right of its height, 6 by 6: 18.",
+  "scene": {
+    "triangle": {
+      "base": 10,
+      "height": 6,
+      "tops": [4],
+      "unit": "cm"
+    },
+    "box": [12, 18, 24, 36],
+    "operations": {
+      "height": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "right-half"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "height": false,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "height": false,
+          "chosen": 18
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "rectangle": 60,
+      "sides": [24, 36]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "description": "A scene refused: one plan, and an operation and a goal of another mode.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5
+        }
+      ]
+    },
+    "operations": {
+      "divide": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plans/shares",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/goal",
+        "message": "the member \"plan\" is missing"
+      },
+      {
+        "path": "/goal/worth",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/operations/divide",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

@@ -12,9 +12,10 @@
 // none, so the panel grows at its bottom alone. Where the scene joins its rows, the place of the new
 // row lies between its rows and the "?" row, as wide and as high from the first state as every row
 // added takes, so that what the state has in it moves no other part, and its button, which halves it
-// or shares it, after the "?" row, or under it where the row leaves no room. Nothing here names the DOM.
+// or shares it, after the "?" row, or under it where the row leaves no room, or where a fork may write
+// beside it what a supposition of one of each makes of the new row. Nothing here names the DOM.
 
-import { canShare, isShared, type Joined, joinedOf } from "../../kinds/balance/join.js";
+import { canShare, isShared, type Joined, joinedOf, sharesSum } from "../../kinds/balance/join.js";
 import {
   buttonLaid,
   buttonPart,
@@ -27,8 +28,7 @@ import {
   writtenRows,
   writtenSum,
 } from "../../kinds/balance/parts.js";
-import { numberPart, type Scene } from "../../kinds/balance/scene.js";
-import type { Look, Picture } from "../../kinds/line/things.js";
+import { numberPart, type Scene, type ThingLook } from "../../kinds/balance/scene.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { bar, circle, type Drawn, path, rect, words } from "../line/shapes.js";
@@ -189,6 +189,31 @@ export const JOIN_SIZES: Readonly<Record<Device, RowSizes & { readonly join: Joi
   },
 };
 
+/**
+ * The rows from which on a scene that shares their sum lies closer on an iPad too, and its sizes there:
+ * its sum of twelve shapes takes the panel's whole width, so the shapes are smaller in any case, and
+ * four rows, the sum, the "?" and the row of options stand in sight under a step's words.
+ */
+const LONG = 4;
+const LONG_IPAD: typeof JOIN_SIZES.ipad = {
+  ...JOIN_SIZES.ipad,
+  item: 36,
+  sign: 18,
+  arm: 12,
+  height: 52,
+  between: 8,
+  beam: 3,
+  tip: 6,
+  pivot: 9,
+  foot: 13,
+  pill: { ...JOIN_SIZES.ipad.pill, height: 44 },
+  join: { ...JOIN_SIZES.ipad.join, half: { ...JOIN_SIZES.ipad.join.half, height: 44 } },
+};
+
+/** The sizes of a scene that joins its rows on a device. */
+const joinSizes = (scene: Scene, on: Device) =>
+  on === "ipad" && scene.joinShare && scene.balances.length >= LONG ? LONG_IPAD : JOIN_SIZES[on];
+
 /** The width of a digit in bold, in its type's size: a little more than the widest system face's. */
 const DIGIT = 0.62;
 
@@ -214,6 +239,9 @@ export const typeWithin = (n: number, width: number, size: number): number =>
  * wider, the Russian, takes in Apple's own face, the widest of the systems'.
  */
 const NOTE_ROOM = 7;
+
+/** The room past the end of a row as wide as a phone's panel, whose own side has none. */
+const CLEAR = 5;
 
 /** An item where it lies. */
 export interface LaidItem extends RowItem {
@@ -263,6 +291,13 @@ export interface LaidSum {
   readonly box: Box;
   readonly row: LaidShapeRow | null;
   readonly sizes: JoinSizes;
+  /** Whether a row comes off a row in it, so that it begins as one row. */
+  readonly less: boolean;
+  /**
+   * Where what a supposition makes of the new row is written, the middle of its lines, and their room;
+   * null where the scene supposes nothing of it.
+   */
+  readonly note: { readonly x: number; readonly y: number; readonly width: number } | null;
   /** The rows in it, the rows off it, and its halves or its share, as the state holds them. */
   readonly joined: Joined;
   /** The button that halves or shares it, or null where the step hides it, and what a tap on it finds. */
@@ -315,7 +350,7 @@ const rowWidth = (
  * in it, and the least an item may shrink to.
  */
 function sizesOf(scene: Scene, on: Device): { readonly s: RowSizes; readonly least: number } {
-  if (scene.join) return { s: JOIN_SIZES[on], least: TARGET };
+  if (scene.join) return { s: joinSizes(scene, on), least: TARGET };
   const s = ROW_SIZES[on];
   if (Math.max(0, ...scene.box) < 1000) return { s, least: TARGET };
   const item = Math.max(s.item, WIDE_ITEM);
@@ -436,16 +471,21 @@ export function layRows(
     "asked" in token ? askedSpan : "number" in token ? spanOf(token.number) : 1;
   const written = writtenRows(scene);
   const full = fullSum(scene);
-  const join = JOIN_SIZES[on].join;
+  const { join } = joinSizes(scene, on);
   const inner = width - 2 * s.side;
   const word = scene.supposeNumber ? NOTE_ROOM * s.note.size : 0;
   const tail = word > 0 ? s.note.gap + word : 0;
-  const beyond = tail + (full === null ? 0 : join.out);
-  const room = inner - s.label - beyond;
   const widest = Math.max(
     ...(full === null ? written : [...written, full]).map((r) => rowWidth(r, s, span)),
   );
-  const scale = Math.max(Math.min(1, least / s.item), Math.min(1, room / widest));
+  const lowest = Math.min(1, least / s.item);
+  const kept = tail + (full === null ? 0 : join.out);
+  // Never so much that a row that fits in one line goes on in a second for it.
+  const clear =
+    kept + s.side > 0 ? 0 : Math.max(0, Math.min(CLEAR, inner - s.label - widest * lowest));
+  const beyond = kept + clear;
+  const room = inner - s.label - beyond;
+  const scale = Math.max(lowest, Math.min(1, room / widest));
   const item = s.item * scale;
   const signRoom = s.sign * scale;
   const block = s.label + Math.min(widest * scale, room);
@@ -508,8 +548,8 @@ export function layRows(
   };
   const joined = scene.join ? joinedOf(scene, state) : null;
   const inSum = joined?.rows.filter((n) => !joined.off.includes(n)) ?? [];
-  // Where a row comes off a row, a ring tells the one taken off from the one it is taken off.
-  const offSum = scene.joinLess && joined !== null ? joined.off : [];
+  // Off a row or a share, a ring tells the row taken off from those the new row is made of.
+  const offSum = sharesSum(scene) && joined !== null ? joined.off : [];
   let top = s.top;
   const rows: LaidShapeRow[] = [];
   const layGiven = (r: Written) => {
@@ -538,22 +578,36 @@ export function layRows(
       rect(`sum-place${held === null ? " empty" : ""}`, box.x, box.y, box.width, box.height, 10),
     );
     const row = held === null ? null : layRow(held, top, figures);
-    sum = { id: SUM, box, row, sizes: join, joined, button: null };
+    sum = {
+      id: SUM,
+      box,
+      row,
+      sizes: join,
+      less: scene.joinLess,
+      note: null,
+      joined,
+      button: null,
+    };
     top += height + s.between;
   }
   written.filter((r) => r.asked).forEach(layGiven);
-  if (sum !== null && !hosted) {
-    // After the "?" row, or a line lower where the row is long.
+  if (sum !== null && (!hosted || scene.supposeTogether)) {
+    // After the "?" row, or a line lower where the row is long or a supposition is written there.
     const { width: w, height: h } = join.half;
-    const free = closed ? width - join.half.clear : width;
+    // A supposition is a lesson's, where no host lays an answer of its own beside the button.
+    const free = closed && !scene.supposeTogether ? width - join.half.clear : width;
     const last = Math.min(sum.box.x + sum.box.width, free) - w;
     const asked = rows.find((r) => r.asked);
     const end = asked === undefined ? last : asked.box.x + asked.box.width;
-    const beside = asked !== undefined && end + signRoom <= last;
+    const beside = asked !== undefined && !scene.supposeTogether && end + signRoom <= last;
     const x = beside ? Math.min(last, end + join.half.gap) : last;
     const y = beside ? asked.box.y + (asked.box.height - h) / 2 : top;
     if (!beside) top += h + s.between;
-    if (buttonLaid(scene, hidden)) {
+    if (scene.supposeTogether) {
+      const width = (hosted ? sum.box.x + sum.box.width : x - signRoom) - start;
+      sum = { ...sum, note: { x: start, y: y + h / 2, width } };
+    }
+    if (!hosted && buttonLaid(scene, hidden)) {
       const done = isShared(sum.joined) ? "done" : "can";
       const look = canShare(scene, sum.joined) ? done : "cannot";
       sum = { ...sum, button: { id: buttonPart(scene), box: { x, y, width: w, height: h }, look } };
@@ -622,7 +676,7 @@ export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
     if ("asked" in token) return w.asked;
     const minus = token.minus === true ? `${w.minus} ` : "";
     if ("number" in token) return `${minus}${token.number}`;
-    return `${minus}${thingWord(scene.things.get(token.thing) as Look<Picture>, lang)}`;
+    return `${minus}${thingWord(scene.things.get(token.thing) as ThingLook, lang)}`;
   };
   const items = (row: LaidShapeRow, side: Side) =>
     row.items
@@ -647,7 +701,7 @@ export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
     ...laid.rows.filter((row) => row.asked).flatMap(rowOf),
     ...(sum === null || sum.button === null
       ? []
-      : [{ id: sum.button.id, label: scene.joinLess ? w.share : w.half, box: sum.button.box }]),
+      : [{ id: sum.button.id, label: sharesSum(scene) ? w.share : w.half, box: sum.button.box }]),
     ...laid.numbers.map((n) => ({ id: n.id, label: String(n.n), box: n.box })),
   ];
 }

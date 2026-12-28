@@ -1,0 +1,75 @@
+{
+  "description": "The task fractions-dumplings-for-a-party, difficulty 2, in the lesson fractions of grade 5: 2/5 of all the dumplings go in the freezer, then 3/4 of the rest are cooked, and those are 99; 220 in all.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "dumplings",
+          "label": "All the dumplings",
+          "into": [
+            {
+              "parts": 5,
+              "taken": 2
+            },
+            {
+              "parts": 4,
+              "taken": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "dumplings",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "dumplings",
+          "cut": 2,
+          "number": 99
+        },
+        {
+          "over": "dumplings",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "220"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "dumplings",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 220,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "dumplings": 220
+      }
+    }
+  }
+}

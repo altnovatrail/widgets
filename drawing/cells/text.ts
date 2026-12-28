@@ -131,6 +131,11 @@ const reasons: Record<Language, Record<string, string>> = {
     "pile no-row": "There is no row of the order here.",
     "overlay laid": "That card is laid already.",
     "overlay not-next": "Lay the cards in their order.",
+    "factors not-a-factor": "That does not divide it.",
+    "factors all-prime": "Every number on the tree is prime.",
+    "factors tree-first": "Split the tree into primes first.",
+    "factors not-its-primes": "The tree has no such primes.",
+    "lines not-lines": "There is no such line.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
@@ -195,6 +200,11 @@ const reasons: Record<Language, Record<string, string>> = {
     "pile no-row": "Здесь нет ряда порядка.",
     "overlay laid": "Эта карточка уже положена.",
     "overlay not-next": "Клади карточки по порядку.",
+    "factors not-a-factor": "На это число не делится.",
+    "factors all-prime": "На дереве уже все числа простые.",
+    "factors tree-first": "Сначала разложи всё на простые.",
+    "factors not-its-primes": "Таких простых на дереве нет.",
+    "lines not-lines": "Такой линии нет.",
   },
 };
 
@@ -606,10 +616,29 @@ const flat = {
     idle: "no arrow to play",
     finger: "Finger",
     panel: (rows: number, cols: number) => `A sheet of ${rows} by ${cols} cells, seen from above.`,
-    keys: (writes: boolean, lays = false, fills = false) =>
-      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes || lays || fills ? `, Escape lets the ${[...(writes ? ["arrow"] : []), ...(lays ? ["piece"] : []), ...(fills ? ["cell"] : [])].join(" or the ")} chosen go` : ""}.`,
+    keys: (writes: boolean, lays = false, fills = false, gathers = false) =>
+      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes || lays || fills || gathers ? `, Escape lets the ${[...(writes ? ["arrow"] : []), ...(lays ? ["piece"] : []), ...(fills ? ["cell"] : []), ...(gathers ? ["prime"] : [])].join(" or the ")} chosen go` : ""}.`,
     picked: "tap an arrow among the options to put it there.",
     first: "Tap an empty arrow of the strip first.",
+    factors: {
+      panel: (number: number, trays: number) =>
+        `${number} split into primes on a tree${trays === 0 ? "" : `, and ${trays} empty numbers to put together under it`}.`,
+      number: (number: number) => `the number ${number}`,
+      prime: (prime: number) => `${prime}, prime`,
+      rest: (rest: number) => `${rest}, to split`,
+      lies: (number: number) => `in the number ${number}`,
+      split: (prime: number) => `Split by ${prime}`,
+      tray: (n: number, holds: string) => `number ${n}: ${holds}`,
+      holds: (number: number, primes: string) => `${number} = ${primes}`,
+      broken: "breaks the rule",
+      picked: "tap the number to put it in.",
+      first: "Tap a prime of the tree first.",
+    },
+    lines: {
+      ...{ upright: "upright lines", level: "level lines" },
+      line: (kind: "upright" | "level", n: number) => `${kind} line ${n}`,
+      pairs: (kind: "upright" | "level") => `pairs of ${kind} lines`,
+    },
     asked: "?",
     filled: (thing: string) => `${thing}, filled`,
     candidates: (things: readonly string[]) =>
@@ -764,10 +793,30 @@ const flat = {
     idle: "нет стрелки",
     finger: "Палец",
     panel: (rows: number, cols: number) => `Лист клеток ${rows} на ${cols}, вид сверху.`,
-    keys: (writes: boolean, lays = false, fills = false) =>
-      `Стрелки ведут по частям, на которые можно нажать; Enter или пробел нажимает там${writes || lays || fills ? `, Escape снимает выбор ${[...(writes ? ["стрелки"] : []), ...(lays ? ["фигуры"] : []), ...(fills ? ["клетки"] : [])].join(" или ")}` : ""}.`,
+    keys: (writes: boolean, lays = false, fills = false, gathers = false) =>
+      `Стрелки ведут по частям, на которые можно нажать; Enter или пробел нажимает там${writes || lays || fills || gathers ? `, Escape снимает выбор ${[...(writes ? ["стрелки"] : []), ...(lays ? ["фигуры"] : []), ...(fills ? ["клетки"] : []), ...(gathers ? ["простого числа"] : [])].join(" или ")}` : ""}.`,
     picked: "нажми на стрелку среди вариантов, чтобы поставить её сюда.",
     first: "Сначала нажми на пустую стрелку полосы.",
+    factors: {
+      panel: (number: number, trays: number) =>
+        `Число ${number} раскладывают на простые деревом${trays === 0 ? "" : `; под ним пустые места для чисел: ${trays}`}.`,
+      number: (number: number) => `число ${number}`,
+      prime: (prime: number) => `${prime}, простое`,
+      rest: (rest: number) => `${rest}, ещё разложить`,
+      lies: (number: number) => `в числе ${number}`,
+      split: (prime: number) => `Разложить на ${prime}`,
+      tray: (n: number, holds: string) => `место ${n}: ${holds}`,
+      holds: (number: number, primes: string) => `${number} = ${primes}`,
+      broken: "против правила",
+      picked: "нажми на место, чтобы собрать его туда.",
+      first: "Сначала нажми на простое число дерева.",
+    },
+    lines: {
+      ...{ upright: "линии вниз", level: "линии поперёк" },
+      line: (kind: "upright" | "level", n: number) =>
+        `линия ${kind === "upright" ? "вниз" : "поперёк"} ${n}`,
+      pairs: (kind: "upright" | "level") => `пары линий ${kind === "upright" ? "вниз" : "поперёк"}`,
+    },
     asked: "?",
     filled: (thing: string) => `заполнено: ${thing}`,
     candidates: (things: readonly string[]) =>
@@ -827,7 +876,16 @@ export function flatPanelSaid(
 
 /** What a tap on the flat panel says where it plays no move. */
 export type TapSaid =
-  "picked" | "first" | "piece" | "turned" | "piece-first" | "off" | "fill-picked" | "fill-first";
+  | "picked"
+  | "first"
+  | "piece"
+  | "turned"
+  | "piece-first"
+  | "off"
+  | "fill-picked"
+  | "fill-first"
+  | "leaf-picked"
+  | "leaf-first";
 
 /**
  * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
@@ -861,6 +919,8 @@ export function flatTapSaid(
   if (tap.said === "picked") return `${label}: ${strip.picked}`;
   if (tap.said === "fill-picked") return `${label}: ${said.fillPicked}`;
   if (tap.said === "fill-first") return said.fillFirst;
+  if (tap.said === "leaf-picked") return `${label}: ${said.factors.picked}`;
+  if (tap.said === "leaf-first") return said.factors.first;
   if (tap.said === "piece") return `${label}: ${said.pieceHow(turns)}`;
   if (tap.said === "turned") return label;
   if (tap.said === "piece-first") return said.pieceFirst;
@@ -880,6 +940,7 @@ export const flatTapRefused = (
   refused !== undefined ||
   tap.said === "first" ||
   tap.said === "fill-first" ||
+  tap.said === "leaf-first" ||
   tap.said === "piece-first" ||
   tap.said === "off";
 

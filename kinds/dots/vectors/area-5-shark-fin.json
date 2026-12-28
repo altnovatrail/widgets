@@ -1,0 +1,30 @@
+{
+  "description": "The gray fin of 30 by 18, its height dashed from the start: half of 540, 270.",
+  "scene": {
+    "triangle": {
+      "base": 30,
+      "height": 18,
+      "tops": [24],
+      "unit": "cm",
+      "color": "gray",
+      "dashed": true
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 270,
+    "asks": "value",
+    "witness": {
+      "rectangle": 540,
+      "sides": [432, 108]
+    }
+  }
+}

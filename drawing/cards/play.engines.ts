@@ -8,7 +8,7 @@
 import { canonicalKey } from "../../cores/key.ts";
 import { cards } from "../../kinds/cards/index.ts";
 import type { Move } from "../../kinds/cards/kind.ts";
-import { numberId } from "../../kinds/cards/scene.ts";
+import { circleIds, missId, numberId } from "../../kinds/cards/scene.ts";
 import { parts as partsOf, widgetFrame } from "../../template/harness.ts";
 import {
   byHandle,
@@ -37,13 +37,14 @@ export const named = namedIn(vectors);
 /**
  * The part a tap is made on: the card or the option a move chooses, the option of the scene
  * whose count it lays or that tries its tile, the tile of the box it lays, the gap whose tile it
- * turns; none for a move no tap makes.
+ * turns, the count outside a circle it writes; none for a move no tap makes.
  */
 export function tapped(scene: unknown, move: Move): string | undefined {
   if ("choose" in move) return move.choose;
   if ("place" in move) return move.place.card;
   if ("turn" in move) return move.turn.at;
   if ("fill" in move) return numberId(move.fill.number);
+  if ("miss" in move) return missId(circleIds.indexOf(move.miss));
   const read = cards.read(scene);
   if (!read.ok) return undefined;
   if ("try" in move) return read.scene.options.find((o) => o.try === move.try.card)?.id;

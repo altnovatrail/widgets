@@ -8,7 +8,9 @@
 // groups lack, a clue of two things of one list, the slots of the box's own group to fill, a goal
 // of a member the groups lack or of the other's form, clues no match fits, a teller a sentence, a
 // set or the box names that the scene lacks, a sentence about a prize none hides, sentences no
-// world fits, and a box that lacks the answer — may still match it. Cards of creatures take the
+// world fits, a condition its name always or never meets, a name to suppose that the scene gives or
+// lacks, a count of true sentences past all but two of the tellers, and a box that lacks the answer
+// — may still match it. Cards of creatures take the
 // definitions of a sign and of a condition of the kind cards, under names of this schema's own.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
@@ -17,15 +19,21 @@ import { conditionSchema, type SignDefs, signIdSchema, signSchema } from "../car
 import { clueIdSchema } from "../line/clues.js";
 import { idPattern, lookForms, maxIdLength, maxName, maxWords, pictures } from "../line/things.js";
 import {
+  conditionForm,
+  consequence,
   countPattern,
   joinedForms,
   maxBox,
+  maxCards,
   maxClues,
   maxMembers,
+  maxSecond,
+  maxThingWords,
   maxThird,
   minClues,
   minMembers,
   NONE,
+  placeForms,
   rowForms,
   tableForms,
   wordIds,
@@ -34,6 +42,7 @@ import {
   HALF_TRUE,
   joints,
   maxHalf,
+  maxHalfTellers,
   maxRule,
   maxSentence,
   maxTellers,
@@ -42,12 +51,13 @@ import {
   prizeAt,
   prizeHere,
   sorts,
+  TRUE_COUNT,
   tellerLooks,
   truthRules,
 } from "./truth.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.13";
+export const version = "1.14";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -102,6 +112,11 @@ const wordInBox = (word: string): Schema[] => {
   ];
 };
 
+const clueId = ref(
+  "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+  "clue-id",
+);
+
 const clue = (
   form: string,
   description: string,
@@ -111,10 +126,7 @@ const clue = (
   description,
   type: "object",
   properties: {
-    id: ref(
-      "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
-      "clue-id",
-    ),
+    id: clueId,
     [subject[0]]: ref(subject[1], "member-id"),
     [form]: member,
   },
@@ -127,6 +139,36 @@ const joined = (form: string, description: string): Schema =>
     "thing",
     "A thing of any list, by its ID.",
   ]);
+
+/** One of several things, from two of them to all but one. */
+const several: Schema = {
+  description: "The things, by their IDs, on several lists all of one.",
+  type: "array",
+  items: ref("A thing, by its ID.", "member-id"),
+  minItems: 2,
+  maxItems: maxMembers - 1,
+  uniqueItems: true,
+};
+
+/** What a condition says of a name, or gives it: one form of a table's or of a row's. */
+const placing = (description: string): Schema => {
+  const said = (form: string, member: Schema): Schema => ({
+    description: `"${form}".`,
+    type: "object",
+    properties: { who: ref("The name, by its ID.", "member-id"), [form]: member },
+    required: ["who", form],
+  });
+  return {
+    description,
+    oneOf: [
+      said("has", ref("The thing it has, by its ID.", "member-id")),
+      said("not", ref("The thing it has not, by its ID.", "member-id")),
+      said("one-of", several),
+      ...placeForms.map((form) => said(form, places("The places, by their numbers."))),
+    ],
+    unevaluatedProperties: false,
+  };
+};
 
 const places = (description: string): Schema => ({
   description,
@@ -166,6 +208,19 @@ const present = (description: string, members: readonly string[]): Schema => ({
 /** The names under $defs of a sign's and a value's ID and of a condition of signs. */
 const signDefs: SignDefs = { name: "sign-id", condition: "condition" };
 
+/** A clue of the forms, one of them in the condition of an "if", or in what it gives, too. */
+const clueOf = (description: string, forms: readonly string[]): Schema => {
+  const inside = (member: string): Schema => ({
+    description: `A form of them in "${member}".`,
+    properties: { [member]: present("One of the forms.", forms) },
+    required: [member],
+  });
+  return {
+    description,
+    anyOf: [present(description, forms), ...[conditionForm, consequence].map(inside)],
+  };
+};
+
 /** Cards of creatures as what, whose members are its cards. */
 const cardsWhat = (description: string): Schema => ({
   ...present(description, ["cards"]),
@@ -180,7 +235,7 @@ const tableOf = (description: string, what: Schema, others: readonly string[]): 
     what,
     clues: {
       description: "No clue of other forms.",
-      items: { description: "A clue.", not: present("A clue of another form.", others) },
+      items: { description: "A clue.", not: clueOf("A clue of another form.", others) },
     },
     goal: {
       description: "No goal of a row.",
@@ -242,6 +297,7 @@ const halfTrue: Schema = {
             tellers: {
               description: "Tellers of two sentences or none, one at least of two.",
               type: "array",
+              maxItems: maxHalfTellers,
               items: {
                 description: "A teller.",
                 not: present("One sentence.", ["text", "says"]),
@@ -285,6 +341,68 @@ const halfTrue: Schema = {
   ],
 };
 
+/** The count of its rule under that rule alone, and counts to suppose among knights and liars alone. */
+const countRules: Schema = {
+  description:
+    "Under the rule of a count of true sentences its count, on four tellers or more, and under no other; and counts of liars to suppose only among knights and liars, with no prize, no try and no table.",
+  properties: {
+    truth: part("The tellers.", {
+      allOf: [
+        {
+          description: "The count of its rule alone.",
+          oneOf: [
+            {
+              description: "So many true, of four tellers or more.",
+              properties: {
+                rule: part("The rule.", {
+                  properties: {
+                    is: { description: "A count.", const: TRUE_COUNT },
+                    count: { description: "The count." },
+                  },
+                  required: ["is", "count"],
+                }),
+                tellers: { description: "Four or more.", type: "array", minItems: 4 },
+              },
+            },
+            {
+              description: "Another rule, with no count.",
+              properties: {
+                rule: part("The rule.", {
+                  properties: { is: { description: "Another.", not: { const: TRUE_COUNT } } },
+                  not: present("A count.", ["count"]),
+                }),
+              },
+            },
+          ],
+        },
+        {
+          description: "Counts to suppose among knights and liars.",
+          anyOf: [
+            { description: "None.", not: present("Counts.", ["counts"]) },
+            {
+              description: "Knights and liars.",
+              properties: {
+                rule: part("The rule.", {
+                  properties: { is: { description: "Theirs.", const: "knights-liars" } },
+                }),
+              },
+              not: present("A prize or a teller to try.", ["prize", "try"]),
+            },
+          ],
+        },
+      ],
+    }),
+  },
+  not: {
+    description: "Counts beside a table.",
+    properties: {
+      truth: part("Tellers with counts.", present("Counts.", ["counts"])),
+      table: { description: "The table.", const: true },
+    },
+    required: ["truth", "table"],
+  },
+};
+
 /**
  * The clues and the goal of the form of a row, of a table of things or of cards of creatures, and
  * the cards of numbers a table's box lacks; or tellers.
@@ -308,11 +426,7 @@ const rowOrTable: Schema = {
           description: "No clue of a table or of cards.",
           items: {
             description: "A clue.",
-            not: present("A clue of a table or of cards.", [
-              ...tableForms,
-              ...joinedForms,
-              "signs",
-            ]),
+            not: clueOf("A clue of a table or of cards.", [...tableForms, ...joinedForms, "signs"]),
           },
         },
         box: {
@@ -409,6 +523,32 @@ const noGoalBesideSuppose: Schema = {
   },
 };
 
+/** The learner's own supposition stands on a row filled by taps, and beside no fork's. */
+const assumeOnRow: Schema = {
+  description:
+    "A name to assume only on a row of places filled with names, and never beside suppose.",
+  anyOf: [
+    {
+      description: "No name to assume.",
+      properties: {
+        operations: { description: "Without it.", not: present("It.", ["assume"]) },
+      },
+    },
+    {
+      description: "A row, its places filled.",
+      properties: {
+        what: part("A row.", present("A row.", ["row"])),
+        operations: part("Slots to fill, and no fork's supposition.", {
+          properties: { fill: { description: "The slots." } },
+          required: ["fill"],
+          not: present("A fork's supposition.", ["suppose"]),
+        }),
+      },
+      required: ["what"],
+    },
+  ],
+};
+
 const pairs = (description: string): Schema => ({
   description,
   type: "object",
@@ -428,7 +568,7 @@ const supposedPairs = (description: string): Schema => ({
 const supposedCase: Schema = {
   description: "A case of the tellers.",
   type: "object",
-  properties: { case: ref("The case, by its row of the table.", "case-id") },
+  properties: { case: ref("The case, by its row of the table or its count.", "case-id") },
   required: ["case"],
 };
 
@@ -439,7 +579,7 @@ export function logicSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind logic",
     description:
-      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Beside a second list a scene of two or three names may have a third, third. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, or two of which one is true, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues, a condition, "if Ana is first, Cy is third", among them; whether the panel draws the table of names and things; the row of options, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, supposing a name at a place and taking it back, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Beside a second list a scene of two or three names may have a third, third. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, or two of which one is true, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       who: {
@@ -466,7 +606,7 @@ export function logicSchema(): Schema {
           },
           {
             description:
-              'A row of places, houses or tents in a row, each a member of what by its number from the left, "1" to the count: the clues on it are "at", "not-at", "next-to" and "not-next-to", and its goal "at" or "place-of".',
+              'A row of places, houses or tents in a row, each a member of what by its number from the left, "1" to the count: the clues on it are "at", "not-at", "next-to", "not-next-to", "right-after" and "after", and its goal "at" or "place-of".',
             type: "object",
             properties: {
               row: {
@@ -505,7 +645,7 @@ export function logicSchema(): Schema {
                 maxItems: maxSigns,
               },
               cards: {
-                description: `The cards, as many as the names, ${minMembers} to ${maxMembers}, in the order the table lays them along its top.`,
+                description: `The cards, as many as the names, ${minMembers} to ${maxCards}, in the order the table lays them along its top.`,
                 type: "array",
                 items: {
                   description: "A card.",
@@ -513,7 +653,7 @@ export function logicSchema(): Schema {
                   unevaluatedProperties: false,
                 },
                 minItems: minMembers,
-                maxItems: maxMembers,
+                maxItems: maxCards,
               },
             },
             required: ["signs", "cards"],
@@ -522,12 +662,11 @@ export function logicSchema(): Schema {
         unevaluatedProperties: false,
       },
       second: {
-        description:
-          "A second list of things, as many as the names, beside a list of things: each name has one thing of each list. The panel lays its table beside the first one's, a row of a name running through both; the scene then draws the table, gives no pair and plays no fill.",
+        description: `A second list of things, as many as the names, which are then at most ${maxSecond}, beside a list of things: each name has one thing of each list. The panel lays its table beside the first one's, a row of a name running through both; the scene then draws the table, gives no pair and plays no fill.`,
         type: "array",
         items: { description: "A thing.", $ref: "#/$defs/thing", unevaluatedProperties: false },
         minItems: minMembers,
-        maxItems: maxMembers,
+        maxItems: maxSecond,
       },
       third: {
         description: `A third list of things, as many as the names, which are then at most ${maxThird}, beside a second: a table of its own beside the two. The places of a queue are such a list as any, cards of their numbers.`,
@@ -545,7 +684,7 @@ export function logicSchema(): Schema {
         maxProperties: maxMembers,
       },
       clues: {
-        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on several lists, also two things, each of a list of its own, that go together or never do; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.`,
+        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on several lists, also two things, each of a list of its own, that go together or never do, or one that goes with one of several; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not, right after it or anywhere after; and on any, where one of these holds of a name, another does too.`,
         type: "array",
         items: {
           description: "A clue.",
@@ -563,14 +702,7 @@ export function logicSchema(): Schema {
             clue(
               "one-of",
               'On a table: the name has one of the things, "green or yellow", from two of them to all but one.',
-              {
-                description: "The things, by their IDs, on several lists all of one.",
-                type: "array",
-                items: ref("A thing, by its ID.", "member-id"),
-                minItems: 2,
-                maxItems: maxMembers - 1,
-                uniqueItems: true,
-              },
+              several,
             ),
             joined(
               "with",
@@ -579,6 +711,12 @@ export function logicSchema(): Schema {
             joined(
               "not-with",
               'On several lists: no name has both things, "the star is not on the green notebook".',
+            ),
+            clue(
+              "with-one-of",
+              "On several lists: the name that has the thing has one of the several, \"the kite is Tuesday's or Friday's\", from two of them to all but one.",
+              { ...several, description: "The things of another list, by their IDs, all of one." },
+              ["thing", "A thing of any list, by its ID."],
             ),
             clue(
               "at",
@@ -601,6 +739,27 @@ export function logicSchema(): Schema {
               ref("The other name, by its ID.", "member-id"),
             ),
             clue(
+              "right-after",
+              "On a row: the name lives at the place right after the other's.",
+              ref("The other name, by its ID.", "member-id"),
+            ),
+            clue(
+              "after",
+              "On a row: the name lives at a place after the other's, right after it or farther.",
+              ref("The other name, by its ID.", "member-id"),
+            ),
+            {
+              description:
+                'On things, cards or a row: where the first holds of its name, the second holds of its own, "if Ana is first, Cy is third"; where the first does not, the clue says nothing.',
+              type: "object",
+              properties: {
+                id: clueId,
+                [conditionForm]: placing("The condition."),
+                [consequence]: placing("What it gives."),
+              },
+              required: ["id", conditionForm, consequence],
+            },
+            clue(
               "signs",
               "On cards of creatures: the name's card meets a condition of its signs.",
               {
@@ -618,7 +777,7 @@ export function logicSchema(): Schema {
       },
       truth: {
         description:
-          "The tellers, in place of who, what and clues: two to four in a row, each with one sentence, true or false, or two of which one is true; what is hidden in one of them; and the rule of which sentences are true.",
+          "The tellers, in place of who, what and clues: two to five in a row, two to four where each says two sentences, each with one sentence, true or false, or two of which one is true; what is hidden in one of them; and the rule of which sentences are true.",
         type: "object",
         properties: {
           look: {
@@ -650,19 +809,26 @@ export function logicSchema(): Schema {
             properties: {
               is: {
                 description:
-                  '"all-false", every sentence is false, on a scene that hides a prize; "one-true" or "one-false", exactly one is; "knights-liars", each teller\'s is one or the other, and the sentences alone decide; "half-true", each teller who speaks says two sentences, one true and one false, on a scene that hides a prize, and none is a liar or a knight. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.',
+                  '"all-false", every sentence is false, on a scene that hides a prize; "one-true" or "one-false", exactly one is; "knights-liars", each teller\'s is one or the other, and the sentences alone decide; "half-true", each teller who speaks says two sentences, one true and one false, on a scene that hides a prize, and none is a liar or a knight; "true-count", exactly so many as count are, of four tellers or more. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.',
                 enum: [...truthRules],
               },
               text: sentence(
                 `The rule in the lesson's language, 1 to ${maxRule} characters, not only spaces, which the panel writes at its top.`,
                 maxRule,
               ),
+              count: {
+                description:
+                  'Under "true-count": how many sentences are true, from 2 to all but 2; one and all but one are rules of their own.',
+                type: "integer",
+                minimum: 2,
+                maximum: maxTellers - 2,
+              },
             },
             required: ["is", "text"],
             unevaluatedProperties: false,
           },
           try: ref(
-            "Among knights and liars with no prize, the teller whose two cases, a knight and a liar, the table tries. The first where left out.",
+            "Among knights and liars or under a count of true sentences, with no prize, the teller whose two cases, its sentence true and false, the table tries. The first where left out.",
             "member-id",
           ),
           sets: {
@@ -699,6 +865,11 @@ export function logicSchema(): Schema {
           marks: {
             description:
               'A square for each sentence, its part "mark:<id>", or "mark:<id>:1" and "mark:<id>:2" of a teller\'s two, where a lesson\'s step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.',
+            const: true,
+          },
+          counts: {
+            description:
+              "Among knights and liars with no prize, the cases a supposition tries are how many of the tellers lie, \"lie-0\" to all of them, in place of a teller's two: each sentence of a count is true or false by the count supposed, the rest follow, and the count is held against the liars they make. No table beside it, and no try. A teller's two cases where left out.",
             const: true,
           },
         },
@@ -760,6 +931,16 @@ export function logicSchema(): Schema {
             type: "object",
             unevaluatedProperties: false,
           },
+          assume: {
+            description:
+              'The learner\'s own supposition, on a row of places filled with names: a tap on the button, its part "assume", and then on a place puts the name there as supposed, every fill after it stands on it, and a tap on the button again takes them all back and leaves the place crossed for the name. A goal may stand beside it; suppose may not.',
+            type: "object",
+            properties: {
+              who: ref("The name supposed, by its ID; none the scene gives.", "member-id"),
+            },
+            required: ["who"],
+            unevaluatedProperties: false,
+          },
         },
         unevaluatedProperties: false,
       },
@@ -808,7 +989,15 @@ export function logicSchema(): Schema {
       },
     },
     required: ["box"],
-    allOf: [...wordIds.flatMap(wordInBox), rowOrTable, secondList, halfTrue, noGoalBesideSuppose],
+    allOf: [
+      ...wordIds.flatMap(wordInBox),
+      rowOrTable,
+      secondList,
+      halfTrue,
+      countRules,
+      noGoalBesideSuppose,
+      assumeOnRow,
+    ],
     dependentRequired: { third: ["second"] },
     unevaluatedProperties: false,
     $defs: {
@@ -923,13 +1112,29 @@ export function logicSchema(): Schema {
               },
             }),
           ),
+          saying("The least count of all the tellers, itself among them, of a sort.", {
+            "at-least": {
+              description: "So many or more.",
+              oneOf: sorts.map((sort) =>
+                saying(`Of ${sort}.`, {
+                  [sort]: {
+                    description: "The least.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxTellers,
+                  },
+                }),
+              ),
+              unevaluatedProperties: false,
+            },
+          }),
         ],
       },
       "case-id": {
         description:
-          'A case of the tellers\' table, by its row: "in-<id>", the prize in the teller; "true-<id>" and "false-<id>", the teller\'s sentence true or false.',
+          'A case of the tellers\' table, by its row: "in-<id>", the prize in the teller; "true-<id>" and "false-<id>", the teller\'s sentence true or false. Or, where the scene supposes counts, "lie-<n>", so many of the tellers lie.',
         type: "string",
-        pattern: `^(in|true|false)-${idPattern.source.slice(1)}`,
+        pattern: `^((in|true|false)-${idPattern.source.slice(1, -1)}|lie-[0-${maxTellers}])$`,
         maxLength: maxIdLength + "false-".length,
       },
       "clue-id": clueIdSchema,
@@ -975,10 +1180,26 @@ export function logicSchema(): Schema {
       condition: conditionSchema(signDefs),
       thing: {
         description:
-          "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look.",
+          "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look; or its words alone, a day or a shelf.",
         properties: { id: ref("The thing's ID.", "member-id") },
         required: ["id"],
-        oneOf: lookForms(pictures),
+        oneOf: [
+          ...lookForms(pictures),
+          {
+            description: "Words, which the table writes at the head of the thing's column.",
+            type: "object",
+            properties: {
+              words: {
+                description: `The words, 1 to ${maxThingWords} characters, not only spaces.`,
+                type: "string",
+                minLength: 1,
+                maxLength: maxThingWords,
+                pattern: "\\S",
+              },
+            },
+            required: ["words"],
+          },
+        ],
       },
       item: {
         description:
@@ -996,7 +1217,7 @@ export function logicSchema(): Schema {
       },
       move: {
         description:
-          "A member of the row of options put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs or a case supposed, the move of a fork's option.",
+          "A member of the row of options put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; pairs or a case supposed, the move of a fork's option; or the scene's name supposed at a place by the learner, and that taken back.",
         oneOf: [
           {
             description:
@@ -1041,11 +1262,35 @@ export function logicSchema(): Schema {
             },
             required: ["suppose"],
           },
+          {
+            description:
+              "The scene's name supposed at a place of the row, in place of the one there: a tap on the button and then on the place. While it stands every fill stands on it, and none moves the name.",
+            type: "object",
+            properties: {
+              assume: {
+                description: "The place.",
+                type: "object",
+                properties: { at: ref("The place, by its number.", "place") },
+                required: ["at"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["assume"],
+          },
+          {
+            description:
+              "The supposition taken back with every name put after it, the place crossed for its name: a tap on the button.",
+            type: "object",
+            properties: {
+              drop: { description: "Nothing.", type: "object", unevaluatedProperties: false },
+            },
+            required: ["drop"],
+          },
         ],
       },
       state: {
         description:
-          "The pairs fill made, where the scene plays fill, the item of the box chosen, and the pairs or the case supposed, where the scene plays suppose.",
+          "The pairs fill made, where the scene plays fill, the item of the box chosen, the pairs or the case supposed, where the scene plays suppose, and the learner's own supposition, where the scene plays assume.",
         type: "object",
         properties: {
           pairs: {
@@ -1069,6 +1314,29 @@ export function logicSchema(): Schema {
               { description: "None.", type: "null" },
             ],
             unevaluatedProperties: false,
+          },
+          assumed: {
+            description:
+              "Where the scene plays assume, the names whose pairs stand on the supposition, sorted, the scene's name among them, or null while nothing is supposed.",
+            oneOf: [
+              {
+                description: "The names.",
+                type: "array",
+                items: ref("A name.", "member-id"),
+                minItems: 1,
+                maxItems: maxMembers,
+                uniqueItems: true,
+              },
+              { description: "None.", type: "null" },
+            ],
+          },
+          crossed: {
+            description:
+              "Where the scene plays assume, the places crossed for the name, each a supposition taken back, in the row's order; one the name is put at again is crossed no more.",
+            type: "array",
+            items: ref("A place.", "place"),
+            maxItems: maxMembers,
+            uniqueItems: true,
           },
         },
         required: ["chosen"],

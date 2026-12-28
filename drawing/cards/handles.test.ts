@@ -91,15 +91,16 @@ function keyOf(value: unknown): string | undefined {
 }
 
 // The handle that plays a tap: choose, its part the move's; count, its part the scene's option
-// that names the move's count; place, turn, try and fill, their arguments the move's own; suppose,
-// the move's counts as one argument.
+// that names the move's count; place, turn, try and fill, their arguments the move's own; miss,
+// the circle; suppose, the move's counts as one argument.
 // A move that is no tap, or a count no option names, no handle makes.
 function handleOf(move: Move, scene: Json): { readonly name: string; readonly args: Json } {
   const none = { name: "", args: {} };
   if (Object.keys(move).length !== 1) return none;
   const { choose, count } = move as { readonly choose?: unknown; readonly count?: unknown };
   if (typeof choose === "string") return { name: "choose", args: { part: choose } };
-  const { suppose } = move as { readonly suppose?: Json };
+  const { miss, suppose } = move as { readonly miss?: Json; readonly suppose?: Json };
+  if (miss !== undefined) return { name: "miss", args: { circle: miss } };
   if (suppose !== undefined) return { name: "suppose", args: { counts: suppose } };
   for (const name of ["place", "turn", "try", "fill"] as const) {
     const args = (move as Readonly<Record<string, unknown>>)[name];
@@ -147,7 +148,7 @@ describe("the arguments of the handles of cards", () => {
     }
   });
 
-  test("are a tap, a count, a tile laid, turned and tried, a number filled, the parts supposed, and the answer shown, all of the class solve", () => {
+  test("are a tap, a count, a tile laid, turned and tried, a number filled, those outside a circle written, the parts supposed, and the answer shown, all of the class solve", () => {
     expect(cardsHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["count", "solve"],
@@ -155,6 +156,7 @@ describe("the arguments of the handles of cards", () => {
       ["turn", "solve"],
       ["try", "solve"],
       ["fill", "solve"],
+      ["miss", "solve"],
       ["suppose", "solve"],
       ["show_answer", "solve"],
     ]);
@@ -166,6 +168,12 @@ describe("the arguments of the handles of cards", () => {
     expect(Object.keys(properties)).toEqual(["at", "number"]);
     expect(properties.at).toMatchObject({ type: "string", pattern: defs.id.pattern });
     expect(properties.number).toMatchObject({ type: "integer", minimum: 0, maximum: 1000 });
+  });
+
+  test("name a circle as the kind's schema does", () => {
+    const move = (kindSchema.$defs as { move: { properties: { miss: Node } } }).move;
+    const properties = specs.find((h) => h.name === "miss")?.inputSchema.properties as Node;
+    expect((properties.circle as Node).enum).toEqual(move.properties.miss.enum);
   });
 
   test("name the parts supposed as the kind's schema does", () => {
@@ -244,6 +252,37 @@ describe("the handles of cards on two circles", () => {
     });
   });
 
+  test("write how many are outside a circle, change nothing by a second call, and refuse a circle amiss", async () => {
+    const widget = await opened({ scene: scene("attributes-5-box.json") });
+    const state = { chosen: [], missed: ["circle-2"] };
+    expect(await widget.call("miss", { circle: "circle-2" }, 0)).toMatchObject({
+      outcome: "done",
+      state,
+    });
+    expect(await widget.call("miss", { circle: "circle-2" }, 1)).toMatchObject({
+      outcome: "done",
+      state,
+    });
+    expect(await widget.call("miss", { circle: "circle-3" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "no-part",
+    });
+    const untapped = await opened({ scene: scene("attributes-5-riddle.json") });
+    expect(await untapped.call("miss", { circle: "circle-1" }, 0)).toMatchObject({
+      reason: "not-missable",
+    });
+  });
+
+  test("show how many are outside each circle, where the goal asks that", async () => {
+    const widget = await opened({ scene: scene("attributes-5-key-cannot.json") });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect((widget.stand().shown[0] as AnswerShown).regions).toEqual([
+      { id: "miss-1", n: 6 },
+      { id: "miss-2", n: 8 },
+      { id: "miss-3", n: 11 },
+    ]);
+  });
+
   test("show the counts of the parts the givens tell, and the option of the answer", async () => {
     const widget = await opened({ scene: scene("attributes-whistle-or-cartwheel.json") });
     expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
@@ -286,6 +325,7 @@ describe("the handles of cards through the shell", () => {
       turn: { at: "C" },
       try: { card: "C" },
       fill: { at: "in-1", number: 5 },
+      miss: { circle: "circle-1" },
       suppose: { counts: { "in-1": 5 } },
     };
     for (const handle of cardsHandles) {

@@ -1,0 +1,39 @@
+{
+  "description": "A blue pond of four corners in a box of 6 by 5: 30 less the corners of 2, 4, 4 and 3, 17.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 7,
+      "figures": [
+        {
+          "corners": [[3, 1], [7, 2], [5, 6], [1, 4]],
+          "color": "blue"
+        }
+      ]
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "figure": 1,
+          "twice": 34,
+          "wholes": 9,
+          "halves": 0,
+          "rest": 16
+        }
+      ]
+    }
+  }
+}
