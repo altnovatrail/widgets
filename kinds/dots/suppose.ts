@@ -4,16 +4,21 @@
 // with where a path goes round one inside, the path taken at one end or at none; on squared paper
 // how it takes the halves; and on a text the sticks it moves, one after another, so that a sum two
 // moves away shows both, or a stick it adds, which no move brings; and on a figure to draw in one
-// stroke the stroke it draws, as far as it goes. No tap makes one: a handle does, or an option of a
+// stroke the stroke it draws, as far as it goes; on a sheet cut apart the length it takes a cut for;
+// on a triangle the rectangle whose area it takes; and on a ring of points the lines it draws, as
+// where one point is left short. No tap makes one: a handle does, or an option of a
 // lesson's fork.
 import { isObject } from "../../cores/json.js";
 import type { Json } from "../../cores/kind.js";
 import { pathEnds } from "./areas.js";
+import { endsOf, linksThrough, maxLinks, type Ring } from "./degrees.js";
 import { type Digits, given, type Layout, layStick, moveStick } from "./digits.js";
 import type { Drawing } from "./pieces.js";
 import { isLength, type Plane, sideParts, told } from "./plane.js";
+import { cutSupposed, type Sheet } from "./sheet.js";
 import { type HalvesAs, halvesAs, type Squares } from "./squares.js";
 import { maxStrokeLines, strokeThrough } from "./stroke.js";
+import type { Triangle } from "./triangle.js";
 
 /** The most sticks a supposition moves: one more than the move a task asks, and one to spare. */
 export const maxSupposed = 3;
@@ -29,7 +34,10 @@ export type Supposed =
   | { readonly outer: readonly [number, number] }
   | { readonly halves: HalvesAs }
   | { readonly sticks: readonly SupposedStick[] }
-  | { readonly stroke: readonly string[] };
+  | { readonly stroke: readonly string[] }
+  | { readonly cut: number }
+  | { readonly area: "rectangle" }
+  | { readonly links: readonly (readonly [string, string])[] };
 
 type Ground = {
   readonly plane: Plane | null;
@@ -38,6 +46,9 @@ type Ground = {
   readonly drawing: Drawing;
   /** Whether the drawing is a figure to draw in one stroke. */
   readonly stroke: boolean;
+  readonly sheet: Sheet | null;
+  readonly triangle: Triangle | null;
+  readonly ring: Ring | null;
 };
 
 /** The two places of a stick moved, where a value names them and nothing else. */
@@ -92,7 +103,14 @@ export function outerEnds(
  */
 export function supposition(ground: Ground, value: unknown): Supposed | string {
   if (!isObject(value) || Object.keys(value).length !== 1) return "not-a-move";
-  const { sides, outer, halves, sticks, stroke } = value;
+  const { sides, outer, halves, sticks, stroke, cut, area, links } = value;
+  if (ground.sheet !== null && cutSupposed(ground.sheet, cut)) return { cut };
+  if (ground.triangle !== null && area === "rectangle") return { area };
+  if (ground.ring !== null && Array.isArray(links)) {
+    if (links.length === 0 || links.length > maxLinks) return "not-a-move";
+    const drawn = linksThrough(ground.ring, links);
+    return typeof drawn === "string" ? drawn : { links: drawn.map(endsOf) };
+  }
   if (ground.plane !== null && Array.isArray(sides)) {
     if (sides.length === 0 || new Set(sides).size < sides.length) return "not-a-move";
     const named = sideParts(ground.plane).filter((part) => sides.includes(part));

@@ -1,0 +1,24 @@
+{
+  "description": "A top slides along a base of so many places at most.",
+  "scene": {
+    "triangle": {
+      "base": 30,
+      "height": 20,
+      "tops": [3]
+    },
+    "operations": {
+      "slide": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/slide",
+        "message": "a base of at most 24, at whose whole places the top stops"
+      }
+    ]
+  }
+}

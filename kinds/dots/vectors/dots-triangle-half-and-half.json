@@ -1,0 +1,26 @@
+{
+  "description": "A half that is no whole number is not asked.",
+  "scene": {
+    "triangle": {
+      "base": 9,
+      "height": 5,
+      "tops": [3]
+    },
+    "goal": {
+      "area": {
+        "of": "left-half"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "a whole number: it comes to 7 and a half"
+      }
+    ]
+  }
+}

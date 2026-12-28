@@ -1,0 +1,163 @@
+{
+  "description": "The Key of the fifth year's lesson of paths: five children who know 4, 3, 3, 2 and 2 of the others; each line has two ends, so the 14 make 7 lines, which any lines that give each its number show too.",
+  "scene": {
+    "degrees": [4, 3, 3, 2, 2],
+    "box": [5, 7, 14],
+    "operations": {
+      "link": {},
+      "choose": {}
+    },
+    "goal": {
+      "lines": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "A"]
+        },
+        "state": {
+          "links": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "A"]
+        },
+        "refused": "itself"
+      },
+      {
+        "move": {
+          "link": ["A", "F"]
+        },
+        "refused": "no-point"
+      },
+      {
+        "move": {
+          "link": ["A"]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "D"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "E"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E", "seg:B-C"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "D"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E", "seg:B-C", "seg:B-D"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "E"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E", "seg:B-C", "seg:B-D", "seg:C-E"],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 14
+        },
+        "state": {
+          "links": [],
+          "chosen": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "links": [],
+          "chosen": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "ends": 14
+    }
+  }
+}

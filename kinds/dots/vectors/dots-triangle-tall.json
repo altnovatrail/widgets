@@ -1,0 +1,21 @@
+{
+  "description": "A triangle too tall for its base is not read on a phone.",
+  "scene": {
+    "triangle": {
+      "base": 6,
+      "height": 10,
+      "tops": [3]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/triangle",
+        "message": "a height from a quarter of the base to one and a half of it"
+      }
+    ]
+  }
+}

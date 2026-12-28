@@ -9,7 +9,9 @@
 // the answer, the figures shown, a stick shared, a cell of a square shown and a stick's place a
 // move puts it on or takes it from —, and a side's length, given, asked or written, its ticks and
 // the steps pushed out, and a side walked, a line of a figure drawn, its number in a stroke shown
-// and the point the pencil stands at; the panel's name and its keys; and what it says of a tap
+// and the point the pencil stands at; a sheet cut apart, its sides, its cuts and their edges, a
+// triangle in its rectangle, the places its top slides to and its height, the buttons that lay the
+// parts apart and the height, and how many lines a point of a ring has; the panel's name and its keys; and what it says of a tap
 // the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
 // to English.
 
@@ -120,6 +122,33 @@ const words = {
     noLine: "No line leads there from here.",
     drawnAlready: "This line is drawn.",
     drawnWhole: "Every line is drawn.",
+    sheet: "Sheet",
+    together: "whole",
+    apart: "parts drawn apart",
+    sheetSide: "Side",
+    cut: "Cut",
+    cutEdge: "edge",
+    pullApart: "Pull apart",
+    putTogether: "Put together",
+    sheetPanel: "A sheet cut into parts.",
+    rectangle: "Rectangle",
+    triangle: "Triangle",
+    topPlace: "Place for the top",
+    topAt: "top above",
+    topHere: "the top is here",
+    height: "Height",
+    undrawn: "not drawn",
+    drawHeight: "Draw the height",
+    takeHeight: "Take the height away",
+    trianglePanel: "A triangle inside a rectangle.",
+    there: "The top is there already.",
+    of: "of",
+    lines: "lines",
+    never: "never",
+    ringPanel: "Points to join with lines.",
+    itself: "A line joins two points. Tap another point.",
+    anAnswer: "This number is an answer, not a side's.",
+    aSide: "This number goes on a side.",
   },
   ru: {
     piece: "Кусок",
@@ -220,6 +249,33 @@ const words = {
     noLine: "Отсюда туда линия не ведёт.",
     drawnAlready: "Эта линия уже есть.",
     drawnWhole: "Все линии уже проведены.",
+    sheet: "Лист",
+    together: "целый",
+    apart: "части раздвинуты",
+    sheetSide: "Сторона",
+    cut: "Разрез",
+    cutEdge: "край",
+    pullApart: "Раздвинуть",
+    putTogether: "Сдвинуть",
+    sheetPanel: "Лист, разрезанный на части.",
+    rectangle: "Прямоугольник",
+    triangle: "Треугольник",
+    topPlace: "Место для вершины",
+    topAt: "вершина над",
+    topHere: "вершина здесь",
+    height: "Высота",
+    undrawn: "не проведена",
+    drawHeight: "Провести высоту",
+    takeHeight: "Убрать высоту",
+    trianglePanel: "Треугольник внутри прямоугольника.",
+    there: "Вершина уже здесь.",
+    of: "из",
+    lines: "линии",
+    never: "никогда",
+    ringPanel: "Точки, которые соединяют линиями.",
+    itself: "Линия соединяет две точки. Нажми на другую точку.",
+    anAnswer: "Это число — ответ, на сторону его не ставят.",
+    aSide: "Это число ставят на сторону.",
   },
 } as const;
 
@@ -231,7 +287,9 @@ const words = {
  * tapped for a step, and a side inside the figure for one of its edge; a number tapped with no side
  * chosen to say by it, and a side the tinted part has not; a square that is no half, and
  * a half joined already; the last stick of a symbol and a stick of an equals; the pencil led where
- * it stands, where no line leads, along a line drawn and once all are; any other in general words.
+ * it stands, where no line leads, along a line drawn and once all are; the top
+ * of a triangle slid to where it stands; a point joined to itself; a number that answers said of a
+ * side, and one of a side chosen for the answer; any other in general words.
  */
 export function refusal(reason: string, lang: Language): string {
   const w = words[lang];
@@ -254,6 +312,10 @@ export function refusal(reason: string, lang: Language): string {
   if (reason === "no-line") return w.noLine;
   if (reason === "drawn") return w.drawnAlready;
   if (reason === "whole") return w.drawnWhole;
+  if (reason === "there") return w.there;
+  if (reason === "itself") return w.itself;
+  if (reason === "an-answer") return w.anAnswer;
+  if (reason === "a-side") return w.aSide;
   return reason === "kept" ? w.keptAlready : w.refused;
 }
 
@@ -478,3 +540,29 @@ export function planeLook(pushed: readonly ("across" | "down")[], lang: Language
   const w = words[lang];
   return pushed.length === 0 ? "" : `${w.pushed}: ${pushed.map((way) => w[way]).join(", ")}`;
 }
+
+/** A side of a sheet cut apart, by where it lies: "Side: top". */
+export const sheetSideLabel = (side: Strip, lang: Language): string =>
+  `${words[lang].sheetSide}: ${words[lang][side]}`;
+
+/** A cut of a sheet, by its number, and one of the two edges it makes: "Cut 1", "Cut 1, edge 2". */
+export const cutLabel = (cut: number, edge: 1 | 2 | null, lang: Language): string =>
+  `${words[lang].cut} ${cut}${edge === null ? "" : `, ${words[lang].cutEdge} ${edge}`}`;
+
+/** A rectangle with a triangle in it, by its number: "Rectangle 1". */
+export const rectangleLabel = (number: number, lang: Language): string =>
+  `${words[lang].rectangle} ${number}`;
+
+/** A triangle in its rectangle, by its number: "Triangle 1". */
+export const triangleLabel = (number: number, lang: Language): string =>
+  `${words[lang].triangle} ${number}`;
+
+/** A place the top of a triangle slides to, by how far it is from the left: "Place for the top: 4". */
+export const topLabel = (at: number, lang: Language): string => `${words[lang].topPlace}: ${at}`;
+
+/** Where the top of a triangle stands along its side: "top above: 4 cm". */
+export const topLook = (at: string, lang: Language): string => `${words[lang].topAt}: ${at}`;
+
+/** How many lines a point of a ring wants, or has of those: "lines: 2 of 3". */
+export const linesLook = (lines: string, lang: Language): string =>
+  `${words[lang].lines}: ${lines}`;

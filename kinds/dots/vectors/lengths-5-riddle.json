@@ -1,0 +1,51 @@
+{
+  "description": "The Riddle of the fifth year's lesson of lengths: a card of 6 by 4 cut across from its long side, the two parts 28 round together, 20 the way round the card.",
+  "scene": {
+    "sheet": {
+      "across": 6,
+      "down": 4,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 3
+        }
+      ]
+    },
+    "box": [20, 24, 28, 32],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "perimeters": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 28
+        },
+        "state": {
+          "chosen": 28
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "sheet": 20,
+      "cuts": [4],
+      "parts": [14, 14]
+    }
+  }
+}

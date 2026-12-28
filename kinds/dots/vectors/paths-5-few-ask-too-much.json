@@ -1,0 +1,27 @@
+{
+  "description": "An even sum that no lines meet: two points ask 3 lines each, and the other two have but one each to give.",
+  "scene": {
+    "degrees": [3, 3, 1, 1],
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1]
+    },
+    "ends": []
+  }
+}

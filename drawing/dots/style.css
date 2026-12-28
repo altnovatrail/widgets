@@ -3,7 +3,8 @@
    check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
    marks' violet disc; a plane figure, its ticks, its lengths and the steps pushed out; a figure on
    squared paper, its halves joined and its squares counted; a figure to draw, its points as discs,
-   the lines of a stroke and their numbers; the hairlines of the row of options, and its sums; the
+   the lines of a stroke and their numbers; a sheet cut apart, a triangle in its rectangle and a ring
+   of points; the hairlines of the row of options, and its sums; the
    line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
@@ -333,6 +334,97 @@ body {
   fill: var(--surface);
   stroke: var(--green);
   stroke-width: 2px;
+}
+/* A sheet cut apart: a cut dashed while the parts stand together, its two edges in violet once they
+   are apart; a length of a cut on a pill, in violet where an option takes it so; a triangle in its
+   rectangle, the height and the lengths it makes in violet, the places its top slides to; the lines
+   an option joins the points of a ring by, a point's number it leaves unmet in red; the button that
+   lays the parts apart or the height; and, in the solver's green, a length, an area and a sum. */
+.cut-line,
+.cut-edge,
+.height-line {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.cut-line {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: 7 5;
+}
+.cut-pill {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.cut-pill.supposed {
+  stroke: var(--violet);
+}
+.cut-pill.told {
+  fill: var(--surface);
+  stroke: var(--green);
+}
+.cut-length {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.cut-length.supposed,
+.sum-supposed,
+.length.cut {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.cut-length.told {
+  fill: var(--green);
+}
+.length.off {
+  fill: var(--red);
+}
+.triangle {
+  fill: var(--shade);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.plane.supposed {
+  fill: var(--violet-tint);
+  stroke: var(--violet);
+}
+.area-shown {
+  fill: var(--green);
+  fill-opacity: 0.3;
+  stroke: var(--green);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.top-place {
+  fill: var(--track);
+}
+.top-now {
+  fill: var(--blue);
+  stroke: var(--surface);
+  stroke-width: 1.5px;
+}
+.link {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+.button {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.button-face {
+  fill: var(--ink);
+  font-weight: 700;
+}
+/* While the host takes every touch, a button that makes a move is unseen, its room kept. */
+[data-host-moves] .button,
+[data-host-moves] .button-face {
+  visibility: hidden;
 }
 /* A lattice: pegs a board holds, or the dots of dot paper; each band a closed line of its colour,
    a thing's colour of the shared look, 3 CSS px wide. */

@@ -1,0 +1,94 @@
+{
+  "description": "The Fork of the fifth year's lesson of paths: seven children, each of whom knows exactly 3 others, never, for 21 has no half; an option's ten lines leave one point short.",
+  "scene": {
+    "degrees": [3, 3, 3, 3, 3, 3, 3],
+    "operations": {
+      "link": {},
+      "suppose": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "links": [
+              ["A", "B"],
+              ["C", "B"],
+              ["C", "D"],
+              ["D", "E"],
+              ["E", "F"],
+              ["F", "G"],
+              ["G", "A"],
+              ["A", "D"],
+              ["B", "E"],
+              ["C", "F"]
+            ]
+          }
+        },
+        "state": {
+          "links": [],
+          "supposed": {
+            "links": [
+              ["A", "B"],
+              ["A", "D"],
+              ["A", "G"],
+              ["B", "C"],
+              ["B", "E"],
+              ["C", "D"],
+              ["C", "F"],
+              ["D", "E"],
+              ["E", "F"],
+              ["F", "G"]
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "links": [["A", "B"], ["B", "A"]]
+          }
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "suppose": {
+            "links": [["A", "J"]]
+          }
+        },
+        "refused": "no-point"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1]
+    },
+    "ends": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "description": "A cut of a sheet stands between two of its sides.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "cuts": [
+        {
+          "down": 12
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/cuts/0/down",
+        "message": "a whole number from 1 to 11"
+      }
+    ]
+  }
+}

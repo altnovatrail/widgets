@@ -1,0 +1,28 @@
+{
+  "description": "Two cuts of a sheet stand at two places.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 4
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/cuts/1",
+        "message": "a cut at a place of its own"
+      }
+    ]
+  }
+}

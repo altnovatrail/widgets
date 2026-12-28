@@ -1,0 +1,39 @@
+{
+  "description": "The box holds the ways round the parts.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 8
+        },
+        {
+          "across": 4
+        }
+      ]
+    },
+    "box": [42, 72],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "perimeters": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds the count"
+      }
+    ]
+  }
+}

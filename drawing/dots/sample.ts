@@ -21,6 +21,8 @@ export const SAMPLE: readonly string[] = [
   "area-3-key-pairs.json",
   "area-4-floor-in-an-l.json",
   "area-4-fork.json",
+  "area-5-fork.json",
+  "area-5-key.json",
   "dots-bands-cases.json",
   "dots-cases.json",
   "dots-loose-lines.json",
@@ -34,6 +36,10 @@ export const SAMPLE: readonly string[] = [
   "lengths-3-run.json",
   "lengths-4-key.json",
   "lengths-4-run-round-four-courts.json",
+  "lengths-5-fork.json",
+  "lengths-5-key.json",
+  "lengths-5-key-part.json",
+  "lengths-5-side-beside-numbers.json",
   "matchsticks-3-fork.json",
   "matchsticks-4-key.json",
   "matchsticks-lesson-fork.json",
@@ -42,6 +48,9 @@ export const SAMPLE: readonly string[] = [
   "paths-4-fork-look.json",
   "paths-4-fork.json",
   "paths-4-red-beads-on-straws.json",
+  "paths-5-fork.json",
+  "paths-5-key.json",
+  "paths-5-one-asked.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -64,13 +73,16 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * options and the line of copies, a text of digits, its signs and a box of sums, a plane figure,
  * its ticks and a side it asks, a side inside it, sides said to be equal and a length of several,
  * one drawn to scale, a part of it, the way round that, a rectangle inside it, a path and its
- * squares, a figure to draw in one stroke, figures on squared paper, their letters and a side of another slope; the goal by
+ * squares, a figure to draw in one stroke, figures on squared paper, their letters and a side of another slope, a sheet cut apart and its length left blank, a triangle
+ * in its rectangle, one or two, a ring of points and a number of it asked, the numbers said of sides
+ * beside those that answer; the goal by
  * its shape or its length; and each move it plays to a state — a piece shaded and one let go, a
  * copy kept and one let go, a band checked by a tap, one let go and several checked at once, a
  * stick laid on a lattice and one on a text, a stick of a text moved within its symbol and to
  * another, two halves of squares joined, the pencil set down and a line drawn, an option's reading
  * laid by its form and one let go, a side walked, a length written and one let go, steps pushed out
- * and brought back, a choice, a choice in place of another and one let go. A vector the kind does
+ * and brought back, a sheet's parts drawn apart and put together, a height drawn and taken away, a top slid, two points
+ * joined and parted, a choice, a choice in place of another and one let go. A vector the kind does
  * not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -86,6 +98,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
   else if (scene.plane !== null) found.add("a plane figure");
   else if (scene.squares !== null) found.add("a figure on squared paper");
   else if (scene.stroke) found.add("a figure to draw in one stroke");
+  else if (scene.sheet !== null) found.add("a sheet cut apart");
+  else if (scene.triangle !== null) found.add("a triangle in its rectangle");
+  else if (scene.ring !== null) found.add("a ring of points");
   else found.add(given.paper === undefined ? "a drawing of lines" : "a sheet of squared paper");
   if ((scene.sticks?.empty.length ?? 0) > 0) found.add("empty places");
   if (scene.tally) found.add("the tally");
@@ -104,6 +119,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.plane?.grid) found.add("squares on a figure");
   if (scene.squares?.figures.some((figure) => figure.rest.length > 0)) found.add("another slope");
   if (scene.squares?.figures.some((figure) => figure.label !== null)) found.add("a letter");
+  if ((scene.sheet?.blank.length ?? 0) > 0) found.add("a length left blank");
+  if ((scene.triangle?.tops.length ?? 0) > 1) found.add("two triangles");
+  if (scene.ring?.wants.includes(null)) found.add("a point's number asked");
+  if (scene.sideNumbers !== null) found.add("numbers of sides beside answers");
   const bounding = new Set(scene.drawing.pieces.flatMap((piece) => piece.outline));
   if (!scene.stroke && scene.drawing.points.some((point) => !bounding.has(point.name))) {
     found.add("a point on no piece's outline");
@@ -120,6 +139,15 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.goal !== null && "stroke" in scene.goal) found.add(`goal ${scene.goal.stroke}`);
   if (scene.goal !== null && "shorts" in scene.goal) found.add("goal shorts");
   if (scene.goal !== null && "planeArea" in scene.goal) found.add("goal area by lengths");
+  if (scene.goal !== null && "triangle" in scene.goal) found.add("goal area of a triangle");
+  if (scene.goal !== null && "sheet" in scene.goal) {
+    const { sheet } = scene.goal;
+    if ("cut" in sheet) found.add("goal cut");
+    else found.add(sheet.perimeters.of === null ? "goal perimeters" : "goal perimeters of a part");
+  }
+  if (scene.goal !== null && "ring" in scene.goal) {
+    found.add(typeof scene.goal.ring === "string" ? `goal ${scene.goal.ring}` : "goal wanted");
+  }
   if (scene.goal !== null && "moveTwo" in scene.goal) found.add("goal move-two");
   for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(vector.start) ? vector.start : {};
@@ -140,6 +168,13 @@ export function things(vector: Sampled): ReadonlySet<string> {
         found.add(state.supposed === null ? "a reading let go" : `a reading by ${form}`);
       }
       if ("walk" in move) found.add("walk");
+      if ("apart" in move) found.add(state.apart === true ? "apart" : "put together");
+      if ("height" in move) found.add(state.height === true ? "height" : "a height taken away");
+      if ("slide" in move) found.add("slide");
+      if ("link" in move) {
+        const count = (links: unknown) => (Array.isArray(links) ? links.length : 0);
+        found.add(count(state.links) < count(before.links) ? "a line parted" : "link");
+      }
       if (isObject(move.write)) {
         const written = Array.isArray(state.written) ? state.written : [];
         const side = typeof move.write.side === "number" ? move.write.side : 0;

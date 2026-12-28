@@ -1,0 +1,72 @@
+{
+  "description": "The way round one part of the Key's sheet: the fourth, 4 by 5, makes 18.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 8
+        },
+        {
+          "across": 4
+        }
+      ]
+    },
+    "box": [9, 16, 18, 20],
+    "operations": {
+      "apart": {},
+      "choose": {}
+    },
+    "goal": {
+      "perimeters": {
+        "of": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": false,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "apart": {}
+        },
+        "state": {
+          "apart": true,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "apart": true,
+          "chosen": 18
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "sheet": 42,
+      "cuts": [9, 9, 12],
+      "parts": [16, 16, 16, 18, 18, 18]
+    }
+  }
+}

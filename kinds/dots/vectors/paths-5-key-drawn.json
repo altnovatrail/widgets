@@ -1,0 +1,120 @@
+{
+  "description": "The Key's lines drawn: a state meets it once each point has its number, whichever lines give it.",
+  "scene": {
+    "degrees": [4, 3, 3, 2, 2],
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["E", "A"]
+        },
+        "state": {
+          "links": ["seg:A-E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["D", "A"]
+        },
+        "state": {
+          "links": ["seg:A-D", "seg:A-E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "A"]
+        },
+        "state": {
+          "links": ["seg:A-C", "seg:A-D", "seg:A-E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "A"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E", "seg:B-C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["E", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E", "seg:B-C", "seg:B-E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["D", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E", "seg:B-C", "seg:B-E", "seg:C-D"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "link": ["A", "B"]
+        },
+        {
+          "link": ["A", "C"]
+        },
+        {
+          "link": ["A", "D"]
+        },
+        {
+          "link": ["A", "E"]
+        },
+        {
+          "link": ["B", "C"]
+        },
+        {
+          "link": ["B", "D"]
+        },
+        {
+          "link": ["C", "E"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "links": ["seg:A-B", "seg:A-C", "seg:A-D", "seg:A-E", "seg:B-C", "seg:B-D", "seg:C-E"]
+      }
+    ]
+  }
+}

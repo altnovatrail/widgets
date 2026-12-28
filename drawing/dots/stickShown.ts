@@ -5,11 +5,14 @@
 // digits — the row continued on its room, the squares, the move, and the thing framed in the row of
 // options; and the answer of a plane figure, the lengths its picture does not give on their sides,
 // or a staircase's steps pushed; and the answer of a figure on squared paper, its squares counted, the
-// halves two by two. A showing that would lay nothing is refused with its reason, never
+// halves two by two; and the next line of a ring of points, and the answers of a ring, of a sheet cut
+// apart and of a triangle. A showing that would lay nothing is refused with its reason, never
 // laid empty: a reach past the limit of work has no graph, and the solver says so.
+
+import { completion, wantsOf } from "../../kinds/dots/degrees.js";
 import { type Digits, type Layout, placePart } from "../../kinds/dots/digits.js";
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
-import { layoutAt, lyingAt } from "../../kinds/dots/kind.js";
+import { answersOf, layoutAt, linksOf, lyingAt, topsOf } from "../../kinds/dots/kind.js";
 import { roundShorts } from "../../kinds/dots/measured.js";
 import { pushes, ways } from "../../kinds/dots/plane.js";
 import {
@@ -82,6 +85,47 @@ export function squaresShown(scene: Scene, square: unknown): Showing | string {
   return squares.length === 0 ? "no-square" : { ...NOTHING, squares };
 }
 
+/** Lines that finish a ring from those drawn; undefined where none do, or a number is asked. */
+function finished(scene: Scene, links: readonly string[]): readonly string[] | undefined {
+  const wants = scene.ring === null ? null : wantsOf(scene.ring.wants);
+  return wants === null ? undefined : completion(wants, links);
+}
+
+/**
+ * The next line of a ring of points that leads to each having its number, from the lines drawn now.
+ * Refused, `no-move`, where the scene draws none, where every point has its number, and where none
+ * leads there: the numbers are met by no lines, or not with those drawn.
+ */
+function linkMove(scene: Scene, state: State): Showing | string {
+  const [next] = scene.plays.has("link") ? (finished(scene, linksOf(scene, state)) ?? []) : [];
+  return next === undefined ? "no-move" : { ...NOTHING, links: [next] };
+}
+
+/**
+ * The answer of a sheet cut apart, of a triangle or of a ring of points: the sum that gives it, under
+ * the picture, with the cuts' lengths or the area tinted on it, and the number framed where the row
+ * of options holds it; of a ring to be drawn, its lines: the learner's finished, or, where they
+ * cannot be, a whole way in their place; and none where no lines give the numbers, the sum said to
+ * be one that never does.
+ */
+function figuredAnswer(scene: Scene, state: State): Showing {
+  const { goal, figured } = scene;
+  const value = figured?.value ?? -1;
+  const shown = {
+    ...NOTHING,
+    worked: true,
+    framed: scene.box.includes(value) ? value : null,
+  } as const;
+  if (goal !== null && "triangle" in goal) {
+    return { ...shown, area: { of: goal.triangle, tops: topsOf(scene, state) } };
+  }
+  if (goal === null || !("ring" in goal) || goal.ring !== "possible") return shown;
+  const links = linksOf(scene, state);
+  const rest = finished(scene, links);
+  const whole = rest === undefined ? (scene.ring?.drawn ?? []) : [...links, ...rest];
+  return { ...shown, links: whole, drawn: whole.length > 0 ? true : null };
+}
+
 /** The places sticks go to and leave along moves: a stick moved, or one laid. */
 function moved(moves: readonly Move[]): Pick<Showing, "put" | "left"> {
   const put: string[] = [];
@@ -127,6 +171,7 @@ export function moveShown(scene: Scene, state: State, solver: Solver): Showing |
   const { goal, made, mended } = scene;
   if (goal === null) return "no-goal";
   if (scene.stroke) return strokeMove(scene, state);
+  if (scene.ring !== null) return linkMove(scene, state);
   if (scene.digits === null) return "no-text";
   if (mended !== null) {
     const lying = layoutAt(scene, state);
@@ -179,7 +224,7 @@ export function sticksAnswer(scene: Scene, state: State, solver: Solver): Showin
  * its steps pushed out to its long and tall sides; of a side's length, that length on its side; of
  * the rectangle of the steps, the steps pushed. The length asked is framed too where the row of
  * options holds it and a tap on it chooses it, never on a scene that writes lengths or says sides
- * by the short ones, whose numbers go on the sides. Of short sides, the number of each side; of an
+ * by the short ones, whose numbers go on the sides, but those it lists no side by. Of short sides, the number of each side; of an
  * area, the lengths told that the picture leaves blank, of the figure or of the rectangles inside.
  * Refused, `no-answer`, where nothing would be laid: a figure whose every length is given, or a
  * sheet, with no such box, and the walk all round, which each tap shows.
@@ -187,8 +232,9 @@ export function sticksAnswer(scene: Scene, state: State, solver: Solver): Showin
 function lengthsAnswer(scene: Scene): Showing | string {
   const { goal, lengths, plane } = scene;
   const value = lengths?.value ?? -1;
-  const chooses = !scene.plays.has("write") && !scene.plays.has("measure");
-  const framed = scene.box.includes(value) && chooses ? value : null;
+  const says = scene.plays.has("measure") && scene.sideNumbers === null;
+  const framed =
+    answersOf(scene).includes(value) && !scene.plays.has("write") && !says ? value : null;
   if (goal !== null && plane !== null && "shorts" in goal) {
     return { ...NOTHING, framed, shorts: roundShorts(plane) ?? [] };
   }
@@ -246,13 +292,16 @@ function squaresAnswer(scene: Scene): Showing | string {
 
 /**
  * The answer of any scene: of sticks or digits their own, of a figure to draw its own, of lengths
- * theirs, of squared paper its count, else of a drawing or of bands.
+ * theirs, of squared paper its count, of a sheet, a triangle or a ring its sum, else of a drawing or of bands.
  */
 export function answerOf(scene: Scene, state: State, solver: Solver): Showing | string {
   if (scene.sticks !== null || scene.digits !== null) return sticksAnswer(scene, state, solver);
   if (scene.stroke) return strokeAnswer(scene, state);
   const { goal, plane, lengths } = scene;
   if (goal !== null && scene.squares !== null) return squaresAnswer(scene);
+  if (goal !== null && (scene.sheet ?? scene.triangle ?? scene.ring) !== null) {
+    return figuredAnswer(scene, state);
+  }
   return goal !== null && (plane !== null || lengths !== null)
     ? lengthsAnswer(scene)
     : answerShown(scene);

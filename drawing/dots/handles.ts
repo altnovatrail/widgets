@@ -2,7 +2,8 @@
 // shaded or let go, the pieces shaded kept as a copy, a copy let go, a stick laid on an empty
 // place, a stick of a text lifted and put on another place, a side of a plane figure walked, a
 // length written on one, or how many short sides it is, a staircase's steps pushed out, two halves
-// of squares joined, the pencil led to a point of a figure, a number among the options chosen — as
+// of squares joined, the pencil led to a point of a figure, a sheet's parts drawn apart, a
+// triangle's height drawn and its top slid, two points of a ring joined, a number among the options chosen — as
 // the learner makes them; the bands checked, a stick laid on a text and a reading of the picture
 // supposed, which a lesson's fork plays by its option and no tap makes; and the solver's showings:
 // the figures of the count, of a size or all; the sticks shared and the squares counted; the move
@@ -73,6 +74,10 @@ export const dotsHandles: readonly DotsHandle[] = [
   moveHandle(spec("push"), (args) => ({ push: args.steps as Way })),
   moveHandle(spec("join"), (args) => ({ join: args.halves as [string, string] })),
   moveHandle(spec("draw"), (args) => ({ draw: args.point as string })),
+  moveHandle(spec("apart"), () => ({ apart: {} })),
+  moveHandle(spec("height"), () => ({ height: {} })),
+  moveHandle(spec("slide"), (args) => ({ slide: args.top as number })),
+  moveHandle(spec("link"), (args) => ({ link: args.points as [string, string] })),
   moveHandle(spec("suppose"), (args) => ({ suppose: args as unknown as Supposed })),
   choose,
   sceneHandle(spec("show_figures"), (scene: Scene, args) => figuresShown(scene, args.size)),

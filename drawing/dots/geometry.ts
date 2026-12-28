@@ -5,6 +5,13 @@
 import { inside, turn } from "../../kinds/dots/pieces.js";
 import type { Box, Point } from "../frame.js";
 
+// A hundredth of a pixel is finer than the screen shows, and keeps a path short.
+const r = (value: number): string => String(Math.round(value * 100) / 100);
+
+/** The path through points, closed where it is a shape. */
+export const pathOf = (points: readonly Point[], closed: boolean): string =>
+  `M${points.map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")}${closed ? " Z" : ""}`;
+
 /** The most corners the widget protocol gives one polygon of a part's outline. */
 export const MOST_CORNERS = 32;
 

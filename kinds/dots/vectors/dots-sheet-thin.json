@@ -1,0 +1,28 @@
+{
+  "description": "A part of a sheet is no thinner than a tenth of its longer side.",
+  "scene": {
+    "sheet": {
+      "across": 12,
+      "down": 9,
+      "cuts": [
+        {
+          "down": 4
+        },
+        {
+          "down": 5
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet",
+        "message": "parts each at least a 10th of the sheet's longer side"
+      }
+    ]
+  }
+}

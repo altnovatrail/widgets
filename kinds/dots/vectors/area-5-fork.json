@@ -1,0 +1,102 @@
+{
+  "description": "The Fork of the fifth year's lesson of area: two triangles on a base of 12, both 7 high, one with its top over a corner and one above 4; each is half its rectangle, 42, and 84 is the rectangle. The leaning one's top slid to 4 makes the two one.",
+  "scene": {
+    "triangle": {
+      "base": 12,
+      "height": 7,
+      "tops": [0, 4],
+      "unit": "cm"
+    },
+    "box": [42, 84],
+    "operations": {
+      "slide": {},
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "top": 0,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "area": "rectangle"
+          }
+        },
+        "state": {
+          "top": 0,
+          "supposed": {
+            "area": "rectangle"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slide": 4
+        },
+        "state": {
+          "top": 4,
+          "supposed": {
+            "area": "rectangle"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "area": "rectangle"
+          }
+        },
+        "state": {
+          "top": 4,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 42
+        },
+        "state": {
+          "top": 4,
+          "supposed": null,
+          "chosen": 42
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "area": "triangle"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 42,
+    "asks": "value",
+    "witness": {
+      "rectangle": 84
+    }
+  }
+}

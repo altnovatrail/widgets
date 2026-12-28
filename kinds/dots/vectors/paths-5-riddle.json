@@ -1,0 +1,85 @@
+{
+  "description": "The Riddle of the fifth year's lesson of paths: three friends, each of whom shakes hands with both others, 3 lines.",
+  "scene": {
+    "degrees": [2, 2, 2],
+    "box": [2, 3, 6],
+    "operations": {
+      "link": {},
+      "choose": {}
+    },
+    "goal": {
+      "lines": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:B-C"],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "links": [],
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "links": [],
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "ends": 6
+    }
+  }
+}

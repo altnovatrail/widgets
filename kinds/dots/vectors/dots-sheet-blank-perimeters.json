@@ -1,0 +1,33 @@
+{
+  "description": "The ways round the parts are told by both lengths of the sheet.",
+  "scene": {
+    "sheet": {
+      "across": 14,
+      "down": 10,
+      "unit": "cm",
+      "blank": ["down"],
+      "cuts": [
+        {
+          "down": 5
+        },
+        {
+          "down": 9
+        }
+      ]
+    },
+    "goal": {
+      "perimeters": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/perimeters",
+        "message": "a sheet with both its lengths written"
+      }
+    ]
+  }
+}

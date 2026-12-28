@@ -1,0 +1,30 @@
+{
+  "description": "What lies left of a height is not asked of a top that slides.",
+  "scene": {
+    "triangle": {
+      "base": 10,
+      "height": 6,
+      "tops": [4],
+      "unit": "cm"
+    },
+    "operations": {
+      "slide": {}
+    },
+    "goal": {
+      "area": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "a top that stays: slid, it changes the left and the right"
+      }
+    ]
+  }
+}

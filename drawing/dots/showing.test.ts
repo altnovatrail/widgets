@@ -125,6 +125,10 @@ describe("the key's drawing with its copies and a choice", () => {
       drawn: { lines: [], pencil: null },
       supposed: null,
       outer: null,
+      apart: false,
+      height: false,
+      tops: [],
+      links: [],
     });
   });
 });

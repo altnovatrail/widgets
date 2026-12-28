@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R312.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R313.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6749,7 +6749,7 @@
 - **The scale is said by the scene**, `"scaled": true`; every other figure stays laid out as its author likes, its lengths the words alone.
 - **A part is its sides in order**, the inner ones among them, and not a set of squares or a rectangle by its corners.
 - **The way round a part stands in the picture on an author's word**, `"told": true`, its number the goal's.
-- **A number of short sides is no length**: `measure` writes it on the side of a part, inside the figure too, and `write` still writes lengths on the edge.
+- **A number of short sides is no length**: `measure` writes it on the side of a part, inside the figure too, and `write` still writes lengths on the edge. Where a goal asks a length on the same scene, `measure` lists the numbers that are said of sides, and `choose` takes the others.
 - **The path tells the outer lengths by the inner ones**, twice its width apart, so a scene cannot give a path at one end.
 - **The squares are drawn on an author's word**, `"grid": true`, and only where each square drawn is one of the unit's.
 - **With no box, `move-two` has one sum two sticks make, and the key 2**, as a text to reach has the fewest moves.
@@ -7162,3 +7162,28 @@
 - a hole through a painted cube beside these — its walls hold no paint, so the count is of places a lesson has not taught; it stays in the debt.
 
 — *Consequence:* `kinds/solids/mode.ts`; `kinds/solids/wrap.ts`; `kinds/solids/build.ts`; `kinds/solids/tank.ts`; `kinds/solids/pair.ts`; `kinds/solids/block.ts`; `kinds/solids/paint.ts`; `kinds/solids/scene.ts`; `kinds/solids/kind.ts`; `kinds/solids/parts.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/solids.handles.json`; `kinds/solids/*.test.ts`; `kinds/solids/play.fixture.ts`; `kinds/solids/vectors/*.json`; `drawing/solids/`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.
+
+## What the fifth year's lessons ask of `dots`
+
+**R312. A sheet cut apart, a triangle in its rectangle and a ring of points with the number of their lines are three pictures of `dots`, each a member of the scene of its own, `sheet`, `triangle` and `degrees`. What a tap does to them — `apart`, `height`, `slide` — answers nothing and is no state the solver works through; lines drawn by `link` answer the goal `possible`, whose "never" is told by the sum of the numbers and never by trying lines. The schema is 1.14.**
+
+- **A cut is one line that becomes two edges.** The sheet is one rectangle to scale and its cuts run from side to side, so the parts, their edges and their ways round follow from the cuts, and drawn apart they stand where the sheet did.
+- **What an area is, the picture does not write.** The lengths alone stand on a triangle, and the areas are the learner's: a half that is no whole number is refused only where a goal asks it.
+- **The place a top slides to is a whole one**, each a part of the scene whatever the width, those a finger tells apart dots to tap.
+- **A point counts its lines and does not judge them**: "2 of 3" is what the picture shows, past the number too, and red marks only an option's point left short.
+- **Any lines that give the numbers meet the goal**, while the solver draws one way.
+
+— *Why:* spec's map of the lessons of grade 5 has a child see that a cut is walked twice, once on either side, only when the parts stand apart; that a triangle is half of a rectangle wherever its top is, only when the top moves and the area does not; and that seven children with three friends each are impossible, not by failing to draw it but by 21 being odd. A verdict by search would say "never" with no reason a child can say, and a ring of nine points has 2³⁶ sets of lines.
+
+— *Rejected:*
+- the cuts as a member of `plane` — a plane figure is its corners with lengths told of its sides, some by others; a cut sheet has parts, edges in pairs and one state apart, and every rule of `plane` would have an exception for it;
+- the parts drawn apart by hand, each dragged — no step asks how far, and every place would be a state;
+- the triangle as a figure of `squares` — its area there is counted in squares, and the lesson is that nothing need be counted;
+- the halves and the areas written once the height is drawn — each is a step's question;
+- a top that slides between whole places — the state holds whole numbers, and a top above 4½ asks nothing more;
+- the numbers of a ring as one number for all beside a count of points — a list of seven threes says the same in the scene and gives one form to read;
+- the ring as a figure to draw in one stroke — a stroke goes along lines that are there, and here the lines are the answer;
+- a line past a point's number refused — the panel would judge a child before the answer, and one drawn too many shows by itself;
+- an `answer` operation for a length beside `measure` — `choose` is what answers everywhere, and only which numbers are the sides' was missing.
+
+— *Consequence:* `kinds/dots/` — `sheet.ts`, `triangle.ts`, `degrees.ts`, `scene.ts`, `kind.ts`, `suppose.ts`, `measured.ts`, `parts.ts`, `schema.ts`, `dots.schema.json`, `dots.handles.json`, the vectors `lengths-5-*`, `area-5-*`, `paths-5-*`, `dots-sheet-*`, `dots-triangle-*`, `dots-degrees-*` and `dots-measure-list-*`; `drawing/dots/` — `sheet.ts`, `triangle.ts`, `ring.ts`, `under.ts`, `withinPlane.ts`, `layout.ts`, `showing.ts`, `shown.ts`, `stickShown.ts`, `gesture.ts`, `handles.ts`, `dotsDrawing.ts`, `text.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `drawing/hosted.test.ts`; `template/dots-lessons-5.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

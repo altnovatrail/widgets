@@ -1,0 +1,248 @@
+{
+  "description": "The Fork's other company: eight children, each of whom knows exactly 3 others, can be, by 12 lines.",
+  "scene": {
+    "degrees": [3, 3, 3, 3, 3, 3, 3, 3],
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "C"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "D"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["D", "E"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["E", "F"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["F", "G"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["G", "H"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G", "seg:G-H"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["H", "A"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:C-D",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "E"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:C-D",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "F"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:B-F",
+            "seg:C-D",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "G"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:B-F",
+            "seg:C-D",
+            "seg:C-G",
+            "seg:D-E",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["D", "H"]
+        },
+        "state": {
+          "links": [
+            "seg:A-B",
+            "seg:A-E",
+            "seg:A-H",
+            "seg:B-C",
+            "seg:B-F",
+            "seg:C-D",
+            "seg:C-G",
+            "seg:D-E",
+            "seg:D-H",
+            "seg:E-F",
+            "seg:F-G",
+            "seg:G-H"
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "link": ["A", "B"]
+        },
+        {
+          "link": ["A", "C"]
+        },
+        {
+          "link": ["A", "D"]
+        },
+        {
+          "link": ["E", "F"]
+        },
+        {
+          "link": ["E", "G"]
+        },
+        {
+          "link": ["E", "H"]
+        },
+        {
+          "link": ["B", "C"]
+        },
+        {
+          "link": ["B", "D"]
+        },
+        {
+          "link": ["F", "G"]
+        },
+        {
+          "link": ["F", "H"]
+        },
+        {
+          "link": ["C", "D"]
+        },
+        {
+          "link": ["G", "H"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "links": [
+          "seg:A-B",
+          "seg:A-C",
+          "seg:A-D",
+          "seg:B-C",
+          "seg:B-D",
+          "seg:C-D",
+          "seg:E-F",
+          "seg:E-G",
+          "seg:E-H",
+          "seg:F-G",
+          "seg:F-H",
+          "seg:G-H"
+        ]
+      }
+    ]
+  }
+}
