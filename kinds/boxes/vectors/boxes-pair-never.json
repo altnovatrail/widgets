@@ -1,0 +1,40 @@
+{
+  "description": "A pair of red wanted of a bag whose red balls are all left ones: no ball makes it sure.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "hand": "left",
+          "count": 2
+        },
+        {
+          "color": "blue",
+          "count": 2
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "sure": {
+        "pair": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 2, 3, 2, 1]
+    },
+    "ends": []
+  }
+}

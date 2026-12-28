@@ -8,7 +8,7 @@ import shell from "../../shell/handles.json" with { type: "json" };
 import { bagGraph, bagLine, drawn } from "./bag.ts";
 import handles from "./boxes.handles.json" with { type: "json" };
 import schema from "./boxes.schema.json" with { type: "json" };
-import { boxes, limit, workLimit } from "./index.ts";
+import { bag as boxes, limit, workLimit } from "./index.ts";
 import { chosenOf, holds, type Move, outOf, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
 import { type Color, colors, maxBalls, readWant } from "./scene.ts";
@@ -111,7 +111,7 @@ describe("the scene", () => {
       { k: 3, of: "blue" },
     ];
     expect(want({ all: both })).toEqual({ all: both });
-    const message = "each or all alone, or k with an optional of";
+    const message = "each, all or pair alone, or k with an optional of";
     for (const other of [
       { k: 1, each: true },
       { k: 1, all: both },

@@ -1,0 +1,200 @@
+{
+  "description": "The key's second step: with 8 the largest they make 30 at most, one short of 31.",
+  "scene": {
+    "heaps": {
+      "total": 31,
+      "boxes": 5,
+      "fives": true
+    },
+    "moves": ["give", "take"],
+    "goal": {
+      "under": 8
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heaps": [0, 0, 0, 0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 5, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 6, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 5, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 6, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 5, 6, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [1, 5, 6, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [2, 5, 6, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [3, 5, 6, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [4, 5, 6, 7, 8]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "heaps": [4, 5, 6, 7, 8]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "description": "A row of 7, 8 and 9 that no 9 things make, where giving alone would have to lay it.",
+  "scene": {
+    "heaps": {
+      "total": 9,
+      "boxes": 3
+    },
+    "moves": ["give"],
+    "goal": {
+      "under": 9
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a row that the total makes, where give alone lays it"
+      }
+    ]
+  }
+}

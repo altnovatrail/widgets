@@ -1,0 +1,83 @@
+{
+  "description": "The most things and the most boxes, with every option and both buttons.",
+  "scene": {
+    "spread": {
+      "things": 60,
+      "boxes": 12
+    },
+    "round": {
+      "label": "One into every box"
+    },
+    "put": {
+      "label": "One more"
+    },
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "60",
+        "label": "60"
+      }
+    ],
+    "moves": ["round", "put", "choose"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "round": 5
+        },
+        "state": {
+          "rounds": 5,
+          "more": 0,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "refused": "none-left"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "rounds": 5,
+      "more": 0
+    }
+  }
+}

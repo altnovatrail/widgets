@@ -1,0 +1,24 @@
+{
+  "description": "A number of one box supposed where the goal counts the things.",
+  "scene": {
+    "spread": {
+      "things": 43,
+      "boxes": 7
+    },
+    "moves": ["suppose"],
+    "goal": {
+      "enough": 7
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "suppose never beside a goal of enough"
+      }
+    ]
+  }
+}

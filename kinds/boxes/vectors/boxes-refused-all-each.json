@@ -37,7 +37,7 @@
     "errors": [
       {
         "path": "/goal/sure",
-        "message": "each or all alone, or k with an optional of"
+        "message": "each, all or pair alone, or k with an optional of"
       }
     ]
   }

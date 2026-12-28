@@ -6,6 +6,7 @@
 import { isObject } from "../../cores/json.js";
 import { boxes } from "../../kinds/boxes/index.js";
 import type { Scene } from "../../kinds/boxes/kind.js";
+import { type AnyScene, isBag, isHeaps } from "../../kinds/boxes/modes.js";
 import { maxColors } from "../../kinds/boxes/scene.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -21,8 +22,11 @@ export const SAMPLE: readonly string[] = [
   "boxes-look.json",
   "boxes-sure-key.json",
   "cases.json",
+  "largest-smallest-5-key.json",
+  "sure-to-get-5-fork.json",
+  "sure-to-get-5-key-enough.json",
+  "sure-to-get-gloves.json",
   "sure-to-get-basket-three-green-bibs.json",
-  "sure-to-get-play-tent-poles.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -46,6 +50,8 @@ function outCount(state: unknown): number {
 function played(move: Record<string, unknown>, before: Record<string, unknown>, state: unknown) {
   if ("out" in move) return "a ball out";
   if ("draw" in move) return move.draw === 1 ? "a draw" : "draws at once";
+  const [name] = Object.keys(move);
+  if (name !== "choose") return `a move ${name}`;
   const now = isObject(state) ? state : {};
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
@@ -58,12 +64,26 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
  */
 function laid(scene: Scene, found: Set<string>): void {
   found.add(`a ${scene.look}`);
-  for (const { color } of scene.balls) found.add(`colour ${color}`);
+  for (const { color, hand } of scene.balls) {
+    found.add(`colour ${color}`);
+    if (hand !== undefined) found.add("balls of a hand");
+  }
   if (scene.balls.length === maxColors) found.add("the most colours");
   if (scene.draw !== null) found.add("the button");
   if (scene.options !== null) found.add("options");
   if (!scene.out && scene.draw === null && !scene.choose) found.add("no taps");
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
+}
+
+/** What a scene of things shared out or of heaps lays, in the same way. */
+function laidUnits(scene: Exclude<AnyScene, Scene>, found: Set<string>): void {
+  found.add(`a scene of ${scene.mode}`);
+  if (isHeaps(scene)) {
+    if (scene.fives) found.add("buttons of five");
+  } else {
+    found.add(scene.things === null ? "the line of things laid" : "a hand");
+    if (scene.names !== null) found.add("boxes with names");
+  }
 }
 
 /**
@@ -77,8 +97,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (vector.start === undefined) return found;
   const read = boxes.read(vector.scene);
   if (!read.ok) return found;
-  laid(read.scene, found);
-  const all = read.scene.balls.reduce((sum, { count }) => sum + count, 0);
+  const { scene } = read;
+  if (isBag(scene)) laid(scene, found);
+  else laidUnits(scene, found);
+  const all = isBag(scene) ? scene.balls.reduce((sum, { count }) => sum + count, 0) : null;
   const start = isObject(vector.start) ? vector.start.state : undefined;
   for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(start) ? start : {};

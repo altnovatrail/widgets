@@ -13,10 +13,10 @@ import {
   reply,
 } from "../../cores/games.js";
 import type { GameKey } from "../../cores/kind.js";
-import type { Color, Scene, Want } from "./scene.js";
+import { type BallName, ballName, type Color, namedBall, type Scene, type Want } from "./scene.js";
 
-/** How many balls of each colour are out, the colours in the scene's order, none out left out. */
-export type Out = { readonly [color: string]: number };
+/** How many balls of each name are out, in the scene's order, none out left out. */
+export type Out = { readonly [ball: string]: number };
 
 /** The one move of the bag's game: a ball drawn without looking. */
 export type Draw = { readonly draw: 1 };
@@ -24,39 +24,52 @@ export type Draw = { readonly draw: 1 };
 const one: Draw = { draw: 1 };
 
 /** The balls out in all. */
-export const taken = (out: ReadonlyMap<Color, number>): number =>
+export const taken = (out: ReadonlyMap<BallName, number>): number =>
   [...out.values()].reduce((sum, count) => sum + count, 0);
 
+/** How many balls of a colour are out, its left and right ones together. */
+const outOfColor = (out: ReadonlyMap<BallName, number>, color: Color): number =>
+  [...out].reduce((sum, [ball, n]) => sum + (namedBall(ball).color === color ? n : 0), 0);
+
 /** Whether the table holds what the child wants. */
-export function holds(want: Want, out: ReadonlyMap<Color, number>): boolean {
-  if ("all" in want) return want.all.every(({ k, of }) => (out.get(of) ?? 0) >= k);
-  if (want.of !== null) return (out.get(want.of) ?? 0) >= want.k;
-  return [...out.values()].some((count) => count >= want.k);
+export function holds(want: Want, out: ReadonlyMap<BallName, number>): boolean {
+  if ("all" in want) return want.all.every(({ k, of }) => outOfColor(out, of) >= k);
+  const colors = [...out.keys()].map((ball) => namedBall(ball).color);
+  if ("pair" in want) {
+    const some = (color: Color, hand: "left" | "right") =>
+      (out.get(ballName({ color, hand })) ?? 0) > 0;
+    return (want.pair === null ? colors : [want.pair]).some(
+      (color) => some(color, "left") && some(color, "right"),
+    );
+  }
+  if (want.of !== null) return outOfColor(out, want.of) >= want.k;
+  return colors.some((color) => outOfColor(out, color) >= want.k);
 }
 
-/** The table as JSON, in the scene's order of colours, a colour with none out left out. */
-export function tableOf(scene: Scene, out: ReadonlyMap<Color, number>): Out {
+/** The table as JSON, in the scene's order, balls with none out left out. */
+export function tableOf(scene: Scene, out: ReadonlyMap<BallName, number>): Out {
   const table: Record<string, number> = {};
   for (const ball of scene.balls) {
-    const count = out.get(ball.color) ?? 0;
-    if (count > 0) table[ball.color] = count;
+    const name = ballName(ball);
+    const count = out.get(name) ?? 0;
+    if (count > 0) table[name] = count;
   }
   return table;
 }
 
-const counts = (table: Out): ReadonlyMap<Color, number> =>
-  new Map(Object.entries(table) as [Color, number][]);
+const counts = (table: Out): ReadonlyMap<BallName, number> => new Map(Object.entries(table));
 
 function bagGame(scene: Scene, want: Want): Game<Out, Draw> {
   return {
     moves: () => [one],
     answers: (state) =>
       scene.balls
-        .filter((ball) => (state[ball.color] ?? 0) < ball.count)
+        .filter((ball) => (state[ballName(ball)] ?? 0) < ball.count)
         .map((ball) => {
+          const name = ballName(ball);
           const out = new Map(counts(state));
-          out.set(ball.color, (out.get(ball.color) ?? 0) + 1);
-          return { answer: ball.color, state: tableOf(scene, out) };
+          out.set(name, (out.get(name) ?? 0) + 1);
+          return { answer: name, state: tableOf(scene, out) };
         }),
     meets: (state) => holds(want, counts(state)),
   };
@@ -89,9 +102,9 @@ export function bagGraph(scene: Scene): GameGraph<Out, Draw> | null {
  */
 export function drawn(
   scene: Scene,
-  out: ReadonlyMap<Color, number>,
+  out: ReadonlyMap<BallName, number>,
   n: number,
-): ReadonlyMap<Color, number> | null {
+): ReadonlyMap<BallName, number> | null {
   const graph = bagGraph(scene);
   if (graph === null) return null;
   let table = tableOf(scene, out);
@@ -104,24 +117,24 @@ export function drawn(
 }
 
 /**
- * The colours the bag gives from the table now until it holds what is wanted, on the unluckiest
+ * The balls the bag gives, by their names, from the table now until it holds what is wanted, on the unluckiest
  * line, the last the ball that must help; none where it holds it already; "unreachable" where the
  * bag can keep it away to the last ball; null where there is no game, as bagGraph.
  */
 export function bagLine(
   scene: Scene,
-  out: ReadonlyMap<Color, number>,
-): readonly Color[] | "unreachable" | null {
+  out: ReadonlyMap<BallName, number>,
+): readonly BallName[] | "unreachable" | null {
   const graph = bagGraph(scene);
   if (graph === null) return null;
   const found = line(graph, tableOf(scene, out));
-  return found === undefined ? "unreachable" : found.steps.map((step) => step.answer as Color);
+  return found === undefined ? "unreachable" : found.steps.map((step) => step.answer as BallName);
 }
 
 /** The key of sure: the value of the bag's game from an empty table, its end a state of the kind. */
 export function sureKey<State>(
   scene: Scene,
-  stateOf: (out: ReadonlyMap<Color, number>) => State,
+  stateOf: (out: ReadonlyMap<BallName, number>) => State,
 ): GameKey<State> {
   const graph = bagGraph(scene);
   return graph === null

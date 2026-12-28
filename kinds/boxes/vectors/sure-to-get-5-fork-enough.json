@@ -1,0 +1,58 @@
+{
+  "description": "After the fork, in Russian: how many children make 7 in one day sure: six rounds and one more, 43.",
+  "scene": {
+    "spread": {
+      "boxes": ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+    },
+    "round": {
+      "label": "По одному в каждый день"
+    },
+    "put": {
+      "label": "Ещё один"
+    },
+    "moves": ["round", "put"],
+    "goal": {
+      "enough": 7
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "round": 6
+        },
+        "state": {
+          "rounds": 6,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "state": {
+          "rounds": 6,
+          "more": 1
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 43,
+    "asks": "value",
+    "witness": {
+      "rounds": 6,
+      "more": 1
+    }
+  }
+}

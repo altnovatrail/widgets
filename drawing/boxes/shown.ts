@@ -6,7 +6,14 @@
 
 import { chosenOf, outOf, type Scene, type State } from "../../kinds/boxes/kind.js";
 import { BAG } from "../../kinds/boxes/parts.js";
-import { boxPart, DRAW, optionPart, placePart, rowPart } from "../../kinds/boxes/scene.js";
+import {
+  ballName,
+  boxPart,
+  DRAW,
+  optionPart,
+  placePart,
+  rowPart,
+} from "../../kinds/boxes/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
@@ -27,7 +34,7 @@ import {
 /** The balls out of each colour at a state, by its row's place in the scene. */
 const outIn = (scene: Scene, state: State): readonly number[] => {
   const out = outOf(scene, state);
-  return scene.balls.map(({ color }) => out.get(color) ?? 0);
+  return scene.balls.map((ball) => out.get(ballName(ball)) ?? 0);
 };
 
 /** The balls still in the bag at a state. */
@@ -49,12 +56,12 @@ export function shownFigures(
   l.rows.forEach((row, i) => {
     const still = row.balls.length - (out[i] ?? 0);
     row.balls.forEach((box, k) => {
-      stamps.push(ballAt(box, k < still ? row.color : null));
+      stamps.push(ballAt(box, k < still ? row.color : null, row.letter));
     });
   });
   l.boxes.forEach((box, i) => {
     box.slots.forEach((slot, k) => {
-      stamps.push(ballAt(slot, k < (out[i] ?? 0) ? box.color : null));
+      stamps.push(ballAt(slot, k < (out[i] ?? 0) ? box.color : null, box.letter));
     });
   });
   const chosen = chosenOf(scene, state);
@@ -73,26 +80,26 @@ export function partsOf(l: Layout, scene: Scene, state: State, lang: Language): 
   const left = leftIn(scene, state);
   const chosen = chosenOf(scene, state);
   const rows = l.rows.flatMap((row, i): StagePart[] => {
-    const id = rowPart(row.color);
+    const id = rowPart(row.name);
     const still = row.balls.length - (out[i] ?? 0);
     return [
-      { id, label: rowLabel(row.color, lang), look: ballsSaid(still, lang), box: row.box },
+      { id, label: rowLabel(row.name, lang), look: ballsSaid(still, lang), box: row.box },
       ...row.balls.map((box, k) => ({
         id: placePart(id, k + 1),
-        label: ballLabel(row.color, lang),
+        label: ballLabel(row.name, lang),
         look: k < still ? "" : words.taken,
         box,
       })),
     ];
   });
   const boxes = l.boxes.flatMap((box, i): StagePart[] => {
-    const id = boxPart(box.color);
+    const id = boxPart(box.name);
     const filled = out[i] ?? 0;
     return [
-      { id, label: boxLabel(box.color, lang), look: ballsSaid(filled, lang), box: box.box },
+      { id, label: boxLabel(box.name, lang), look: ballsSaid(filled, lang), box: box.box },
       ...box.slots.map((slot, k) => ({
         id: placePart(id, k + 1),
-        label: slotLabel(box.color, lang),
+        label: slotLabel(box.name, lang),
         look: k < filled ? words.filled : words.empty,
         box: slot,
       })),
@@ -144,7 +151,7 @@ export function targetsOf(l: Layout, scene: Scene, state: State): Aimed[] {
   const draws = scene.draw !== null && any;
   const rows = scene.out
     ? l.rows.flatMap((row, i) =>
-        row.balls.length > (out[i] ?? 0) ? [{ id: rowPart(row.color), box: widened(row.box) }] : [],
+        row.balls.length > (out[i] ?? 0) ? [{ id: rowPart(row.name), box: widened(row.box) }] : [],
       )
     : [];
   return [

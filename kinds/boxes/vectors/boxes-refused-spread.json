@@ -1,0 +1,43 @@
+{
+  "description": "Things shared out that the kind refuses: too few things, a box of a long name, a goal of things not given, a button of no move.",
+  "scene": {
+    "spread": {
+      "things": 1,
+      "boxes": ["Monday!", "Tue"]
+    },
+    "put": {
+      "label": "One more"
+    },
+    "moves": ["round"],
+    "goal": {
+      "fullest": "most"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/spread/things",
+        "message": "a whole number from 2 to 60"
+      },
+      {
+        "path": "/spread/boxes/0",
+        "message": "a name of 1 to 6 characters"
+      },
+      {
+        "path": "/goal/fullest",
+        "message": "\"least\" alone"
+      },
+      {
+        "path": "/moves",
+        "message": "round only beside the button's words, round"
+      },
+      {
+        "path": "/put",
+        "message": "the button's words only where the scene plays put"
+      }
+    ]
+  }
+}

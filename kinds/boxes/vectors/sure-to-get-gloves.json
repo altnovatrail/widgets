@@ -1,0 +1,219 @@
+{
+  "description": "A task: 3 pairs of black and 2 of white gloves in a box; five of one hand come before a pair, so 6 make it sure.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "black",
+          "hand": "left",
+          "count": 3
+        },
+        {
+          "color": "black",
+          "hand": "right",
+          "count": 3
+        },
+        {
+          "color": "white",
+          "hand": "left",
+          "count": 2
+        },
+        {
+          "color": "white",
+          "hand": "right",
+          "count": 2
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["out", "choose"],
+    "goal": {
+      "sure": {
+        "pair": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "black-left"
+        },
+        "state": {
+          "out": {
+            "black-left": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "black-left"
+        },
+        "state": {
+          "out": {
+            "black-left": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "black-left"
+        },
+        "state": {
+          "out": {
+            "black-left": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "white-left"
+        },
+        "state": {
+          "out": {
+            "black-left": 3,
+            "white-left": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "white-left"
+        },
+        "state": {
+          "out": {
+            "black-left": 3,
+            "white-left": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "white-right"
+        },
+        "state": {
+          "out": {
+            "black-left": 3,
+            "white-left": 2,
+            "white-right": 1
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "black"
+        },
+        "refused": "no-colour"
+      },
+      {
+        "move": {
+          "out": "red-left"
+        },
+        "refused": "no-colour"
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "out": {},
+          "chosen": "6"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "black-left"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "black-left"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "black-left"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white-left"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white-left"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "black-right"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "black-left": 3,
+          "black-right": 1,
+          "white-left": 2
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

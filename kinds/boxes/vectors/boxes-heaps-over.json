@@ -1,0 +1,125 @@
+{
+  "description": "The fewest three different numbers make from 6 up, 21, laid on a scene that also supposes rows by the fullest box.",
+  "scene": {
+    "heaps": {
+      "total": 24,
+      "boxes": 3
+    },
+    "moves": ["give", "take", "suppose"],
+    "goal": {
+      "over": 6
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heaps": [0, 0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "fullest": 8
+          }
+        },
+        "state": {
+          "heaps": [6, 7, 8]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [6, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [5, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "emptiest": 9
+          }
+        },
+        "state": {
+          "heaps": [9, 10, 11]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "take": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [9, 10, 10]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "emptiest": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "fullest": 8,
+            "emptiest": 6
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "fullest": 2
+          }
+        },
+        "refused": "too-few"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "heaps": [6, 7, 8]
+    }
+  }
+}

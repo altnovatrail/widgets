@@ -3,7 +3,9 @@
    a white tray with a hairline edge, a square tag of its colour at its left end and its slots'
    dashed rings; the button that takes a ball without looking, white with a hairline edge, its hidden ball
    and its words in the ink; the options as pills, the one chosen ringed; the solver's showings in
-   green, the balls to come faded, their numbers in badges, the answer ringed; the marks over them —
+   green, the balls to come faded, their numbers in badges, the answer ringed; in the modes of things
+   shared out and of heaps, the hand, the boxes with their things and numbers, two alike ringed,
+   and their buttons, quiet where the rules refuse them; the marks over them —
    a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; over a scene a
    tap plays a move on, the undo and reset; and the skeleton the document shows before its first
    frame. A ball and a ring take the shared look of a thing, the bag the shared look of holders, the
@@ -13,10 +15,13 @@
 @import "../things.css";
 @import "../holders.css";
 @import "../undo.css";
+@import "../bar.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
   --ink: #1b2320;
+  --muted: #5f6b65;
+  --unit: #2f7f8f;
   --hair: #8a948e;
   --track: #8a948e;
   --violet: #6844d4;
@@ -31,6 +36,8 @@
   --stage: #1c2420;
   --surface: #1a201d;
   --ink: #e7ece9;
+  --muted: #a3ada8;
+  --unit: #5fb4c4;
   --hair: #7d8882;
   --track: #7d8882;
   --violet: #a98cff;
@@ -88,6 +95,73 @@ body {
 .button-face {
   fill: var(--ink);
   font-weight: 600;
+}
+/* A button the rules would refuse now: still a tap that says why. */
+.button.quiet {
+  stroke-dasharray: 3 2;
+}
+.button-face.quiet {
+  fill: var(--muted);
+}
+/* The letter of a left or a right ball, over its colour's mark. */
+.hand-letter {
+  font-weight: 700;
+}
+/* Things alike, of a sharing or of heaps: one laid, one a showing lays, the ring one leaves in the
+   hand, one a box lacks of the number said; the hand, a box's name and its number, two boxes alike,
+   and the line of how many are laid. */
+.hand {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+}
+.unit {
+  fill: var(--unit);
+}
+.unit.faded {
+  fill: var(--green);
+  opacity: 0.55;
+}
+.unit.gone {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+  stroke-dasharray: 2 2;
+}
+.unit.asked {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2px;
+  stroke-dasharray: 3 2;
+}
+.box-name,
+.heap-count,
+.laid-line {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.heap-count {
+  font-weight: 700;
+}
+.heap-count.shown {
+  fill: var(--green);
+}
+.alike {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 3px;
+}
+/* Why the rules refused a tap, under the panel, and the room it keeps. */
+.bar-said,
+.bar-room {
+  margin: 0;
+  padding: 4px 8px;
+  min-height: 26px;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
 }
 /* The options, pills of the scene's labels, and the one chosen ringed. */
 .option {

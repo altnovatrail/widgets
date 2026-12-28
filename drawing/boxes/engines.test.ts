@@ -14,7 +14,7 @@
 
 import { beforeAll, expect, test } from "vitest";
 import { boxes } from "../../kinds/boxes/index.ts";
-import type { State } from "../../kinds/boxes/kind.ts";
+import type { AnyState } from "../../kinds/boxes/modes.ts";
 import { type Box, quiet, settled, widgetFrame } from "../../template/harness.ts";
 import {
   bundleInEngines,
@@ -28,8 +28,7 @@ import {
   type Tab,
   undoKeys,
 } from "../play.engines.ts";
-import { targets } from "./gesture.ts";
-import { layout } from "./layout.ts";
+import { laidFor, reachOf } from "./modes.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { PLAYED_AT, SAMPLE } from "./sample.ts";
 
@@ -78,9 +77,10 @@ bundleInEngines("boxes", (on) => {
         expect(ready.result, file).toMatchObject({ kind: "boxes" });
         const read = boxes.read(vector.scene);
         if (!read.ok) throw new Error(`${file} is no scene of the kind`);
-        const start = ((vector.start as { state?: unknown }).state ?? {}) as State;
+        const start = ((vector.start as { state?: unknown }).state ?? {}) as AnyState;
         const at = await parts();
-        for (const t of targets(layout(read.scene, PLAYED_AT), read.scene, start)) {
+        const l = laidFor(read.scene, PLAYED_AT, [], false, "en");
+        for (const t of reachOf(l, read.scene, start)) {
           expect(at.get(t.id)?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(at.get(t.id)?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }

@@ -1,0 +1,69 @@
+{
+  "description": "The key's first step: the same balls and boxes, one into every box as often as it goes, three times; a ball more is past the round.",
+  "scene": {
+    "spread": {
+      "things": 22,
+      "boxes": 6
+    },
+    "round": {
+      "label": "One into every box"
+    },
+    "put": {
+      "label": "One more"
+    },
+    "moves": ["round", "put"],
+    "goal": {
+      "rounds": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rounds": 0,
+      "more": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "round": 1
+        },
+        "state": {
+          "rounds": 1,
+          "more": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "round": 2
+        },
+        "state": {
+          "rounds": 3,
+          "more": 0
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "state": {
+          "rounds": 3,
+          "more": 1
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rounds": 3,
+      "more": 0
+    }
+  }
+}

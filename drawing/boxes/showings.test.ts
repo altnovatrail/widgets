@@ -222,7 +222,7 @@ test("two showings together: every slot faded and part ringed once, the later's 
 });
 
 describe("what a showing lays", () => {
-  test("a faded ball in each slot it fades, a badge for each number, and its rings", () => {
+  test("a faded ball in each slot it fades, a badge for each number", () => {
     const l = layout(key, PANEL);
     const laid = shownLaid(l, answerShown(key, { out: { red: 4, yellow: 2 } }) as Showing);
     expect(laid.stamps.map((s) => s.look)).toEqual(["thing faded"]);
@@ -237,12 +237,8 @@ describe("what a showing lays", () => {
       "6",
       "7",
     ]);
-    expect(laid.marks).toEqual([
-      { id: "box-blue.1", kind: "answer" },
-      { id: "option-7", kind: "answer" },
-    ]);
     expect(shownLaid(l, { ...NOTHING, faded: ["box-green.1"], numbered: ["box-green.1"] })).toEqual(
-      { figures: [], stamps: [], marks: [] },
+      { figures: [], stamps: [] },
     );
   });
 

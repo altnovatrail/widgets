@@ -10,7 +10,9 @@
 // scene a tap plays a move on, the panel lays the learner's undo and reset.
 
 import { type Move, outOf, type Scene, type State } from "../../kinds/boxes/kind.js";
-import { boxPart, DRAW, optionPart, rowPart } from "../../kinds/boxes/scene.js";
+import type { AnyMove } from "../../kinds/boxes/modes.js";
+import { moveButton, PUT, ROUND } from "../../kinds/boxes/parts.js";
+import { ballName, boxPart, DRAW, optionPart, rowPart } from "../../kinds/boxes/scene.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
 import type { Layout } from "./layout.js";
 import { targetsOf } from "./shown.js";
@@ -26,11 +28,13 @@ export interface Target extends Aimed {
  * still in, a ball of its colour out; the options, a choice.
  */
 export function targets(l: Layout, scene: Scene, state: State): readonly Target[] {
-  const rows = new Map(scene.balls.map(({ color }) => [rowPart(color), color] as const));
+  const rows = new Map(
+    scene.balls.map((ball) => [rowPart(ballName(ball)), ballName(ball)] as const),
+  );
   const options = new Map((scene.options ?? []).map((o) => [optionPart(o.id), o.id] as const));
   return targetsOf(l, scene, state).map((aimed): Target => {
-    const color = rows.get(aimed.id);
-    if (color !== undefined) return { ...aimed, move: { out: color } };
+    const ball = rows.get(aimed.id);
+    if (ball !== undefined) return { ...aimed, move: { out: ball } };
     const option = options.get(aimed.id);
     return { ...aimed, move: option === undefined ? { draw: 1 } : { choose: option } };
   });
@@ -38,24 +42,39 @@ export function targets(l: Layout, scene: Scene, state: State): readonly Target[
 
 /**
  * The part a move's taps land on, by its ID, which a lesson's next tap marks: the row a ball comes
- * out of, the button that draws, the option chosen.
+ * out of, the button that draws, that lays a round or a thing, or that puts things into a box or
+ * takes them out, the option chosen; none for a number supposed, which only a fork's option plays.
  */
-export function movedParts(stage: { readonly move: Move }): readonly string[] {
+export function movedParts(stage: { readonly move: AnyMove }): readonly string[] {
   const { move } = stage;
   if ("out" in move) return [rowPart(move.out)];
   if ("draw" in move) return [DRAW];
+  if ("round" in move) return [ROUND];
+  if ("put" in move) return [PUT];
+  if ("give" in move) return [moveButton("give", move.give.box, move.give.count)];
+  if ("take" in move) return [moveButton("take", move.take.box, move.take.count)];
+  if ("suppose" in move) return [];
   return [optionPart(move.choose)];
 }
 
-/** How many taps make a move, each a version of its own: a draw of n balls is n taps of the button. */
-export const taps = (move: Move): number => ("draw" in move ? move.draw : 1);
+/**
+ * How many taps make a move, each a version of its own: a draw of n balls, n rounds and n things
+ * more are n taps of their button.
+ */
+export function taps(move: AnyMove): number {
+  if ("draw" in move) return move.draw;
+  if ("round" in move) return move.round;
+  return "put" in move ? move.put : 1;
+}
 
 /** The box a move filled, from the state before to the state after; none where no ball came out. */
 export function filledBox(scene: Scene, before: State, after: State): string | undefined {
   const was = outOf(scene, before);
   const now = outOf(scene, after);
-  const color = scene.balls.find((b) => (now.get(b.color) ?? 0) > (was.get(b.color) ?? 0))?.color;
-  return color === undefined ? undefined : boxPart(color);
+  const ball = scene.balls
+    .map(ballName)
+    .find((name) => (now.get(name) ?? 0) > (was.get(name) ?? 0));
+  return ball === undefined ? undefined : boxPart(ball);
 }
 
 /**

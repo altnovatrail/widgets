@@ -4,7 +4,7 @@
 // the vector's state, and the words after a tap.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { boxes } from "../../kinds/boxes/index.ts";
+import { bag as boxes } from "../../kinds/boxes/index.ts";
 import type { Move, State } from "../../kinds/boxes/kind.ts";
 import { filledBox, movedParts, type Target, tapSaid, taps, targets, undoes } from "./gesture.ts";
 import { layout } from "./layout.ts";

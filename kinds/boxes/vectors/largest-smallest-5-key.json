@@ -1,0 +1,628 @@
+{
+  "description": "The key of the lesson: five different numbers make 31, the fullest box as empty as it can be, 9: two examples; 7 thrice and 5 twice are alike; a box never passes the next one.",
+  "scene": {
+    "heaps": {
+      "total": 31,
+      "boxes": 5,
+      "fives": true
+    },
+    "moves": ["give", "take"],
+    "goal": {
+      "fullest": "least"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heaps": [0, 0, 0, 0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 5, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 6, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 5, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 6, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 5, 6, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [1, 5, 6, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [2, 5, 6, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [3, 5, 6, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [4, 5, 6, 7, 9]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 5, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 6, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 7, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 8, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 5, 8, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 6, 8, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 7, 8, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 5, 7, 8, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 6, 7, 8, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [1, 6, 7, 8, 9]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 6, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 5, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 6, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 3,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 7, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 2,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 5, 7, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [5, 5, 7, 7, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      }
+    ],
+    [
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "refused": "order"
+      },
+      {
+        "move": {
+          "give": {
+            "box": 5,
+            "count": 5
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "box": 5,
+            "count": 1
+          }
+        },
+        "state": {
+          "heaps": [0, 0, 0, 0, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "box": 5,
+            "count": 5
+          }
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "take": {
+            "box": 4,
+            "count": 1
+          }
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "give": {
+            "box": 4,
+            "count": 5
+          }
+        },
+        "refused": "order"
+      },
+      {
+        "move": {
+          "give": {
+            "box": 6,
+            "count": 1
+          }
+        },
+        "refused": "no-box"
+      },
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "refused": "order"
+      },
+      {
+        "move": {
+          "take": {
+            "box": 1,
+            "count": 5
+          }
+        },
+        "refused": "empty"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "heaps": [1, 6, 7, 8, 9],
+      "past": [4, 5, 6, 7, 8],
+      "makes": 30
+    }
+  }
+}

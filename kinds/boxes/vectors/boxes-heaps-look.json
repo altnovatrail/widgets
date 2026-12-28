@@ -1,0 +1,48 @@
+{
+  "description": "Heaps only to look at, with no goal: every move refused.",
+  "scene": {
+    "heaps": {
+      "total": 12,
+      "boxes": 4
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "give": {
+            "box": 1,
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "round": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
