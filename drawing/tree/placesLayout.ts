@@ -16,7 +16,8 @@ import {
 } from "../../kinds/tree/choices.js";
 import type { ChoicesScene } from "../../kinds/tree/choicesPlay.js";
 import type { Scene } from "../../kinds/tree/kind.js";
-import { type Device, device, reckon, usual } from "../cards/picture.js";
+import { type Device, device, reckon } from "../cards/picture.js";
+import { usual } from "../cards/task.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { type Board, footAt, LINE, stampIn } from "./board.js";

@@ -47,12 +47,11 @@ import {
   creature,
   type Device,
   device,
-  holdsWords,
   LEADING,
   reckon,
-  taskBox,
   wrap,
 } from "./picture.js";
+import { holdsWords, taskBox } from "./task.js";
 import { below, holdersInLine, isThings, perLine, share, THING_SIZES } from "./things.js";
 import { isTight, layThree, layTotals, type PartsTotalLaid } from "./three.js";
 import {

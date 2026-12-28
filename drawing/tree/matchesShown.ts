@@ -20,7 +20,7 @@ import {
   unmet,
 } from "../../kinds/tree/matches.js";
 import { type MatchesScene, tableIn } from "../../kinds/tree/matchesPlay.js";
-import { usual } from "../cards/picture.js";
+import { usual } from "../cards/task.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";

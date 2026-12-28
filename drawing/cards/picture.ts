@@ -1,11 +1,11 @@
 // What a card of cards shows, worked out from the scene alone: a creature drawn from the signs it
 // knows — its body in its colour with a shade, a pattern, its eyes, horns, a hat, its legs, a tail —
-// as shapes in a square of 100 by 100, the values of every other sign written under it as words; a
-// card of a task, its statement's text alone in a frame; and the boxes of both at an iPad's width
-// and a phone's. Nothing here names the DOM: the shapes and the lines are laid by the drawing.
+// as shapes in a square of 100 by 100, the values of every other sign written under it as words; its
+// box at an iPad's width and a phone's; and how a text is reckoned and broken into lines. Nothing here
+// names the DOM: the shapes and the lines are laid by the drawing. A script reads this module under
+// Node itself, which finds no source by a name in ".js", so it imports types alone.
 
 import type { Card, Scene } from "../../kinds/cards/scene.js";
-import { wordsWidth } from "../line/words.js";
 
 /** Where the widget stands: an iPad's sheet, or a phone's, whose cards are smaller. */
 export type Device = "ipad" | "phone";
@@ -287,7 +287,8 @@ export const TYPE_CLASSES: readonly TypeClass[] = [
 ];
 
 const LISTED = TYPE_CLASSES.length - 2;
-const RECKONED = new Map(
+/** The listed characters, each with its width. */
+export const RECKONED: ReadonlyMap<string, number> = new Map(
   TYPE_CLASSES.slice(0, LISTED).flatMap((c) =>
     Array.from(c.characters, (character) => [character, c.reckoned] as const),
   ),
@@ -305,17 +306,6 @@ export function advance(character: string): number {
 /** How wide a text is reckoned, in its type's size. */
 export function reckon(text: string): number {
   return Array.from(text).reduce((sum, character) => sum + advance(character), 0);
-}
-
-/**
- * How wide a text usually is, in its type's size, by the shares `wordsWidth` gives the letters; a
- * character of no class of letters, as a dash or an emoji, is reckoned at its widest.
- */
-export function usual(text: string): number {
-  return Array.from(text).reduce(
-    (sum, c) => sum + (RECKONED.has(c) ? wordsWidth(c, 1) : advance(c)),
-    0,
-  );
 }
 
 /** A line of text at its middle height, centred on x on a creature's card, from x on a task's. */
@@ -339,7 +329,7 @@ export interface CardBox {
 }
 
 /** The words of a text, between its spaces. */
-const wordsOf = (text: string): string[] => text.split(/\s+/).filter((w) => w !== "");
+export const wordsOf = (text: string): string[] => text.split(/\s+/).filter((w) => w !== "");
 
 /** A line of marks alone, a "?" or a "." with no letter beside it. */
 const MARKS = /^\p{P}+$/u;
@@ -411,13 +401,6 @@ export function cardBox(size: CardSize, words: readonly string[], id: string | n
   };
 }
 
-/** A card of a task: its frame and its text's lines, from its top left corner. */
-export interface TaskBox {
-  readonly width: number;
-  readonly height: number;
-  readonly lines: readonly TextLine[];
-}
-
 /**
  * A task's card's sizes in CSS px: its type, the room around its text, the room above the text of a
  * card a tap chooses, and the least it is high.
@@ -435,7 +418,7 @@ interface TaskSize {
  * and the room above the text of a card a tap chooses keeps its tag, on the card's top edge, off the
  * first line from the start, so that no line moves at the tap.
  */
-const TASK: Readonly<Record<Device, Readonly<Record<"beside" | "across", TaskSize>>>> = {
+export const TASK: Readonly<Record<Device, Readonly<Record<"beside" | "across", TaskSize>>>> = {
   ipad: {
     beside: {
       size: 15,
@@ -465,55 +448,4 @@ export function typeSizes(): number[] {
     ...Object.values(TASK).flatMap((t) => [t.beside.size, t.across.size]),
   ];
   return [...new Set(sizes)].sort((a, b) => a - b);
-}
-
-/** A task's card's width, a large creature's card's at least. */
-const taskWidth = (width: number, on: Device): number =>
-  Math.max(width, CARD_SIZES[on].large.width);
-
-/** The most lines a task's text takes on a phone's card beside others: past them the column is all breaks. */
-const BESIDE_LINES = 3;
-
-/**
- * Whether a task's card of a width, side by side with others, holds its text: breaks no word of it,
- * and on a phone, whose column holds two or three words, takes few lines, as "3 times" does.
- */
-export function holdsWords(text: string, width: number, on: Device): boolean {
-  const { size, pad } = TASK[on].beside;
-  const room = taskWidth(width, on) - 2 * pad;
-  return (
-    wordsOf(text).every((word) => reckon(word) * size <= room) &&
-    (on === "ipad" || wrap(text, room, size, usual).length <= BESIDE_LINES)
-  );
-}
-
-/**
- * The box of a card of a task as wide as the panel gives it, a large creature's card at least,
- * and as high as one with its ID, or as its text needs: the text alone, with no picture of it.
- * One of tasks laid one under another lies `across` the panel, as high as its text alone needs; one
- * of a group a tap chooses from, `picks`, keeps the room of the tag above its text. Its lines are
- * reckoned at the usual width of each letter, so a sentence fills its card, and the drawing squeezes
- * the line a wider face passes the room by: at the widest letters half of every line stood empty.
- */
-export function taskBox(
-  text: string,
-  width: number,
-  on: Device,
-  across = false,
-  picks = false,
-): TaskBox {
-  const { size, pad, tagged, least } = TASK[on][across ? "across" : "beside"];
-  const wide = taskWidth(width, on);
-  const height = size * LEADING;
-  const top = picks ? tagged : pad;
-  const room = wide - 2 * pad;
-  const lines = wrap(text, room, size, usual).map((line, i) => ({
-    look: "text" as const,
-    text: line,
-    x: pad,
-    y: top + height * i + height / 2,
-    size,
-    room,
-  }));
-  return { width: wide, height: Math.max(least, top + pad + height * lines.length), lines };
 }

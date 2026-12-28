@@ -775,9 +775,11 @@ describe("a pool with a card for every place", () => {
         ],
       },
     });
+    // A smaller limit leaves the search undecided as the core's own does, and far sooner.
     const scene = read(cross);
-    expect(solvingSteps(scene)).toEqual([{ at: "slot-5", number: 70, by: null, ring: [] }]);
-    expect(answer(scene)).toEqual({ numbers: { "slot-5": 70 }, asked: "slot-5" });
+    const small = 1_000_000;
+    expect(solvingSteps(scene, small)).toEqual([{ at: "slot-5", number: 70, by: null, ring: [] }]);
+    expect(answer(scene, small)).toEqual({ numbers: { "slot-5": 70 }, asked: "slot-5" });
   });
 
   test("refuses sums no cards make, and leaves the rest undecided", () => {

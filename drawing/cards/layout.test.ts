@@ -22,8 +22,9 @@ import {
   TARGET,
   tableCards,
 } from "./layout.ts";
-import { CARD_SIZES, reckon, usual } from "./picture.ts";
+import { CARD_SIZES, reckon } from "./picture.ts";
 import { chosenTag } from "./showing.ts";
+import { usual } from "./task.ts";
 import { text } from "./text.ts";
 
 const folder = new URL("../../kinds/cards/vectors/", import.meta.url);

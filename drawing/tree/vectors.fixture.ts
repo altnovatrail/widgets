@@ -31,13 +31,13 @@ export const named = (file: string): Scene => namedIn(vectors, file);
 /** Every vector of the mode of coins, with the states its sequences reach. */
 export const coinVectors = all.filter(({ scene }) => scene.coins !== null);
 
-/** Every vector of places, and every one of a table of matches, with the states they reach. */
+/** Every vector of places, every one of a table of matches, and both, with the states they reach. */
 export const placeVectors = all.filter(({ scene }) => scene.choices !== null);
 export const matchVectors = all.filter(({ scene }) => scene.matches !== null);
+export const boardVectors = [...placeVectors, ...matchVectors];
 
 /** The scene of a vector of places or of matches, by its file's name without the extension. */
-export const namedBoard = (file: string): Scene =>
-  namedIn([...placeVectors, ...matchVectors], file);
+export const namedBoard = (file: string): Scene => namedIn(boardVectors, file);
 
 /** The scene of a vector of the mode of coins, by its file's name without the extension. */
 export const namedCoins = (file: string): Scene => namedIn(coinVectors, file);

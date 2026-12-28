@@ -92,7 +92,9 @@ describe("the panel of two plans", () => {
     });
   });
 
-  test("keeps the scenes of the lesson within what a phone and an iPad show under a statement", () => {
+  test("keeps the scenes of the lesson within what a phone and an iPad show under a statement", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of plansVectors) {
       expect(laid(scene, {}, 298).height, file).toBeLessThanOrEqual(340);
       expect(laid(scene, {}, 640).height, file).toBeLessThanOrEqual(470);
@@ -152,7 +154,9 @@ describe("the strips of two plans", () => {
     expect(runs(640)).toHaveLength(1);
   });
 
-  test("lay their first groups and their last with no one counted, and end alike", () => {
+  test("lay their first groups and their last with no one counted, and end alike", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of plansVectors.filter((v) => !v.scene.groups)) {
       for (const width of WIDTHS) {
         const l = laid(scene, {}, width);

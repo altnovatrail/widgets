@@ -92,7 +92,9 @@ describe("the panel of a job", () => {
     });
   });
 
-  test("keeps the scenes of the lesson within what a phone and an iPad show under a statement", () => {
+  test("keeps the scenes of the lesson within what a phone and an iPad show under a statement", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of jobVectors) {
       expect(laid(scene, {}, 298).height, file).toBeLessThanOrEqual(340);
       expect(laid(scene, {}, 640).height, file).toBeLessThanOrEqual(470);

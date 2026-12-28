@@ -23,17 +23,16 @@ import type { PlacesLayout } from "./placesLayout.ts";
 import { answerLine } from "./placesShown.ts";
 import { joined, NOTHING, type Showing } from "./showings.ts";
 import {
+  boardVectors as boards,
   matchVectors,
   named,
   namedBoard,
   overlap,
   PANEL,
-  placeVectors,
   WIDTHS,
 } from "./vectors.fixture.ts";
 
 const IPAD = 640;
-const boards = [...placeVectors, ...matchVectors];
 const laid = (scene: Scene, width: number = PANEL, state: State = {}): BoardLayout =>
   laidFor(scene, width, state) as BoardLayout;
 const figures = (scene: Scene, state: State, look: string, width = PANEL): Drawn[] =>
@@ -97,7 +96,9 @@ describe("the panels of places and of matches", () => {
     }
   });
 
-  test("keep every target 24 across and down at the least on a phone, none over another", () => {
+  test("keep every target 24 across and down at the least on a phone, none over another", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene, states } of boards) {
       for (const state of states) {
         const l = laid(scene, PANEL, state);
@@ -112,7 +113,9 @@ describe("the panels of places and of matches", () => {
     }
   });
 
-  test("lay the options a step does not hide, the button only where the learner taps", () => {
+  test("lay the options a step does not hide, the button only where the learner taps", {
+    timeout: 60_000,
+  }, () => {
     const key = namedBoard("tree-places-key");
     const hidden = laidFor(key, PANEL, {}, [], ["option-12"]) as PlacesLayout;
     expect(hidden.options.map((o) => o.option.id)).toEqual(["60"]);

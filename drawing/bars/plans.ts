@@ -23,7 +23,8 @@ import {
 import { COUNT_PART, FEWER_PART, MORE_PART } from "../../kinds/bars/plansParts.js";
 import { ASKED_PART } from "../../kinds/bars/ratioParts.js";
 import type { Option } from "../../kinds/bars/scene.js";
-import { type Device, device, reckon, usual } from "../cards/picture.js";
+import { type Device, device, reckon } from "../cards/picture.js";
+import { usual } from "../cards/task.js";
 import type { Box } from "../frame.js";
 import { type LaidPill, pillsUnder } from "../panel.js";
 import { askLine, counterLine, counterWidth, type LaidAsk, type LaidCounter } from "./counter.js";
