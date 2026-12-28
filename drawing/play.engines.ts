@@ -834,22 +834,44 @@ export function stillPlays<Scene, Move>(
  * Each sequence of a vector's moves is a test of its own, played by touch with reduced motion from
  * each of its openings, and each state held to the vector's: in Chromium every vector, in WebKit
  * and Firefox the sample. Where the kind moves, the sample's vectors are played again with their
- * motion, run by Playwright's clock, in every engine. Gives how many vectors the share plays in
- * Chromium, which its file holds above none.
+ * motion, run by Playwright's clock, in every engine. Each share's file holds that the shares
+ * between them play every scene vector of the kind's folder that has a start and that the drawing
+ * draws, by `isDrawn` of its `sample.ts` where it has one, each once, since a check plays its own
+ * shares alone and sees nothing of the others. Gives how many vectors the share
+ * plays in Chromium, which its file holds above none.
  */
 export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): number {
   const { kind, vectors, sample, touch, openings, motion } = plays;
   const files = sharesBeside(url);
   const share = files.indexOf(basename(fileURLToPath(url)));
   if (share < 0) throw new Error(`${url} is no file of a share of the vectors`);
-  const mine = (list: typeof vectors, count: (file: string) => number) =>
+  const dealt = (list: typeof vectors, count: (file: string) => number) =>
     deal(list, files.length, ({ file, vector }) =>
       weightOf(vector, count(file), plays.first, plays.taps),
-    )[share] ?? [];
+    );
+  const mine = (...of: Parameters<typeof dealt>) => dealt(...of)[share] ?? [];
   const sampled = vectors.filter(
     ({ file }) => sample.includes(file) && motion?.moves?.(file) !== false,
   );
   const opened = (file: string) => openings(file).length;
+  const touched = (engine: Engine) => mine(playedIn(engine, vectors, sample), opened);
+  const moved = motion === undefined ? [] : mine(sampled, () => motion.openings.length);
+  // Beyond Chromium a sample may have fewer vectors than the kind has shares: a share left without
+  // one starts no browser there, and none for the clock where it plays no motion.
+  const busy = engines().filter(
+    (engine) =>
+      touched(engine).some(({ vector }) => plays.first === true || vector.sequences.length > 0) ||
+      moved.some(({ vector }) => vector.sequences.length > 0),
+  );
+
+  test(`the shares play every scene vector ${kind} draws once`, LIMIT, async () => {
+    const folder = new URL(`../kinds/${kind}/vectors/`, import.meta.url);
+    const { isDrawn = () => true }: { isDrawn?: (vector: { scene: unknown }) => boolean } =
+      await import(new URL(`./${kind}/sample.ts`, import.meta.url).href);
+    const drawn = playable<Played<Scene, Move>>(folder).filter(({ vector }) => isDrawn(vector));
+    const played = dealt(vectors, opened).flatMap((list) => list.map(({ file }) => file));
+    expect(played.sort()).toEqual(drawn.map(({ file }) => file));
+  });
 
   let built: Bundle;
   // Built beside the other files' browsers, under whose load it can pass a hook's ten seconds.
@@ -857,13 +879,13 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
     built = await bundle(kind);
   }, 60_000);
 
-  describe.each(engines())(
+  describe.each(busy)(
     `the vectors of ${kind}, share ${share + 1} of ${files.length}, in %s`,
     (engine: Engine) => {
       const tabOf = hostOf(kind, engine, () => built);
       // A browser of its own, since the clock once installed stays for the page's life.
       let clocked: TestHost | undefined;
-      if (motion !== undefined) {
+      if (moved.length > 0) {
         beforeAll(async () => {
           clocked = await launch(engine, built);
           await clocked.tab.clock.install({ time: 1_000_000 });
@@ -880,7 +902,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
 
       // A test of its own for each vector and each of its sequences, so that the time allowed holds
       // for one sequence, not for all of them, whose count grows with every operation.
-      for (const { file, vector } of mine(playedIn(engine, vectors, sample), opened)) {
+      for (const { file, vector } of touched(engine)) {
         const name = plays.named(file);
         if (plays.first === true) {
           test(`${name}: the scene as given`, LIMIT, async () => {
@@ -908,7 +930,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
       }
 
       if (motion === undefined) return;
-      for (const { file, vector } of mine(sampled, () => motion.openings.length)) {
+      for (const { file, vector } of moved) {
         for (const [n, sequence] of vector.sequences.entries()) {
           const name = `${motion.named(file)}: sequence ${n + 1} of ${vector.sequences.length}`;
           test(name, LIMIT, async () => {
