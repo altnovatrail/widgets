@@ -1,5 +1,5 @@
 {
-  "description": "The box after the lesson: the riddle's six cards, now joined by the learner, the value chosen.",
+  "description": "The last stage's second step: the riddle's row, its three pairs joined by the step's view, and its value asked, 3; 39 takes every sign for a plus, 6 counts the cards.",
   "scene": {
     "line": {
       "places": 6,
@@ -40,8 +40,7 @@
       "signs": true
     },
     "operations": {
-      "pair": {},
-      "choose": {}
+      "pair": {}
     },
     "goal": {
       "pattern": {
@@ -53,7 +52,6 @@
   "start": {
     "state": {
       "posts": [],
-      "chosen": null,
       "pairs": []
     },
     "goal": false
@@ -66,7 +64,6 @@
         },
         "state": {
           "posts": [],
-          "chosen": null,
           "pairs": [[1, 2]]
         },
         "goal": false
@@ -77,7 +74,6 @@
         },
         "state": {
           "posts": [],
-          "chosen": null,
           "pairs": [[1, 2], [3, 4]]
         },
         "goal": false
@@ -88,21 +84,9 @@
         },
         "state": {
           "posts": [],
-          "chosen": null,
           "pairs": [[1, 2], [3, 4], [5, 6]]
         },
         "goal": false
-      },
-      {
-        "move": {
-          "choose": "c3"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c3",
-          "pairs": [[1, 2], [3, 4], [5, 6]]
-        },
-        "goal": true
       }
     ]
   ],

@@ -1,0 +1,53 @@
+{
+  "description": "The second task of the stage solved alone in grade 5's lesson of clever counting, the twin of clever-counting-game-that-ends-with-a-win: 71 won, 68 lost and on to 11 won in round 21, ten pairs of 3 and the 11 alone, 41.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n71": {
+          "card": 71
+        },
+        "n68": {
+          "card": 68
+        },
+        "n65": {
+          "card": 65
+        },
+        "n62": {
+          "card": 62
+        }
+      },
+      "holds": ["n71", "n68", "n65", "n62"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true,
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 21
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 41,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -3
+      },
+      "row": [71, 68, 65, 62]
+    }
+  }
+}

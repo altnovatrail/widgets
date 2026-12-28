@@ -1,0 +1,53 @@
+{
+  "description": "The first task of the stage solved alone in grade 5's lesson of clever counting, the twin of clever-counting-row-down-by-fours: 90 − 86 + 82 − 78 and on down to − 6, 22 numbers, eleven pairs of 4, 44. The panel lays no options: they stand beside it, and it plays nothing.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n90": {
+          "card": 90
+        },
+        "n86": {
+          "card": 86
+        },
+        "n82": {
+          "card": 82
+        },
+        "n78": {
+          "card": 78
+        }
+      },
+      "holds": ["n90", "n86", "n82", "n78"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true,
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 22
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 44,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -4
+      },
+      "row": [90, 86, 82, 78]
+    }
+  }
+}

@@ -333,6 +333,180 @@ describe("a row with signs", () => {
   });
 });
 
+describe("two rows by turns", () => {
+  const sum = (numbers: readonly (number | null)[], length?: number, more: object = {}) => ({
+    line: row(numbers, more),
+    operations: {},
+    goal: { pattern: { total: true, ...(length === undefined ? {} : { length }) } },
+  });
+
+  test("come to what a count number by number gives, to an even length and an odd one", () => {
+    for (const [numbers, up, down, length] of [
+      [[12, 78, 16, 74, 20, 70], 4, -4, 25],
+      [[3, 97, 6, 94, 9, 91], 3, -3, 30],
+      [[1, 50, 3, 50, 5, 50, 7], 2, 0, 9],
+    ] as const) {
+      let byHand = 0;
+      for (let i = 0; i < length; i++) {
+        const [from, step] = i % 2 === 0 ? [numbers[0], up] : [numbers[1], down];
+        byHand += from + step * Math.floor(i / 2);
+      }
+      expect(proofOf(sum(numbers, length)), String(numbers)).toMatchObject({
+        key: byHand,
+        witness: { rule: { turns: [up, down] }, row: numbers },
+      });
+    }
+    // Drawn whole, with no length past it.
+    expect(proofOf(sum([12, 78, 16, 74, 20, 70]))).toMatchObject({ key: 270 });
+  });
+
+  test("keep a step each, told by three numbers of each, and are asked for their sum alone", () => {
+    const far = [12, 78, 16, 74, 20, 70];
+    for (const scene of [
+      sum([12, 78, 16, 74, 20], 25),
+      sum([12, 78, 16, 74, 21, 70], 25),
+      // One row's steps grow, or multiply.
+      sum([1, 90, 2, 80, 4, 70, 7, 60], 9),
+      sum([1, 90, 2, 80, 4, 70, 8, 60], 9),
+      // The row that falls comes below nothing.
+      sum([12, 18, 16, 14, 20, 10], 25),
+      { ...sum(far), goal: { pattern: { ask: "number", at: 25 } } },
+      { ...sum(far), goal: { pattern: { stage: 60 } } },
+    ]) {
+      expect(errorsOf(scene).length, JSON.stringify(scene)).toBeGreaterThan(0);
+    }
+    expect(errorsOf(sum(far, undefined, { pairs: true, numbers: "none" }))).toEqual([
+      "/goal/pattern",
+    ]);
+    expect(errorsOf(sum([5, 8, 11, 14], 9, { closed: true }))).not.toEqual([]);
+  });
+});
+
+describe("the lesson of clever counting", () => {
+  const join = (...pairs: readonly Pair[]) => pairs.map((pair) => ({ pair }) as unknown as Json);
+  const cards = (name: string) =>
+    (sceneOf(name).line.holds ?? []).map((id) => Number(id?.slice(1)));
+  const byHand = (numbers: readonly number[]) =>
+    numbers.reduce((sum, n, i) => sum + (i % 2 === 0 ? n : -n), 0);
+
+  test("proves each stage's value, the one a count from the left gives", () => {
+    for (const name of ["riddle", "key-join", "key", "fork-next", "box-join", "box"]) {
+      const vector = `clever-counting-5-${name}`;
+      expect(proofOf(given(vector)), name).toMatchObject({ key: byHand(cards(vector)) });
+    }
+    for (const name of ["key-first", "key-next", "key-pairs", "fork"]) {
+      expect(proofOf(given(`clever-counting-5-${name}`)), name).toEqual({ undecided: "no-goal" });
+    }
+  });
+
+  test("asks what the first two leave, the next two, and how many pairs, by marks of its steps", () => {
+    const { line: key } = sceneOf("clever-counting-5-key-join");
+    const pairs = pairsAsked(key);
+    expect(pairs.map((pair) => sumOf(key, pair))).toEqual([5, 5, 5, 5, 5]);
+    expect(options("clever-counting-5-key-first")).toEqual([50 - 45, 15, 50 + 45]);
+    expect(options("clever-counting-5-key-next")).toEqual([40 - 35, 35, 40 + 35]);
+    expect(options("clever-counting-5-key-pairs")).toEqual([4, pairs.length, key.places]);
+    // The ring round a right 5 has no part to stay on in the next question.
+    const names = ["key-first", "key-next", "key-pairs", "key"].flatMap(
+      (name) => sceneOf(`clever-counting-5-${name}`).line.box,
+    );
+    expect(new Set(names).size).toBe(names.length);
+    // An arc writes what a pair leaves: the first step joins none, and the panel plays nothing.
+    expect(sceneOf("clever-counting-5-key-first").operations).toEqual([]);
+  });
+
+  test("keeps the row from step to step, with no choice on the panel but the riddle's", () => {
+    for (const [stage, ...steps] of [
+      ["key", "key-first", "key-next", "key-join", "key-pairs"],
+      ["fork", "fork-next"],
+      ["riddle", "box-join", "box"],
+    ] as const) {
+      const row = cards(`clever-counting-5-${stage}`);
+      for (const step of steps) {
+        const { line: of, operations } = sceneOf(`clever-counting-5-${step}`);
+        expect(cards(`clever-counting-5-${step}`), step).toEqual(row);
+        expect([of.pairs, of.signs, of.numbers], step).toEqual([true, true, "none"]);
+        expect(
+          operations.map(({ op }) => op.name),
+          step,
+        ).not.toContain("choose");
+      }
+    }
+  });
+
+  test("ends each step that joins on the pairs from the left alone", () => {
+    const key = sceneOf("clever-counting-5-key-join");
+    const first = join([1, 2], [3, 4]);
+    const rest: readonly Pair[] = [
+      [5, 6],
+      [7, 8],
+      [9, 10],
+    ];
+    expect(meets(key, ...first)).toBe(false);
+    for (const [i, one] of rest.entries()) {
+      expect(meets(key, ...first, ...join(one))).toBe(false);
+      expect(meets(key, ...first, ...join(...rest.filter((_, k) => k !== i)))).toBe(false);
+    }
+    expect(meets(key, ...first, ...join(...rest))).toBe(true);
+    const shifted: readonly Pair[][] = [
+      [[6, 7]],
+      [[8, 9]],
+      [
+        [6, 7],
+        [8, 9],
+      ],
+    ];
+    for (const wrong of shifted) expect(meets(key, ...first, ...join(...wrong))).toBe(false);
+
+    const box = sceneOf("clever-counting-5-box-join");
+    for (const wrong of [
+      [],
+      [[1, 2]],
+      [[5, 6]],
+      [
+        [1, 2],
+        [3, 4],
+      ],
+      [[2, 3]],
+      [[4, 5]],
+      [
+        [2, 3],
+        [4, 5],
+      ],
+    ] as Pair[][])
+      expect(meets(box, ...join(...wrong)), JSON.stringify(wrong)).toBe(false);
+    expect(meets(box, ...join([5, 6], [1, 2], [3, 4]))).toBe(true);
+  });
+
+  test.each([
+    ["row-down", 44, [40, 44, 88, 1056, 48]],
+    ["game-with-a-win", 41, [861, 30, 41, 19, 38]],
+    ["pages", 585, [518, 1170, 546, 624, 585]],
+    ["printer", 1140, [1140, 1080, 1170, 1136, 1050]],
+  ])("proves %s, solved alone, %i among its task's options once", (name, key, among) => {
+    const scene = sceneOf(`clever-counting-5-${name}`);
+    expect(proofOf(given(`clever-counting-5-${name}`))).toMatchObject({ key });
+    expect(among.filter((option) => option === key)).toHaveLength(1);
+    expect([scene.line.goesOn, scene.line.box, scene.operations]).toEqual([true, [], []]);
+  });
+
+  test("leaves the answer of a row with signs that goes on beside the panel, on a scene that plays nothing", () => {
+    const far = given("clever-counting-5-row-down") as { readonly line: object };
+    const scene = read(far);
+    const pairs = [
+      [1, 2],
+      [3, 4],
+    ];
+    expect(line.meets(scene, line.start(scene))).toBe(false);
+    expect(line.meets(scene, { posts: [], pairs } as unknown as State)).toBe(false);
+    expect(errorsOf({ ...far, operations: { pair: {} } })).toEqual(["/line/pairs"]);
+    // With no signs the pairs join the ends, which a row that goes on has not.
+    const pages = given("clever-counting-5-pages") as { readonly line: object };
+    const joined = { ...pages.line, pairs: true, goes_on: false };
+    expect(errorsOf({ ...pages, line: joined })).toContain("/line/pairs");
+  });
+});
+
 describe("a list of divisors", () => {
   const list = (n: number, given = 1): List => ({ label: "a", given, divisors: divisorsOf(n) });
 

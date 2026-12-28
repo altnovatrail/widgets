@@ -1,0 +1,123 @@
+{
+  "description": "The key's fourth step: all five pairs joined, how many are they? 5; 10 counts the cards, 4 the pluses.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n50": {
+          "card": 50
+        },
+        "n45": {
+          "card": 45
+        },
+        "n40": {
+          "card": 40
+        },
+        "n35": {
+          "card": 35
+        },
+        "n30": {
+          "card": 30
+        },
+        "n25": {
+          "card": 25
+        },
+        "n20": {
+          "card": 20
+        },
+        "n15": {
+          "card": 15
+        },
+        "n10": {
+          "card": 10
+        },
+        "n5": {
+          "card": 5
+        },
+        "p4": {
+          "card": 4
+        },
+        "p5": {
+          "card": 5
+        },
+        "p10": {
+          "card": 10
+        }
+      },
+      "holds": ["n50", "n45", "n40", "n35", "n30", "n25", "n20", "n15", "n10", "n5"],
+      "box": ["p4", "p5", "p10"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [7, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [9, 10]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

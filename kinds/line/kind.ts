@@ -312,14 +312,15 @@ export function lineKind(
         }
       }
       // The pairs join a row's ends, which a row that goes on past them has not. Of one with signs they
-      // are neighbours, but what they come to is no answer past the row: an option gives it.
+      // are neighbours, but what they come to is no answer past the row: an option gives it, or, on a
+      // row that plays nothing, the learner beside the panel.
       if (line?.pairs && goal?.goal.name === "pattern") {
         const past = pastRow(line, goal.options as PatternOptions);
-        if (past && !(line.signs && line.box.length > 0)) {
+        if (past && !(line.signs && (line.box.length > 0 || chosen.size === 0))) {
           errors.push({
             path: "/line/pairs",
             message: line.signs
-              ? "pairs of a row with signs that the goal asks past only where an option answers"
+              ? "pairs of a row with signs that the goal asks past only where an option answers, or where the scene plays nothing"
               : "pairs only where the goal asks nothing past the row",
           });
         }

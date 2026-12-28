@@ -145,21 +145,24 @@ describe.each(engines())("grade 5's lessons on line in %s", (engine) => {
         segment: {
           scenes: scenesOf(
             "clever-counting",
-            ...["riddle", "key-first", "key-next", "key-join", "key", "fork", "fork-next", "box"],
+            ...["riddle", "key-first", "key-next", "key-join", "key-pairs", "key"],
+            ...["fork", "fork-next", "box-join", "box"],
           ),
           steps: [
             { scene: "riddle", moves: [] },
             { scene: "key_first", moves: [] },
             { scene: "key_next", moves: pairs(1) },
             { scene: "key_join", moves: pairs(2) },
+            { scene: "key_pairs", moves: pairs(5) },
             { scene: "key", moves: pairs(5) },
             {
               scene: "fork",
               moves: [],
-              fork: fork([{ pairs: 4 }, { pairs: 4, off: true }, { pairs: 4, alone: true }]),
+              fork: fork([{ pairs: 4 }, { pairs: 4, alone: true }, { pairs: 4, off: true }]),
             },
             { scene: "fork_next", moves: pairs(4) },
-            { scene: "box", moves: [] },
+            { scene: "box_join", moves: [] },
+            { scene: "box", moves: pairs(3) },
           ],
         },
       });
@@ -167,25 +170,27 @@ describe.each(engines())("grade 5's lessons on line in %s", (engine) => {
       await stepOf(6, ["box-c3", "box-c6", "box-c39"]);
       await tapOn("box-c3");
 
-      // Two neighbours join; a card farther on is chosen instead, and joins none but its own.
-      await view({ step: 1 });
-      const row = await stepOf(10);
-      expect(await drawn("text.sign")).toBe(9);
-      await tapOn("1");
-      await tapOn("4");
-      expect(await drawn("path.arc")).toBe(0);
-      await tapOn("3");
-      expect(await lastState()).toMatchObject({ pairs: [[3, 4]] });
-      await tapOn("4");
-      for (const place of ["1", "2"]) await tapOn(place);
-      expect(await lastState()).toMatchObject({ pairs: [[1, 2]] });
-      expect(await stepOf(10)).toEqual(row);
-
+      // The first pair's number asked with no arc, then the next pair's, the first's arc drawn.
       await learnerMoves(false);
+      await view({ step: 1 });
+      const row = await stepOf(10, ["box-e5", "box-e15", "box-e95"]);
+      expect(await drawn("text.sign")).toBe(9);
+      expect(await drawn("path.arc")).toBe(0);
       await view({ step: 2 });
-      expect(await stepOf(10, ["box-c5", "box-c35", "box-c75"])).toEqual(row);
+      expect(await stepOf(10, ["box-i5", "box-i35", "box-i75"])).toEqual(row);
+      expect(await drawn("path.arc")).toBe(1);
+
+      // Two neighbours join; a card farther on is chosen instead, and joins none but its own.
       await learnerMoves(true);
       await view({ step: 3 });
+      expect(await stepOf(10)).toEqual(row);
+      await tapOn("5");
+      await tapOn("8");
+      expect(await drawn("path.arc")).toBe(2);
+      await tapOn("7");
+      expect(await lastState()).toMatchObject({ pairs: expect.arrayContaining([[7, 8]]) });
+      await tapOn("8");
+      expect(await drawn("path.arc")).toBe(2);
       for (const place of ["9", "10", "6", "5"]) await tapOn(place);
       const reported = (await states()).length;
       expect(await hint(["7", "8"], reported, 1)).toMatchObject({ outcome: "done" });
@@ -193,37 +198,46 @@ describe.each(engines())("grade 5's lessons on line in %s", (engine) => {
       expect(await drawn("path.arc")).toBe(5);
       await learnerMoves(false);
       await view({ step: 4 });
+      expect(await stepOf(10, ["box-p4", "box-p5", "box-p10"])).toEqual(row);
+      expect(await drawn("path.arc")).toBe(5);
+      await view({ step: 5 });
       expect(await stepOf(10, ["box-c5", "box-c25", "box-c50", "box-c275"])).toEqual(row);
       expect(await drawn("path.arc")).toBe(5);
 
-      await view({ step: 5 });
+      await view({ step: 6 });
       const bare = await stepOf(9);
       for (const [option, [arcs, rings]] of (
         [
           [4, 1],
-          [5, 1],
           [5, 0],
+          [5, 1],
         ] as const
       ).entries()) {
-        await view({ step: 5, option });
+        await view({ step: 6, option });
         expect(await drawn("path.arc.supposed"), String(option)).toBe(arcs);
         expect(await drawn("circle.break"), String(option)).toBe(rings);
         expect(await stepOf(9)).toEqual(bare);
       }
-      await view({ step: 6 });
-      expect(await stepOf(9, ["box-c3", "box-c8", "box-c13"])).toEqual(bare);
-
-      await learnerMoves(true);
       await view({ step: 7 });
-      for (const place of ["1", "2", "3", "4", "5", "6", "box-c3"]) await tapOn(place);
+      expect(await stepOf(9, ["box-c3", "box-c8", "box-c13"])).toEqual(bare);
+      expect(await drawn("path.arc")).toBe(4);
+
+      // The last stage: the riddle's cards joined, then its value asked over the same three arcs.
+      await learnerMoves(true);
+      await view({ step: 8 });
+      const floors = await stepOf(6);
+      for (const place of ["1", "2", "3", "4", "5", "6"]) await tapOn(place);
       expect(await lastState()).toMatchObject({
-        chosen: "c3",
         pairs: [
           [1, 2],
           [3, 4],
           [5, 6],
         ],
       });
+      await learnerMoves(false);
+      await view({ step: 9 });
+      expect(await stepOf(6, ["box-c3", "box-c6", "box-c39"])).toEqual(floors);
+      expect(await drawn("path.arc")).toBe(3);
     },
   );
 

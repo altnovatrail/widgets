@@ -1,0 +1,50 @@
+{
+  "description": "The third task of the stage solved alone in grade 5's lesson of clever counting, the twin of clever-counting-pages-read-day-by-day: 11, 15, 19, 23 pages and on to 67 on day 15, seven pairs of 78 from the ends and the 39 in the middle, 585.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n11": {
+          "card": 11
+        },
+        "n15": {
+          "card": 15
+        },
+        "n19": {
+          "card": 19
+        },
+        "n23": {
+          "card": 23
+        }
+      },
+      "holds": ["n11", "n15", "n19", "n23"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 15
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 585,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [11, 15, 19, 23]
+    }
+  }
+}

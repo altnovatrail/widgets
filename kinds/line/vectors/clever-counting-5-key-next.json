@@ -1,5 +1,5 @@
 {
-  "description": "The key's second step: what the next two, 40 and 35 taken away, leave: 5; 75 adds them, 35 is the card taken away.",
+  "description": "The key's second step: the first pair joined, what the next two, 40 and 35 taken away, leave: 5; 75 adds them, 35 is the card taken away.",
   "scene": {
     "line": {
       "places": 10,
@@ -35,18 +35,18 @@
         "n5": {
           "card": 5
         },
-        "c5": {
+        "i5": {
           "card": 5
         },
-        "c35": {
+        "i35": {
           "card": 35
         },
-        "c75": {
+        "i75": {
           "card": 75
         }
       },
       "holds": ["n50", "n45", "n40", "n35", "n30", "n25", "n20", "n15", "n10", "n5"],
-      "box": ["c5", "c35", "c75"],
+      "box": ["i5", "i35", "i75"],
       "numbers": "none",
       "pairs": true,
       "signs": true
@@ -72,16 +72,6 @@
         "state": {
           "posts": [],
           "pairs": [[1, 2]]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "pair": [3, 4]
-        },
-        "state": {
-          "posts": [],
-          "pairs": [[1, 2], [3, 4]]
         },
         "goal": false
       }

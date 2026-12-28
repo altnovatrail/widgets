@@ -41,7 +41,7 @@
     "errors": [
       {
         "path": "/line/pairs",
-        "message": "pairs of a row with signs that the goal asks past only where an option answers"
+        "message": "pairs of a row with signs that the goal asks past only where an option answers, or where the scene plays nothing"
       }
     ]
   }
