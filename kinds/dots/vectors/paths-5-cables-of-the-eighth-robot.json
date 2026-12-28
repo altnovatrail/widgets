@@ -1,7 +1,7 @@
 {
   "description": "Seven robots' numbers told and the eighth's asked: 22 cables have 44 ends, the seven have 39, so 5.",
   "scene": {
-    "degrees": [7, 7, 7, 5, 3, 6, 4, "?"],
+    "degrees": [7, 7, 7, 3, 6, 5, 4, "?"],
     "goal": {
       "wanted": {
         "lines": 22
