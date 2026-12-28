@@ -7188,10 +7188,13 @@
 - **The place a top slides to is a whole one**, each a part of the scene whatever the width, those a finger tells apart dots to tap.
 - **A point counts its lines and does not judge them**: "2 of 3" is what the picture shows, past the number too, and red marks only an option's point left short.
 - **Any lines that give the numbers meet the goal**, while the solver draws one way.
+- **Back from the sum of all the ways round is a goal of its own**, `whole`, which asks a side or the way round the sheet. The sum given is held to the sheet drawn, and with no length written the sheet is a square, as only then the sum tells one sheet.
+- **The parts of a sheet have a colour each or none has**, a list as long as there are parts.
 
 — *Why:* spec's map of the lessons of grade 5 has a child see that a cut is walked twice, once on either side, only when the parts stand apart; that a triangle is half of a rectangle wherever its top is, only when the top moves and the area does not; and that seven children with three friends each are impossible, not by failing to draw it but by 21 being odd. A verdict by search would say "never" with no reason a child can say, and a ring of nine points has 2³⁶ sets of lines.
 
 — *Rejected:*
+- the sum of all the ways round as one more member of `cut` — a cut is as long as a side, but the way round is no cut's, and a sum with cuts both ways tells no one cut's length; a word in the scene that the sheet is a square — its two lengths say so;
 - the cuts as a member of `plane` — a plane figure is its corners with lengths told of its sides, some by others; a cut sheet has parts, edges in pairs and one state apart, and every rule of `plane` would have an exception for it;
 - the parts drawn apart by hand, each dragged — no step asks how far, and every place would be a state;
 - the triangle as a figure of `squares` — its area there is counted in squares, and the lesson is that nothing need be counted;

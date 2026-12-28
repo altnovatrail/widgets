@@ -18,7 +18,7 @@
 import type { Strip } from "../../kinds/dots/areas.js";
 import type { BandColor as Color, Laid, Look, Side } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
-import { gearColour, type Language } from "../line/text.js";
+import { colourName, gearColour, type Language } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -323,8 +323,8 @@ export function refusal(reason: string, lang: Language): string {
 export const said = (lang: Language) => words[lang];
 
 /** A piece, by its number: "Piece 2". */
-export const pieceLabel = (piece: number, lang: Language): string =>
-  `${words[lang].piece} ${piece}`;
+export const pieceLabel = (piece: number, lang: Language, color?: Color): string =>
+  `${words[lang].piece} ${piece}${color === undefined ? "" : `, ${colourName(color, lang)}`}`;
 
 /** A point, by its name: "Point T". */
 export const pointLabel = (name: string, lang: Language): string => `${words[lang].point} ${name}`;

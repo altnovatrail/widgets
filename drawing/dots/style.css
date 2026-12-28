@@ -335,11 +335,35 @@ body {
   stroke: var(--green);
   stroke-width: 2px;
 }
-/* A sheet cut apart: a cut dashed while the parts stand together, its two edges in violet once they
+/* A sheet cut apart: its parts pale in the colours the scene gives them; a cut dashed while the parts stand together, its two edges in violet once they
    are apart; a length of a cut on a pill, in violet where an option takes it so; a triangle in its
    rectangle, the height and the lengths it makes in violet, the places its top slides to; the lines
    an option joins the points of a ring by, a point's number it leaves unmet in red; the button that
    lays the parts apart or the height; and, in the solver's green, a length, an area and a sum. */
+.piece-colour {
+  fill-opacity: 0.4;
+}
+.piece-colour.red {
+  fill: var(--thing-red);
+}
+.piece-colour.orange {
+  fill: var(--thing-orange);
+}
+.piece-colour.yellow {
+  fill: var(--thing-yellow);
+}
+.piece-colour.green {
+  fill: var(--thing-green);
+}
+.piece-colour.blue {
+  fill: var(--thing-blue);
+}
+.piece-colour.purple {
+  fill: var(--thing-purple);
+}
+.piece-colour.pink {
+  fill: var(--thing-pink);
+}
 .cut-line,
 .cut-edge,
 .height-line {

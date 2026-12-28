@@ -1,5 +1,5 @@
 {
-  "description": "The Riddle of the fifth year's lesson of lengths: a card of 6 by 4 cut across from its long side, the two parts 28 round together, 20 the way round the card.",
+  "description": "The Riddle of the fifth year's lesson of lengths: a sheet of 6 by 4 cut down once, the two parts 28 round together, 20 the way round the sheet, 40 twice that.",
   "scene": {
     "sheet": {
       "across": 6,
@@ -11,7 +11,7 @@
         }
       ]
     },
-    "box": [20, 24, 28, 32],
+    "box": [20, 24, 28, 40],
     "operations": {
       "choose": {}
     },
@@ -36,6 +36,17 @@
           "chosen": 28
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "chosen": 24
+        },
+        "goal": false
       }
     ]
   ],

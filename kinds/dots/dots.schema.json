@@ -543,6 +543,24 @@
           "minItems": 1,
           "maxItems": 4,
           "uniqueItems": true
+        },
+        "colors": {
+          "description": "The colour of each part by its name, one for every part in the order of their numbers, two alike allowed, as where a task tells its parts by their colours; the sheet is of one pale colour where left out.",
+          "type": "array",
+          "items": {
+            "description": "A colour.",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "purple",
+              "pink"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 9
         }
       },
       "required": [
@@ -773,7 +791,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined. Of a figure of points and lines, the whole of it drawn in one stroke, the points where such a stroke begins and ends, how many points an odd number of lines meets at, or the fewest strokes. Of a sheet cut apart, the ways round its parts, or how long a cut is. Of a triangle in its rectangle, an area. Of a ring of points, how many lines give each its number, those lines drawn, or the number of one of them.",
+      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined. Of a figure of points and lines, the whole of it drawn in one stroke, the points where such a stroke begins and ends, how many points an odd number of lines meets at, or the fewest strokes. Of a sheet cut apart, the ways round its parts, how long a cut is, or a side of the sheet or its own way round from what those ways add up to. Of a triangle in its rectangle, an area. Of a ring of points, how many lines give each its number, those lines drawn, or the number of one of them.",
       "type": "object",
       "properties": {
         "perimeters": {
@@ -808,6 +826,31 @@
           },
           "minProperties": 1,
           "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "whole": {
+          "description": "The sheet itself, from what the ways round all its parts add up to: every side of the sheet is in the sum once and every cut twice. The picture leaves the length asked blank; the other is written, or both are blank and the sheet is a square, as the statement says. The sum given is the one the sheet drawn makes. A state meets it where the number chosen is the answer.",
+          "type": "object",
+          "properties": {
+            "sum": {
+              "description": "What the ways round all the parts add up to.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "ask": {
+              "description": "What is asked: a side of the sheet, by the way it runs, or the way round the sheet.",
+              "enum": [
+                "across",
+                "down",
+                "round"
+              ]
+            }
+          },
+          "required": [
+            "sum",
+            "ask"
+          ],
           "unevaluatedProperties": false
         },
         "lines": {
@@ -6463,6 +6506,40 @@
             },
             "required": [
               "cut"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member sheet.",
+          "properties": {
+            "sheet": {
+              "description": "The member sheet."
+            }
+          },
+          "required": [
+            "sheet"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal whole is of the member sheet.",
+      "not": {
+        "description": "The goal whole without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, whole.",
+            "properties": {
+              "whole": {
+                "description": "The member whole."
+              }
+            },
+            "required": [
+              "whole"
             ],
             "unevaluatedProperties": false
           }

@@ -1,0 +1,34 @@
+{
+  "description": "The strips round two panes of glass that touch, the green one over the orange one: 240 round the window and twice the 50 between them, 340.",
+  "scene": {
+    "sheet": {
+      "across": 50,
+      "down": 70,
+      "unit": "cm",
+      "cuts": [
+        {
+          "across": 30
+        }
+      ],
+      "colors": ["green", "orange"]
+    },
+    "goal": {
+      "perimeters": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 340,
+    "asks": "value",
+    "witness": {
+      "sheet": 240,
+      "cuts": [50],
+      "parts": [160, 180]
+    }
+  }
+}

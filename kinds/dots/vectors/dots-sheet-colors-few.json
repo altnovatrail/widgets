@@ -1,0 +1,27 @@
+{
+  "description": "Every part of a sheet has its colour, or none has.",
+  "scene": {
+    "sheet": {
+      "across": 6,
+      "down": 4,
+      "unit": "cm",
+      "cuts": [
+        {
+          "down": 3
+        }
+      ],
+      "colors": ["green"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/colors",
+        "message": "an array of exactly 2 items"
+      }
+    ]
+  }
+}

@@ -38,8 +38,10 @@ export const SAMPLE: readonly string[] = [
   "lengths-4-run-round-four-courts.json",
   "lengths-5-fork.json",
   "lengths-5-key.json",
+  "lengths-5-back-to-round.json",
   "lengths-5-key-part.json",
   "lengths-5-side-beside-numbers.json",
+  "lengths-5-two-panes.json",
   "matchsticks-3-fork.json",
   "matchsticks-4-key.json",
   "matchsticks-lesson-fork.json",
@@ -120,6 +122,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.squares?.figures.some((figure) => figure.rest.length > 0)) found.add("another slope");
   if (scene.squares?.figures.some((figure) => figure.label !== null)) found.add("a letter");
   if ((scene.sheet?.blank.length ?? 0) > 0) found.add("a length left blank");
+  if ((scene.sheet?.colors ?? null) !== null) found.add("parts of their colours");
   if ((scene.triangle?.tops.length ?? 0) > 1) found.add("two triangles");
   if (scene.ring?.wants.includes(null)) found.add("a point's number asked");
   if (scene.sideNumbers !== null) found.add("numbers of sides beside answers");
@@ -143,6 +146,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.goal !== null && "sheet" in scene.goal) {
     const { sheet } = scene.goal;
     if ("cut" in sheet) found.add("goal cut");
+    else if ("whole" in sheet) found.add("goal whole");
     else found.add(sheet.perimeters.of === null ? "goal perimeters" : "goal perimeters of a part");
   }
   if (scene.goal !== null && "ring" in scene.goal) {

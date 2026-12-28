@@ -1,7 +1,8 @@
 // Where the panel of dots lays a sheet cut apart, in CSS pixels, from the scene and the width alone:
 // the sheet to scale, whole, with its cuts dashed, and drawn apart, its parts as far from one
 // another as an edge of either takes a finger, both in one room, so that nothing else moves; its two
-// lengths beside it, but one the picture leaves blank; the part a goal asks tinted; a cut's length,
+// lengths beside it, but one the picture leaves blank; its parts each in its own colour, where the
+// scene gives them; the part a goal asks tinted; a cut's length,
 // asked, supposed or shown, on a pill over the cut, clear of the others; under the sheet the line of
 // a sum; and the button that draws it apart. Each cut is two edges, tinted once the parts stand apart. Nothing here names the
 // DOM.
@@ -20,6 +21,7 @@ import {
   sheetPieces,
   sheetSidePart,
   type sheetSides,
+  sumBySides,
 } from "../../kinds/dots/sheet.js";
 import type { Device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
@@ -46,9 +48,13 @@ const ROOM = {
   ipad: { width: 400, height: 260, gap: 32 },
 } as const;
 const OVER_OPTIONS = 134;
-/** The room between the sheet and its lengths or the line under it, and half an edge's box. */
+/**
+ * The room between the sheet and its lengths or the line under it, half an edge's box, and what is
+ * left between the boxes of a cut's two edges once the parts stand apart.
+ */
 const OFF = 8;
 const HALF = 12;
+const BETWEEN = 2;
 /** The room round a length in its pill, and the least between two of them. */
 const PILL = { x: 6, y: 3 } as const;
 /** Where along a cut its pill is tried, the first of those clear of the pills before it, once the
@@ -80,6 +86,9 @@ export interface LaidSheet {
   readonly apart: View;
   readonly size: number;
   readonly unit: string | null;
+  readonly colors: Sheet["colors"];
+  /** Half the box of an edge of a cut, the parts apart: as wide as the gap leaves it. */
+  readonly reach: number;
   /** The lengths written, by their ways, in words. */
   readonly written: Readonly<Record<Way, string | null>>;
   /** The cut the goal asks, by its number, which wears a "?"; null where none is. */
@@ -108,6 +117,22 @@ function answerOf(sheet: Sheet, scene: Scene): LaidSheet["answer"] {
     return {
       cuts: lengths.map((length, i) => ("more" in cut || cut.of === i + 1 ? said(length) : null)),
       sum: "more" in cut ? `${cut.more} = ${2 * lengths.length} × ${figured.value}` : null,
+    };
+  }
+  if ("whole" in goal.sheet) {
+    const { sum, ask } = goal.sheet.whole;
+    const { told, sides, side } = sumBySides(sheet);
+    const back =
+      told === null ? `${sum} = ${sides} × ${side}` : `${sum} = ${told} + ${sides} × ${side}`;
+    const round =
+      told === null
+        ? `4 × (${sum} ÷ ${sides}) = ${figured.value}`
+        : `2 × (${sheet.across} + ${sheet.down}) = ${figured.value}`;
+    return {
+      cuts: sheet.cuts.map((cut, i) =>
+        sheet.blank.includes(cut.way) ? said(lengths[i] as number) : null,
+      ),
+      sum: ask === "round" ? round : back,
     };
   }
   const { of } = goal.sheet.perimeters;
@@ -230,6 +255,7 @@ export function laySheet(
   const supposes = scene.plays.has("suppose");
   const { width: most, height: tall, gap: full } = ROOM[on];
   const gap = scene.plays.has("apart") ? full : 0;
+  const reach = Math.max(HALF, (gap - BETWEEN) / 2);
   const beside = written("down");
   const taken = beside === null ? 0 : wordsWidth(beside, size) + OFF;
   const high = on === "phone" && scene.box.length > 0 ? OVER_OPTIONS : tall;
@@ -241,7 +267,8 @@ export function laySheet(
   );
   const room = {
     x: (width + taken - (sheet.across * scale + columns * gap)) / 2,
-    y: top + (written("across") === null ? 0 : size + OFF),
+    // With no length over it, the sheet keeps the room of the boxes of its edges.
+    y: written("across") === null ? Math.max(top, reach) : top + size + OFF,
     width: sheet.across * scale + columns * gap,
     height: sheet.down * scale + rows * gap,
   };
@@ -267,6 +294,8 @@ export function laySheet(
     apart: view(gap),
     size,
     unit: sheet.unit,
+    colors: sheet.colors,
+    reach,
     written: { across: written("across"), down: written("down") },
     asked: asks === null ? null : "of" in asks ? asks.of : 1,
     part: part ? (goal.sheet as { perimeters: { of: number | null } }).perimeters.of : null,
@@ -308,6 +337,11 @@ export function sheetFigures(laid: LaidSheet, held: SheetHeld, lang: Language): 
     return cut.number === laid.asked ? pillFigures(cut, "?", size, "") : [];
   });
   return [
+    ...(laid.colors === null
+      ? []
+      : pieces.map(({ number, box: b }) =>
+          rect(`piece-colour ${laid.colors?.[number - 1]}`, b.x, b.y, b.width, b.height),
+        )),
     ...(held.apart
       ? pieces.map(({ box: b }) => rect("plane", b.x, b.y, b.width, b.height))
       : [rect("plane", box.x, box.y, box.width, box.height)]),
@@ -389,13 +423,13 @@ export function sheetStageParts(laid: LaidSheet, held: SheetHeld, lang: Language
         label: cutLabel(number, edge, lang),
         look: "",
         box: held.apart
-          ? boxAround(edges[(edge - 1) as 0 | 1].flat(), HALF)
+          ? boxAround(edges[(edge - 1) as 0 | 1].flat(), laid.reach)
           : halfOf(line, (edge - 1) as 0 | 1),
       })),
     ]),
     ...pieces.map(({ number, box: b }) => ({
       id: piecePart(number),
-      label: pieceLabel(number, lang),
+      label: pieceLabel(number, lang, laid.colors?.[number - 1]),
       look: number === laid.part ? w.asked : "",
       box: b,
     })),

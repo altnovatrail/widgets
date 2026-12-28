@@ -120,6 +120,7 @@ export const goalNames = [
   "strokes",
   "perimeters",
   "cut",
+  "whole",
   "lines",
   "possible",
   "wanted",
@@ -179,8 +180,8 @@ export interface SideLength {
  * its lengths, of the rectangles inside it or of what lies between; or every half of its squares
  * joined, two by two; or a figure of points and lines drawn whole in one stroke, the two points
  * such a stroke begins and ends at, how many points an odd number of its lines meets at, or the
- * fewest strokes that draw it; or the ways round the parts of a sheet cut apart, or the length of a
- * cut; or the area of a triangle in a rectangle, or of what its height makes; or how many lines give
+ * fewest strokes that draw it; or the ways round the parts of a sheet cut apart, the length of a cut,
+ * or the sheet itself from the sum of those ways; or the area of a triangle in a rectangle, or of what its height makes; or how many lines give
  * the points of a ring their numbers, whether any do, or the number of one of them.
  */
 export type Goal =
@@ -645,6 +646,7 @@ function readGoal(
 const figuredGoals: Partial<Record<(typeof goalNames)[number], Ground>> = {
   perimeters: "sheet",
   cut: "sheet",
+  whole: "sheet",
   lines: "degrees",
   possible: "degrees",
   wanted: "degrees",
@@ -672,7 +674,7 @@ function readFigured(
     errors.push({ path: pointer("/goal", name), message: what });
     return undefined;
   }
-  if (name === "perimeters" || name === "cut") {
+  if (name === "perimeters" || name === "cut" || name === "whole") {
     const sheet = readSheetGoal(name, value, errors);
     return sheet === undefined ? undefined : { sheet };
   }

@@ -1,17 +1,20 @@
 // A sheet cut apart, a scene of dots: a rectangle by its two lengths and one to four straight cuts
 // from side to side, each at a whole place. Drawn apart, each cut is two sides more, one on either
 // side of it, so the ways round all the parts together are the sheet's own and twice every cut; and
-// how much more they make than the sheet's tells the length of a cut, where the cuts are alike. The
-// sheet is drawn to scale, so a way its picture leaves blank is one the reading holds the goal to.
+// how much more they make than the sheet's tells the length of a cut, where the cuts are alike. Told
+// all together, they lead back to the sheet: to a side of it, or to its own way round. The sheet is
+// drawn to scale, so a way its picture leaves blank is one the reading holds the goal to.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { type BandColor, bandColors } from "./bands.js";
 import { type Way, ways } from "./plane.js";
 
 /** The fewest and the most cuts across a sheet. */
 export const minCuts = 1;
 export const maxCuts = 4;
 
-/** The most parts they make: two cuts each way. */
+/** The fewest parts they make, and the most: two cuts each way. */
+export const minParts = 2;
 export const maxParts = 9;
 
 /** The greatest length of a sheet, and the greatest sum its parts' ways round may come to. */
@@ -44,6 +47,8 @@ export interface Sheet {
   /** The ways whose length the picture does not write. */
   readonly blank: readonly Way[];
   readonly cuts: readonly Cut[];
+  /** The colour of each part, by its number; null where all are the sheet's one. */
+  readonly colors: readonly BandColor[] | null;
 }
 
 /** A part of the sheet, by its number from 1, in rows from the top, each from the left. */
@@ -74,10 +79,21 @@ export const cutEdgePart = (cut: number, edge: 1 | 2): string => `cut-${cut}:${e
 export const sheetSides = ["top", "right", "bottom", "left"] as const;
 export const sheetSidePart = (side: (typeof sheetSides)[number]): string => `edge-${side}`;
 
-/** What a goal asks of a sheet: all its parts' ways round, one's, or the length of a cut. */
+/** What is asked of the sheet itself: a side, by the way it runs, or its own way round. */
+export const wholeAsks = [...ways, "round"] as const;
+export type WholeAsk = (typeof wholeAsks)[number];
+
+/** The names of a sheet's goals. */
+export type SheetGoalName = "perimeters" | "cut" | "whole";
+
+/**
+ * What a goal asks of a sheet: all its parts' ways round, one's, the length of a cut, or the sheet
+ * itself from the sum of all the ways round.
+ */
 export type SheetGoal =
   | { readonly perimeters: { readonly of: number | null } }
-  | { readonly cut: { readonly of: number } | { readonly more: number } };
+  | { readonly cut: { readonly of: number } | { readonly more: number } }
+  | { readonly whole: { readonly sum: number; readonly ask: WholeAsk } };
 
 /** How long a cut is: as the side it runs along. */
 export const cutLength = (sheet: Pick<Sheet, "across" | "down">, cut: Pick<Cut, "way">): number =>
@@ -146,13 +162,29 @@ function readBlank(value: unknown, errors: SceneError[]): Way[] | undefined {
   return ways.filter((way) => items.includes(way));
 }
 
+/** The colours of a sheet's parts, one for each; undefined with its error added where they are not. */
+function readColors(value: unknown, parts: number, errors: SceneError[]): BandColor[] | undefined {
+  const items = array(value, "/sheet/colors", errors, parts, parts);
+  if (items === undefined) return undefined;
+  const named = items.filter((one): one is BandColor => bandColors.includes(one as BandColor));
+  if (named.length === items.length) return named;
+  errors.push({ path: "/sheet/colors", message: `each one of ${bandColors.join(", ")}` });
+  return undefined;
+}
+
 /**
  * A sheet read from a scene; undefined with its errors added where the schema refuses it, and where
  * two cuts stand at one place, a cut stands at a side or off the sheet, the sheet or a part of it is
  * too thin to be seen, or its parts' ways round come to more than a box holds.
  */
 export function readSheet(value: unknown, errors: SceneError[]): Sheet | undefined {
-  const members = object(value, "/sheet", errors, ["across", "down", "cuts"], ["unit", "blank"]);
+  const members = object(
+    value,
+    "/sheet",
+    errors,
+    ["across", "down", "cuts"],
+    ["unit", "blank", "colors"],
+  );
   if (members === undefined) return undefined;
   const across = integer(members.across, "/sheet/across", errors, 2, maxSheet);
   const down = integer(members.down, "/sheet/down", errors, 2, maxSheet);
@@ -165,7 +197,12 @@ export function readSheet(value: unknown, errors: SceneError[]): Sheet | undefin
   }
   const cuts = readCuts(members.cuts, { across, down }, errors);
   if (cuts === undefined) return undefined;
-  const sheet: Sheet = { across, down, unit, blank, cuts };
+  const plain: Sheet = { across, down, unit, blank, cuts, colors: null };
+  const colors = Object.hasOwn(members, "colors")
+    ? readColors(members.colors, sheetPieces(plain).length, errors)
+    : null;
+  if (colors === undefined) return undefined;
+  const sheet: Sheet = { ...plain, colors };
   const long = Math.max(across, down);
   const thin = ways.some((way) => {
     const lines = linesOf(sheet, way);
@@ -187,12 +224,25 @@ export function readSheet(value: unknown, errors: SceneError[]): Sheet | undefin
 /** The ways round all the parts together. */
 export const waysRound = (sheet: Sheet): number => sum(sheetPieces(sheet).map(roundOf));
 
+/** The goal back from the sum of all the ways round; undefined with its errors added. */
+function readWhole(value: unknown, errors: SceneError[]): SheetGoal | undefined {
+  const members = object(value, "/goal/whole", errors, ["sum", "ask"], []);
+  if (members === undefined) return undefined;
+  const sum = integer(members.sum, "/goal/whole/sum", errors, 1, maxWays);
+  const ask = wholeAsks.find((one) => one === members.ask);
+  if (ask === undefined) {
+    errors.push({ path: "/goal/whole/ask", message: `one of ${wholeAsks.join(", ")}` });
+  }
+  return sum === undefined || ask === undefined ? undefined : { whole: { sum, ask } };
+}
+
 /** A goal of a sheet, by its one member's name; undefined with its errors added where it is none. */
 export function readSheetGoal(
-  name: "perimeters" | "cut",
+  name: SheetGoalName,
   value: unknown,
   errors: SceneError[],
 ): SheetGoal | undefined {
+  if (name === "whole") return readWhole(value, errors);
   const path = pointer("/goal", name);
   const members = object(value, path, errors, [], name === "cut" ? ["of", "more"] : ["of"]);
   if (members === undefined) return undefined;
@@ -212,12 +262,67 @@ export function readSheetGoal(
   return more === undefined ? undefined : { cut: { more } };
 }
 
+/**
+ * The sum of all the ways round by the sides it is made of: the lines that run each way are the
+ * sheet's two sides and each cut that way twice. With one length written, what it makes is told and
+ * the rest are sides of the other; on a square with none written, all are sides of one length.
+ */
+export function sumBySides(sheet: Sheet): {
+  readonly told: number | null;
+  readonly sides: number;
+  readonly side: number;
+} {
+  const lines = (way: Way) => 2 + 2 * sheet.cuts.filter((cut) => cut.way === way).length;
+  const [first, ...rest] = sheet.blank;
+  if (first === undefined || rest.length > 0) {
+    return { told: null, sides: lines("across") + lines("down"), side: sheet.across };
+  }
+  const written = first === "down" ? "across" : "down";
+  return { told: lines(written) * sheet[written], sides: lines(first), side: sheet[first] };
+}
+
+type SheetAnswer = {
+  readonly value: number;
+  readonly witness: { readonly [member: string]: Json };
+};
+
+/** The sheet itself, a side or its way round, from the sum of its parts' ways round. */
+function wholeAnswer(
+  sheet: Sheet,
+  { sum: given, ask }: { readonly sum: number; readonly ask: WholeAsk },
+  errors: SceneError[],
+): SheetAnswer | undefined {
+  const refused = (path: string, message: string) => {
+    errors.push({ path, message });
+    return undefined;
+  };
+  if (ask === "round" ? sheet.blank.length === 0 : !sheet.blank.includes(ask)) {
+    return refused(
+      "/goal/whole/ask",
+      "a length the picture leaves blank, or the way round it hides",
+    );
+  }
+  if (sheet.blank.length === ways.length && sheet.across !== sheet.down) {
+    return refused("/goal/whole", "a sheet with one of its lengths written, or a square");
+  }
+  const makes = waysRound(sheet);
+  if (given !== makes) {
+    return refused("/goal/whole/sum", `the ways round the parts of the sheet drawn: ${makes}`);
+  }
+  const { told, sides, side } = sumBySides(sheet);
+  return {
+    value: ask === "round" ? roundOf({ width: sheet.across, height: sheet.down }) : sheet[ask],
+    witness: { sum: given, ...(told === null ? {} : { told }), sides, side },
+  };
+}
+
 /** The answer of a goal of a sheet with its witness; undefined with its error added. */
 export function sheetAnswer(
   sheet: Sheet,
   goal: SheetGoal,
   errors: SceneError[],
-): { readonly value: number; readonly witness: { readonly [member: string]: Json } } | undefined {
+): SheetAnswer | undefined {
+  if ("whole" in goal) return wholeAnswer(sheet, goal.whole, errors);
   const refused = (path: string, message: string) => {
     errors.push({ path, message });
     return undefined;

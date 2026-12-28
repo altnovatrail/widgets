@@ -31,7 +31,8 @@
 // supposition does not take, a figure to draw in one stroke with a part that hangs loose or more
 // lines from point to point than it takes, the ends asked of one that has no two points of an odd
 // number of lines, a sheet cut apart whose two cuts stand at one place or off it, that is too thin or
-// whose goal asks what its picture tells already or never does, a top of a triangle off its side, a
+// whose goal asks what its picture tells already or never does, or whose colours are fewer or more
+// than its parts, a top of a triangle off its side, a
 // rectangle too tall or too long, an area that is no whole number, a ring of points whose numbers no
 // lines give where a goal counts the lines — may still match it.
 import type { Json } from "../../cores/kind.js";
@@ -73,7 +74,16 @@ import {
 } from "./plane.js";
 import { maxPartSides, minPartSides } from "./scaled.js";
 import { counts, maxArea, maxBox, maxNumber, minBox, minNumber, operationNames } from "./scene.js";
-import { maxCuts, maxParts, maxSheet, maxWays, minCuts, sheetUnit } from "./sheet.js";
+import {
+  maxCuts,
+  maxParts,
+  maxSheet,
+  maxWays,
+  minCuts,
+  minParts,
+  sheetUnit,
+  wholeAsks,
+} from "./sheet.js";
 import {
   halvesAs,
   labelPattern,
@@ -823,6 +833,14 @@ const figuredMembers: Schema = {
         maxItems: maxCuts,
         uniqueItems: true,
       },
+      colors: {
+        description:
+          "The colour of each part by its name, one for every part in the order of their numbers, two alike allowed, as where a task tells its parts by their colours; the sheet is of one pale colour where left out.",
+        type: "array",
+        items: { description: "A colour.", enum: [...bandColors] },
+        minItems: minParts,
+        maxItems: maxParts,
+      },
     },
     required: ["across", "down", "cuts"],
     unevaluatedProperties: false,
@@ -892,6 +910,7 @@ const figuredAdditions: readonly Schema[] = [
     [
       ["perimeters", "sheet"],
       ["cut", "sheet"],
+      ["whole", "sheet"],
       ["lines", "degrees"],
       ["possible", "degrees"],
       ["wanted", "degrees"],
@@ -1297,7 +1316,7 @@ export function dotsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined. Of a figure of points and lines, the whole of it drawn in one stroke, the points where such a stroke begins and ends, how many points an odd number of lines meets at, or the fewest strokes. Of a sheet cut apart, the ways round its parts, or how long a cut is. Of a triangle in its rectangle, an area. Of a ring of points, how many lines give each its number, those lines drawn, or the number of one of them.",
+          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined. Of a figure of points and lines, the whole of it drawn in one stroke, the points where such a stroke begins and ends, how many points an odd number of lines meets at, or the fewest strokes. Of a sheet cut apart, the ways round its parts, how long a cut is, or a side of the sheet or its own way round from what those ways add up to. Of a triangle in its rectangle, an area. Of a ring of points, how many lines give each its number, those lines drawn, or the number of one of them.",
         type: "object",
         properties: {
           perimeters: {
@@ -1317,6 +1336,21 @@ export function dotsSchema(): Schema {
             },
             minProperties: 1,
             maxProperties: 1,
+            unevaluatedProperties: false,
+          },
+          whole: {
+            description:
+              "The sheet itself, from what the ways round all its parts add up to: every side of the sheet is in the sum once and every cut twice. The picture leaves the length asked blank; the other is written, or both are blank and the sheet is a square, as the statement says. The sum given is the one the sheet drawn makes. A state meets it where the number chosen is the answer.",
+            type: "object",
+            properties: {
+              sum: measure("What the ways round all the parts add up to.", 1, maxWays),
+              ask: {
+                description:
+                  "What is asked: a side of the sheet, by the way it runs, or the way round the sheet.",
+                enum: [...wholeAsks],
+              },
+            },
+            required: ["sum", "ask"],
             unevaluatedProperties: false,
           },
           lines: {

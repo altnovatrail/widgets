@@ -21,7 +21,7 @@ import {
 import { dots } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { maxNumber } from "./scene.ts";
-import { cutSupposed, moreOf, type Sheet, sheetPieces, waysRound } from "./sheet.ts";
+import { cutSupposed, moreOf, type Sheet, sheetPieces, sumBySides, waysRound } from "./sheet.ts";
 import { twiceOf } from "./triangle.ts";
 
 const read = (input: unknown): Scene => {
@@ -123,6 +123,54 @@ describe("a sheet cut apart", () => {
     expect(errorsOf({ sheet, goal: { perimeters: { of: 7 } } })).toMatchObject([
       { path: "/goal/perimeters/of" },
     ]);
+  });
+
+  test("goes back from all the ways round to the one sheet of its cuts that makes them", () => {
+    // Every length the blank side may have, by the ways round counted part by part.
+    const made = (across: number, down: number, cuts: Sheet["cuts"]) =>
+      waysRound(sheetOf(across, down, cuts.map(({ way, at }) => ({ [way]: at })) as never));
+    for (const [across, down, cuts] of [
+      [12, 9, [{ down: 4 }, { down: 8 }, { across: 4 }]],
+      [12, 9, [{ across: 5 }]],
+      [10, 10, [{ down: 3 }, { across: 4 }, { across: 7 }]],
+    ] as const) {
+      const sheet = { across, down, cuts };
+      const read = sheetOf(across, down, cuts as never);
+      const sum = waysRound(read);
+      const lengths = Array.from({ length: 20 }, (_, i) => i + 9);
+      expect(lengths.filter((long) => made(across, long, read.cuts) === sum)).toEqual([down]);
+      for (const blank of ["down", "across"] as const) {
+        const side = blank === "down" ? down : across;
+        const asked = (ask: string) =>
+          keyOf({ sheet: { ...sheet, blank: [blank] }, goal: { whole: { sum, ask } } });
+        expect([asked(blank), asked("round")]).toEqual([side, 2 * (across + down)]);
+        const { told, sides } = sumBySides({ ...read, blank: [blank] });
+        expect((sum - (told ?? 0)) / sides).toBe(side);
+      }
+    }
+  });
+
+  test("takes a sheet with no length written for a square, and refuses one that is none", () => {
+    const sheet = { across: 50, down: 50, blank: ["across", "down"], cuts: [{ down: 10 }] };
+    for (const [ask, key] of [
+      ["round", 200],
+      ["down", 50],
+      ["across", 50],
+    ] as const) {
+      expect(keyOf({ sheet, goal: { whole: { sum: 300, ask } } })).toBe(key);
+    }
+    expect(
+      errorsOf({ sheet: { ...sheet, across: 60 }, goal: { whole: { sum: 320, ask: "down" } } }),
+    ).toMatchObject([{ path: "/goal/whole" }]);
+  });
+
+  test("gives each part its colour, as many as the cuts make", () => {
+    const sheet = { across: 6, down: 4, cuts: [{ down: 3 }] };
+    expect(read({ sheet: { ...sheet, colors: ["green", "green"] } }).sheet?.colors).toEqual([
+      "green",
+      "green",
+    ]);
+    expect(read({ sheet }).sheet?.colors).toBeNull();
   });
 });
 
@@ -410,6 +458,13 @@ describe("a scene of these pictures that says what is no picture of theirs", () 
       { sheet: { ...sheet, cuts: [...cuts, { across: 4 }] }, goal: { cut: { more: 42 } } },
     ],
     ["/goal/perimeters/of", { sheet, goal: { perimeters: { of: 0 } } }],
+    ["/goal/whole", { sheet, goal: { whole: 18 } }],
+    ["/goal/whole/sum", { sheet, goal: { whole: { sum: 0, ask: "down" } } }],
+    ["/goal/whole/ask", { sheet, goal: { whole: { sum: 18, ask: "cut" } } }],
+    ["/goal/whole/ask", { sheet, goal: { whole: { sum: 18, ask: "down" } } }],
+    ["/goal/whole", { degrees: ring, goal: { whole: { sum: 18, ask: "round" } } }],
+    ["/sheet/colors", { sheet: { ...sheet, colors: "green" } }],
+    ["/sheet/colors", { sheet: { ...sheet, colors: cuts.concat(cuts).map(() => "white") } }],
     ["/goal/perimeters", { degrees: ring, goal: { perimeters: {} } }],
     ["/goal/lines", { sheet, goal: { lines: {} } }],
     ["/operations/apart", { degrees: ring, operations: { apart: {} } }],

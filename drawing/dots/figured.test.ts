@@ -195,7 +195,9 @@ describe("a sheet cut apart", () => {
       for (const cut of [1, 2, 3]) {
         const [one, two] = [box(`cut-${cut}:1`), box(`cut-${cut}:2`)];
         expect(overlap(one, two), `cut ${cut} at ${width}`).toBe(false);
-        for (const edge of [one, two]) expect(Math.min(edge.width, edge.height)).toBeCloseTo(24);
+        for (const edge of [one, two]) {
+          expect(Math.min(edge.width, edge.height)).toBeCloseTo(width < 640 ? 26 : 30);
+        }
       }
     }
   });
@@ -255,6 +257,43 @@ describe("a sheet cut apart", () => {
     expect(told.get("cut-1")).toBe("answer: 9 cm");
     const cut = toldAt(named("lengths-5-key-cut"));
     expect([cut.get("cut-3"), cut.get("cut-1")]).toEqual(["asked; answer: 12 cm", ""]);
+  });
+
+  test("works its answer back from all the ways round, with the blank side's cuts", () => {
+    const over = (name: string) => {
+      const at = named(name);
+      return textOf(shownOf(at, answerOf(at, dots.start(at), solver), dots.start(at)).over);
+    };
+    const four = (length: string) => Array.from({ length: 4 }, () => length);
+    expect(over("lengths-5-wallpaper")).toEqual([...four("36 cm"), "520 = 160 + 10 × 36"]);
+    expect(over("lengths-5-gingerbread")).toEqual([...four("50 cm"), "4 × (600 ÷ 12) = 200"]);
+    expect(over("lengths-5-back-to-round")).toEqual(["22 cm", "2 × (18 + 22) = 80"]);
+    const side = sceneOf({
+      ...(jsonOf("lengths-5-gingerbread") as object),
+      goal: { whole: { sum: 600, ask: "down" } },
+    });
+    const start = dots.start(side);
+    expect(textOf(shownOf(side, answerOf(side, start, solver), start).over).at(-1)).toBe(
+      "600 = 12 × 50",
+    );
+  });
+
+  test("lays its parts in their colours, whole and apart, and names them by those", () => {
+    const panes = named("lengths-5-two-panes");
+    const colours = (looks_: string[]) => looks_.filter((look) => look.startsWith("piece-colour"));
+    const start = dots.start(panes);
+    expect(colours(looks(laidOf(panes, start)))).toEqual([
+      "piece-colour green",
+      "piece-colour orange",
+    ]);
+    const [l, held] = [layout(panes, PANEL), heldOf(panes, start)];
+    const labels = (lang: "en" | "ru") =>
+      shownParts(l, held, stateLaid(l, held, undefined, lang), lang)
+        .filter(({ id }) => id.startsWith("piece-"))
+        .map(({ label }) => label);
+    expect(labels("en")).toEqual(["Piece 1, green", "Piece 2, orange"]);
+    expect(labels("ru")).toEqual(["Кусок 1, зелёный", "Кусок 2, оранжевый"]);
+    expect(colours(looks(laidOf(scene, dots.start(scene))))).toEqual([]);
   });
 
   test("keeps each part a finger wide on a phone, with the most cuts it is drawn apart with", () => {
