@@ -1,0 +1,134 @@
+{
+  "description": "The first task of grade 5's lesson of number figures, the twin of number-puzzles-crabs-on-a-sand-star: a star of five equal lines, its points given, the cards 10, 11, 12, 16 and 23 between them. All make 130, each stands on two lines, so a line makes 52. The whole star laid.",
+  "scene": {
+    "magic": {
+      "shape": "star",
+      "points": 5,
+      "slots": [22, null, 8, null, 2, null, 9, null, 17, null],
+      "equal": true
+    },
+    "box": [10, 11, 12, 16, 23],
+    "once": true,
+    "goal": {
+      "sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 16
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 16,
+            "slot-4": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 23
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 16,
+            "slot-4": 12,
+            "slot-6": 23
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-8",
+            "number": 10
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 16,
+            "slot-4": 12,
+            "slot-6": 23,
+            "slot-8": 10
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-10",
+            "number": 11
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 16,
+            "slot-4": 12,
+            "slot-6": 23,
+            "slot-8": 10,
+            "slot-10": 11
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 52,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "slot-2",
+          "lost": 23,
+          "left": [16],
+          "by": ["line-star-1", "line-star-2", "line-star-3", "line-star-4", "line-star-5", "box"]
+        },
+        {
+          "place": "slot-4",
+          "lost": 23,
+          "left": [12],
+          "by": ["line-star-2", "line-star-3", "line-star-4", "line-star-5"]
+        }
+      ],
+      "by": ["line-star-1"]
+    }
+  }
+}

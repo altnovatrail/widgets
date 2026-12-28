@@ -1,0 +1,260 @@
+{
+  "description": "The key of grade 5's lesson of number figures, the panel where the child rings circles and cards: an empty triangle of equal sides, the cards 2 to 7, the largest sum of a side asked, 15, and no choice of a card. A choice is refused; 7, 6 and 5 in the corners make a triangle that meets the goal, one of 12 a side does not.",
+  "scene": {
+    "magic": {
+      "shape": "triangle",
+      "slots": [null, null, null, null, null, null],
+      "equal": true
+    },
+    "box": [2, 3, 4, 5, 6, 7],
+    "once": true,
+    "choose": false,
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 7,
+            "slot-3": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 7,
+            "slot-3": 6,
+            "slot-5": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 7,
+            "slot-2": 2,
+            "slot-3": 6,
+            "slot-5": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 7,
+            "slot-2": 2,
+            "slot-3": 6,
+            "slot-4": 4,
+            "slot-5": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 7,
+            "slot-2": 2,
+            "slot-3": 6,
+            "slot-4": 4,
+            "slot-5": 5,
+            "slot-6": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-3": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-3": 3,
+            "slot-5": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-2": 7,
+            "slot-3": 3,
+            "slot-5": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-2": 7,
+            "slot-3": 3,
+            "slot-4": 5,
+            "slot-5": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 2,
+            "slot-2": 7,
+            "slot-3": 3,
+            "slot-4": 5,
+            "slot-5": 4,
+            "slot-6": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "all": 27,
+      "shared": ["slot-1", "slot-3", "slot-5"],
+      "bound": 18,
+      "lost": [],
+      "places": ["slot-1", "slot-3", "slot-5", "slot-2", "slot-4", "slot-6"],
+      "example": [5, 6, 7, 4, 2, 3]
+    }
+  }
+}
