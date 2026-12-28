@@ -151,6 +151,11 @@ export const alikeGoalSchemas: Readonly<Record<string, Schema>> = {
     'Weighings until it is told whether the one is lighter or heavier than the rest, whichever thing it is, where nobody knows, "odd": "unknown". A state meets it where every thing that can still be the one is so one way; the key is the fewest weighings that are sure whatever the balance answers, by the core of games, or "unreachable".',
     "Whether it is lighter or heavier.",
   ),
+  "told-goal": flag(
+    "told",
+    'Weighings until both are told, which thing is the one and whether it is lighter or heavier than the rest, where nobody knows, "odd": "unknown". A state meets it where one thing can still be the one, and one way; the key is the fewest weighings that are sure whatever the balance answers, by the core of games, or "unreachable".',
+    "Which it is, and whether it is lighter or heavier.",
+  ),
   "still-goal": flag(
     "still",
     "Which things can still be the one after the weighings the scene gives made. The key is their parts, in the order of the letters, read off the scene with no search, and no state meets it.",

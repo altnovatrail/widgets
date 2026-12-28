@@ -1,7 +1,7 @@
 // Things alike of which one differs and nobody knows which way: what a log leaves of each thing, by
 // every way the one may differ; the weighings a scene gives made; the balance's answer against the
 // learner, its fewest weighings held to a search over the things themselves; the goals of the kind, of
-// which can still be the one and of the most things that weighings serve; the steps of grade 5's
+// both the thing and its kind, of which can still be the one and of the most things that weighings serve; the steps of grade 5's
 // lesson, each right or one its words answer; the schema against the reading, of scenes, moves and
 // states; and how many states such scenes have.
 import { readFileSync } from "node:fs";
@@ -112,6 +112,7 @@ const fewest = (n: number, done: (ways: readonly Way[]) => boolean): number => {
 };
 const oneLeft = (ways: readonly Way[]) => new Set(ways.map(([one]) => one)).size <= 1;
 const kindLeft = (ways: readonly Way[]) => new Set(ways.map(([, heavy]) => heavy)).size <= 1;
+const wayLeft = (ways: readonly Way[]) => ways.length <= 1;
 
 describe("what a log leaves", () => {
   test("is what every way the one may differ leaves", () => {
@@ -166,14 +167,16 @@ describe("the balance's answer where nobody knows which way the one differs", ()
       const scene = { alike: alike(n) };
       expect(keyOf({ ...scene, goal: { possible: 1 } })).toBe(fewest(n, oneLeft));
       expect(keyOf({ ...scene, goal: { kind: true } })).toBe(fewest(n, kindLeft));
+      expect(keyOf({ ...scene, goal: { told: true } })).toBe(fewest(n, wayLeft));
     },
     60_000,
   );
 
-  test("finds the one of four in two weighings, of up to twelve in three, and its kind in two", () => {
+  test("finds the one of four in two weighings, of up to twelve in three, its kind in two, both of three in two", () => {
     for (const n of upTo(minAlike, maxAlike)) {
       expect(keyOf({ alike: alike(n), goal: { possible: 1 } }), String(n)).toBe(n <= 4 ? 2 : 3);
       expect(keyOf({ alike: alike(n), goal: { kind: true } }), String(n)).toBe(2);
+      expect(keyOf({ alike: alike(n), goal: { told: true } }), String(n)).toBe(n === 3 ? 2 : 3);
     }
   });
 
@@ -255,6 +258,24 @@ describe("the weighings a scene gives", () => {
 });
 
 describe("the goals of such things", () => {
+  test("ask both, the thing and its kind: a thing cleared of neither is weighed once more", () => {
+    const level = alike(3, "unknown", 2, { made: [made([1], [2], "level")] });
+    const found = read({ alike: level, goal: { possible: 1 } });
+    expect(balance.meets(found, balance.start(found))).toBe(true);
+    const scene = read({ alike: level, goal: { told: true } });
+    expect(balance.meets(scene, balance.start(scene))).toBe(false);
+    expect(keyOf({ alike: level, goal: { told: true } })).toBe(1);
+    expect(balance.meets(scene, play(scene, balance.start(scene), w([1], [3])))).toBe(true);
+    // The kind alone is no answer to both: two things can still be the heavier one.
+    const tilted = alike(6, "unknown", 2, {
+      made: [made([1, 2], [3, 4], "left"), made([1, 2], [5, 6], "left")],
+    });
+    const kind = read({ alike: tilted, goal: { kind: true } });
+    expect(balance.meets(kind, balance.start(kind))).toBe(true);
+    const both = read({ alike: tilted, goal: { told: true } });
+    expect(balance.meets(both, balance.start(both))).toBe(false);
+  });
+
   test("ask which can still be the one, by their parts, and how", () => {
     const given = alike(8, "unknown", 2, {
       made: [made([1, 2, 3], [4, 5, 6], "left"), made([1, 4], [2, 7], "level")],
@@ -307,7 +328,7 @@ describe("the goals of such things", () => {
 
   test("keep a graph within the kind's limits, however long the log", () => {
     for (const n of upTo(minAlike, maxAlike)) {
-      for (const goal of [{ kind: true }, { possible: 1 }]) {
+      for (const goal of [{ kind: true }, { possible: 1 }, { told: true }]) {
         const built = stateGraph(balance, { alike: alike(n), goal }, "0");
         if (!built.ok) throw new Error(JSON.stringify(built));
         expect(built.graph.nodes.length, `${n} ${JSON.stringify(goal)}`).toBeLessThanOrEqual(2000);
@@ -336,8 +357,16 @@ describe("the steps of grade 5's lesson of weighings", () => {
     ["of-four", 2],
     ["kind-of-five", 2],
     ["weighed", 6],
+    ["key-six", 2],
+    ["key-laid", 4],
+    ["key-lower", 1],
+    ["box", 2],
+    ["rubber-ball-machine", ["thing-3"]],
+    ["balls-of-soap", upTo(5, 9).map((n) => `thing-${n}`)],
+    ["table-football-spare-balls", ["thing-5"]],
+    ["crowns-for-a-play", 2],
   ])("%s: its key", (name, key) => {
-    expect(keyOf(scene(name))).toBe(key);
+    expect(keyOf(scene(name))).toEqual(key);
   });
 
   test("the fork's options leave eight, four and four of ten lanterns", () => {
@@ -346,6 +375,57 @@ describe("the steps of grade 5's lesson of weighings", () => {
     const leaves = (k: number) =>
       possibleOf(given.alike, play(given, start, w(upTo(1, k), upTo(k + 1, 2 * k))).log).length;
     expect([1, 3, 5].map(leaves)).toEqual([8, 4, 5]);
+  });
+
+  /** What each weighing of a scene's things tells after so many moves: the letters of those that meet it. */
+  const told = (name: string, ...before: unknown[]) => {
+    const given = read(scene(name));
+    const from = play(given, balance.start(given), ...before);
+    const letters = (ns: number[]) => ns.map((n) => given.alike.letters[n - 1]).join("");
+    return weighings(given.alike.letters.length)
+      .flatMap(([l, r]) => [[l, r] as const, [r, l] as const])
+      .filter(([l, r]) => {
+        // The weighing the pans still hold is refused, and tells nothing.
+        const done = balance.play(given, from, w(l, r) as Move, at);
+        return done.ok && balance.meets(given, done.state);
+      })
+      .map(([l, r]) => `${letters(l)} ${letters(r)}`)
+      .sort();
+  };
+
+  test("the key's first step: two rings on each pan by the letters, and the states beside it", () => {
+    const [given, laid] = [read(scene("key-six")), read(scene("key-laid"))];
+    const start = balance.start(given);
+    const taps = (n: number) => upTo(1, n).map((i) => put(i, i % 2 === 1 ? "left" : "right"));
+    const four = play(given, start, ...taps(4));
+    const weighed = play(given, four, { weigh: true });
+    expect(weighed.log).toEqual([made([1, 3], [2, 4], "level")]);
+    expect(balance.meets(laid, weighed)).toBe(true);
+    // The goal asks the rings alone, so the step names the four not weighed among its wrong states.
+    expect(balance.meets(laid, four)).toBe(true);
+    for (const n of [0, 1, 2, 3, 5, 6]) {
+      expect(balance.meets(laid, play(given, start, ...taps(n))), String(n)).toBe(false);
+    }
+    expect(play(given, start, ...taps(2), { weigh: true }).log[0]?.tilt).toBe("level");
+    expect(play(given, start, ...taps(6), { weigh: true }).log[0]?.tilt).toBe("left");
+    // The third step's weighing, level before it: the two beside go down against two true ones.
+    expect(play(given, weighed, w([5, 6], [1, 3])).log[1]?.tilt).toBe("left");
+  });
+
+  test("the key's fourth step: sixteen weighings tell the kind after a tilt, A against C among them", () => {
+    const right = told("key-lower");
+    expect(right).toHaveLength(16);
+    expect(right).toEqual(expect.arrayContaining(["A C", "C A", "B D", "D B"]));
+  });
+
+  test("the box: after A went down against B, the ring beside against either of them", () => {
+    expect(told("box", w([1], [2]))).toEqual(["A C", "B C", "C A", "C B"]);
+  });
+
+  test("the crowns: one more weighing is not enough for both, nor more than two for the crown alone", () => {
+    const { alike: crowns } = scene("crowns-for-a-play");
+    expect(keyOf({ alike: { ...crowns, log: 2 }, goal: { told: true } })).toBe("unreachable");
+    expect(keyOf({ alike: crowns, goal: { possible: 1 } })).toBe(2);
   });
 });
 
@@ -357,6 +437,7 @@ describe("the reading of such things and its schema", () => {
     [{ alike: six }],
     [{ alike: { ...six, marks: true } }],
     [{ alike: { ...six, marks: false, made: [first] }, goal: { kind: true } }],
+    [{ alike: { ...six, made: [first] }, goal: { told: true } }],
     [{ alike: { ...six, made: [first] }, goal: { still: true } }],
     [{ alike: { ...six, made: [first] }, goal: { possible: 1 } }],
     [{ alike: six, goal: { most: 2 } }],
@@ -386,6 +467,7 @@ describe("the reading of such things and its schema", () => {
       "/alike/made/0/left/1",
     ],
     ["a goal of no kind", { alike: six, goal: { kind: false } }, "/goal/kind"],
+    ["a goal of both that is not", { alike: six, goal: { told: 1 } }, "/goal/told"],
     ["the most of no weighing", { alike: six, goal: { most: 0 } }, "/goal/most"],
   ])("refuse %s, both", (_, scene, path) => {
     expect(errorsOf(scene).map((e) => e.path)).toContain(path);
@@ -429,6 +511,11 @@ describe("the reading of such things and its schema", () => {
       "a goal of the kind told",
       { alike: { ...six, odd: "lighter" }, goal: { kind: true } },
       "/goal/kind",
+    ],
+    [
+      "a goal of both where the way is known",
+      { alike: { ...six, odd: "heavier" }, goal: { told: true } },
+      "/goal/told",
     ],
     ["which are left before any weighing", { alike: six, goal: { still: true } }, "/goal/still"],
     [

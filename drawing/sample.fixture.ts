@@ -25,12 +25,20 @@ export function sampleOfEngines<V extends { readonly start?: unknown }>(
       vector: JSON.parse(readFileSync(new URL(file, folder), "utf8")) as V,
     }));
 
+  // What each vector draws, read once: a kind has a hundred vectors and more, and a layout is not cheap.
+  const read = new Map<string, ReadonlySet<string>>();
+  const drawnBy = ({ file, vector }: Read<V>[number]): ReadonlySet<string> => {
+    const found = read.get(file) ?? things(vector);
+    read.set(file, found);
+    return found;
+  };
+
   // The things that some vector draws and no vector of the sample given does, in order.
   const missed = (of: readonly string[]): string[] => {
     const drawn = new Set(
-      vectors.filter(({ file }) => of.includes(file)).flatMap(({ vector }) => [...things(vector)]),
+      vectors.filter(({ file }) => of.includes(file)).flatMap((v) => [...drawnBy(v)]),
     );
-    const all = new Set(vectors.flatMap(({ vector }) => [...things(vector)]));
+    const all = new Set(vectors.flatMap((v) => [...drawnBy(v)]));
     return [...all].filter((thing) => !drawn.has(thing)).sort((a, b) => a.localeCompare(b));
   };
 
@@ -50,8 +58,7 @@ export function sampleOfEngines<V extends { readonly start?: unknown }>(
       expect(missed(sample)).toEqual([]);
     });
 
-    // It reads the sample again for each vector left out, its time growing as the square of the
-    // sample's size, and passes the default limit on a busy host.
+    // Alone, by a filter of names, it reads every vector itself, and on a busy host passes the default limit.
     test("holds no vector whose things the others draw", { timeout: 60_000 }, () => {
       for (const file of sample) {
         expect(missed(sample.filter((f) => f !== file)), file).not.toEqual([]);

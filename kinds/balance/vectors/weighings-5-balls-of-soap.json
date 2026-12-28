@@ -1,0 +1,60 @@
+{
+  "description": "The task weighings-balls-of-soap of Сам on the panel: eleven balls and two weighings made, level and then the right pan lower. E, F or G can be lighter, H or I heavier: five balls, the number the module's options count.",
+  "scene": {
+    "alike": {
+      "look": {
+        "bead": "green"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"],
+      "odd": "unknown",
+      "log": 2,
+      "made": [
+        {
+          "left": [1, 2],
+          "right": [3, 4],
+          "tilt": "level"
+        },
+        {
+          "left": [5, 6, 7],
+          "right": [1, 8, 9],
+          "tilt": "right"
+        }
+      ]
+    },
+    "goal": {
+      "still": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [5, 6, 7],
+      "right": [1, 8, 9],
+      "weighed": true,
+      "log": [
+        {
+          "left": [1, 2],
+          "right": [3, 4],
+          "tilt": "level"
+        },
+        {
+          "left": [5, 6, 7],
+          "right": [1, 8, 9],
+          "tilt": "right"
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["thing-5", "thing-6", "thing-7", "thing-8", "thing-9"],
+    "asks": "parts",
+    "witness": {
+      "still": {
+        "lighter": [5, 6, 7],
+        "heavier": [8, 9]
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "description": "The task weighings-rubber-ball-machine of Сам on the panel: five balls and two weighings made, both tilted, A down against C and D down against C. One ball alone explains both, C, the module's key.",
+  "scene": {
+    "alike": {
+      "look": {
+        "bead": "orange"
+      },
+      "letters": ["A", "B", "C", "D", "E"],
+      "odd": "unknown",
+      "log": 2,
+      "made": [
+        {
+          "left": [3],
+          "right": [1],
+          "tilt": "right"
+        },
+        {
+          "left": [4],
+          "right": [3],
+          "tilt": "left"
+        }
+      ]
+    },
+    "goal": {
+      "still": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [4],
+      "right": [3],
+      "weighed": true,
+      "log": [
+        {
+          "left": [3],
+          "right": [1],
+          "tilt": "right"
+        },
+        {
+          "left": [4],
+          "right": [3],
+          "tilt": "left"
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["thing-3"],
+    "asks": "parts",
+    "witness": {
+      "still": {
+        "lighter": [3],
+        "heavier": []
+      }
+    }
+  }
+}

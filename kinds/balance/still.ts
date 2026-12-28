@@ -45,6 +45,9 @@ export const possibleIn = ({ light, heavy }: Still): readonly number[] =>
 export const kindTold = ({ light, heavy }: Still): boolean =>
   light.length === 0 || heavy.length === 0;
 
+/** Whether the weighings tell both: which thing is the one, and that it is lighter, or heavier. */
+export const bothTold = ({ light, heavy }: Still): boolean => light.length + heavy.length === 1;
+
 /** The things by what each can still be: lighter alone, heavier alone, either, or cleared of both. */
 export interface Classes {
   readonly light: readonly number[];

@@ -3,8 +3,8 @@
 // empty pans and a log with room for so many weighings, the first of which the scene may give made;
 // and what it asks — so many things laid on each pan, how many can still be the one after a weighing,
 // at most so many of them left, the thing found where that is one, whether the one is lighter or
-// heavier, which can still be the one after the weighings given, or how many things so many weighings
-// serve. It stands in place of the scene's things and balances: nothing is told but the letters, which
+// heavier, both at once, which can still be the one after the weighings given, or how many things so
+// many weighings serve. It stands in place of the scene's things and balances: nothing is told but the letters, which
 // way the one differs and the weighings made.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
@@ -52,19 +52,21 @@ export interface Alike {
 
 /**
  * What the learner's weighing is asked: so many things laid on each pan; so many on each pan weighed
- * first, and how many can then still be the one; weighings until at most so many can, or until it is
- * told whether the one is lighter or heavier; which can still be the one after the weighings the scene
- * gives; or how many things at most so many weighings are sure to find the one among.
+ * first, and how many can then still be the one; weighings until at most so many can, until it is
+ * told whether the one is lighter or heavier, or until both are told, which it is and which way it
+ * differs; which can still be the one after the weighings the scene gives; or how many things at most
+ * so many weighings are sure to find the one among.
  */
 export type AlikeGoal =
   | { readonly laid: number }
   | { readonly weighed: number }
   | { readonly possible: number }
   | { readonly kind: true }
+  | { readonly told: true }
   | { readonly still: true }
   | { readonly most: number };
 
-export const alikeGoals = ["laid", "weighed", "possible", "kind", "still", "most"] as const;
+export const alikeGoals = ["laid", "weighed", "possible", "kind", "told", "still", "most"] as const;
 
 /** The part of a thing of these on the widget, by its place among the letters. */
 export const trialPart = (n: number): string => `thing-${n}`;
@@ -162,7 +164,7 @@ export function readAlike(value: unknown, errors: SceneError[]): Alike | undefin
 /** Why a goal does not stand on things alike that read; undefined where it does. */
 function refusedGoal(named: (typeof alikeGoals)[number], alike: Alike): string | undefined {
   const made = alike.made.length > 0;
-  if (named === "kind" && alike.odd !== "unknown") {
+  if ((named === "kind" || named === "told") && alike.odd !== "unknown") {
     return 'things of which nobody knows which way the one differs, "odd": "unknown"';
   }
   if (named === "still" && !made) return "weighings made, after which some can still be the one";
@@ -183,7 +185,7 @@ export function readAlikeGoal(
   if (named === undefined) {
     errors.push({
       path: "/goal",
-      message: "a goal laid, weighed, possible, kind, still or most: the weighing's own",
+      message: "a goal laid, weighed, possible, kind, told, still or most: the weighing's own",
     });
     return null;
   }
@@ -195,7 +197,7 @@ export function readAlikeGoal(
     errors.push({ path: at, message: refused });
     return null;
   }
-  if (named === "kind" || named === "still") {
+  if (named === "kind" || named === "told" || named === "still") {
     if (o[named] === true) return { [named]: true } as unknown as AlikeGoal;
     errors.push({ path: at, message: "true" });
     return null;

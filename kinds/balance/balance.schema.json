@@ -579,6 +579,10 @@
                         "$ref": "#/$defs/kind-goal"
                       },
                       {
+                        "description": "A goal told-goal.",
+                        "$ref": "#/$defs/told-goal"
+                      },
+                      {
                         "description": "A goal still-goal.",
                         "$ref": "#/$defs/still-goal"
                       },
@@ -762,6 +766,10 @@
                         {
                           "description": "A goal kind-goal.",
                           "$ref": "#/$defs/kind-goal"
+                        },
+                        {
+                          "description": "A goal told-goal.",
+                          "$ref": "#/$defs/told-goal"
                         },
                         {
                           "description": "A goal still-goal.",
@@ -2485,6 +2493,10 @@
                   "$ref": "#/$defs/kind-goal"
                 },
                 {
+                  "description": "A goal told-goal.",
+                  "$ref": "#/$defs/told-goal"
+                },
+                {
                   "description": "A goal still-goal.",
                   "$ref": "#/$defs/still-goal"
                 },
@@ -3195,6 +3207,19 @@
         "kind"
       ]
     },
+    "told-goal": {
+      "description": "Weighings until both are told, which thing is the one and whether it is lighter or heavier than the rest, where nobody knows, \"odd\": \"unknown\". A state meets it where one thing can still be the one, and one way; the key is the fewest weighings that are sure whatever the balance answers, by the core of games, or \"unreachable\".",
+      "type": "object",
+      "properties": {
+        "told": {
+          "description": "Which it is, and whether it is lighter or heavier.",
+          "const": true
+        }
+      },
+      "required": [
+        "told"
+      ]
+    },
     "still-goal": {
       "description": "Which things can still be the one after the weighings the scene gives made. The key is their parts, in the order of the letters, read off the scene with no search, and no state meets it.",
       "type": "object",
@@ -3273,6 +3298,10 @@
         {
           "description": "Lighter or heavier.",
           "$ref": "#/$defs/kind-goal"
+        },
+        {
+          "description": "Which it is, and lighter or heavier.",
+          "$ref": "#/$defs/told-goal"
         },
         {
           "description": "Which can still be the one.",

@@ -1050,6 +1050,7 @@ export function balanceSchema(): Schema {
           { description: "How many can still be the one.", $ref: "#/$defs/weighed-goal" },
           { description: "The one found.", $ref: "#/$defs/possible-goal" },
           { description: "Lighter or heavier.", $ref: "#/$defs/kind-goal" },
+          { description: "Which it is, and lighter or heavier.", $ref: "#/$defs/told-goal" },
           { description: "Which can still be the one.", $ref: "#/$defs/still-goal" },
           { description: "How many things weighings serve.", $ref: "#/$defs/most-goal" },
         ],

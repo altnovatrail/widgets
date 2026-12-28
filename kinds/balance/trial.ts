@@ -34,7 +34,7 @@ import {
 } from "./alike.js";
 import { paramsOf } from "./chain.js";
 import { type Scene, type Tilt, tilts } from "./scene.js";
-import { type Classes, classesOf, kindTold, possibleIn, stillOf } from "./still.js";
+import { bothTold, type Classes, classesOf, kindTold, possibleIn, stillOf } from "./still.js";
 
 export type { Weighing };
 
@@ -265,8 +265,13 @@ function splitsOf(alike: Alike, counts: Counts): Split[] {
     .map(({ split }) => split);
 }
 
-/** Whether counts meet a goal of weighings: the kind told, or at most so many things left, else one. */
-function countsMeet({ light, heavy, both }: Counts, goal: Scene["goal"]): boolean {
+/**
+ * Whether counts meet a goal of weighings: the kind told, one answer left of a thing and its kind, or
+ * at most so many things left, else one.
+ */
+function countsMeet(counts: Counts, goal: Scene["goal"]): boolean {
+  const { light, heavy, both } = counts;
+  if (goal !== null && "told" in goal) return answersIn(counts) === 1;
   if (goal !== null && "kind" in goal) return both === 0 && (light === 0 || heavy === 0);
   return light + heavy + both <= (goal !== null && "possible" in goal ? goal.possible : 1);
 }
@@ -471,6 +476,7 @@ export function trialMeets(scene: TrialScene, state: unknown, goal: AlikeGoal): 
   }
   if ("weighed" in goal) return trial.log[0]?.left.length === goal.weighed;
   if ("kind" in goal) return kindTold(stillOf(scene.alike, trial.log));
+  if ("told" in goal) return bothTold(stillOf(scene.alike, trial.log));
   return "possible" in goal && possibleOf(scene.alike, trial.log).length <= goal.possible;
 }
 
@@ -522,7 +528,9 @@ export function servedBy(alike: Alike, weighings: number): Served | undefined {
 export function trialAsks(scene: TrialScene, goal: AlikeGoal): Ask<Trial> {
   const { alike } = scene;
   if ("laid" in goal) return { key: "fewest" };
-  if ("possible" in goal || "kind" in goal) return { key: "game", game: sureKey(scene) };
+  if ("possible" in goal || "kind" in goal || "told" in goal) {
+    return { key: "game", game: sureKey(scene) };
+  }
   if ("still" in goal) {
     const still = stillOf(alike, alike.made);
     const witness: Json = { lighter: [...still.light], heavier: [...still.heavy] };

@@ -6810,7 +6810,7 @@
 
 ## The learner's own weighing of `balance`
 
-**R296. A scene of `balance` may lay, in place of things and balances, 3 to 12 things alike by their letters, one of them lighter or heavier, or either and nobody knows which, `alike`: the learner puts them on the pans by taps and weighs them by the button «Взвесить», and the balance answers against the learner, by the core of games. The state holds the pans, whether they are weighed as they lie, and the log, whose first weighings the scene may give, `made`. `marks` writes under each thing what it can still be. The goals are `possible`, at most so many things that can still be the one, whose key is the fewest weighings that are sure; `kind`, whether the one is lighter or heavier, by the same key; `laid`, so many on each pan; `weighed`, the first weighing's size, whose key is how many it leaves at worst; `still`, which can still be the one after the weighings given; and `most`, how many things so many weighings serve.**
+**R296. A scene of `balance` may lay, in place of things and balances, 3 to 12 things alike by their letters, one of them lighter or heavier, or either and nobody knows which, `alike`: the learner puts them on the pans by taps and weighs them by the button «Взвесить», and the balance answers against the learner, by the core of games. The state holds the pans, whether they are weighed as they lie, and the log, whose first weighings the scene may give, `made`. `marks` writes under each thing what it can still be. The goals are `possible`, at most so many things that can still be the one, whose key is the fewest weighings that are sure; `kind`, whether the one is lighter or heavier, by the same key; `told`, both at once, the thing and which way it differs; `laid`, so many on each pan; `weighed`, the first weighing's size, whose key is how many it leaves at worst; `still`, which can still be the one after the weighings given; and `most`, how many things so many weighings serve.**
 
 - **The answer** is the one after which the most weighings are still needed, then the one that leaves the most answers, then level. A thing that nobody knows to be lighter or heavier is two answers. The game's states are four counts, how many things can be the lighter one alone, the heavier alone or either, and how many weighings are made.
 - **Asked how many things a first weighing leaves, the balance leaves the most things**, not the most answers: of twelve, four against four leave eight answers level or tilted, four things or eight, and the key is the eight.
@@ -6838,7 +6838,7 @@
 - a weighing of things cleared refused — that it tells nothing is the learner's to see;
 - the cleared things crossed out or faded by the panel in every scene — working them out is a step of the lesson; where nobody knows the way, twelve things of two answers each are more than a child holds in mind, so a scene may ask the marks;
 - the possible things in two rows, light and heavy, beside the balance — a thing would leave its place at every weighing;
-- a goal that asks both which thing and which way — of four things two weighings find the thing and not always the way, and the lesson asks one or the other;
+- a task that asks both which thing and which way proven by `possible` 1 — of four things two weighings find the thing and not always the way, so the key proven is another question's;
 - the solver's showing of the possible things — no lesson asks it, and it does that same step for the child;
 - a key of `weighed` read off the log — it would name the answer of one weighing, not the worst.
 

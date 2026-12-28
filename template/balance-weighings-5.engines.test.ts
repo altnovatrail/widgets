@@ -1,9 +1,10 @@
 // Grade 5's lesson of weighings on the panel of balance, in the engines, as the platform's host plays
 // it: six rings, one of another weight and nobody knows which way; what each can still be written under
 // it, which a step hides; the weighings a scene gives, a tilt and a level, each weighed on; the fork's
-// options, each played as its first weighing; and the panel within a phone's sheet, every ring of a
-// finger's size, in both languages. Every state is held to what the kind's rules give in Node, and
-// every message the widget sends to the protocol.
+// options, each played as its first weighing; the scenes the lesson lays, a log of two lines and no
+// words under the rings, by the letters from the key to the box, no part moving; and the panel within a
+// phone's sheet, every ring of a finger's size, in both languages, the four tasks' too. Every state is
+// held to what the kind's rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
 import { frameWidth } from "../drawing/play.engines.ts";
 import { balance } from "../kinds/balance/index.ts";
@@ -18,6 +19,13 @@ const [riddle, key, tilted, fork] = [
   scene("key-tilted"),
   scene("fork"),
 ];
+const [six, lower, most, box] = [scene("key-six"), scene("key-lower"), scene("most"), scene("box")];
+const own = [
+  "rubber-ball-machine",
+  "balls-of-soap",
+  "table-football-spare-balls",
+  "crowns-for-a-play",
+].map(scene);
 
 const weigh: Move = { weigh: true };
 const lay = (left: number[], right: number[]): Move => ({ weigh: { left, right } });
@@ -98,28 +106,112 @@ describe.each(engines())("grade 5's lesson of weighings on balance in %s", (engi
     },
   );
 
+  test(
+    "plays the lesson's own scenes by the letters: the key both ways, the fork's most and the box",
+    longest,
+    async () => {
+      const first = lay([1, 3], [2, 4]);
+      const second = lay([5, 6], [1, 3]);
+      await open({
+        mode: "child",
+        segment: {
+          scenes: { six, lower, most, box },
+          steps: [
+            { scene: "six", moves: [] },
+            { scene: "six", moves: [first, second] },
+            { scene: "lower", moves: [] },
+            {
+              scene: "most",
+              moves: [],
+              fork: [
+                { option: 0, move: lay([1, 2, 3], [4, 5, 6]) },
+                { option: 1, move: lay([1], [2]) },
+              ],
+            },
+            { scene: "box", moves: [lay([1], [2])] },
+          ],
+        },
+      });
+      expect(await drawn("text.mark-words")).toBe(0);
+      const empty = new Map(await still());
+      await tapOn(...things(1, 2, 3, 4), "weigh");
+      expect(await words("text.log-words")).toBe("Level");
+      await view({ step: 1 });
+      expect(await drawn("text.log-words")).toBe(2);
+      for (const [id, place] of await still()) expect(place, id).toEqual(empty.get(id));
+
+      // The other way: the first weighing is given, and the next ring tapped clears the pans of it.
+      await view({ step: 2 });
+      expect(await words("text.log-words")).toBe("The left pan is lower");
+      await tapOn(...things(1, 3), "weigh");
+      expect(await words(".status")).toBe("Level.");
+      for (const [id, place] of await still()) expect(place, id).toEqual(empty.get(id));
+
+      await view({ step: 3 });
+      for (const option of [0, 1]) {
+        await view({ step: 3, option });
+        expect(await words("text.log-words"), String(option)).toBe("Level");
+      }
+
+      await view({ step: 4 });
+      expect(await words("text.log-words")).toBe("The left pan is lower");
+      await tapOn(...things(1, 3), "weigh");
+      expect(await words(".status")).toBe("Level.");
+
+      const [key6, key4, served, riddle3] = [six, lower, most, box].map((s) => sceneOf(balance, s));
+      if (!key6 || !key4 || !served || !riddle3) throw new Error("a scene is missing");
+      const sent = (await states()).map((m) => (m.params as { state: unknown }).state);
+      expect(sent).toEqual([
+        ...statesOf(balance, key6, [...taps(1, 2, 3, 4), weigh]),
+        ...statesOf(balance, key6, [first, second]).slice(-1),
+        balance.start(key4),
+        ...statesOf(balance, key4, [...taps(1, 3), weigh]),
+        balance.start(served),
+        ...[lay([1, 2, 3], [4, 5, 6]), lay([1], [2])].map((m) => statesOf(balance, served, [m])[0]),
+        ...statesOf(balance, riddle3, [lay([1], [2]), ...taps(1, 3), weigh]),
+      ]);
+    },
+  );
+
   const frame = async () =>
     (await tab().locator("#widget iframe").boundingBox()) ?? { x: 0, width: 0, height: 0 };
 
-  test(
-    "keeps a phone's sheet, every ring of a finger's size in it, in both languages",
+  const step = (s: unknown) => ({ segment: { scenes: { s }, steps: [{ scene: "s", moves: [] }] } });
+
+  test.each([
+    [
+      "the kind's own scenes",
+      [
+        [{ scene: riddle }, 350],
+        [{ scene: key }, 400],
+        [{ scene: tilted }, 400],
+        [{ scene: fork }, 400],
+      ],
+    ],
+    [
+      "the lesson's scenes",
+      [
+        [step(six), 310],
+        [step(most), 335],
+        [step(box), 280],
+      ],
+    ],
+    // The crowns' log has four lines, so its room tells nothing of the answer.
+    ["the four tasks", own.map((task, i) => [{ scene: task }, i === 3 ? 440 : 370] as const)],
+  ] as const)(
+    "keeps a phone's sheet, every ring of a finger's size in it, in both languages: %s",
     slow,
-    async () => {
-      for (const [given, most] of [
-        [riddle, 350],
-        [key, 400],
-        [tilted, 400],
-        [fork, 400],
-      ] as const) {
+    async (_, scenes) => {
+      for (const [given, tallest] of scenes) {
         for (const language of ["en", "ru"]) {
-          await open({ scene: given, mode: "child", language });
+          await open({ ...given, mode: "child", language });
           const { width: laid } = await frame();
           await frameWidth(tab(), "298px");
           await quiet(tab());
           const { x: from, width: wide, height } = await frame();
           expect(wide).toBe(298);
           // The host lays the height at its own width, by the ratio of the size the widget sends.
-          expect((height * wide) / laid).toBeLessThanOrEqual(most);
+          expect((height * wide) / laid).toBeLessThanOrEqual(tallest);
           for (const [id, { x, width, height: high }] of await parts(tab())) {
             expect(x, id).toBeGreaterThanOrEqual(from);
             expect(x + width, id).toBeLessThanOrEqual(from + wide);
