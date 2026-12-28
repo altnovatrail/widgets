@@ -362,8 +362,8 @@ describe("the reading", () => {
     ["a look of no figure", over({ look: "jars" }), false, ["/truth/look"]],
     ["one teller", over({ tellers: [chests.tellers[0]] }), false, ["/truth/tellers"]],
     [
-      "five tellers",
-      over({ tellers: ["a", "b", "c", "d", "e"].map((id) => teller(id, { prize: "here" })) }),
+      "six tellers",
+      over({ tellers: ["a", "b", "c", "d", "e", "f"].map((id) => teller(id, { prize: "here" })) }),
       false,
       ["/truth/tellers"],
     ],

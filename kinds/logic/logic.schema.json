@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.13/logic.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.14/logic.schema.json",
   "title": "A scene of the widget kind logic",
-  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Beside a second list a scene of two or three names may have a third, third. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, or two of which one is true, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues, a condition, \"if Ana is first, Cy is third\", among them; whether the panel draws the table of names and things; the row of options, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, supposing a name at a place and taking it back, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Beside a second list a scene of two or three names may have a third, third. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, or two of which one is true, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "who": {
-      "description": "The names, 2 to 4, in the order the table lays them down its left side.",
+      "description": "The names, 2 to 5, in the order the table lays them down its left side.",
       "type": "array",
       "items": {
         "description": "A name.",
@@ -14,7 +14,7 @@
         "unevaluatedProperties": false
       },
       "minItems": 2,
-      "maxItems": 4
+      "maxItems": 5
     },
     "what": {
       "description": "The things, as many as the names, in the order the table lays them along its top; cards of creatures by their signs; or a row of places, as many as the names, where next to and an end mean something.",
@@ -28,10 +28,10 @@
             "unevaluatedProperties": false
           },
           "minItems": 2,
-          "maxItems": 4
+          "maxItems": 5
         },
         {
-          "description": "A row of places, houses or tents in a row, each a member of what by its number from the left, \"1\" to the count: the clues on it are \"at\", \"not-at\", \"next-to\" and \"not-next-to\", and its goal \"at\" or \"place-of\".",
+          "description": "A row of places, houses or tents in a row, each a member of what by its number from the left, \"1\" to the count: the clues on it are \"at\", \"not-at\", \"next-to\", \"not-next-to\", \"right-after\" and \"after\", and its goal \"at\" or \"place-of\".",
           "type": "object",
           "properties": {
             "row": {
@@ -231,7 +231,7 @@
                   "description": "The number of places.",
                   "type": "integer",
                   "minimum": 2,
-                  "maximum": 4
+                  "maximum": 5
                 }
               },
               "required": [
@@ -281,7 +281,7 @@
       "unevaluatedProperties": false
     },
     "second": {
-      "description": "A second list of things, as many as the names, beside a list of things: each name has one thing of each list. The panel lays its table beside the first one's, a row of a name running through both; the scene then draws the table, gives no pair and plays no fill.",
+      "description": "A second list of things, as many as the names, which are then at most 4, beside a list of things: each name has one thing of each list. The panel lays its table beside the first one's, a row of a name running through both; the scene then draws the table, gives no pair and plays no fill.",
       "type": "array",
       "items": {
         "description": "A thing.",
@@ -313,10 +313,10 @@
         "description": "Its thing or place.",
         "$ref": "#/$defs/member"
       },
-      "maxProperties": 4
+      "maxProperties": 5
     },
     "clues": {
-      "description": "The clues of the statement, 1 to 6, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on several lists, also two things, each of a list of its own, that go together or never do; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.",
+      "description": "The clues of the statement, 1 to 6, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on several lists, also two things, each of a list of its own, that go together or never do, or one that goes with one of several; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not, right after it or anywhere after; and on any, where one of these holds of a name, another does too.",
       "type": "array",
       "items": {
         "description": "A clue.",
@@ -387,7 +387,7 @@
                   "$ref": "#/$defs/member-id"
                 },
                 "minItems": 2,
-                "maxItems": 3,
+                "maxItems": 4,
                 "uniqueItems": true
               }
             },
@@ -444,6 +444,36 @@
             ]
           },
           {
+            "description": "On several lists: the name that has the thing has one of the several, \"the kite is Tuesday's or Friday's\", from two of them to all but one.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "thing": {
+                "description": "A thing of any list, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "with-one-of": {
+                "description": "The things of another list, by their IDs, all of one.",
+                "type": "array",
+                "items": {
+                  "description": "A thing, by its ID.",
+                  "$ref": "#/$defs/member-id"
+                },
+                "minItems": 2,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "thing",
+              "with-one-of"
+            ]
+          },
+          {
             "description": "On a row: the name lives at one of the places, \"at the left end\" [\"1\"], \"at an end\" [\"1\", \"4\"].",
             "type": "object",
             "properties": {
@@ -463,7 +493,7 @@
                   "$ref": "#/$defs/place"
                 },
                 "minItems": 1,
-                "maxItems": 4,
+                "maxItems": 5,
                 "uniqueItems": true
               }
             },
@@ -493,7 +523,7 @@
                   "$ref": "#/$defs/place"
                 },
                 "minItems": 1,
-                "maxItems": 4,
+                "maxItems": 5,
                 "uniqueItems": true
               }
             },
@@ -550,6 +580,301 @@
             ]
           },
           {
+            "description": "On a row: the name lives at the place right after the other's.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "right-after": {
+                "description": "The other name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "right-after"
+            ]
+          },
+          {
+            "description": "On a row: the name lives at a place after the other's, right after it or farther.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "after": {
+                "description": "The other name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "after"
+            ]
+          },
+          {
+            "description": "On things, cards or a row: where the first holds of its name, the second holds of its own, \"if Ana is first, Cy is third\"; where the first does not, the clue says nothing.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "if": {
+                "description": "The condition.",
+                "oneOf": [
+                  {
+                    "description": "\"has\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "has": {
+                        "description": "The thing it has, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "has"
+                    ]
+                  },
+                  {
+                    "description": "\"not\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "not": {
+                        "description": "The thing it has not, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "not"
+                    ]
+                  },
+                  {
+                    "description": "\"one-of\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "one-of": {
+                        "description": "The things, by their IDs, on several lists all of one.",
+                        "type": "array",
+                        "items": {
+                          "description": "A thing, by its ID.",
+                          "$ref": "#/$defs/member-id"
+                        },
+                        "minItems": 2,
+                        "maxItems": 4,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "one-of"
+                    ]
+                  },
+                  {
+                    "description": "\"at\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "at": {
+                        "description": "The places, by their numbers.",
+                        "type": "array",
+                        "items": {
+                          "description": "A place, by its number.",
+                          "$ref": "#/$defs/place"
+                        },
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "at"
+                    ]
+                  },
+                  {
+                    "description": "\"not-at\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "not-at": {
+                        "description": "The places, by their numbers.",
+                        "type": "array",
+                        "items": {
+                          "description": "A place, by its number.",
+                          "$ref": "#/$defs/place"
+                        },
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "not-at"
+                    ]
+                  }
+                ],
+                "unevaluatedProperties": false
+              },
+              "then": {
+                "description": "What it gives.",
+                "oneOf": [
+                  {
+                    "description": "\"has\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "has": {
+                        "description": "The thing it has, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "has"
+                    ]
+                  },
+                  {
+                    "description": "\"not\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "not": {
+                        "description": "The thing it has not, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "not"
+                    ]
+                  },
+                  {
+                    "description": "\"one-of\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "one-of": {
+                        "description": "The things, by their IDs, on several lists all of one.",
+                        "type": "array",
+                        "items": {
+                          "description": "A thing, by its ID.",
+                          "$ref": "#/$defs/member-id"
+                        },
+                        "minItems": 2,
+                        "maxItems": 4,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "one-of"
+                    ]
+                  },
+                  {
+                    "description": "\"at\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "at": {
+                        "description": "The places, by their numbers.",
+                        "type": "array",
+                        "items": {
+                          "description": "A place, by its number.",
+                          "$ref": "#/$defs/place"
+                        },
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "at"
+                    ]
+                  },
+                  {
+                    "description": "\"not-at\".",
+                    "type": "object",
+                    "properties": {
+                      "who": {
+                        "description": "The name, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "not-at": {
+                        "description": "The places, by their numbers.",
+                        "type": "array",
+                        "items": {
+                          "description": "A place, by its number.",
+                          "$ref": "#/$defs/place"
+                        },
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "who",
+                      "not-at"
+                    ]
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "if",
+              "then"
+            ]
+          },
+          {
             "description": "On cards of creatures: the name's card meets a condition of its signs.",
             "type": "object",
             "properties": {
@@ -580,7 +905,7 @@
       "maxItems": 6
     },
     "truth": {
-      "description": "The tellers, in place of who, what and clues: two to four in a row, each with one sentence, true or false, or two of which one is true; what is hidden in one of them; and the rule of which sentences are true.",
+      "description": "The tellers, in place of who, what and clues: two to five in a row, two to four where each says two sentences, each with one sentence, true or false, or two of which one is true; what is hidden in one of them; and the rule of which sentences are true.",
       "type": "object",
       "properties": {
         "look": {
@@ -593,7 +918,7 @@
           ]
         },
         "tellers": {
-          "description": "The tellers, 2 to 4, from left to right.",
+          "description": "The tellers, 2 to 5, from left to right.",
           "type": "array",
           "items": {
             "description": "A teller.",
@@ -601,7 +926,7 @@
             "unevaluatedProperties": false
           },
           "minItems": 2,
-          "maxItems": 4
+          "maxItems": 5
         },
         "prize": {
           "description": "What is hidden in one of the tellers. Nothing where left out.",
@@ -807,13 +1132,14 @@
           "type": "object",
           "properties": {
             "is": {
-              "description": "\"all-false\", every sentence is false, on a scene that hides a prize; \"one-true\" or \"one-false\", exactly one is; \"knights-liars\", each teller's is one or the other, and the sentences alone decide; \"half-true\", each teller who speaks says two sentences, one true and one false, on a scene that hides a prize, and none is a liar or a knight. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.",
+              "description": "\"all-false\", every sentence is false, on a scene that hides a prize; \"one-true\" or \"one-false\", exactly one is; \"knights-liars\", each teller's is one or the other, and the sentences alone decide; \"half-true\", each teller who speaks says two sentences, one true and one false, on a scene that hides a prize, and none is a liar or a knight; \"true-count\", exactly so many as count are, of four tellers or more. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.",
               "enum": [
                 "all-false",
                 "one-true",
                 "one-false",
                 "knights-liars",
-                "half-true"
+                "half-true",
+                "true-count"
               ]
             },
             "text": {
@@ -822,6 +1148,12 @@
               "minLength": 1,
               "maxLength": 120,
               "pattern": "\\S"
+            },
+            "count": {
+              "description": "Under \"true-count\": how many sentences are true, from 2 to all but 2; one and all but one are rules of their own.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 3
             }
           },
           "required": [
@@ -831,7 +1163,7 @@
           "unevaluatedProperties": false
         },
         "try": {
-          "description": "Among knights and liars with no prize, the teller whose two cases, a knight and a liar, the table tries. The first where left out.",
+          "description": "Among knights and liars or under a count of true sentences, with no prize, the teller whose two cases, its sentence true and false, the table tries. The first where left out.",
           "$ref": "#/$defs/member-id"
         },
         "sets": {
@@ -853,7 +1185,7 @@
                   "$ref": "#/$defs/member-id"
                 },
                 "minItems": 2,
-                "maxItems": 4,
+                "maxItems": 5,
                 "uniqueItems": true
               },
               "words": {
@@ -872,10 +1204,14 @@
             "unevaluatedProperties": false
           },
           "minItems": 1,
-          "maxItems": 4
+          "maxItems": 5
         },
         "marks": {
           "description": "A square for each sentence, its part \"mark:<id>\", or \"mark:<id>:1\" and \"mark:<id>:2\" of a teller's two, where a lesson's step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.",
+          "const": true
+        },
+        "counts": {
+          "description": "Among knights and liars with no prize, the cases a supposition tries are how many of the tellers lie, \"lie-0\" to all of them, in place of a teller's two: each sentence of a count is true or false by the count supposed, the rest follow, and the count is held against the liars they make. No table beside it, and no try. A teller's two cases where left out.",
           "const": true
         }
       },
@@ -946,6 +1282,20 @@
         "suppose": {
           "description": "The move of a fork's option, which supposes pairs and changes nothing else: the panel lays them faded with the pairs the core of constraints derives from them, and rings the places or cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with no thing or place. On tellers it supposes a case of the table: the panel lays a tick or a cross for each sentence and rings the rule, the sentence or the two of a teller that breaks. No parameters; on names and things, no goal beside it.",
           "type": "object",
+          "unevaluatedProperties": false
+        },
+        "assume": {
+          "description": "The learner's own supposition, on a row of places filled with names: a tap on the button, its part \"assume\", and then on a place puts the name there as supposed, every fill after it stands on it, and a tap on the button again takes them all back and leaves the place crossed for the name. A goal may stand beside it; suppose may not.",
+          "type": "object",
+          "properties": {
+            "who": {
+              "description": "The name supposed, by its ID; none the scene gives.",
+              "$ref": "#/$defs/member-id"
+            }
+          },
+          "required": [
+            "who"
+          ],
           "unevaluatedProperties": false
         }
       },
@@ -1177,69 +1527,265 @@
                   "description": "A clue of a table or of cards.",
                   "anyOf": [
                     {
-                      "description": "\"has\".",
-                      "properties": {
-                        "has": {
-                          "description": "The member has."
+                      "description": "A clue of a table or of cards.",
+                      "anyOf": [
+                        {
+                          "description": "\"has\".",
+                          "properties": {
+                            "has": {
+                              "description": "The member has."
+                            }
+                          },
+                          "required": [
+                            "has"
+                          ]
+                        },
+                        {
+                          "description": "\"not\".",
+                          "properties": {
+                            "not": {
+                              "description": "The member not."
+                            }
+                          },
+                          "required": [
+                            "not"
+                          ]
+                        },
+                        {
+                          "description": "\"one-of\".",
+                          "properties": {
+                            "one-of": {
+                              "description": "The member one-of."
+                            }
+                          },
+                          "required": [
+                            "one-of"
+                          ]
+                        },
+                        {
+                          "description": "\"with\".",
+                          "properties": {
+                            "with": {
+                              "description": "The member with."
+                            }
+                          },
+                          "required": [
+                            "with"
+                          ]
+                        },
+                        {
+                          "description": "\"not-with\".",
+                          "properties": {
+                            "not-with": {
+                              "description": "The member not-with."
+                            }
+                          },
+                          "required": [
+                            "not-with"
+                          ]
+                        },
+                        {
+                          "description": "\"with-one-of\".",
+                          "properties": {
+                            "with-one-of": {
+                              "description": "The member with-one-of."
+                            }
+                          },
+                          "required": [
+                            "with-one-of"
+                          ]
+                        },
+                        {
+                          "description": "\"signs\".",
+                          "properties": {
+                            "signs": {
+                              "description": "The member signs."
+                            }
+                          },
+                          "required": [
+                            "signs"
+                          ]
                         }
-                      },
-                      "required": [
-                        "has"
                       ]
                     },
                     {
-                      "description": "\"not\".",
+                      "description": "A form of them in \"if\".",
                       "properties": {
-                        "not": {
-                          "description": "The member not."
+                        "if": {
+                          "description": "One of the forms.",
+                          "anyOf": [
+                            {
+                              "description": "\"has\".",
+                              "properties": {
+                                "has": {
+                                  "description": "The member has."
+                                }
+                              },
+                              "required": [
+                                "has"
+                              ]
+                            },
+                            {
+                              "description": "\"not\".",
+                              "properties": {
+                                "not": {
+                                  "description": "The member not."
+                                }
+                              },
+                              "required": [
+                                "not"
+                              ]
+                            },
+                            {
+                              "description": "\"one-of\".",
+                              "properties": {
+                                "one-of": {
+                                  "description": "The member one-of."
+                                }
+                              },
+                              "required": [
+                                "one-of"
+                              ]
+                            },
+                            {
+                              "description": "\"with\".",
+                              "properties": {
+                                "with": {
+                                  "description": "The member with."
+                                }
+                              },
+                              "required": [
+                                "with"
+                              ]
+                            },
+                            {
+                              "description": "\"not-with\".",
+                              "properties": {
+                                "not-with": {
+                                  "description": "The member not-with."
+                                }
+                              },
+                              "required": [
+                                "not-with"
+                              ]
+                            },
+                            {
+                              "description": "\"with-one-of\".",
+                              "properties": {
+                                "with-one-of": {
+                                  "description": "The member with-one-of."
+                                }
+                              },
+                              "required": [
+                                "with-one-of"
+                              ]
+                            },
+                            {
+                              "description": "\"signs\".",
+                              "properties": {
+                                "signs": {
+                                  "description": "The member signs."
+                                }
+                              },
+                              "required": [
+                                "signs"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
-                        "not"
+                        "if"
                       ]
                     },
                     {
-                      "description": "\"one-of\".",
+                      "description": "A form of them in \"then\".",
                       "properties": {
-                        "one-of": {
-                          "description": "The member one-of."
+                        "then": {
+                          "description": "One of the forms.",
+                          "anyOf": [
+                            {
+                              "description": "\"has\".",
+                              "properties": {
+                                "has": {
+                                  "description": "The member has."
+                                }
+                              },
+                              "required": [
+                                "has"
+                              ]
+                            },
+                            {
+                              "description": "\"not\".",
+                              "properties": {
+                                "not": {
+                                  "description": "The member not."
+                                }
+                              },
+                              "required": [
+                                "not"
+                              ]
+                            },
+                            {
+                              "description": "\"one-of\".",
+                              "properties": {
+                                "one-of": {
+                                  "description": "The member one-of."
+                                }
+                              },
+                              "required": [
+                                "one-of"
+                              ]
+                            },
+                            {
+                              "description": "\"with\".",
+                              "properties": {
+                                "with": {
+                                  "description": "The member with."
+                                }
+                              },
+                              "required": [
+                                "with"
+                              ]
+                            },
+                            {
+                              "description": "\"not-with\".",
+                              "properties": {
+                                "not-with": {
+                                  "description": "The member not-with."
+                                }
+                              },
+                              "required": [
+                                "not-with"
+                              ]
+                            },
+                            {
+                              "description": "\"with-one-of\".",
+                              "properties": {
+                                "with-one-of": {
+                                  "description": "The member with-one-of."
+                                }
+                              },
+                              "required": [
+                                "with-one-of"
+                              ]
+                            },
+                            {
+                              "description": "\"signs\".",
+                              "properties": {
+                                "signs": {
+                                  "description": "The member signs."
+                                }
+                              },
+                              "required": [
+                                "signs"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
-                        "one-of"
-                      ]
-                    },
-                    {
-                      "description": "\"with\".",
-                      "properties": {
-                        "with": {
-                          "description": "The member with."
-                        }
-                      },
-                      "required": [
-                        "with"
-                      ]
-                    },
-                    {
-                      "description": "\"not-with\".",
-                      "properties": {
-                        "not-with": {
-                          "description": "The member not-with."
-                        }
-                      },
-                      "required": [
-                        "not-with"
-                      ]
-                    },
-                    {
-                      "description": "\"signs\".",
-                      "properties": {
-                        "signs": {
-                          "description": "The member signs."
-                        }
-                      },
-                      "required": [
-                        "signs"
+                        "then"
                       ]
                     }
                   ]
@@ -1344,58 +1890,265 @@
                   "description": "A clue of another form.",
                   "anyOf": [
                     {
-                      "description": "\"at\".",
-                      "properties": {
-                        "at": {
-                          "description": "The member at."
+                      "description": "A clue of another form.",
+                      "anyOf": [
+                        {
+                          "description": "\"at\".",
+                          "properties": {
+                            "at": {
+                              "description": "The member at."
+                            }
+                          },
+                          "required": [
+                            "at"
+                          ]
+                        },
+                        {
+                          "description": "\"not-at\".",
+                          "properties": {
+                            "not-at": {
+                              "description": "The member not-at."
+                            }
+                          },
+                          "required": [
+                            "not-at"
+                          ]
+                        },
+                        {
+                          "description": "\"next-to\".",
+                          "properties": {
+                            "next-to": {
+                              "description": "The member next-to."
+                            }
+                          },
+                          "required": [
+                            "next-to"
+                          ]
+                        },
+                        {
+                          "description": "\"not-next-to\".",
+                          "properties": {
+                            "not-next-to": {
+                              "description": "The member not-next-to."
+                            }
+                          },
+                          "required": [
+                            "not-next-to"
+                          ]
+                        },
+                        {
+                          "description": "\"right-after\".",
+                          "properties": {
+                            "right-after": {
+                              "description": "The member right-after."
+                            }
+                          },
+                          "required": [
+                            "right-after"
+                          ]
+                        },
+                        {
+                          "description": "\"after\".",
+                          "properties": {
+                            "after": {
+                              "description": "The member after."
+                            }
+                          },
+                          "required": [
+                            "after"
+                          ]
+                        },
+                        {
+                          "description": "\"signs\".",
+                          "properties": {
+                            "signs": {
+                              "description": "The member signs."
+                            }
+                          },
+                          "required": [
+                            "signs"
+                          ]
                         }
-                      },
-                      "required": [
-                        "at"
                       ]
                     },
                     {
-                      "description": "\"not-at\".",
+                      "description": "A form of them in \"if\".",
                       "properties": {
-                        "not-at": {
-                          "description": "The member not-at."
+                        "if": {
+                          "description": "One of the forms.",
+                          "anyOf": [
+                            {
+                              "description": "\"at\".",
+                              "properties": {
+                                "at": {
+                                  "description": "The member at."
+                                }
+                              },
+                              "required": [
+                                "at"
+                              ]
+                            },
+                            {
+                              "description": "\"not-at\".",
+                              "properties": {
+                                "not-at": {
+                                  "description": "The member not-at."
+                                }
+                              },
+                              "required": [
+                                "not-at"
+                              ]
+                            },
+                            {
+                              "description": "\"next-to\".",
+                              "properties": {
+                                "next-to": {
+                                  "description": "The member next-to."
+                                }
+                              },
+                              "required": [
+                                "next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"not-next-to\".",
+                              "properties": {
+                                "not-next-to": {
+                                  "description": "The member not-next-to."
+                                }
+                              },
+                              "required": [
+                                "not-next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"right-after\".",
+                              "properties": {
+                                "right-after": {
+                                  "description": "The member right-after."
+                                }
+                              },
+                              "required": [
+                                "right-after"
+                              ]
+                            },
+                            {
+                              "description": "\"after\".",
+                              "properties": {
+                                "after": {
+                                  "description": "The member after."
+                                }
+                              },
+                              "required": [
+                                "after"
+                              ]
+                            },
+                            {
+                              "description": "\"signs\".",
+                              "properties": {
+                                "signs": {
+                                  "description": "The member signs."
+                                }
+                              },
+                              "required": [
+                                "signs"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
-                        "not-at"
+                        "if"
                       ]
                     },
                     {
-                      "description": "\"next-to\".",
+                      "description": "A form of them in \"then\".",
                       "properties": {
-                        "next-to": {
-                          "description": "The member next-to."
+                        "then": {
+                          "description": "One of the forms.",
+                          "anyOf": [
+                            {
+                              "description": "\"at\".",
+                              "properties": {
+                                "at": {
+                                  "description": "The member at."
+                                }
+                              },
+                              "required": [
+                                "at"
+                              ]
+                            },
+                            {
+                              "description": "\"not-at\".",
+                              "properties": {
+                                "not-at": {
+                                  "description": "The member not-at."
+                                }
+                              },
+                              "required": [
+                                "not-at"
+                              ]
+                            },
+                            {
+                              "description": "\"next-to\".",
+                              "properties": {
+                                "next-to": {
+                                  "description": "The member next-to."
+                                }
+                              },
+                              "required": [
+                                "next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"not-next-to\".",
+                              "properties": {
+                                "not-next-to": {
+                                  "description": "The member not-next-to."
+                                }
+                              },
+                              "required": [
+                                "not-next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"right-after\".",
+                              "properties": {
+                                "right-after": {
+                                  "description": "The member right-after."
+                                }
+                              },
+                              "required": [
+                                "right-after"
+                              ]
+                            },
+                            {
+                              "description": "\"after\".",
+                              "properties": {
+                                "after": {
+                                  "description": "The member after."
+                                }
+                              },
+                              "required": [
+                                "after"
+                              ]
+                            },
+                            {
+                              "description": "\"signs\".",
+                              "properties": {
+                                "signs": {
+                                  "description": "The member signs."
+                                }
+                              },
+                              "required": [
+                                "signs"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
-                        "next-to"
-                      ]
-                    },
-                    {
-                      "description": "\"not-next-to\".",
-                      "properties": {
-                        "not-next-to": {
-                          "description": "The member not-next-to."
-                        }
-                      },
-                      "required": [
-                        "not-next-to"
-                      ]
-                    },
-                    {
-                      "description": "\"signs\".",
-                      "properties": {
-                        "signs": {
-                          "description": "The member signs."
-                        }
-                      },
-                      "required": [
-                        "signs"
+                        "then"
                       ]
                     }
                   ]
@@ -1506,47 +2259,232 @@
                   "description": "A clue of another form.",
                   "anyOf": [
                     {
-                      "description": "\"at\".",
-                      "properties": {
-                        "at": {
-                          "description": "The member at."
+                      "description": "A clue of another form.",
+                      "anyOf": [
+                        {
+                          "description": "\"at\".",
+                          "properties": {
+                            "at": {
+                              "description": "The member at."
+                            }
+                          },
+                          "required": [
+                            "at"
+                          ]
+                        },
+                        {
+                          "description": "\"not-at\".",
+                          "properties": {
+                            "not-at": {
+                              "description": "The member not-at."
+                            }
+                          },
+                          "required": [
+                            "not-at"
+                          ]
+                        },
+                        {
+                          "description": "\"next-to\".",
+                          "properties": {
+                            "next-to": {
+                              "description": "The member next-to."
+                            }
+                          },
+                          "required": [
+                            "next-to"
+                          ]
+                        },
+                        {
+                          "description": "\"not-next-to\".",
+                          "properties": {
+                            "not-next-to": {
+                              "description": "The member not-next-to."
+                            }
+                          },
+                          "required": [
+                            "not-next-to"
+                          ]
+                        },
+                        {
+                          "description": "\"right-after\".",
+                          "properties": {
+                            "right-after": {
+                              "description": "The member right-after."
+                            }
+                          },
+                          "required": [
+                            "right-after"
+                          ]
+                        },
+                        {
+                          "description": "\"after\".",
+                          "properties": {
+                            "after": {
+                              "description": "The member after."
+                            }
+                          },
+                          "required": [
+                            "after"
+                          ]
                         }
-                      },
-                      "required": [
-                        "at"
                       ]
                     },
                     {
-                      "description": "\"not-at\".",
+                      "description": "A form of them in \"if\".",
                       "properties": {
-                        "not-at": {
-                          "description": "The member not-at."
+                        "if": {
+                          "description": "One of the forms.",
+                          "anyOf": [
+                            {
+                              "description": "\"at\".",
+                              "properties": {
+                                "at": {
+                                  "description": "The member at."
+                                }
+                              },
+                              "required": [
+                                "at"
+                              ]
+                            },
+                            {
+                              "description": "\"not-at\".",
+                              "properties": {
+                                "not-at": {
+                                  "description": "The member not-at."
+                                }
+                              },
+                              "required": [
+                                "not-at"
+                              ]
+                            },
+                            {
+                              "description": "\"next-to\".",
+                              "properties": {
+                                "next-to": {
+                                  "description": "The member next-to."
+                                }
+                              },
+                              "required": [
+                                "next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"not-next-to\".",
+                              "properties": {
+                                "not-next-to": {
+                                  "description": "The member not-next-to."
+                                }
+                              },
+                              "required": [
+                                "not-next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"right-after\".",
+                              "properties": {
+                                "right-after": {
+                                  "description": "The member right-after."
+                                }
+                              },
+                              "required": [
+                                "right-after"
+                              ]
+                            },
+                            {
+                              "description": "\"after\".",
+                              "properties": {
+                                "after": {
+                                  "description": "The member after."
+                                }
+                              },
+                              "required": [
+                                "after"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
-                        "not-at"
+                        "if"
                       ]
                     },
                     {
-                      "description": "\"next-to\".",
+                      "description": "A form of them in \"then\".",
                       "properties": {
-                        "next-to": {
-                          "description": "The member next-to."
+                        "then": {
+                          "description": "One of the forms.",
+                          "anyOf": [
+                            {
+                              "description": "\"at\".",
+                              "properties": {
+                                "at": {
+                                  "description": "The member at."
+                                }
+                              },
+                              "required": [
+                                "at"
+                              ]
+                            },
+                            {
+                              "description": "\"not-at\".",
+                              "properties": {
+                                "not-at": {
+                                  "description": "The member not-at."
+                                }
+                              },
+                              "required": [
+                                "not-at"
+                              ]
+                            },
+                            {
+                              "description": "\"next-to\".",
+                              "properties": {
+                                "next-to": {
+                                  "description": "The member next-to."
+                                }
+                              },
+                              "required": [
+                                "next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"not-next-to\".",
+                              "properties": {
+                                "not-next-to": {
+                                  "description": "The member not-next-to."
+                                }
+                              },
+                              "required": [
+                                "not-next-to"
+                              ]
+                            },
+                            {
+                              "description": "\"right-after\".",
+                              "properties": {
+                                "right-after": {
+                                  "description": "The member right-after."
+                                }
+                              },
+                              "required": [
+                                "right-after"
+                              ]
+                            },
+                            {
+                              "description": "\"after\".",
+                              "properties": {
+                                "after": {
+                                  "description": "The member after."
+                                }
+                              },
+                              "required": [
+                                "after"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
-                        "next-to"
-                      ]
-                    },
-                    {
-                      "description": "\"not-next-to\".",
-                      "properties": {
-                        "not-next-to": {
-                          "description": "The member not-next-to."
-                        }
-                      },
-                      "required": [
-                        "not-next-to"
+                        "then"
                       ]
                     }
                   ]
@@ -1834,6 +2772,17 @@
                       "required": [
                         "not-with"
                       ]
+                    },
+                    {
+                      "description": "\"with-one-of\".",
+                      "properties": {
+                        "with-one-of": {
+                          "description": "The member with-one-of."
+                        }
+                      },
+                      "required": [
+                        "with-one-of"
+                      ]
                     }
                   ]
                 }
@@ -1927,6 +2876,7 @@
                     "tellers": {
                       "description": "Tellers of two sentences or none, one at least of two.",
                       "type": "array",
+                      "maxItems": 4,
                       "items": {
                         "description": "A teller.",
                         "not": {
@@ -2090,6 +3040,194 @@
       ]
     },
     {
+      "description": "Under the rule of a count of true sentences its count, on four tellers or more, and under no other; and counts of liars to suppose only among knights and liars, with no prize, no try and no table.",
+      "properties": {
+        "truth": {
+          "description": "The tellers.",
+          "allOf": [
+            {
+              "allOf": [
+                {
+                  "description": "The count of its rule alone.",
+                  "oneOf": [
+                    {
+                      "description": "So many true, of four tellers or more.",
+                      "properties": {
+                        "rule": {
+                          "description": "The rule.",
+                          "allOf": [
+                            {
+                              "properties": {
+                                "is": {
+                                  "description": "A count.",
+                                  "const": "true-count"
+                                },
+                                "count": {
+                                  "description": "The count."
+                                }
+                              },
+                              "required": [
+                                "is",
+                                "count"
+                              ]
+                            }
+                          ]
+                        },
+                        "tellers": {
+                          "description": "Four or more.",
+                          "type": "array",
+                          "minItems": 4
+                        }
+                      }
+                    },
+                    {
+                      "description": "Another rule, with no count.",
+                      "properties": {
+                        "rule": {
+                          "description": "The rule.",
+                          "allOf": [
+                            {
+                              "properties": {
+                                "is": {
+                                  "description": "Another.",
+                                  "not": {
+                                    "const": "true-count"
+                                  }
+                                }
+                              },
+                              "not": {
+                                "description": "A count.",
+                                "anyOf": [
+                                  {
+                                    "description": "\"count\".",
+                                    "properties": {
+                                      "count": {
+                                        "description": "The member count."
+                                      }
+                                    },
+                                    "required": [
+                                      "count"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "description": "Counts to suppose among knights and liars.",
+                  "anyOf": [
+                    {
+                      "description": "None.",
+                      "not": {
+                        "description": "Counts.",
+                        "anyOf": [
+                          {
+                            "description": "\"counts\".",
+                            "properties": {
+                              "counts": {
+                                "description": "The member counts."
+                              }
+                            },
+                            "required": [
+                              "counts"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "description": "Knights and liars.",
+                      "properties": {
+                        "rule": {
+                          "description": "The rule.",
+                          "allOf": [
+                            {
+                              "properties": {
+                                "is": {
+                                  "description": "Theirs.",
+                                  "const": "knights-liars"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "not": {
+                        "description": "A prize or a teller to try.",
+                        "anyOf": [
+                          {
+                            "description": "\"prize\".",
+                            "properties": {
+                              "prize": {
+                                "description": "The member prize."
+                              }
+                            },
+                            "required": [
+                              "prize"
+                            ]
+                          },
+                          {
+                            "description": "\"try\".",
+                            "properties": {
+                              "try": {
+                                "description": "The member try."
+                              }
+                            },
+                            "required": [
+                              "try"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "not": {
+        "description": "Counts beside a table.",
+        "properties": {
+          "truth": {
+            "description": "Tellers with counts.",
+            "allOf": [
+              {
+                "description": "Counts.",
+                "anyOf": [
+                  {
+                    "description": "\"counts\".",
+                    "properties": {
+                      "counts": {
+                        "description": "The member counts."
+                      }
+                    },
+                    "required": [
+                      "counts"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "table": {
+            "description": "The table.",
+            "const": true
+          }
+        },
+        "required": [
+          "truth",
+          "table"
+        ]
+      }
+    },
+    {
       "description": "No goal where a match plays suppose, whose moves the search lists none of; tellers may have one.",
       "not": {
         "description": "Suppose beside a goal.",
@@ -2130,6 +3268,95 @@
           ]
         }
       }
+    },
+    {
+      "description": "A name to assume only on a row of places filled with names, and never beside suppose.",
+      "anyOf": [
+        {
+          "description": "No name to assume.",
+          "properties": {
+            "operations": {
+              "description": "Without it.",
+              "not": {
+                "description": "It.",
+                "anyOf": [
+                  {
+                    "description": "\"assume\".",
+                    "properties": {
+                      "assume": {
+                        "description": "The member assume."
+                      }
+                    },
+                    "required": [
+                      "assume"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "description": "A row, its places filled.",
+          "properties": {
+            "what": {
+              "description": "A row.",
+              "allOf": [
+                {
+                  "description": "A row.",
+                  "anyOf": [
+                    {
+                      "description": "\"row\".",
+                      "properties": {
+                        "row": {
+                          "description": "The member row."
+                        }
+                      },
+                      "required": [
+                        "row"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "operations": {
+              "description": "Slots to fill, and no fork's supposition.",
+              "allOf": [
+                {
+                  "properties": {
+                    "fill": {
+                      "description": "The slots."
+                    }
+                  },
+                  "required": [
+                    "fill"
+                  ],
+                  "not": {
+                    "description": "A fork's supposition.",
+                    "anyOf": [
+                      {
+                        "description": "\"suppose\".",
+                        "properties": {
+                          "suppose": {
+                            "description": "The member suppose."
+                          }
+                        },
+                        "required": [
+                          "suppose"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "what"
+          ]
+        }
+      ]
     }
   ],
   "dependentRequired": {
@@ -2547,7 +3774,7 @@
               "description": "Exactly so many.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 4
+              "maximum": 5
             }
           },
           "required": [
@@ -2562,19 +3789,64 @@
               "description": "Exactly so many.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 4
+              "maximum": 5
             }
           },
           "required": [
             "knights"
           ]
+        },
+        {
+          "description": "The least count of all the tellers, itself among them, of a sort.",
+          "type": "object",
+          "properties": {
+            "at-least": {
+              "description": "So many or more.",
+              "oneOf": [
+                {
+                  "description": "Of liars.",
+                  "type": "object",
+                  "properties": {
+                    "liars": {
+                      "description": "The least.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "liars"
+                  ]
+                },
+                {
+                  "description": "Of knights.",
+                  "type": "object",
+                  "properties": {
+                    "knights": {
+                      "description": "The least.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "knights"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "at-least"
+          ]
         }
       ]
     },
     "case-id": {
-      "description": "A case of the tellers' table, by its row: \"in-<id>\", the prize in the teller; \"true-<id>\" and \"false-<id>\", the teller's sentence true or false.",
+      "description": "A case of the tellers' table, by its row: \"in-<id>\", the prize in the teller; \"true-<id>\" and \"false-<id>\", the teller's sentence true or false. Or, where the scene supposes counts, \"lie-<n>\", so many of the tellers lie.",
       "type": "string",
-      "pattern": "^(in|true|false)-[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "pattern": "^((in|true|false)-[a-z][a-z0-9]*(-[a-z0-9]+)*|lie-[0-5])$",
       "maxLength": 18
     },
     "clue-id": {
@@ -2591,9 +3863,9 @@
       }
     },
     "place": {
-      "description": "A place of a row, by its number from the left, \"1\" to \"4\".",
+      "description": "A place of a row, by its number from the left, \"1\" to \"5\".",
       "type": "string",
-      "pattern": "^(1|2|3|4)$"
+      "pattern": "^(1|2|3|4|5)$"
     },
     "member": {
       "description": "A member of who, what, second or third by its ID, or a place of a row by its number.",
@@ -2984,7 +4256,7 @@
       ]
     },
     "thing": {
-      "description": "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look.",
+      "description": "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look; or its words alone, a day or a shelf.",
       "properties": {
         "id": {
           "description": "The thing's ID.",
@@ -3295,6 +4567,22 @@
           "required": [
             "picture"
           ]
+        },
+        {
+          "description": "Words, which the table writes at the head of the thing's column.",
+          "type": "object",
+          "properties": {
+            "words": {
+              "description": "The words, 1 to 16 characters, not only spaces.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "words"
+          ]
         }
       ]
     },
@@ -3320,7 +4608,7 @@
       ]
     },
     "move": {
-      "description": "A member of the row of options put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs or a case supposed, the move of a fork's option.",
+      "description": "A member of the row of options put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; pairs or a case supposed, the move of a fork's option; or the scene's name supposed at a place by the learner, and that taken back.",
       "oneOf": [
         {
           "description": "A member of the box put in a slot, in place of the one there; the member leaves the slot it was in, so the pairs stay one to one.",
@@ -3386,7 +4674,7 @@
                         "$ref": "#/$defs/member"
                       },
                       "minProperties": 1,
-                      "maxProperties": 4
+                      "maxProperties": 5
                     }
                   },
                   "required": [
@@ -3398,7 +4686,7 @@
                   "type": "object",
                   "properties": {
                     "case": {
-                      "description": "The case, by its row of the table.",
+                      "description": "The case, by its row of the table or its count.",
                       "$ref": "#/$defs/case-id"
                     }
                   },
@@ -3413,11 +4701,48 @@
           "required": [
             "suppose"
           ]
+        },
+        {
+          "description": "The scene's name supposed at a place of the row, in place of the one there: a tap on the button and then on the place. While it stands every fill stands on it, and none moves the name.",
+          "type": "object",
+          "properties": {
+            "assume": {
+              "description": "The place.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The place, by its number.",
+                  "$ref": "#/$defs/place"
+                }
+              },
+              "required": [
+                "at"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "assume"
+          ]
+        },
+        {
+          "description": "The supposition taken back with every name put after it, the place crossed for its name: a tap on the button.",
+          "type": "object",
+          "properties": {
+            "drop": {
+              "description": "Nothing.",
+              "type": "object",
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "drop"
+          ]
         }
       ]
     },
     "state": {
-      "description": "The pairs fill made, where the scene plays fill, the item of the box chosen, and the pairs or the case supposed, where the scene plays suppose.",
+      "description": "The pairs fill made, where the scene plays fill, the item of the box chosen, the pairs or the case supposed, where the scene plays suppose, and the learner's own supposition, where the scene plays assume.",
       "type": "object",
       "properties": {
         "pairs": {
@@ -3431,7 +4756,7 @@
             "description": "Its thing or place.",
             "$ref": "#/$defs/member"
           },
-          "maxProperties": 4
+          "maxProperties": 5
         },
         "chosen": {
           "description": "The item chosen, or null where none is.",
@@ -3465,7 +4790,7 @@
                     "$ref": "#/$defs/member"
                   },
                   "minProperties": 1,
-                  "maxProperties": 4
+                  "maxProperties": 5
                 }
               },
               "required": [
@@ -3477,7 +4802,7 @@
               "type": "object",
               "properties": {
                 "case": {
-                  "description": "The case, by its row of the table.",
+                  "description": "The case, by its row of the table or its count.",
                   "$ref": "#/$defs/case-id"
                 }
               },
@@ -3491,6 +4816,36 @@
             }
           ],
           "unevaluatedProperties": false
+        },
+        "assumed": {
+          "description": "Where the scene plays assume, the names whose pairs stand on the supposition, sorted, the scene's name among them, or null while nothing is supposed.",
+          "oneOf": [
+            {
+              "description": "The names.",
+              "type": "array",
+              "items": {
+                "description": "A name.",
+                "$ref": "#/$defs/member-id"
+              },
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        },
+        "crossed": {
+          "description": "Where the scene plays assume, the places crossed for the name, each a supposition taken back, in the row's order; one the name is put at again is crossed no more.",
+          "type": "array",
+          "items": {
+            "description": "A place.",
+            "$ref": "#/$defs/place"
+          },
+          "maxItems": 5,
+          "uniqueItems": true
         }
       },
       "required": [
@@ -3504,7 +4859,7 @@
           "description": "The number of the place the goal asks of a name, from the left, or of the tellers of the sort it asks.",
           "type": "integer",
           "minimum": 0,
-          "maximum": 4
+          "maximum": 5
         },
         {
           "description": "The part of the row of options that holds the answer, the one ID of the key.",

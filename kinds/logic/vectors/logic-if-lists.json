@@ -1,0 +1,156 @@
+{
+  "description": "Conditions across two lists: if Eli has the cat his scarf is not red, and if Uma's scarf is blue Eli has the cat. Uma's is blue, so the cat is Eli's and his scarf white; the red one is Ola's.",
+  "scene": {
+    "who": [
+      {
+        "id": "eli",
+        "name": "Eli"
+      },
+      {
+        "id": "uma",
+        "name": "Uma"
+      },
+      {
+        "id": "ola",
+        "name": "Ola"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "owl",
+        "picture": "owl"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "eli-cat-not-red",
+        "if": {
+          "who": "eli",
+          "has": "cat"
+        },
+        "then": {
+          "who": "eli",
+          "not": "red"
+        }
+      },
+      {
+        "id": "uma-blue-eli-cat",
+        "if": {
+          "who": "uma",
+          "one-of": ["blue", "white"]
+        },
+        "then": {
+          "who": "eli",
+          "has": "cat"
+        }
+      },
+      {
+        "id": "uma-blue",
+        "who": "uma",
+        "has": "blue"
+      }
+    ],
+    "table": true,
+    "box": ["eli", "uma", "ola"],
+    "goal": {
+      "match": {
+        "whose": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "eli"
+        },
+        "state": {
+          "chosen": "eli"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ola"
+        },
+        "state": {
+          "chosen": "ola"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ola"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "uma",
+          "lost": ["red", "white"],
+          "left": ["blue"],
+          "by": ["uma-blue"]
+        },
+        {
+          "name": "eli",
+          "lost": ["dog", "owl"],
+          "left": ["cat"],
+          "by": ["uma-blue-eli-cat"]
+        },
+        {
+          "name": "uma",
+          "lost": ["cat"],
+          "left": ["dog", "owl"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ola",
+          "lost": ["cat"],
+          "left": ["dog", "owl"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "eli",
+          "lost": ["red", "blue"],
+          "left": ["white"],
+          "by": ["eli-cat-not-red", "one-each"]
+        },
+        {
+          "name": "ola",
+          "lost": ["blue", "white"],
+          "left": ["red"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

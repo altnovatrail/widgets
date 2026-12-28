@@ -3,7 +3,7 @@
 // fill and suppose play every scene vector as the rules do; show_step and show_answer give the
 // panel what they read off the scene, or are refused; a hint is a highlight of a part the panel
 // lays; on a task's scene in child mode the shell's handles pass while the kind's, of the class
-// solve, are refused; and an item among the options a lesson's step hides is refused.
+// solve, are refused; and the learner's own supposition is refused with its button hidden, as an item among the options a lesson's step hides is refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import type { Move, Scene, State } from "../../kinds/logic/kind.ts";
@@ -46,7 +46,8 @@ const scene = (name: string): Json => jsonOf(name) as Json;
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as { readonly [op: string]: Json };
   const [op] = Object.keys(m);
-  if (op === "fill" || op === "suppose") return { name: op, args: m[op] as Json };
+  if (op === "fill" || op === "suppose" || op === "assume" || op === "drop")
+    return { name: op, args: m[op] as Json };
   if (op === "choose") return { name: op, args: { thing: m.choose as Json } };
   return { name: "", args: {} };
 }
@@ -63,7 +64,8 @@ describe("the arguments of the handles of logic", () => {
     const { pattern, maxLength } = schema.$defs["member-id"];
     const member = pattern.slice(1, -1);
     expect(props("fill").thing).toMatchObject({ type: "string", pattern, maxLength });
-    expect(props("fill").at).toMatchObject({ pattern: `^(${member}|[1-4])$`, maxLength });
+    expect(props("fill").at).toMatchObject({ pattern: `^(${member}|[1-5])$`, maxLength });
+    expect(props("assume").at).toMatchObject({ pattern: "^[1-5]$" });
     expect(props("choose").thing).toMatchObject({ pattern: `^(${member}|[0-9])$`, maxLength });
     const pairs = props("suppose").pairs as { [keyword: string]: Node };
     expect(pairs.propertyNames).toMatchObject({ pattern, maxLength });
@@ -72,7 +74,7 @@ describe("the arguments of the handles of logic", () => {
       pattern: schema.$defs["case-id"].pattern,
       maxLength: schema.$defs["case-id"].maxLength,
     });
-    expect(new RegExp(schema.$defs.place.pattern).source).toBe("^(1|2|3|4)$");
+    expect(new RegExp(schema.$defs.place.pattern).source).toBe("^(1|2|3|4|5)$");
   });
 
   test("take every member, place and item of every scene vector, and nothing past the schema", {
@@ -96,7 +98,7 @@ describe("the arguments of the handles of logic", () => {
       for (const item of s.box) expect(handles.fits("choose", { thing: item }), name).toBe(true);
     }
     const past: [string, Json][] = [
-      ["fill", { at: "5", thing: "kit" }],
+      ["fill", { at: "6", thing: "kit" }],
       ["fill", { at: "drum", thing: "1" }],
       ["fill", { at: "drum", thing: "Kit" }],
       ["fill", { at: "drum", thing: "a-name-too-long" }],
@@ -108,8 +110,12 @@ describe("the arguments of the handles of logic", () => {
       ["suppose", { case: "in-A" }],
       ["suppose", { pairs: {} }],
       ["suppose", { pairs: { Kit: "drum" } }],
-      ["suppose", { pairs: { kit: "5" } }],
+      ["suppose", { pairs: { kit: "6" } }],
       ["suppose", { pairs: { kit: 1 } }],
+      ["suppose", { case: "lie-6" }],
+      ["assume", {}],
+      ["assume", { at: "6" }],
+      ["drop", { at: "1" }],
       ["show_step", { n: 0 }],
       ["show_step", { n: 101 }],
       ["show_step", { n: 1.5 }],
@@ -121,11 +127,13 @@ describe("the arguments of the handles of logic", () => {
     }
   });
 
-  test("are three moves and two showings, all of the class solve", () => {
+  test("are five moves and two showings, all of the class solve", () => {
     expect(logicHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["fill", "solve"],
       ["suppose", "solve"],
+      ["assume", "solve"],
+      ["drop", "solve"],
       ["show_step", "solve"],
       ["show_answer", "solve"],
     ]);
@@ -146,6 +154,7 @@ describe("the handles of logic through the shell", () => {
       choose: { thing: "umbrella" },
       fill: { at: "yuki", thing: "hat" },
       suppose: { pairs: { yuki: "hat" } },
+      assume: { at: "1" },
       show_step: { n: 1 },
     };
     for (const handle of logicHandles) {
@@ -283,6 +292,14 @@ describe("the handles of logic through the shell", () => {
     });
     // A member the box lacks is the rules' to refuse, as with nothing hidden.
     expect(await one.call("fill", { at: "2", thing: "zed" }, 1)).not.toMatchObject(refused);
+    // The learner's own supposition goes with its button, which alone would take it back.
+    const key = await step("ordering-5-key", ["assume"]);
+    expect(await key.call("assume", { at: "1" }, 0)).toMatchObject(refused);
+    expect(await key.call("drop", {}, 0)).toMatchObject(refused);
+    const open = await opened({ scene: scene("ordering-5-key") });
+    expect(await open.call("drop", {}, 0)).toMatchObject({ reason: "nothing-assumed" });
+    expect(await open.call("assume", { at: "1" }, 0)).toMatchObject({ outcome: "done" });
+    expect(await open.call("drop", {}, 1)).toMatchObject({ outcome: "done" });
     const riddle = await step("logic-lesson-riddle", ["box-otto"]);
     expect(await riddle.call("choose", { thing: "otto" }, 0)).toMatchObject(refused);
     expect(await riddle.call("choose", { thing: "nia" }, 0)).toMatchObject({ outcome: "done" });

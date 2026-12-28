@@ -6,7 +6,7 @@
 // each sentence, a teller's two under its label. A teller who says nothing has its row, since the
 // prize may be there, a dash in place of the sentences and no column. What tellers of one sentence
 // lay alike is tellers.ts's. Nothing here names the DOM.
-import { casesOf, sentencesOf, type Teller, type Truth } from "../../kinds/logic/truth.js";
+import { sentencesOf, type Teller, type Truth, tellerCases } from "../../kinds/logic/truth.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { rect } from "../line/shapes.js";
@@ -114,7 +114,7 @@ function layHead(truth: Truth, on: Device, teller: Teller, box: Box, sheet: Shee
 /** The table of the cases from a height down: a column for each sentence, a teller's two under its label. */
 function layCases(truth: Truth, on: Device, width: number, top: number, sheet: Sheet): LaidTable {
   const [s, h] = [TELLER_SIZES[on], HALF_SIZES[on]];
-  const [cases, all] = [casesOf(truth), sentencesOf(truth)];
+  const [cases, all] = [tellerCases(truth), sentencesOf(truth)];
   const room = width - 2 * s.side - s.names;
   const column = Math.min(h.column, Math.floor(room / all.length));
   const [wide, high] = [s.names + column * all.length, h.heads + s.row * cases.length];

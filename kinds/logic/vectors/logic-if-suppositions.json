@@ -1,0 +1,163 @@
+{
+  "description": "Pairs supposed on a row with conditions: Ana first breaks the last clue, whose Dot has no place left; Ana second with Cy third breaks it at once by the pair given with Dot fourth; Ana second alone gives the rest. Cy supposed second is ringed by the clue that puts Ben after Ana.",
+  "scene": {
+    "who": [
+      {
+        "id": "ana",
+        "name": "Ana"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      },
+      {
+        "id": "cy",
+        "name": "Cy"
+      },
+      {
+        "id": "dot",
+        "name": "Dot"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "flag",
+        "count": 4
+      }
+    },
+    "clues": [
+      {
+        "id": "ana-first-or-second",
+        "who": "ana",
+        "at": ["1", "2"]
+      },
+      {
+        "id": "ben-after-ana",
+        "who": "ben",
+        "right-after": "ana"
+      },
+      {
+        "id": "cy-not-first",
+        "who": "cy",
+        "not-at": ["1"]
+      },
+      {
+        "id": "if-ana-first",
+        "if": {
+          "who": "ana",
+          "at": ["1"]
+        },
+        "then": {
+          "who": "cy",
+          "at": ["3"]
+        }
+      },
+      {
+        "id": "if-cy-third",
+        "if": {
+          "who": "cy",
+          "at": ["3"]
+        },
+        "then": {
+          "who": "dot",
+          "at": ["1"]
+        }
+      }
+    ],
+    "box": ["ana", "ben", "cy", "dot"],
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "ana": "1"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "ana": "1"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "ana": "2",
+              "cy": "3",
+              "dot": "4"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "ana": "2",
+              "cy": "3",
+              "dot": "4"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "ana": "2"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "ana": "2"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "cy": "2"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "cy": "2"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

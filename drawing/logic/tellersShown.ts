@@ -66,8 +66,12 @@ export const supposedShown = (tried: Tried): TruthShown => ({
   prize: tried.case.is === "in" ? tried.case.teller : null,
 });
 
-/** The part a break rings: the rule, or the sentence of a teller, or its two together. */
-export function breakPart(breaks: Break): string {
+/**
+ * The part a break rings: the rule, or the sentence of a teller, or its two together; none where the
+ * sentences make another count of liars than the one supposed, which no one of them breaks.
+ */
+export function breakPart(breaks: Break): string | null {
+  if ("count" in breaks) return null;
   if ("rule" in breaks) return RULE_PART;
   return saysPart("pair" in breaks ? breaks.pair : breaks.teller);
 }
@@ -108,9 +112,6 @@ export function truthLaid(
   }
   const [one, more] = shown.cases;
   const breaks = more === undefined ? (one?.breaks ?? null) : null;
-  return {
-    figures,
-    stamps,
-    marks: breaks === null ? [] : [{ id: breakPart(breaks), kind: "break" }],
-  };
+  const part = breaks === null ? null : breakPart(breaks);
+  return { figures, stamps, marks: part === null ? [] : [{ id: part, kind: "break" }] };
 }

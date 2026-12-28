@@ -218,35 +218,35 @@ describe("what the panel says after a tap", () => {
     expect(pickedHeard("Slot: drum", "Slot chosen: tap a name among the options.")).toBe(
       "Slot: drum. Slot chosen: tap a name among the options.",
     );
-    expect(tapSaid({ said: "picked" }, key.boxGroup, true, "en")).toBe(
+    expect(tapSaid({ said: "picked" }, key, undefined, "en")).toBe(
       "Slot chosen: tap a name among the options.",
     );
-    expect(tapSaid({ said: "picked" }, key.boxGroup, true, "ru")).toBe(
+    expect(tapSaid({ said: "picked" }, key, undefined, "ru")).toBe(
       "Ячейка выбрана: нажми на имя среди вариантов.",
     );
-    expect(tapSaid({ said: "picked" }, cases.boxGroup, true, "ru")).toBe(
+    expect(tapSaid({ said: "picked" }, cases, undefined, "ru")).toBe(
       "Ячейка выбрана: нажми на вещь среди вариантов.",
     );
   });
 
   test("says a slot comes first, why an item goes in no slot, that the rules refused a move, and nothing after a move taken", () => {
-    expect(tapSaid({ said: "first" }, "who", true, "ru")).toBe(
+    expect(tapSaid({ said: "first" }, key, undefined, "ru")).toBe(
       "Сначала нажми на ячейку, потом на имя или вещь.",
     );
-    expect(tapSaid({ said: "first" }, "who", true, "en")).toBe(
+    expect(tapSaid({ said: "first" }, key, undefined, "en")).toBe(
       "Tap a slot first, then a name or a thing.",
     );
-    expect(tapSaid({ said: "words" }, "who", true, "en")).toBe(
+    expect(tapSaid({ said: "words" }, key, undefined, "en")).toBe(
       "A slot takes a name or a thing, not these words.",
     );
-    expect(tapSaid({ said: "given" }, "who", true, "en")).toBe(
+    expect(tapSaid({ said: "given" }, key, undefined, "en")).toBe(
       "That one is given already: it goes in no slot.",
     );
-    expect(tapSaid({ said: "given" }, "who", true, "ru")).toBe(
+    expect(tapSaid({ said: "given" }, key, undefined, "ru")).toBe(
       "Это уже дано: в ячейку оно не ставится.",
     );
-    expect(tapSaid({}, "who", false, "en")).toBe("That tap is not allowed.");
-    expect(tapSaid({}, "who", true, "en")).toBe("");
+    expect(tapSaid({}, key, "given", "en")).toBe("That tap is not allowed.");
+    expect(tapSaid({}, key, undefined, "en")).toBe("");
   });
 
   test("keeps a line under the panel where the scene plays fill or lays a row, so a fork and its answer stand alike", () => {

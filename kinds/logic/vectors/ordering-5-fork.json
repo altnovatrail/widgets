@@ -1,0 +1,124 @@
+{
+  "description": "The fork of grade 5's lesson ordering: Mia, Leo and Eva have a kite, a drum and a ball; if Mia has the kite, Leo has the drum; Leo has the drum. Mia supposed with the kite leaves Eva the ball, Eva with it leaves Mia the ball, and each keeps every clue: the condition does not say that Mia has the kite.",
+  "scene": {
+    "who": [
+      {
+        "id": "mia",
+        "name": "Mia"
+      },
+      {
+        "id": "leo",
+        "name": "Leo"
+      },
+      {
+        "id": "eva",
+        "name": "Eva"
+      }
+    ],
+    "what": [
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "ball",
+        "picture": "football"
+      }
+    ],
+    "clues": [
+      {
+        "id": "if-mia-kite",
+        "if": {
+          "who": "mia",
+          "has": "kite"
+        },
+        "then": {
+          "who": "leo",
+          "has": "drum"
+        }
+      },
+      {
+        "id": "leo-drum",
+        "who": "leo",
+        "has": "drum"
+      }
+    ],
+    "table": true,
+    "box": ["kite", "ball", "untold"],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "mia": "kite"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "mia": "kite"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "eva": "kite"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "eva": "kite"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold",
+          "supposed": {
+            "pairs": {
+              "eva": "kite"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

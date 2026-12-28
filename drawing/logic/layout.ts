@@ -1,12 +1,14 @@
 // Where the panel of logic lays each part, in CSS pixels, from the scene and the width alone, top
 // to bottom: the row of places where the scene has one, each place its picture, its number small
 // under it and a slot under that for a name; the table where the scene asks one, the names down
-// its left side in words, the things along its top as pictures, its cells empty for the pen, on
+// its left side in words, the things along its top as pictures or in words of their own, its cells
+// empty for the pen, on
 // several lists each list's table beside the one before after one column of names, so that a name's
 // row is one line through all, and where a phone holds no more tables side by side the next under
 // them in a band of their own, the names written again; the line of pairs where the scene plays fill, a slot under what it stands for — a column of the
 // table, else its member's own tag —; the room of the bar's line where a supposition may leave a
-// name with nothing; or, in place of the row, the table and the pairs, the tellers of a scene and
+// name with nothing, or, under a row whose name a learner supposes, the lines of the names crossed
+// under its slots and the button that supposes it; or, in place of the row, the table and the pairs, the tellers of a scene and
 // the table of their cases, laid by tellers.ts; and, past a hairline, the row of options, laid as line's box is: an item a lesson's step
 // hides leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom,
 // take no room, as nothing lies under the box. A pair the scene gives
@@ -16,6 +18,8 @@
 
 import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
 import {
+  ASSUME_PART,
+  assumeShown,
   BOX_PART,
   boxHidden,
   headPart,
@@ -28,10 +32,12 @@ import {
 import {
   boxPart,
   type Filled,
+  isWorded,
   listsOf,
   type Scene,
   type Thing,
   thingsOf,
+  type Worded,
 } from "../../kinds/logic/scene.js";
 import { casesOf, HALF_TRUE, type Truth } from "../../kinds/logic/truth.js";
 import { CARD_MARGIN, cardBox, type Device, device } from "../cards/picture.js";
@@ -64,6 +70,7 @@ import {
 } from "./picture.js";
 import { type LaidTellers, layTellers } from "./tellers.js";
 import {
+  assumeWords,
   caseWords,
   cellLabel,
   columnLabel,
@@ -80,8 +87,9 @@ import {
   speaker,
   thingWords,
 } from "./text.js";
+import { type WordHead, wordHeads } from "./wordHeads.js";
 
-export { BOX_PART, headPart, slotPart };
+export { ASSUME_PART, BOX_PART, headPart, slotPart };
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -89,9 +97,12 @@ export interface Sizes {
   readonly top: number;
   readonly side: number;
   readonly gap: number;
-  /** The table's first column, of names, and each other, by its count of columns: up to three, or four. */
+  /**
+   * The table's first column, of names, and each other, by its count of columns: up to three, four or
+   * five.
+   */
   readonly table: Readonly<
-    Record<"three" | "four", { readonly names: number; readonly column: number }>
+    Record<"three" | "four" | "five", { readonly names: number; readonly column: number }>
   >;
   /**
    * The same of the two tables of a scene of two lists, whose columns of names is one, by the count of
@@ -109,10 +120,14 @@ export interface Sizes {
   /** A row of the table, the picture at a column's head, a name's type and the type of smaller words. */
   readonly line: number;
   readonly head: number;
-  /** The same two of tables in bands, one under another. */
+  /** A row where the names are five. */
+  readonly many: number;
+  /** The first two of tables in bands, one under another. */
   readonly banded: { readonly line: number; readonly head: number };
   readonly type: number;
   readonly small: number;
+  /** The longest line of a head's words turned on its side. */
+  readonly turned: number;
   /** A place of the row, its picture and its number's type. */
   readonly place: number;
   readonly house: number;
@@ -122,14 +137,17 @@ export interface Sizes {
   readonly tag: number;
   /** The room of the bar's line. */
   readonly bar: number;
+  /** The line of a name crossed under a slot, and the button that supposes a name, over its room. */
+  readonly crossed: number;
+  readonly button: number;
   /** The room each side of a name among the options: past the frame of the one chosen. */
   readonly option: number;
 }
 
 /**
  * The sizes of the lesson's brief for a phone of 390 CSS px, whose panel is 298 wide: a table of
- * three with the names' column 64 and columns of 72, of four 58 and 58, rows of 40 and heads'
- * pictures of 32; a place of a row 64 wide, a slot of 56 by 32, a name in 12 px; on an iPad the
+ * three with the names' column 64 and columns of 72, of four 58 and 58, of five 55 and 47, rows of 40, but of 34 where they are five, and heads'
+ * pictures of 32; a place of a row 64 wide, five of them 58, a slot of 56 by 32, a name in 12 px; on an iPad the
  * names' column 100, columns of 120 by 52 and places of 96. Two tables fill the same width side by
  * side, their columns 39 of three and 29 of four on a phone. Three side by side would leave a phone
  * columns of 26, under the 24 a tap asks once the sheet is drawn back, so the third stands under the
@@ -140,40 +158,56 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     top: 6,
     side: 4,
     gap: 8,
-    table: { three: { names: 64, column: 72 }, four: { names: 58, column: 58 } },
+    table: {
+      three: { names: 64, column: 72 },
+      four: { names: 58, column: 58 },
+      five: { names: 55, column: 47 },
+    },
     lists: { three: { names: 48, column: 39 }, four: { names: 50, column: 29 }, gap: 8 },
     thirds: null,
     line: 40,
+    many: 34,
     head: 32,
     banded: { line: 32, head: 28 },
     type: 12,
     small: 10,
+    turned: 72,
     place: 64,
     house: 44,
     number: 11,
     slot: { width: 56, height: 32 },
     tag: 16,
     bar: 20,
+    crossed: 16,
+    button: 32,
     option: 8,
   },
   ipad: {
     top: 12,
     side: 16,
     gap: 12,
-    table: { three: { names: 100, column: 120 }, four: { names: 100, column: 120 } },
+    table: {
+      three: { names: 100, column: 120 },
+      four: { names: 100, column: 120 },
+      five: { names: 98, column: 100 },
+    },
     lists: { three: { names: 100, column: 80 }, four: { names: 100, column: 60 }, gap: 18 },
     thirds: { names: 100, column: 51, gap: 18 },
     line: 52,
+    many: 52,
     head: 40,
     banded: { line: 52, head: 40 },
     type: 15,
     small: 12,
+    turned: 90,
     place: 96,
     house: 64,
     number: 13,
     slot: { width: 84, height: 40 },
     tag: 20,
     bar: 24,
+    crossed: 20,
+    button: 40,
     option: 12,
   },
 };
@@ -197,6 +231,9 @@ export const SLOT_CORNER = 6;
 /** The room between a place's picture and its number, and between the number and the slot. */
 const NUMBER_GAP = 2;
 const NUMBER_AFTER = 4;
+/** The room each side of the button's words, and between the button and what lies over it. */
+const BUTTON_EDGE = 14;
+const BUTTON_GAP = 4;
 /** The room between a tag and its slot. */
 const TAG_GAP = 2;
 
@@ -209,6 +246,8 @@ export interface Written {
   readonly room: number;
   /** Written from the left of its room, as the lines of a sentence one under another are. */
   readonly start?: boolean;
+  /** Turned a quarter round its point, read from the bottom up, its room then along the height. */
+  readonly turned?: boolean;
 }
 
 /** A place of the row: its picture, its number and its slot. */
@@ -269,11 +308,16 @@ export interface Layout {
   readonly tellers: LaidTellers | null;
   /** The slots under the places of a row, or of the line of pairs. */
   readonly slots: readonly LaidSlot[];
+  /** The line under each slot of the row for a name crossed there; none where the scene supposes no name. */
+  readonly crossed: readonly LaidMember[];
+  /** The button that supposes the scene's name or takes that back, or null where none is laid. */
+  readonly button: { readonly box: Box; readonly size: number } | null;
   /** Whether a tap fills a slot, so that each is a part: where the scene plays fill. */
   readonly fills: boolean;
   /**
    * The bar's line, kept under every row of places, so that a fork's scene and the scene of its
-   * answer lay alike, and under a table where the scene plays a supposition.
+   * answer lay alike, and under a table where the scene plays a supposition; null where the button of
+   * the learner's own stands there.
    */
   readonly bar: Bar | null;
   /**
@@ -323,8 +367,12 @@ const stamp = (pictured: Pictured, box: Box, look = pictured.look): Stamp => ({
   figures: pictured.figures,
 });
 
-/** The name a picture carries under it: a creature's, or a thing's where the scene names it. */
+/**
+ * The name a picture carries under it: a creature's, or a thing's where the scene names it; the
+ * words of a thing known by them alone, which have no picture over them.
+ */
 function nameUnder(thing: Thing): string | undefined {
+  if (isWorded(thing)) return thing.words;
   if ("signs" in thing || "name" in thing) return thing.name;
   return undefined;
 }
@@ -340,7 +388,7 @@ export function heldBy(
 }
 
 /**
- * A member laid in a slot, by a look: a name as its words; a thing as its picture, a card of a
+ * A member laid in a slot, by a look: a name, or a thing known by words, as its words; a thing as its picture, a card of a
  * creature with its name beside it. A member the groups lack lays nothing.
  */
 export function inSlot(
@@ -352,17 +400,17 @@ export function inSlot(
 ): { readonly stamps: readonly Stamp[]; readonly written: readonly Written[] } {
   const s = SIZES[on];
   const centre = cellCentre(slot);
-  const name = scene.who.find((m) => m.id === member);
-  if (name !== undefined) {
-    const room = slot.width - 2 * WORDS_EDGE;
-    const size = nameSize(name.name, room, s.type);
-    return {
-      stamps: [],
-      written: [{ look: `held ${look}`, at: centre, size, text: name.name, room }],
-    };
-  }
   const thing = scene.what.find((m) => m.id === member);
-  if (thing === undefined) return { stamps: [], written: [] };
+  const text =
+    thing === undefined || !isWorded(thing)
+      ? scene.who.find((m) => m.id === member)?.name
+      : thing.words;
+  if (text !== undefined) {
+    const room = slot.width - 2 * WORDS_EDGE;
+    const size = nameSize(text, room, s.type);
+    return { stamps: [], written: [{ look: `held ${look}`, at: centre, size, text, room }] };
+  }
+  if (thing === undefined || isWorded(thing)) return { stamps: [], written: [] };
   const pictured = thingPictured(scene, thing);
   const side = slot.height - 2 * SLOT_INSET;
   const caption = nameUnder(thing);
@@ -427,7 +475,8 @@ const slotWidth = (s: Sizes, column: number): number =>
 
 /**
  * The row of places from a height down: its places side by side, centred, each as wide as the
- * brief's or as the room gives, its picture, its number under it and its slot under that.
+ * brief's or as the room gives, its picture, its number under it and its slot under that; and under
+ * the slot, where the scene names a name to suppose, the line it is crossed on.
  */
 function layPlaces(
   scene: Scene,
@@ -435,18 +484,21 @@ function layPlaces(
   width: number,
   top: number,
   sheet: Sheet,
-): { places: LaidPlace[]; slots: LaidSlot[]; bottom: number } {
+): { places: LaidPlace[]; slots: LaidSlot[]; crossed: LaidMember[]; bottom: number } {
   const s = SIZES[on];
   const count = scene.what.length;
   const place = Math.min(s.place, Math.floor((width - 2 * s.side) / count));
   const house = Math.max(0, Math.min(s.house, place - 2 * SLOT_EDGE));
   const numberTop = top + house + NUMBER_GAP;
   const slotTop = numberTop + s.number + NUMBER_AFTER;
-  const bottom = slotTop + s.slot.height;
+  const lineTop = slotTop + s.slot.height;
+  const bottom = lineTop + (scene.assume === null ? 0 : s.crossed);
   const left = (width - place * count) / 2;
   const places: LaidPlace[] = [];
   const slots: LaidSlot[] = [];
+  const crossed: LaidMember[] = [];
   scene.what.forEach((thing, i) => {
+    if (isWorded(thing)) return;
     const x = left + place * i;
     const cx = x + place / 2;
     places.push({ id: thing.id, box: { x, y: top, width: place, height: bottom - top } });
@@ -463,16 +515,35 @@ function layPlaces(
         height: s.slot.height,
       }),
     );
+    if (scene.assume !== null) {
+      const box = { x: cx - wide / 2, y: lineTop, width: wide, height: s.crossed };
+      crossed.push({ id: thing.id, box });
+    }
   });
-  return { places, slots, bottom };
+  return { places, slots, crossed, bottom };
 }
 
 /** A thing at the head of a column, from the column's left and the head's top: its height and what it lays. */
 interface Head {
   readonly height: number;
-  readonly picture: Box;
-  readonly pictured: Pictured;
+  /** The picture and where it lies; none of a thing known by words alone. */
+  readonly picture?: Box;
+  readonly pictured?: Pictured;
   readonly lines: readonly Written[];
+}
+
+/** The heads of one list's things in columns of a width, words of their own written all alike. */
+function headsOf(scene: Scene, s: Sizes, things: readonly Thing[], column: number): Head[] {
+  const worded = things.filter(isWorded);
+  const words = wordHeads(
+    worded.map((thing) => thing.words),
+    column,
+    s.type,
+    s.turned,
+  );
+  return things.map((thing) =>
+    isWorded(thing) ? (words[worded.indexOf(thing)] as WordHead) : headOf(scene, s, thing, column),
+  );
 }
 
 /**
@@ -481,7 +552,7 @@ interface Head {
  * card of cards is, the picture at the top, the name under it and the words under the name, with
  * no face or frame of its own.
  */
-function headOf(scene: Scene, s: Sizes, thing: Thing, column: number): Head {
+function headOf(scene: Scene, s: Sizes, thing: Exclude<Thing, Worded>, column: number): Head {
   const pictured = thingPictured(scene, thing);
   const edge = scene.second.length > 0 ? LISTS_EDGE : SLOT_EDGE;
   const side = Math.max(0, Math.min(s.head, column - 2 * edge));
@@ -517,9 +588,10 @@ function headOf(scene: Scene, s: Sizes, thing: Thing, column: number): Head {
 /** A head laid in its cell, in the middle of the cell's height. */
 function layHead(head: Head, cell: Box, sheet: Sheet): void {
   const dy = cell.y + (cell.height - head.height) / 2;
-  sheet.stamps.push(
-    stamp(head.pictured, { ...head.picture, x: cell.x + head.picture.x, y: dy + head.picture.y }),
-  );
+  const { picture, pictured } = head;
+  if (picture !== undefined && pictured !== undefined) {
+    sheet.stamps.push(stamp(pictured, { ...picture, x: cell.x + picture.x, y: dy + picture.y }));
+  }
   for (const line of head.lines) {
     sheet.written.push({ ...line, at: { x: cell.x + line.at.x, y: dy + line.at.y } });
   }
@@ -528,8 +600,9 @@ function layHead(head: Head, cell: Box, sheet: Sheet): void {
 /** The sizes of so many tables side by side, of a count of columns each. */
 function sizesOf(s: Sizes, count: number, tables: number) {
   if (tables > 2 && s.thirds !== null) return s.thirds;
-  const by = tables === 1 ? s.table : s.lists;
-  return { ...by[count >= 4 ? "four" : "three"], gap: s.lists.gap };
+  const four = count >= 4 ? "four" : "three";
+  const by = tables === 1 ? s.table[count >= 5 ? "five" : four] : s.lists[four];
+  return { ...by, gap: s.lists.gap };
 }
 
 /**
@@ -608,11 +681,12 @@ function layTable(scene: Scene, on: Device, width: number, top: number, sheet: S
   const things = thingsOf(scene);
   const room = width - 2 * SIZES[on].side;
   const inBand = tablesInBand(on, count, room, lists);
-  const s = inBand < lists ? { ...SIZES[on], ...SIZES[on].banded } : SIZES[on];
+  const whole = scene.who.length > 4 ? { ...SIZES[on], line: SIZES[on].many } : SIZES[on];
+  const s = inBand < lists ? { ...whole, ...whole.banded } : whole;
   const { names, column, gap } = columnsOf(s, count, room, inBand);
   const wide = names + column * count * inBand + (inBand - 1) * gap;
   const x0 = (width - wide) / 2;
-  const heads = things.map((thing) => headOf(scene, s, thing, column));
+  const heads = listsOf(scene).flatMap((list) => headsOf(scene, s, list, column));
   const bands: { top: number; head: number; high: number; tables: number }[] = [];
   let bottom = top;
   for (let first = 0; first < lists; first += inBand) {
@@ -728,7 +802,7 @@ function layPairs(
   }
   const members = scene[into];
   const { column } = columnsOf(s, members.length, width - 2 * s.side);
-  const heads = into === "who" ? [] : scene.what.map((thing) => headOf(scene, s, thing, column));
+  const heads = into === "who" ? [] : headsOf(scene, s, scene.what, column);
   // A tag as high as what it holds: a thing's head, a name's picture, or the words alone.
   const pictured = into === "who" && scene.who.some((name) => name.picture !== undefined);
   const tag = Math.max(s.tag, pictured ? nameSide(s) : 0, ...heads.map((h) => Math.ceil(h.height)));
@@ -749,6 +823,22 @@ function layPairs(
     });
   });
   return { slots, bottom: y + s.slot.height };
+}
+
+/**
+ * The button of the supposition in the middle of the panel's width from a height down, as wide as
+ * the longest of its words in either state and language asks, so that a tap or a language changes
+ * its words and not its size.
+ */
+function buttonBox(scene: Scene, on: Device, width: number, top: number): Box {
+  const s = SIZES[on];
+  const longest = Math.max(
+    ...(["en", "ru"] as const).flatMap((lang) =>
+      [true, false].map((stands) => wordsWidth(assumeWords(scene, stands, lang), s.type)),
+    ),
+  );
+  const wide = Math.min(width - 2 * s.side, Math.ceil(longest) + 2 * BUTTON_EDGE);
+  return { x: (width - wide) / 2, y: top + BUTTON_GAP, width: wide, height: s.button };
 }
 
 /** An item of the row of options as it is laid: the words of an option, or a picture, a name, or both. */
@@ -775,7 +865,8 @@ function itemOf(scene: Scene, id: string): Item {
   const name = scene.who.find((m) => m.id === id);
   if (name !== undefined) return { id, pictured: namePictured(name), name: name.name };
   const thing = thingsOf(scene).find((m) => m.id === id) as Thing;
-  return { id, pictured: thingPictured(scene, thing), name: nameUnder(thing) };
+  const pictured = isWorded(thing) ? undefined : thingPictured(scene, thing);
+  return { id, pictured, name: nameUnder(thing) };
 }
 
 /**
@@ -860,14 +951,22 @@ function layBox(
 
 /**
  * The panel laid for the scene at a width, without the box or the items of it that a lesson's step
- * hides by their parts: each part shown lies where it would with nothing hidden.
+ * hides by their parts: each part shown lies where it would with nothing hidden, and the button of
+ * the supposition leaves its room empty. On a child's task whose touches the host takes, `hosted`,
+ * the button has no room.
  */
-export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
+export function layout(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[] = [],
+  hosted = false,
+): Layout {
   const on = device(width);
   const s = SIZES[on];
   const sheet: Sheet = { figures: [], stamps: [], written: [] };
   let places: LaidPlace[] = [];
   let slots: LaidSlot[] = [];
+  let crossed: LaidMember[] = [];
   let table: LaidTable | null = null;
   let tellers: LaidTellers | null = null;
   let top = s.top;
@@ -881,6 +980,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     const row = layPlaces(scene, on, width, top, sheet);
     places = row.places;
     slots = row.slots;
+    crossed = row.crossed;
     section(row.bottom);
   }
   if (scene.truth !== null) {
@@ -903,7 +1003,12 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   }
   for (const slot of slots) laySlot(scene, on, slot, sheet);
   let bar: Bar | null = null;
-  if (scene.row !== null || scene.suppose) {
+  let button: Layout["button"] = null;
+  if (scene.assume !== null && !hosted) {
+    const box = buttonBox(scene, on, width, top);
+    if (assumeShown(scene, hidden)) button = { box, size: s.type };
+    top += s.button + 2 * BUTTON_GAP;
+  } else if (scene.row !== null || scene.suppose) {
     bar = { at: { x: width / 2, y: top + s.bar / 2 }, size: s.type, room: width - 4 * s.side };
     top += s.bar;
   } else if (above) {
@@ -919,6 +1024,8 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     table,
     tellers,
     slots,
+    crossed,
+    button,
     fills: scene.fill !== null,
     bar,
     box,
@@ -1006,8 +1113,8 @@ function tellersParts(truth: Truth, l: Layout, lang: Language): PanelPart[] {
 
 /**
  * Every part in its order, with its label in the text language: the tellers' or the places of the row; the
- * table's heads, rows, columns and cells; the slots, where a tap fills them; the row of options and its
- * items.
+ * table's heads, rows, columns and cells; the slots, where a tap fills them; the button of the
+ * supposition, in the words it has while nothing is supposed; the row of options and its items.
  */
 export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
   return [
@@ -1022,6 +1129,9 @@ export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[]
       label: slotLabel(memberWords(scene, slot.of, lang), lang),
       box: slot.box,
     })),
+    ...(l.button === null
+      ? []
+      : [{ id: ASSUME_PART, label: assumeWords(scene, false, lang), box: l.button.box }]),
     ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).options, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.id),

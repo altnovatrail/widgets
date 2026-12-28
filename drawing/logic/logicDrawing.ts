@@ -2,7 +2,7 @@
 // pairs and the row of options, the scene's own words each kept to its room; what the state
 // lays over them — a member a fill put in a slot, a supposition's pairs and what follows from them
 // faded, the bar's line —; the parts a supposition breaks, the item chosen and the slot chosen,
-// marked over the panel; the learner's taps and keys as moves, and what a tap that plays nothing
+// marked over the panel; the button of the learner's own supposition; the learner's taps and keys as moves, and what a tap that plays nothing
 // says, on a line under the panel; the tellers, their sentences and the table of their cases, with
 // the signs a case gives them; the marks of a lesson's step, the
 // tutor's highlights and the keys' cursor; and the solver's showings — a step of the derivation
@@ -11,7 +11,7 @@
 // and camera are the panel's every kind shares, panelDrawing.ts; this module lays what is the
 // kind's own. No state and no showing moves a part: a step's line stands under the row of options, and the
 // panel asks its height while it stands.
-import { chosenOf, type Move, type Scene, type State } from "../../kinds/logic/kind.js";
+import { assumingIn, chosenOf, type Move, type Scene, type State } from "../../kinds/logic/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { words } from "../line/shapes.js";
@@ -19,14 +19,14 @@ import { inPanel, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import type { Mark } from "../solver.js";
 import { saysUnder, type Target, tapOn, targets } from "./gesture.js";
-import { type Layout, layout, slotPart, type Written } from "./layout.js";
+import { ASSUME_PART, type Layout, layout, slotPart, type Written } from "./layout.js";
 import { heldOf, markBox, panelMarks, rowPieces, shownParts, stateLaid } from "./showing.js";
 import { pickedHeard, said, tapSaid } from "./text.js";
 import { latest, type Showing, type Showings, toldLaid } from "./told.js";
 
 type Seen = View<Scene, State, Move>;
 
-/** The slot chosen, by the member it stands for. */
+/** The slot chosen, by the member it stands for, or the button of the supposition, by its part. */
 type Chosen = string;
 
 export class LogicDrawing
@@ -48,9 +48,18 @@ export class LogicDrawing
     return [this.#line];
   }
 
-  // A lesson's step may hide the row of options or its items.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, hidden);
+  // A lesson's step may hide the row of options, its items or the button of the supposition.
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): Layout {
+    return layout(scene, width, hidden, hosted);
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return scene.assume === null ? [] : [ASSUME_PART];
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -76,10 +85,13 @@ export class LogicDrawing
   // A tap on a target: its move played, or the slot it chooses, and what the panel says of it on
   // the line under it; a screen reader hears the slot chosen named before the words.
   protected entered(view: Seen, l: Layout, target: Target): void {
-    const next = tapOn(view.scene, target, this.chosen ?? null, chosenOf(view.scene, view.state));
+    const { scene, state } = view;
+    const stands = assumingIn(scene, state).names !== null;
+    const next = tapOn(scene, target, this.chosen ?? null, chosenOf(scene, state), stands);
     this.chosen = next.slot ?? undefined;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
-    const line = tapSaid(next, view.scene.boxGroup, taken?.ok ?? true, this.lang);
+    const refused = taken === undefined || taken.ok ? undefined : taken.reason;
+    const line = tapSaid(next, scene, refused, this.lang);
     this.refuse(line);
     if (next.said === "picked") {
       const chosen = slotPart(next.slot ?? "");
@@ -100,7 +112,9 @@ export class LogicDrawing
       const left = words(`${w.look} start`, w.at.x - w.room / 2, w.at.y, w.size, w.text);
       return this.roomed(left, w.room);
     }
-    return this.roomed(words(w.look, w.at.x, w.at.y, w.size, w.text), w.room);
+    const line = this.roomed(words(w.look, w.at.x, w.at.y, w.size, w.text), w.room);
+    if (w.turned === true) line.setAttribute("transform", `rotate(-90 ${w.at.x} ${w.at.y})`);
+    return line;
   }
 
   // The marks round their parts, on each stretch of a row that runs through tables in bands.

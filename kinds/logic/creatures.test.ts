@@ -230,7 +230,7 @@ describe("cards of creatures", () => {
       {
         path: "/clues/0",
         message:
-          'a clue of one form on cards: "has" or "not" a card, "one-of" several, or "signs" a condition its card meets',
+          'a clue of one form on cards: "has" or "not" a card, "one-of" several, "signs" a condition its card meets, or an "if" with its "then"',
       },
     ]);
     expect(
@@ -259,7 +259,7 @@ describe("cards of creatures", () => {
       {
         path: "/clues/0",
         message:
-          'a clue of one form on a row: "at" or "not-at" places, "next-to" or "not-next-to" a name',
+          'a clue of one form on a row: "at" or "not-at" places, "next-to", "not-next-to", "right-after" or "after" a name, or an "if" with its "then"',
       },
     ]);
   });

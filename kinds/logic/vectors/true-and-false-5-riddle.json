@@ -1,0 +1,90 @@
+{
+  "description": "The riddle of grade 5's lesson true-and-false: Zip says that Dot lies, Dot that they both do. Dot cannot speak the truth, so Zip does: one lies.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "zip",
+          "label": "Zip",
+          "picture": "boy",
+          "text": "Dot lies.",
+          "says": {
+            "is": "liar",
+            "of": "dot"
+          }
+        },
+        {
+          "id": "dot",
+          "label": "Dot",
+          "picture": "girl",
+          "text": "We both lie.",
+          "says": {
+            "liars": 2
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of the two tells the truth or lies."
+      }
+    },
+    "box": ["0", "1", "2"],
+    "goal": {
+      "how-many": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-zip",
+          "truths": {
+            "zip": true,
+            "dot": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-zip",
+          "truths": {
+            "zip": false,
+            "dot": true
+          },
+          "breaks": "says:dot"
+        }
+      ]
+    }
+  }
+}

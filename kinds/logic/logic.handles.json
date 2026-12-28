@@ -98,15 +98,15 @@
     },
     {
       "name": "fill",
-      "description": "Put a member among the options in a slot, in place of the one there, as the learner would by a tap on the slot and then on the member: a name in the slot of a thing or under a place of the row, or a thing in the slot of a name. The member leaves the slot it was in, so the pairs stay one to one. Only where the scene lets the learner fill slots; refused on a slot the scene does not lay, on a slot or a member of a pair the scene gives, on a member the box does not hold, and on the box's words. The learner can undo it.",
+      "description": "Put a member among the options in a slot, in place of the one there, as the learner would by a tap on the slot and then on the member: a name in the slot of a thing or under a place of the row, or a thing in the slot of a name. The member leaves the slot it was in, so the pairs stay one to one; while a supposition stands, it stands on it too. Only where the scene lets the learner fill slots; refused on a slot the scene does not lay, on a slot or a member of a pair the scene gives, on a member the box does not hold, and on the box's words; and, while the learner's supposition stands, on a move of the name supposed or of another to its place. The learner can undo it.",
       "inputSchema": {
         "description": "The slot and the member.",
         "type": "object",
         "properties": {
           "at": {
-            "description": "The slot, by the ID of the member it stands for — a thing or a name —, or under a place of the row by the place's number, \"1\" to \"4\"; its part is \"slot:<id>\".",
+            "description": "The slot, by the ID of the member it stands for — a thing or a name —, or under a place of the row by the place's number, \"1\" to \"5\"; its part is \"slot:<id>\".",
             "type": "string",
-            "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|[1-4])$",
+            "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|[1-5])$",
             "maxLength": 12
           },
           "thing": {
@@ -123,7 +123,7 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option. On names and things, that names have these things or stand on these places: one or more pairs; the panel lays them faded, then the pairs the clues force from them, faded too; it rings the places or the cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with nothing, and says which name is left with none; on several lists that may be in another table. On tellers, a case of their table: the prize in one of them, or a sentence true or false; the panel lays a tick or a cross for each sentence, counts them, and rings the rule, or the first sentence that breaks or two of a teller that come out alike. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a name, a thing, a place or a case the scene lacks, on a member of a pair the scene gives, and on one thing or place for two names. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does by its option. On names and things, that names have these things or stand on these places: one or more pairs; the panel lays them faded, then the pairs the clues force from them, faded too; it rings the places or the cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with nothing, and names one left with none; on several lists that may be in another table. On tellers, a case of their table: the prize in one of them, a sentence true or false, or how many of them lie; the panel ticks or crosses each sentence, counts them, and rings the rule, the first sentence that breaks or two of a teller that come out alike. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a name, a thing, a place or a case the scene lacks, on a member of a pair the scene gives, and on one thing or place for two names. The learner can undo it.",
       "inputSchema": {
         "description": "What is supposed: the pairs, or the case, one of the two.",
         "type": "object",
@@ -138,22 +138,50 @@
               "maxLength": 12
             },
             "additionalProperties": {
-              "description": "Its thing, of any list, by the ID the scene gives it, or its place of the row, by its number, \"1\" to \"4\".",
+              "description": "Its thing, of any list, by the ID the scene gives it, or its place of the row, by its number, \"1\" to \"5\".",
               "type": "string",
-              "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|[1-4])$",
+              "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|[1-5])$",
               "maxLength": 12
             },
             "minProperties": 1
           },
           "case": {
-            "description": "On tellers: the case, by its row of the table — \"in-<id>\", the prize in the teller; \"true-<id>\" or \"false-<id>\", the teller's sentence true or false.",
+            "description": "On tellers: the case, by its row of the table or its count — \"in-<id>\", the prize in the teller; \"true-<id>\" or \"false-<id>\", the teller's sentence true or false; or, where the scene supposes counts, \"lie-<n>\", so many of them lie.",
             "type": "string",
-            "pattern": "^(in|true|false)-[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "pattern": "^((in|true|false)-[a-z][a-z0-9]*(-[a-z0-9]+)*|lie-[0-5])$",
             "maxLength": 18
           }
         },
         "unevaluatedProperties": false,
         "minProperties": 1
+      },
+      "class": "solve"
+    },
+    {
+      "name": "assume",
+      "description": "Suppose the scene's name at a place of the row, as the learner would by a tap on the button of the supposition and then on the place: the name goes there in place of the one there, and every name put in a slot after it stands on the supposition, until it is taken back. Only where the scene names a name to suppose; refused on a place the row lacks or the scene gives, while a supposition stands, and where a lesson's step hides the button. The learner can undo it.",
+      "inputSchema": {
+        "description": "Where the name is supposed.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place of the row, by its number, \"1\" to \"5\".",
+            "type": "string",
+            "pattern": "^[1-5]$"
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "drop",
+      "description": "Take the learner's supposition back, as a tap on its button would: the name supposed and every name put after it leave their places, and the place it was supposed at is crossed for that name. Refused while nothing is supposed, on a scene that names no name to suppose, and where a lesson's step hides the button. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
       },
       "class": "solve"
     },

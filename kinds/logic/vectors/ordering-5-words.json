@@ -1,0 +1,155 @@
+{
+  "description": "Two lists for the same three children, one of them days known by words alone, and a thing with one of two: the kite's day is Monday or Tuesday, the drum's Tuesday, Jo has the drum, Ida has not the ball. Ida's day is Monday.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "ball",
+        "picture": "football"
+      }
+    ],
+    "second": [
+      {
+        "id": "mon",
+        "words": "Monday"
+      },
+      {
+        "id": "tue",
+        "words": "Tuesday"
+      },
+      {
+        "id": "fri",
+        "words": "Friday"
+      }
+    ],
+    "clues": [
+      {
+        "id": "kite-mon-or-tue",
+        "thing": "kite",
+        "with-one-of": ["mon", "tue"]
+      },
+      {
+        "id": "drum-tuesday",
+        "thing": "drum",
+        "with": "tue"
+      },
+      {
+        "id": "jo-drum",
+        "who": "jo",
+        "has": "drum"
+      },
+      {
+        "id": "ida-no-ball",
+        "who": "ida",
+        "not": "ball"
+      }
+    ],
+    "table": true,
+    "box": ["mon", "tue", "fri"],
+    "goal": {
+      "match": {
+        "what": "ida"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "tue"
+        },
+        "state": {
+          "chosen": "tue"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mon"
+        },
+        "state": {
+          "chosen": "mon"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-mon"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ida",
+          "lost": ["ball"],
+          "left": ["kite", "drum"],
+          "by": ["ida-no-ball"]
+        },
+        {
+          "name": "jo",
+          "lost": ["kite", "ball"],
+          "left": ["drum"],
+          "by": ["jo-drum"]
+        },
+        {
+          "name": "ida",
+          "lost": ["drum"],
+          "left": ["kite"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "kai",
+          "lost": ["kite", "drum"],
+          "left": ["ball"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ida",
+          "lost": ["tue", "fri"],
+          "left": ["mon"],
+          "by": ["kite-mon-or-tue", "drum-tuesday"]
+        },
+        {
+          "name": "jo",
+          "lost": ["mon", "fri"],
+          "left": ["tue"],
+          "by": ["drum-tuesday"]
+        },
+        {
+          "name": "kai",
+          "lost": ["mon", "tue"],
+          "left": ["fri"],
+          "by": ["drum-tuesday", "one-each"]
+        }
+      ]
+    }
+  }
+}

@@ -8,7 +8,7 @@ import { isObject } from "../../cores/json.js";
 import { caseSupposed, tryCase } from "../../kinds/logic/cases.js";
 import { logic } from "../../kinds/logic/index.js";
 import type { Scene } from "../../kinds/logic/kind.js";
-import { listsOf } from "../../kinds/logic/scene.js";
+import { isWorded, listsOf, thingsOf } from "../../kinds/logic/scene.js";
 import { pairsSupposed, supposition } from "../../kinds/logic/suppose.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -22,7 +22,6 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "logic-lesson-fork.json",
   "logic-lesson-key.json",
-  "logic-row-cases.json",
   "logic-six-clues.json",
   "logic-lists-four.json",
   "logic-tellers-key.json",
@@ -31,6 +30,9 @@ export const SAMPLE: readonly string[] = [
   "logic-tellers-try.json",
   "logic-tellers-two.json",
   "ordering-4-key.json",
+  "ordering-5-days.json",
+  "ordering-5-row-of-five.json",
+  "true-and-false-5-key.json",
   "who-has-what-3-key.json",
   "who-has-what-castles-ravi.json",
   "who-has-what-creature-sela.json",
@@ -51,6 +53,7 @@ function supposed(scene: Scene, move: unknown): string | undefined {
     if (typeof tried === "string") return undefined;
     const { breaks } = tryCase(scene.truth, tried);
     if (breaks === null) return "a case that fits";
+    if ("count" in breaks) return "a case whose count the sentences do not make";
     if ("rule" in breaks) return "a case that breaks the rule";
     return `a case that breaks ${"pair" in breaks ? "a teller's two sentences" : "a sentence"}`;
   }
@@ -85,13 +88,13 @@ function slotsUnder(scene: Scene): string {
 
 /**
  * What a vector draws and plays, each thing a few words: the row of places or the table, by the
- * count of its columns, three or fewer and four, which the sizes go by, and what stands at their
+ * count of its columns, three or fewer, four and five, which the sizes go by, and what stands at their
  * heads; a name with a picture; a pair the scene gives; the line of pairs, under the table's
  * columns, under names or under things; the row of options by what it holds, and each of its options in
- * words; the form of the goal; each tap it plays to a state — a member put in a slot by the
+ * words; the learner's own supposition, by what a tap makes of it; the form of the goal; each tap it plays to a state — a member put in a slot by the
  * slot's group, one in place of another, a choice, a choice in place of another and one let go —;
  * and each supposition it plays to a state, which the engines make by its handle, by how it ends.
- * Of tellers, their figures, the prize one of them hides, the table of the cases, the squares
+ * Of tellers, their figures, five of them, the prize one of them hides, the table of the cases, the squares
  * for the learner's marks, two sentences of one and none.
  * A vector the kind does not take or with no start draws nothing.
  */
@@ -102,14 +105,18 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (!read.ok) return found;
   const scene = read.scene;
   const what = whatOf(scene);
-  const wide = scene.what.length >= 4 ? "four" : "up to three";
-  if (scene.row !== null) found.add("a row of places");
+  const wide = ["four", "five"][scene.what.length - 4] ?? "up to three";
+  if (scene.row !== null)
+    found.add(`a row of ${scene.what.length >= 5 ? "five places" : "places"}`);
+  if (thingsOf(scene).some(isWorded)) found.add("things known by words");
+  if (scene.assume !== null) found.add("the button of a supposition");
   if (scene.truth !== null) {
     found.add(`tellers as ${scene.truth.look}`);
     if (scene.truth.prize !== null) found.add("a prize hidden");
     if (scene.table) found.add("a table of cases");
     if (scene.truth.marks) found.add("squares for marks");
     const counts = scene.truth.tellers.map((t) => t.sentences.length);
+    if (counts.length >= 5) found.add("five tellers");
     if (counts.includes(2)) found.add("two sentences of a teller");
     if (counts.includes(0)) found.add("a teller who says nothing");
   } else if (scene.table) {
@@ -136,7 +143,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
         const end = supposed(scene, move.suppose);
         if (end !== undefined) found.add(end);
       }
+      if ("assume" in move) found.add("a name supposed by the learner");
+      if ("drop" in move) found.add("a supposition taken back");
       if (isObject(move.fill)) {
+        if (Array.isArray(step.state.assumed)) found.add("a name put after the supposition");
         found.add(`fill a slot of ${scene.fill === "who" ? "a name" : "a thing or a place"}`);
         const { at, thing } = move.fill;
         const held = Object.entries(pairs).some(([name, member]) =>

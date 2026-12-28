@@ -1,0 +1,96 @@
+{
+  "description": "Things known by words alone that the kind cannot read: words past 16 characters, none but spaces, and words beside a picture.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "kite",
+        "words": "the long green kite"
+      },
+      {
+        "id": "drum",
+        "words": " "
+      },
+      {
+        "id": "ball",
+        "words": "ball",
+        "picture": "football"
+      }
+    ],
+    "second": [
+      {
+        "id": "mon",
+        "words": "Monday"
+      },
+      {
+        "id": "tue",
+        "words": "Tuesday"
+      },
+      {
+        "id": "fri",
+        "words": "Friday"
+      }
+    ],
+    "clues": [
+      {
+        "id": "kite-mon-or-tue",
+        "thing": "kite",
+        "with-one-of": ["mon", "tue"]
+      },
+      {
+        "id": "drum-tuesday",
+        "thing": "drum",
+        "with": "tue"
+      },
+      {
+        "id": "jo-drum",
+        "who": "jo",
+        "has": "drum"
+      },
+      {
+        "id": "ida-no-ball",
+        "who": "ida",
+        "not": "ball"
+      }
+    ],
+    "table": true,
+    "box": ["mon", "tue", "fri"],
+    "goal": {
+      "match": {
+        "what": "ida"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/what/0/words",
+        "message": "words of 1 to 16 characters, not only spaces"
+      },
+      {
+        "path": "/what/1/words",
+        "message": "words of 1 to 16 characters, not only spaces"
+      },
+      {
+        "path": "/what/2/picture",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

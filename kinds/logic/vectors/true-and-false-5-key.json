@@ -1,0 +1,234 @@
+{
+  "description": "The Key of grade 5's lesson true-and-false: of five each says how many of them lie, exactly 1, 2, 3, 3 and 5. Five supposed makes the last one speak the truth, two makes one true and four false, three makes two true and three false, which fits; so 3 lie. The squares are the learner's to mark.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "abi",
+          "label": "Abi",
+          "picture": "girl",
+          "text": "Exactly 1 of us lies.",
+          "says": {
+            "liars": 1
+          }
+        },
+        {
+          "id": "bo",
+          "label": "Bo",
+          "picture": "boy",
+          "text": "Exactly 2 of us lie.",
+          "says": {
+            "liars": 2
+          }
+        },
+        {
+          "id": "cy",
+          "label": "Cy",
+          "picture": "boy",
+          "text": "Exactly 3 of us lie.",
+          "says": {
+            "liars": 3
+          }
+        },
+        {
+          "id": "di",
+          "label": "Di",
+          "picture": "girl",
+          "text": "Exactly 3 of us lie.",
+          "says": {
+            "liars": 3
+          }
+        },
+        {
+          "id": "ed",
+          "label": "Ed",
+          "picture": "boy",
+          "text": "Exactly 5 of us lie.",
+          "says": {
+            "liars": 5
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of the five tells the truth or lies."
+      },
+      "counts": true,
+      "marks": true
+    },
+    "box": ["1", "2", "3", "4", "5"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "how-many": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-5"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "lie-5"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-2"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "lie-2"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-3"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "lie-3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "lie-0"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "lie-0"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2",
+          "supposed": {
+            "case": "lie-0"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3",
+          "supposed": {
+            "case": "lie-0"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "lie-0",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-1",
+          "truths": {
+            "abi": true,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-2",
+          "truths": {
+            "abi": false,
+            "bo": true,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-3",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": true,
+            "di": true,
+            "ed": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "lie-4",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-5",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": true
+          },
+          "breaks": "count"
+        }
+      ]
+    }
+  }
+}

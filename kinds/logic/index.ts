@@ -6,7 +6,8 @@ import { logicKind } from "./kind.js";
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
  * values of line's. A match of four names and four things filled into its line of pairs has 209
  * ways of pairing some of them, each with every item among the options chosen or none, so a box of four
- * names and the two words holds 1,463 states.
+ * names and the two words holds 1,463 states. Five names and five things have 1,546 ways, whose
+ * choices the search holds apart from the pairs but for the one that answers: 3,098 states at most.
  */
 export const limit = 5_000;
 

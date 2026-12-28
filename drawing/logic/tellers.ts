@@ -8,7 +8,13 @@
 // or at the end of the sentence's line. Tellers of two sentences each are laid by halves.ts. Nothing
 // here names the DOM.
 import type { Picture } from "../../kinds/line/things.js";
-import { casesOf, sentencesOf, type Teller, type Truth } from "../../kinds/logic/truth.js";
+import {
+  sentencesOf,
+  type Teller,
+  type TellerCase,
+  type Truth,
+  tellerCases,
+} from "../../kinds/logic/truth.js";
 import type { Device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
@@ -84,6 +90,10 @@ export const TELLER_SIZES: Readonly<Record<Device, TellerSizes>> = {
 
 /** The least height of a sentence's line on a phone, a target a finger and a mark's ring fit. */
 const LEAST_LINE = 28;
+/** The same of five sentences over a table, so that the panel keeps under the height a phone shows whole. */
+const TIGHT_LINE = 26;
+/** The most of the panel's width the table's column of cases takes, where the columns ask the rest. */
+const CASES_SHARE = 0.2;
 /** The room round a square in a sentence's line on a phone, and the square's corners. */
 const MARK_EDGE = 4;
 const MARK_CORNER = 6;
@@ -262,11 +272,13 @@ function layList(
   width: number,
   top: number,
   sheet: Sheet,
+  asked: boolean,
 ): { says: LaidMember[]; ends: Box[]; bottom: number } {
   let y = top;
   const ends: Box[] = [];
   const [end, edge] = truth.marks ? [s.mark, MARK_EDGE] : [s.badge, s.pad];
-  const least = truth.marks ? s.mark + 2 * MARK_EDGE : LEAST_LINE;
+  const plain = asked && truth.tellers.length > 4 ? TIGHT_LINE : LEAST_LINE;
+  const least = truth.marks ? s.mark + 2 * MARK_EDGE : plain;
   const says = sentencesOf(truth).map(({ key: id, text, own }) => {
     const { label } = truth.tellers[own] as Teller;
     const x = s.side + s.tag;
@@ -300,7 +312,7 @@ export function layCase(
   cell: Box,
   sheet: Sheet,
 ): void {
-  const tried = casesOf(truth)[index] as { teller: string; is: "in" | "true" | "false" };
+  const tried = tellerCases(truth)[index] as TellerCase;
   const { label } = truth.tellers.find((t) => t.id === tried.teller) as Teller;
   const side = Math.min(s.prize, cell.width / 2);
   const words = Math.max(0, cell.width - side - 3 * 3);
@@ -334,18 +346,17 @@ export function layTellers(
   const n = tellers.length;
   const rule = layRule(truth, s, width, top, sheet);
   const room = width - 2 * s.side;
-  const k = Math.min(1, room / (s.names + n * s.column));
-  const names = asked ? Math.floor(s.names * k) : 0;
-  const column = asked ? Math.floor(s.column * k) : Math.min(s.wide, Math.floor(room / n));
+  const names = asked ? Math.min(s.names, Math.floor(room * CASES_SHARE)) : 0;
+  const column = Math.min(asked ? s.column : s.wide, Math.floor((room - names) / n));
   const x0 = (width - names - n * column) / 2;
   const columns = tellers.map((_, i) => ({ x: x0 + names + column * i, width: column }));
   const under = top + rule.height + s.gap;
-  const list = on === "phone" ? layList(truth, s, width, under, sheet) : undefined;
+  const list = on === "phone" ? layList(truth, s, width, under, sheet, asked) : undefined;
   const { says, bottom } = list ?? layBoards(truth, s, columns, under, sheet);
 
   const figure = Math.max(0, Math.min(s.figure, column - 2 * BOARD_EDGE));
   const head = HEAD_PAD + figure + LABEL_GAP + s.line + HEAD_PAD;
-  const cases = asked ? casesOf(truth) : [];
+  const cases = asked ? tellerCases(truth) : [];
   const [wide, high] = [names + n * column, head + s.row * cases.length];
   const rowY = (i: number) => bottom + head + s.row * i;
   if (asked) {

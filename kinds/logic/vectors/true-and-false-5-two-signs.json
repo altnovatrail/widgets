@@ -1,0 +1,134 @@
+{
+  "description": "Exactly two of four signs are true, over a bell in one of the boxes: with the bell in D the signs of B and D alone are true. The table tries each box.",
+  "scene": {
+    "truth": {
+      "look": "boxes",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "A",
+          "text": "The bell is in C.",
+          "says": {
+            "prize": "in",
+            "at": "c"
+          }
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "text": "The bell is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "text": "The bell is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "d",
+          "label": "D",
+          "text": "The bell is not in A.",
+          "says": {
+            "prize": "not-in",
+            "at": "a"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "true-count",
+        "count": 2,
+        "text": "Exactly two signs are true."
+      }
+    },
+    "table": true,
+    "box": ["a", "b", "c", "d"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "chosen": "d"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-d"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-a",
+          "truths": {
+            "a": false,
+            "b": true,
+            "c": false,
+            "d": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b",
+          "truths": {
+            "a": false,
+            "b": false,
+            "c": false,
+            "d": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-c",
+          "truths": {
+            "a": true,
+            "b": true,
+            "c": true,
+            "d": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d",
+          "truths": {
+            "a": false,
+            "b": true,
+            "c": false,
+            "d": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

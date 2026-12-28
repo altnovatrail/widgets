@@ -93,13 +93,15 @@ bundleInEngines("logic", (on) => {
         const read = logic.read(vector.scene);
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
-        for (const t of targets(read.scene, layout(read.scene, 640))) {
+        const laid = layout(read.scene, 640);
+        for (const t of targets(read.scene, laid)) {
           const box = at.get(t.id);
           expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }
         const words = await roomed();
-        expect(words.length, file).toBeGreaterThan(0);
+        // A row whose options are the places' numbers alone writes no word.
+        expect(words.length > 0, file).toBe(laid.written.length > 0);
         for (const w of words) {
           expect(w.width, `${file}: ${w.text}`).toBeLessThanOrEqual(w.room + 0.5);
         }
@@ -565,6 +567,43 @@ bundleInEngines("logic", (on) => {
         await width(wide);
         await settled(tab);
       }
+    },
+  );
+
+  test(
+    "turns the days at the heads of a phone's table on their side, each within its head and its own width",
+    slow,
+    async () => {
+      await open(named("ordering-5-days.json").scene);
+      const was = await width("298px");
+      await quiet(tab);
+      const at = await parts();
+      const frame = await tab.locator("#widget iframe").boundingBox();
+      const drawn = await (await widgetFrame(tab))
+        .locator("text.name[transform]")
+        .evaluateAll((all) =>
+          all.map((el) => {
+            const b = el.getBoundingClientRect();
+            return { text: el.textContent, x: b.x, y: b.y, width: b.width, height: b.height };
+          }),
+        );
+      expect(drawn.map((w) => w.text)).toEqual([
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+      ]);
+      for (const [i, w] of drawn.entries()) {
+        const head = at.get(`head:${["mon", "tue", "wed", "thu", "fri"][i]}`) as Box;
+        const [x, y] = [w.x + (frame?.x ?? 0), w.y + (frame?.y ?? 0)];
+        expect(w.height, String(w.text)).toBeGreaterThan(w.width);
+        expect(x, String(w.text)).toBeGreaterThanOrEqual(head.x);
+        expect(x + w.width, String(w.text)).toBeLessThanOrEqual(head.x + head.width);
+        expect(y, String(w.text)).toBeGreaterThanOrEqual(head.y - 1);
+        expect(y + w.height, String(w.text)).toBeLessThanOrEqual(head.y + head.height + 1);
+      }
+      await width(was);
     },
   );
 

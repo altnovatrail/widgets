@@ -1,0 +1,133 @@
+{
+  "description": "At least among five: 1, 2, 2, 3 and 4 of us lie. Only two liars make three true, so 2 lie; the goal asks how many tell the truth, 3.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "abi",
+          "label": "Abi",
+          "picture": "girl",
+          "text": "At least 1 of us lies.",
+          "says": {
+            "at-least": {
+              "liars": 1
+            }
+          }
+        },
+        {
+          "id": "bo",
+          "label": "Bo",
+          "picture": "boy",
+          "text": "At least 2 of us lie.",
+          "says": {
+            "at-least": {
+              "liars": 2
+            }
+          }
+        },
+        {
+          "id": "cy",
+          "label": "Cy",
+          "picture": "girl",
+          "text": "At least 2 of us lie.",
+          "says": {
+            "at-least": {
+              "liars": 2
+            }
+          }
+        },
+        {
+          "id": "di",
+          "label": "Di",
+          "picture": "boy",
+          "text": "At least 3 of us lie.",
+          "says": {
+            "at-least": {
+              "liars": 3
+            }
+          }
+        },
+        {
+          "id": "ed",
+          "label": "Ed",
+          "picture": "girl",
+          "text": "At least 4 of us lie.",
+          "says": {
+            "at-least": {
+              "liars": 4
+            }
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of the five tells the truth or lies."
+      }
+    },
+    "table": true,
+    "box": ["1", "2", "3", "4"],
+    "goal": {
+      "how-many": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-abi",
+          "truths": {
+            "abi": true,
+            "bo": true,
+            "cy": true,
+            "di": false,
+            "ed": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-abi",
+          "truths": {
+            "abi": false,
+            "bo": true,
+            "cy": true,
+            "di": false,
+            "ed": true
+          },
+          "breaks": "says:abi"
+        }
+      ]
+    }
+  }
+}

@@ -205,7 +205,13 @@ describe("a supposition of the fork", () => {
     const answer = named("logic-lesson-fork-answer");
     const state = { chosen: "teo" };
     const held = heldOf(answer, state);
-    expect(held).toEqual({ filled: new Map(), chosen: "teo", supposed: null, tried: null });
+    expect(held).toEqual({
+      filled: new Map(),
+      chosen: "teo",
+      supposed: null,
+      tried: null,
+      assuming: { names: null, crossed: [] },
+    });
     expect(slotHolds(answer, held, { of: "4", group: "what" })).toEqual({
       member: "una",
       how: "given",

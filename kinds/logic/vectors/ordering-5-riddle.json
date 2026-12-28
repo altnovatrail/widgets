@@ -1,0 +1,113 @@
+{
+  "description": "The riddle of grade 5's lesson ordering: Ida, Jo and Kai stand in a row; if Ida is first, Jo is second, and Jo is third, so the condition fails and Ida is not first. Who is first: Kai. The step of Ida stands on the condition alone.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "flag",
+        "count": 3
+      }
+    },
+    "clues": [
+      {
+        "id": "if-ida-first",
+        "if": {
+          "who": "ida",
+          "at": ["1"]
+        },
+        "then": {
+          "who": "jo",
+          "at": ["2"]
+        }
+      },
+      {
+        "id": "jo-third",
+        "who": "jo",
+        "at": ["3"]
+      }
+    ],
+    "box": ["ida", "jo", "kai"],
+    "goal": {
+      "match": {
+        "at": "1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ida"
+        },
+        "state": {
+          "chosen": "ida"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "jo"
+        },
+        "state": {
+          "chosen": "jo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "kai"
+        },
+        "state": {
+          "chosen": "kai"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-kai"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "jo",
+          "lost": ["1", "2"],
+          "left": ["3"],
+          "by": ["jo-third"]
+        },
+        {
+          "name": "ida",
+          "lost": ["1", "3"],
+          "left": ["2"],
+          "by": ["if-ida-first", "one-each"]
+        },
+        {
+          "name": "kai",
+          "lost": ["2", "3"],
+          "left": ["1"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

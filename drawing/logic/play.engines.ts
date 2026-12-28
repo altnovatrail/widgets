@@ -15,12 +15,14 @@ import {
   stillPlays,
   type Tab,
 } from "../play.engines.ts";
-import { slotPart } from "./layout.ts";
+import { ASSUME_PART, slotPart } from "./layout.ts";
 import { SAMPLE } from "./sample.ts";
 
 type Move =
   | { choose: string }
   | { fill: { at: string; thing: string } }
+  | { assume: { at: string } }
+  | { drop: Record<string, never> }
   | { suppose: { pairs: Record<string, string> } | { case: string } };
 export type Vector = Played<unknown, Move>;
 
@@ -44,7 +46,8 @@ function tapChooses(vector: Vector, item: string): boolean {
 
 /**
  * A move as the learner makes it, on the parts the widget reports: an item chosen by a tap on it in
- * the row of options, and a member put in a slot by a tap on the slot and then on the item. A supposition
+ * the row of options, and a member put in a slot by a tap on the slot and then on the item, and the
+ * learner's own supposition made by its button and then a slot, and taken back by the button. Any other supposition
  * has no gesture — a lesson's fork plays it by its option, the tutor by its handle —, and neither
  * has the choice of a name or a thing on a scene that plays fill, so each is its handle's call.
  */
@@ -52,6 +55,11 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
   if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
   if ("choose" in move && !tapChooses(vector, move.choose)) {
     return byHandle(page, "choose", { thing: move.choose });
+  }
+  if ("assume" in move || "drop" in move) {
+    await click(page, (await partsOf(page)).get(ASSUME_PART));
+    if ("assume" in move) await click(page, (await partsOf(page)).get(slotPart(move.assume.at)));
+    return;
   }
   if ("fill" in move) {
     await click(page, (await partsOf(page)).get(slotPart(move.fill.at)));
