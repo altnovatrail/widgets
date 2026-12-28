@@ -19,7 +19,8 @@ const [riddle, key, tilted, fork] = [
   scene("key-tilted"),
   scene("fork"),
 ];
-const [six, lower, most, box] = [scene("key-six"), scene("key-lower"), scene("most"), scene("box")];
+const [six, lower, ten, box] = [scene("key-six"), scene("key-lower"), scene("ten"), scene("box")];
+const most = scene("ten-most");
 const own = [
   "rubber-ball-machine",
   "balls-of-soap",
@@ -107,7 +108,7 @@ describe.each(engines())("grade 5's lesson of weighings on balance in %s", (engi
   );
 
   test(
-    "plays the lesson's own scenes by the letters: the key both ways, the fork's most and the box",
+    "plays the lesson's own scenes by the letters: the key both ways, the fork's options and the box",
     longest,
     async () => {
       const first = lay([1, 3], [2, 4]);
@@ -115,13 +116,13 @@ describe.each(engines())("grade 5's lesson of weighings on balance in %s", (engi
       await open({
         mode: "child",
         segment: {
-          scenes: { six, lower, most, box },
+          scenes: { six, lower, ten, box },
           steps: [
             { scene: "six", moves: [] },
             { scene: "six", moves: [first, second] },
             { scene: "lower", moves: [] },
             {
-              scene: "most",
+              scene: "ten",
               moves: [],
               fork: [
                 { option: 0, move: lay([1, 2, 3], [4, 5, 6]) },
@@ -158,7 +159,7 @@ describe.each(engines())("grade 5's lesson of weighings on balance in %s", (engi
       await tapOn(...things(3, 1), "weigh");
       expect(await words(".status")).toBe("Level.");
 
-      const [key6, key4, served, riddle3] = [six, lower, most, box].map((s) => sceneOf(balance, s));
+      const [key6, key4, served, riddle3] = [six, lower, ten, box].map((s) => sceneOf(balance, s));
       if (!key6 || !key4 || !served || !riddle3) throw new Error("a scene is missing");
       const sent = (await states()).map((m) => (m.params as { state: unknown }).state);
       expect(sent).toEqual([
@@ -192,7 +193,8 @@ describe.each(engines())("grade 5's lesson of weighings on balance in %s", (engi
       "the lesson's scenes",
       [
         [step(six), 310],
-        [step(most), 335],
+        [step(ten), 405],
+        [step(most), 405],
         [step(box), 280],
       ],
     ],

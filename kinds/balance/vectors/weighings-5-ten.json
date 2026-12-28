@@ -1,0 +1,189 @@
+{
+  "description": "The Fork of the fifth year's lesson of weighings as the lesson lays it: ten lanterns, one lighter, three weighings sure to find it. The log holds four lines, so its room tells no number of the options. Three against three leaves four beside, one against one eight.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "lantern"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+      "odd": "lighter",
+      "log": 4
+    },
+    "goal": {
+      "possible": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6]
+          }
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [7],
+            "right": [8]
+          }
+        },
+        "state": {
+          "left": [7],
+          "right": [8],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "level"
+            },
+            {
+              "left": [7],
+              "right": [8],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [9],
+            "right": [10]
+          }
+        },
+        "state": {
+          "left": [9],
+          "right": [10],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "level"
+            },
+            {
+              "left": [7],
+              "right": [8],
+              "tilt": "level"
+            },
+            {
+              "left": [9],
+              "right": [10],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [2]
+          }
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "weigh": {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6]
+            }
+          },
+          "answer": "level"
+        },
+        {
+          "move": {
+            "weigh": {
+              "left": [7],
+              "right": [8]
+            }
+          },
+          "answer": "level"
+        },
+        {
+          "move": {
+            "weigh": {
+              "left": [9],
+              "right": [10]
+            }
+          },
+          "answer": "left"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [9],
+        "right": [10],
+        "weighed": true,
+        "log": [
+          {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6],
+            "tilt": "level"
+          },
+          {
+            "left": [7],
+            "right": [8],
+            "tilt": "level"
+          },
+          {
+            "left": [9],
+            "right": [10],
+            "tilt": "left"
+          }
+        ]
+      }
+    ]
+  }
+}

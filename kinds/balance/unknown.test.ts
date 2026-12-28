@@ -354,6 +354,8 @@ describe("the steps of grade 5's lesson of weighings", () => {
     ["key-level", 1],
     ["fork", 3],
     ["most", 9],
+    ["ten", 3],
+    ["ten-most", 9],
     ["of-four", 2],
     ["kind-of-five", 2],
     ["weighed", 6],
