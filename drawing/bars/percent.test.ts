@@ -9,7 +9,13 @@ import { parts } from "../../kinds/bars/parts.ts";
 import type { PercentScene, PercentState } from "../../kinds/bars/percent.ts";
 import { reckon } from "../cards/picture.ts";
 import { type ModeShowing, modeAnswer } from "./modePanel.ts";
-import { LEAST_FACE, lengthsOf, type PercentLayout, percentLayout } from "./percent.ts";
+import {
+  type LaidWhole,
+  LEAST_FACE,
+  lengthsOf,
+  type PercentLayout,
+  percentLayout,
+} from "./percent.ts";
 import { askedPart, percentPanel } from "./percentShown.ts";
 import { LEAST } from "./strips.ts";
 import { namedPercent, overlap, percentVectors, WIDTHS, within } from "./vectors.fixture.ts";
@@ -111,7 +117,7 @@ describe("the strips of percents", () => {
     for (const width of WIDTHS) {
       const start = laid(last, {}, width);
       expect(start.slots.map((slot) => slot.whole !== null)).toEqual([true, false, false]);
-      expect(whole(start, 1)?.all?.text).toBe("100%");
+      expect(whole(start, 1)?.all?.text).toBe("100 %");
       const l = laid(last, made([5, 1], [10, 1]), width);
       const room = whole(l, 2)?.box.width ?? 0;
       expect(room).toBeCloseTo(width - 2 * (l.slots[0]?.title.x ?? 0));
@@ -120,7 +126,7 @@ describe("the strips of percents", () => {
       expect(whole(l, 3)?.gone?.width).toBeCloseTo((room * 72) / 720);
       expect(whole(l, 2)?.came?.width).toBeCloseTo((room * 120) / 720);
       // The strip of now is uncut again, a new whole.
-      expect(whole(l, 3)?.all?.text).toBe("100%");
+      expect(whole(l, 3)?.all?.text).toBe("100 %");
       expect(whole(l, 3)?.parts).toEqual([]);
     }
     expect(lengthsOf(last, made([5, 1], [10, 0]).steps ?? [])).toEqual([600, 720]);
@@ -130,11 +136,27 @@ describe("the strips of percents", () => {
     expect(whole(over, 1)?.box.width).toBeCloseTo(144);
   });
 
+  test("say 100 % of the whole in its middle, an arrow to each end, and not on what came", () => {
+    for (const width of WIDTHS) {
+      const l = laid(last, made([5, 1]), width);
+      const { box, came, all } = whole(l, 2) as LaidWhole;
+      expect(all?.x).toBeCloseTo(box.x + box.width / 2);
+      const arrows = percentPanel
+        .figures(l, undefined)
+        .map(({ drawn }) => drawn)
+        .filter(({ look }) => look === "strip-span");
+      expect(arrows.length % 2).toBe(0);
+      expect(arrows.length).toBeGreaterThan(0);
+      // Its words are off the part the change put on, which is no 100 %.
+      expect((all?.x ?? 0) + (all?.half ?? 0)).toBeLessThan(came?.x ?? 0);
+    }
+  });
+
   test("are cut into parts of so many percent, those moved from the end the change goes by", () => {
     const l = laid(last, made([5, 1], [10, 2]), 640);
     const up = whole(l, 1)?.parts ?? [];
     const down = whole(l, 2)?.parts ?? [];
-    expect(up.map(({ text }) => text)).toEqual(Array(5).fill("20%"));
+    expect(up.map(({ text }) => text)).toEqual(Array(5).fill("20 %"));
     expect(up.map(({ moved }) => moved)).toEqual([true, false, false, false, false]);
     expect(down.map(({ moved }) => moved).lastIndexOf(false)).toBe(7);
     expect(whole(l, 1)?.all).toBeNull();
@@ -148,7 +170,7 @@ describe("the strips of percents", () => {
       const l = laid(doubled, made([into, into], [into, 0]), width);
       return whole(l, at)?.parts[0]?.text;
     };
-    expect(text(640, 5, 2)).toBe("20%");
+    expect(text(640, 5, 2)).toBe("20 %");
     expect(text(390, 10, 2)).toBe("10");
     expect(text(298, 10, 1)).toBeNull();
     for (const { scene, states } of percentVectors) {
@@ -187,7 +209,7 @@ describe("a number supposed on the panel of percents", () => {
     expect(l.tried).toEqual({ strip: 1, why: "other-whole" });
     expect(rings(l)).toEqual([(l.slots[0]?.whole?.box.y ?? 0) + 1]);
     expect(looks(l, last).get("strip-1")).toBe(
-      "Strip 1: Price | 5 parts of 20%, the percent is taken of this one",
+      "Strip 1: Price | 5 parts of 20 %, the percent is taken of this one",
     );
     expect(looks(l, last).get("number-3")).toBe("the number of strip 3 | 660, if so");
   });
@@ -220,7 +242,7 @@ describe("a number supposed on the panel of percents", () => {
     const worth = { ...tenth, suppose: true };
     const under = laid(worth, { steps: [], supposed: { asked: 60 }, chosen: null }, 298);
     expect(under.asked?.number).toMatchObject({ text: "60", is: "trying" });
-    expect(looks(under, worth).get("asked")).toBe("10% of it: | 60, if so");
+    expect(looks(under, worth).get("asked")).toBe("10 % of it: | 60, if so");
   });
 });
 
@@ -279,10 +301,10 @@ describe("a tap on percents", () => {
       return [shift?.face, shift?.spent, cards.filter(({ on }) => on).map(({ n }) => n)];
     };
     expect(button({})).toEqual(["Put on a part", true, []]);
-    expect(button(made([5, 0]))).toEqual(["Put on 20%", false, [5]]);
-    expect(button(made([5, 5]))).toEqual(["Put on 20%", true, []]);
-    expect(button(made([5, 1], [2, 0]))).toEqual(["Take off 50%", false, [2]]);
-    expect(button(made([5, 1], [2, 1]))).toEqual(["Take off 50%", true, []]);
+    expect(button(made([5, 0]))).toEqual(["Put on 20 %", false, [5]]);
+    expect(button(made([5, 5]))).toEqual(["Put on 20 %", true, []]);
+    expect(button(made([5, 1], [2, 0]))).toEqual(["Take off 50 %", false, [2]]);
+    expect(button(made([5, 1], [2, 1]))).toEqual(["Take off 50 %", true, []]);
   });
 
   test("is refused in words, each kept room for", () => {
@@ -328,19 +350,19 @@ describe("what a step hides of percents", () => {
 describe("what the panel of percents says", () => {
   test("is each strip, its parts, the changes, the numbers and what is asked", () => {
     const now = looks(laid(tenth, { ...made([5, 1], [10, 0]), chosen: "60" }, 298), tenth);
-    expect(now.get("strip-1")).toBe("Strip 1: Price | 5 parts of 20%");
+    expect(now.get("strip-1")).toBe("Strip 1: Price | 5 parts of 20 %");
     expect(now.get("strip-1-1")).toBe("strip 1, part 1 | moved");
     expect(now.get("strip-1-2")).toBe("strip 1, part 2 | ");
-    expect(now.get("change-1")).toBe("change 1 | 20% more");
-    expect(now.get("change-2")).toBe("change 2 | 10% less");
+    expect(now.get("change-1")).toBe("change 1 | 20 % more");
+    expect(now.get("change-2")).toBe("change 2 | 10 % less");
     expect(now.get("number-2")).toBe("the number of strip 2 | 720");
-    expect(now.get("asked")).toBe("10% of it: | asked");
+    expect(now.get("asked")).toBe("10 % of it: | asked");
     expect(now.get("divide-10")).toBe("cut the strip of now into 10 equal parts | stands now");
     expect(now.get("undo")).toBe("undo | ");
     expect(now.get("option-60")).toBe("60 | chosen");
     expect(looks(laid(part, {}, 298), part).get("asked")).toBe("one part: | asked");
     expect(looks(laid(namedPercent("percents-doubled"), {}, 298), last).get("strip-1")).toBe(
-      "Strip 1: At first | whole, 100%",
+      "Strip 1: At first | whole, 100 %",
     );
     const titles = percentLayout(last, {}, 298, { lang: "ru" }).slots.map(
       ({ title }) => title.text,

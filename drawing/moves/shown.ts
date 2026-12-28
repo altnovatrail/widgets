@@ -37,8 +37,10 @@ import {
 } from "../../kinds/moves/parts.js";
 import { gapAt, gone, widestGap } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene, TrainScene } from "../../kinds/moves/scene.js";
+import { wrap } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, rect } from "../line/shapes.js";
+import { wordsWidth } from "../line/words.js";
 import type { Aimed, LaidPill, StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
 import { boardMoved } from "./board.js";
@@ -197,8 +199,8 @@ function headItems(scene: Plain["scene"], log: LaidLog, l: Layout, lang: Languag
     return items;
   }
   if (scene.mode === "train") {
-    const heads = log.columns.map(({ id, x, width }) =>
-      roomed("log-head", at(x, width - 4), s.small, headSaid(scene.train, id, lang)),
+    const heads = log.columns.flatMap(({ id, x, width }) =>
+      headWords(headSaid(scene.train, id, lang), at(x, width - 4), s.small),
     );
     return [...items, ...heads];
   }
@@ -264,6 +266,25 @@ function numberItems(
       ...gapBar(scene, n, at),
       roomed(look, { ...at, height: at.height - BAR }, s.size, String(n)),
     ];
+  });
+}
+
+/** The room between the words of two heads, and that over and under a head of two lines. */
+const HEADS_APART = 8;
+const HEAD_PAD = 2;
+
+/**
+ * A head's words in its box, clear of its neighbours': on one line, or where that is too long for
+ * the box in two, in type their lines take, for a line squeezed into it runs into the next head.
+ */
+function headWords(head: string, box: Box, size: number): Item[] {
+  const room = box.width - HEADS_APART;
+  const lines = wrap(head, room, size, (text) => wordsWidth(text, 1));
+  if (lines.length !== 2 || lines.join(" ") !== head) return [roomed("log-head", box, size, head)];
+  const height = (box.height - HEAD_PAD) / 2;
+  return lines.map((line, i) => {
+    const y = box.y + HEAD_PAD / 2 + i * height;
+    return roomed("log-head", { ...box, y, height }, Math.min(size, height - 1), line);
   });
 }
 

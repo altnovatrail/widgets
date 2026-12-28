@@ -132,7 +132,7 @@ describe.each(engines())("the lesson of working together on a job in %s", (engin
     for (const [option, broken] of [1, 0, 1, 1].entries()) {
       await view({ step: 6, option });
       expect(await last()).toEqual({ supposed: { asked: tries[option] } });
-      expect(await drawn("rect.strip-broken")).toBe(broken);
+      expect(await drawn(".strip-broken")).toBe(broken);
       expect(await places(workers)).toEqual(laid);
     }
   });

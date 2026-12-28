@@ -3,6 +3,7 @@
 import { wordsWidth } from "../line/words.js";
 import {
   advance,
+  BREAKS,
   CARD_SIZES,
   type Device,
   LEADING,
@@ -10,7 +11,6 @@ import {
   reckon,
   TASK,
   type TextLine,
-  wordsOf,
   wrap,
 } from "./picture.js";
 
@@ -41,13 +41,14 @@ const BESIDE_LINES = 3;
 
 /**
  * Whether a task's card of a width, side by side with others, holds its text: breaks no word of it,
- * and on a phone, whose column holds two or three words, takes few lines, as "3 times" does.
+ * and on a phone, whose column holds two or three words, takes few lines, as "3 times" does. A sum
+ * that would stand whole on a line is no such word: too wide for one, it breaks at its signs.
  */
 export function holdsWords(text: string, width: number, on: Device): boolean {
   const { size, pad } = TASK[on].beside;
   const room = taskWidth(width, on) - 2 * pad;
   return (
-    wordsOf(text).every((word) => reckon(word) * size <= room) &&
+    text.split(BREAKS).every((word) => reckon(word) * size <= room) &&
     (on === "ipad" || wrap(text, room, size, usual).length <= BESIDE_LINES)
   );
 }

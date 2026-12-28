@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import type { Move } from "../../kinds/moves/kind.ts";
 import type { TrainScene } from "../../kinds/moves/scene.ts";
 import type { Box } from "../frame.ts";
+import { wordsWidth } from "../line/words.ts";
 import { barWords } from "./gesture.ts";
 import type { Item, Over } from "./items.ts";
 import { layout } from "./layout.ts";
@@ -109,6 +110,29 @@ describe("two trains", () => {
     expect(textsOf(items(seen), "gap")).toEqual(["120 m", "180 m"]);
     expect(textsOf(items(seen), "log-head").slice(1)).toEqual(["1st went", "2nd went", "together"]);
     expect(textsOf(items(gone(ahead, 0)), "log-head").at(-1)).toBe("farther by");
+    // Heads too long for a narrow lesson's columns take two lines, each clear of the next column's.
+    const narrow = layout(ahead, 250);
+    const heads = shownItems(gone(ahead, 0), narrow, { ...PLAIN, lang: "ru" }).flatMap((item) =>
+      "roomed" in item && item.roomed.el === "text" && item.roomed.look === "log-head"
+        ? [item.roomed]
+        : [],
+    );
+    expect(heads.map(({ text }) => text)).toEqual([
+      "с",
+      "1-й",
+      "прошёл",
+      "2-й",
+      "прошёл",
+      "дальше на",
+    ]);
+    for (const a of heads) {
+      const half = (wordsWidth(a.text, 1) * a.size) / 2;
+      for (const b of heads.filter(({ x, y }) => x > a.x && Math.abs(y - a.y) < a.size)) {
+        expect(a.x + half + 4, `${a.text} by ${b.text}`).toBeLessThan(
+          b.x - (wordsWidth(b.text, 1) * b.size) / 2,
+        );
+      }
+    }
     expect(textsOf(items(seen), "num")).toEqual([
       ...["0", "0", "0"],
       ...["20", "30", "50"],

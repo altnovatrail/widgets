@@ -649,3 +649,14 @@ describe("the look of rows", () => {
     expect(css).toMatch(/\.thing\.struck,\s*\.thing\.off \{/);
   });
 });
+
+test("a row as wide as a phone's panel ends clear of its side, in one line still", () => {
+  const honey = read(vector("shape-sums-5-box-honey-on-both-pans").scene);
+  for (const width of [288, 298]) {
+    const { rows, scale } = rowsOf(honey, width);
+    const { beam, items, box } = rows[0] as LaidRows["rows"][number];
+    expect(width - beam.x1).toBeGreaterThan(4.9);
+    expect(scale).toBeGreaterThan(0.94);
+    expect(new Set(items.map((item) => item.box.y))).toEqual(new Set([box.y]));
+  }
+});

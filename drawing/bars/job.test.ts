@@ -8,6 +8,7 @@ import { describe, expect, test } from "vitest";
 import type { JobScene, JobState } from "../../kinds/bars/job.ts";
 import { parts } from "../../kinds/bars/parts.ts";
 import { reckon } from "../cards/picture.ts";
+import type { Box } from "../frame.ts";
 import { type JobLayout, jobLayout } from "./job.ts";
 import { jobPanel } from "./jobShown.ts";
 import { type ModeShowing, modeAnswer } from "./modePanel.ts";
@@ -211,10 +212,40 @@ describe("hours supposed on a job", () => {
     expect(looks(fits, fork).has("job-1")).toBe(false);
   });
 
-  test("are drawn no further than twice the strip, however many they are", () => {
-    for (const asked of [16, 18, 36, 10_000]) {
-      expect(supposed(fork, asked).strip.width).toBeCloseTo(144);
+  test("past what the room shows end open, with dots, and never as a time drawn whole does", () => {
+    // Twice the strip on a phone, whose parts would be too narrow to tell apart in more of it.
+    const twice = supposed(fork, 16);
+    expect([twice.strip.width, twice.broken?.open]).toEqual([144, false]);
+    expect(figures(twice, "run")).toEqual([]);
+    for (const asked of [18, 36, 10_000]) {
+      const l = supposed(fork, asked);
+      expect(l.strip.width).toBeCloseTo(136);
+      expect(l.broken?.open).toBe(true);
+      const { x, width } = (l.broken as { box: Box }).box;
+      const dots = figures(l, "run").flatMap(({ drawn }) => (drawn.el === "circle" ? [drawn] : []));
+      expect(dots).toHaveLength(3);
+      for (const { cx, r } of dots) {
+        expect(cx - r).toBeGreaterThan(x + width);
+        expect(cx + r).toBeLessThanOrEqual(298 - 5);
+      }
     }
+  });
+
+  test("show up to four strips where their parts stay wide enough", () => {
+    const state = (asked: number): JobState => ({ supposed: { asked }, chosen: null });
+    const strips = (asked: number) => {
+      const { strip, broken } = laid(fork, state(asked), 640);
+      return (strip.width + (broken?.box.width ?? 0)) / strip.width;
+    };
+    for (const [asked, times] of [
+      [18, 2.25],
+      [32, 4],
+      [36, 4],
+    ] as const) {
+      expect(strips(asked)).toBeCloseTo(times);
+    }
+    expect(laid(fork, state(32), 640).broken?.open).toBe(false);
+    expect(laid(fork, state(36), 640).broken?.open).toBe(true);
   });
 
   test("stand on the learner's own cut where everyone does whole parts of it", () => {

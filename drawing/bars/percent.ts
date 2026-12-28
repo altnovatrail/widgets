@@ -1,7 +1,8 @@
 // The panel of percents of bars, worked out with no DOM from the scene, the state and the width: a
 // strip for the number at first and one for each change of it, each under a line with what it is and
 // its number, told, found or asked; the strip of now cut into parts, each labelled with its percent
-// of that strip, a strip no one has cut with "100 %" at its end; under the strip a change is of, the
+// of that strip, a strip no one has cut with "100 %" in its middle on an arrow from end to end, for
+// it is of the whole and never of the end a change put on; under the strip a change is of, the
 // place of the number the goal asks of that change or of one part; the cards that cut, the button
 // that moves a part and the one that takes a move back; and the options. The strips stand to one
 // scale, that of their numbers, and a strip a move lays lies where its line says, so that nothing
@@ -121,8 +122,16 @@ export interface LaidWhole {
   readonly parts: readonly LaidPart[];
   readonly came: Box | null;
   readonly gone: Box | null;
-  /** Its percent in all, at its end, while no one has cut it; null where it is too short for it. */
-  readonly all: { readonly text: string; readonly x: number; readonly size: number } | null;
+  /**
+   * Its percent in all, in its middle, while no one has cut it, and half the room its words take;
+   * null where it is too short for it.
+   */
+  readonly all: {
+    readonly text: string;
+    readonly x: number;
+    readonly size: number;
+    readonly half: number;
+  } | null;
   readonly trying: boolean;
 }
 
@@ -239,7 +248,7 @@ function wholeOf(
     gone: at > 1 && width < before ? box(width, before) : null,
     all:
       step === undefined && size >= LEAST_FACE
-        ? { text, size, x: x + width - (reckon(text) * size) / 2 - 4 }
+        ? { text, size, x: x + width / 2, half: (reckon(text) * size) / 2 }
         : null,
   };
 }

@@ -357,6 +357,24 @@ describe("a state of matches", () => {
     expect(movedParts({ move: { lay: {} } }, fill)).toEqual([]);
   });
 
+  test("write points only told and the one asked in one column, under one head", () => {
+    for (const { file, scene } of matchVectors) {
+      const { matches, turn, lay } = scene;
+      const { told, results, won } = matches as NonNullable<Scene["matches"]>;
+      if (told.points.size === 0 && told.total === null) continue;
+      const l = laid(scene) as MatchesLayout;
+      const listed = told.points.size > 0 && !turn && !lay && !won && results.size === 0;
+      expect(l.over.told === null, file).toBe(listed);
+      if (!listed) continue;
+      const middle = l.over.points.x + l.over.points.width / 2;
+      const written = figures(scene, {}, "points").flatMap((f) =>
+        f.el === "text" && f.text !== "" ? [f] : [],
+      );
+      expect(written.length, file).toBeGreaterThan(0);
+      for (const { x, text } of written) expect(x, `${file} ${text}`).toBeCloseTo(middle);
+    }
+  });
+
   test("lay the columns narrower on a narrow panel, the names and the points kept", () => {
     const l = laid(namedBoard("tree-matches-six-draws"), 210) as MatchesLayout;
     for (const { head, cells, points } of l.teams) {

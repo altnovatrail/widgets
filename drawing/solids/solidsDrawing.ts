@@ -20,7 +20,7 @@ import { lessonStep, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { joined, markBox, type Showing, type Showings, showingMarks } from "./answer.js";
 import { polygon } from "./building.js";
-import { buttonsOf } from "./buttons.js";
+import { buttonsOf, faceRoom } from "./buttons.js";
 import { holds, refusesTap, type Target, tapOn, tapRefused, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { inPanel, panelMarks, type Shown, shown } from "./showing.js";
@@ -180,16 +180,14 @@ export class SolidsDrawing
     const boxes = new Map(
       now.parts.flatMap((p) => (along.has(p.id) ? [] : [[p.id, p.box] as const])),
     );
-    // A button's words keep within it whatever face the system lays them in.
-    const { width, height } = l.sizes.button;
     return {
       label: panelLabel(view.scene, this.lang),
       keys: w.keys,
       figures: [
         ...now.figures.map((f) => {
           if (f.el === "stamp") return this.stamp(f);
-          return f.look.startsWith("button-face")
-            ? this.roomed(f, width - height / 2)
+          return f.el === "text" && f.look.startsWith("button-face")
+            ? this.roomed(f, faceRoom(l.buttons, f.x, l.sizes))
             : this.figure(f);
         }),
         ...[...new Set(marks.map(({ id }) => id).filter(grounded))].flatMap((id) =>

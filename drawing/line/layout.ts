@@ -1420,10 +1420,13 @@ export function roundedBox(b: Box, corner: number): string {
   ].join(" ");
 }
 
+/** How near the stage's side an outline's line runs: half its stroke, so that none is cut there. */
+const SIDE = 2;
+
 /**
  * The outline round the places from one to another, by their indices, forward, round a ring past
  * its last: out from the line as far as `across` on either side, along it as far as `beyond` past
- * the end places; on a row or an upright line a rectangle with corners rounded by `corner`, on a
+ * the end places, or to the stage's side; on a row or an upright line a rectangle with corners rounded by `corner`, on a
  * round ring a band along the arc, its ends square to it, the whole ring two circles. As an SVG
  * path's data; undefined on a ring with corners, whose sides turn under it.
  */
@@ -1449,8 +1452,10 @@ export function loop(
     const y0 = Math.min(a.y, b.y);
     const y1 = Math.max(a.y, b.y);
     const [dx, dy] = l.shape === "row" ? [beyond, across] : [across, beyond];
+    const left = Math.max(SIDE, x0 - dx);
+    const right = Math.min(l.width - SIDE, x1 + dx);
     return roundedBox(
-      { x: x0 - dx, y: y0 - dy, width: x1 - x0 + 2 * dx, height: y1 - y0 + 2 * dy },
+      { x: left, y: y0 - dy, width: right - left, height: y1 - y0 + 2 * dy },
       corner,
     );
   }

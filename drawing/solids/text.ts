@@ -406,6 +406,12 @@ export interface ButtonState {
   readonly out?: boolean;
 }
 
+/** The states between which every button says all it ever does: nothing done yet, and all of it. */
+export const BUTTON_STATES: readonly ButtonState[] = [
+  {},
+  { sawn: true, wrapped: true, sunk: true, out: true },
+];
+
 /** A button by its part: what it did is undone by it, and it says so. */
 export function buttonLabel(
   id: string,

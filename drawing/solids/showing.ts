@@ -238,7 +238,7 @@ function shownButtons(
   return {
     figures: laid.flatMap((button) => {
       const { x, y, width, height } = button.box;
-      const own = buttonFigures(button, l.sizes);
+      const own = buttonFigures(button);
       return outlined.includes(button.id)
         ? [...own, rect("maker", x, y, width, height, height / 2)]
         : own;

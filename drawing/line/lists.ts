@@ -1,7 +1,8 @@
 // Lists of numbers one under the other, worked out with no DOM: each list's words over its cards,
 // the cards side by side from the left, so that a child reads each list along and two of them down;
 // behind the last card three dots, as the list goes on, in a dashed tile where a tap lays the next
-// number; and a number held against every list — ringed where it stands in one, else laid faded and
+// number, or past the last card of divisors that fill their places with more to come; and a number
+// held against every list — ringed where it stands in one, else laid faded and
 // ringed red between the two numbers it falls between —, a list too long for its room leaving out
 // its numbers after the first. A step along a phone's sheet and an iPad's sizes the cards by the
 // width alone. Nothing here says that a number is in both: the learner finds it.
@@ -21,6 +22,7 @@ import {
 } from "../../kinds/line/lists.js";
 import type { Box, Point } from "../frame.js";
 import type { Tapped } from "./gesture.js";
+import type { Layout } from "./layout.js";
 import type { Picture } from "./picture.js";
 import { type Language, text } from "./text.js";
 import { thingSize } from "./thing.js";
@@ -40,7 +42,12 @@ export type Cell =
 /** The lists of a line as a state shows them, each its words and a cell for each of its places. */
 export interface ListsShown {
   readonly room: number;
-  readonly lists: readonly { readonly label: string; readonly cells: readonly Cell[] }[];
+  readonly lists: readonly {
+    readonly label: string;
+    readonly cells: readonly Cell[];
+    /** Whether divisors are missing past its last card, with no place left to say so. */
+    readonly beyond: boolean;
+  }[];
 }
 
 /** The cells of a list a number is held against, before its room is filled: its numbers as far as it. */
@@ -95,8 +102,10 @@ export function listsShown(
       const to = number === null ? (lengths[k] ?? 0) : beforeIn(list, number) + 1;
       const ended = to >= lengthOf(list);
       if (cells.length < room && !ended) cells.push({ of: goesOn ? "next" : "more" });
+      // A list named as a number's divisors reads as all of them; one of steps has no end to miss.
+      const beyond = cells.length >= room && !ended && "divisors" in list;
       while (cells.length < room) cells.push({ of: "room" });
-      return { label: list.label, cells };
+      return { label: list.label, cells, beyond };
     }),
   };
 }
@@ -136,18 +145,31 @@ export interface ListsLaid {
   readonly height: number;
 }
 
-/** The lists of a line laid on a stage of a width, their block in its middle, each from the left. */
+/** The dots after a list's last card, clear of a ring round it: how far off the first is, and apart. */
+const BEYOND = { off: 7, apart: 4.5, side: 2 } as const;
+const DOTS = BEYOND.off + 2 * BEYOND.apart + BEYOND.side;
+
+/**
+ * The lists of a line laid on a stage of a width, their block in its middle, each from the left; more
+ * divisors than places leave room for the dots past the last card.
+ */
 export function listsLayout(line: Line, lists: readonly List[], width: number): ListsLaid {
   const { narrow, least, wide, most, words, over, under, top, edge } = LISTS;
   const count = roomOf(line, lists);
   const share = Math.min(1, Math.max(0, (width - narrow) / (wide - narrow)));
   const all = Math.max(0, width - 2 * edge);
-  const slot = Math.min(all / count, least + (most - least) * share);
+  const open = least + (most - least) * share;
+  const longer = lists.some((list) => "divisors" in list && lengthOf(list) > count);
+  const padOf = (of: number) => (of - thingSize(of)) / 2;
+  const free = Math.min(all / count, open);
+  const taken = longer ? Math.max(0, DOTS - edge - padOf(free)) : 0;
+  const slot = Math.min((all - taken) / count, open);
   const thing = thingSize(slot);
-  const pad = (slot - thing) / 2;
+  const pad = padOf(slot);
   const widest = Math.max(...lists.map(({ label }) => wordsWidth(label, words)));
   const block = Math.min(all, Math.max(count * slot, widest + 2 * pad));
-  const x0 = (width - block) / 2;
+  const middle = (width - block) / 2;
+  const x0 = longer ? Math.min(middle, width - DOTS + pad - count * slot) : middle;
   const each = over + thing + under;
   const y = (k: number) => top + k * each;
   return {
@@ -170,6 +192,21 @@ export function listsLayout(line: Line, lists: readonly List[], width: number): 
   };
 }
 
+/** The dots past the last card of each list that goes on with no place left. */
+export function beyondDots(
+  { lists, room }: ListsShown,
+  { spots, thing }: Pick<Layout, "spots" | "thing">,
+): Point[] {
+  return lists.flatMap(({ beyond }, k) => {
+    const last = spots[(k + 1) * room - 1]?.at;
+    if (!beyond || last === undefined) return [];
+    return [0, 1, 2].map((n) => ({
+      x: last.x + thing / 2 + BEYOND.off + n * BEYOND.apart,
+      y: last.y,
+    }));
+  });
+}
+
 /** What a place of a list says: its list's words, and what stands there. */
 export function cellLabel(shown: ListsShown, index: number, lang: Language): string {
   const { list, at, cell } = cellOf(shown, index);
@@ -189,7 +226,8 @@ export function cellLabel(shown: ListsShown, index: number, lang: Language): str
           : cell.of === "next"
             ? said.nextNumber
             : said.listRoom;
-  return `${shown.lists[list]?.label ?? ""} — ${what}`;
+  const goesOn = shown.lists[list]?.beyond === true && at === cells.length - 1;
+  return `${shown.lists[list]?.label ?? ""} — ${what}${goesOn ? `, ${said.listMore}` : ""}`;
 }
 
 /** What a place of a list shows, as text: a part changed where it differs. */

@@ -17,7 +17,7 @@ import {
 import { optionPart } from "../../kinds/bars/parts.js";
 import { ASKED_PART } from "../../kinds/bars/ratioParts.js";
 import type { Box } from "../frame.js";
-import { type Drawn, path } from "../line/shapes.js";
+import { circle, type Drawn, path } from "../line/shapes.js";
 import type { Language } from "../line/text.js";
 import type { StagePart } from "../panel.js";
 import { askFigures, askPart, counterFigures } from "./counter.js";
@@ -50,6 +50,17 @@ import {
 import { PERCENT_SIZES } from "./percent.js";
 import { lookOf, optionLooks } from "./percentText.js";
 import { hatch } from "./ratioShown.js";
+
+/** What runs past the strip's end, ringed; where it goes on past what is drawn, open there, with dots. */
+function brokenFigures({ box, open }: NonNullable<JobLayout["broken"]>): Drawn[] {
+  if (!open) return [boxed("strip-broken", box)];
+  const { x, y, width, height } = box;
+  const end = x + width;
+  return [
+    path("strip-broken", `M${end} ${y} H${x} V${y + height} H${end}`),
+    ...[4, 9, 14].map((n) => circle("run", end + n, y + height / 2, 1.75)),
+  ];
+}
 
 /** A stroke along the middle of what the third does, which tells it apart with no colour. */
 const along = ({ x, y, width, height }: Box): Drawn =>
@@ -90,7 +101,7 @@ export function jobFigures(l: JobLayout, showing: ModeShowing | undefined): Figu
       ...(undone === null ? [] : [boxed("strip-undone", inset(undone))]),
       ...l.hours.map((hour) => boxed("strip-bound", hour)),
       boxed("strip-edge", l.strip),
-      ...(broken === null ? [] : [boxed("strip-broken", broken.box)]),
+      ...(broken === null ? [] : brokenFigures(broken)),
     ].map(plain),
     ...(asked === null ? [] : askFigures(asked, showing)),
     ...(l.cutWords === null ? [] : [lineFigure("row-words quiet mover", l.cutWords)]),

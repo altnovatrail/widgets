@@ -16,7 +16,7 @@ import {
 } from "../../kinds/bars/percentParts.js";
 import { ASKED_PART } from "../../kinds/bars/ratioParts.js";
 import type { Box } from "../frame.js";
-import { type Drawn, words } from "../line/shapes.js";
+import { type Drawn, path, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { backArrow } from "./layout.js";
 import {
@@ -66,10 +66,24 @@ import { hatch } from "./ratioShown.js";
 export const askedPart = ({ goal }: Pick<PercentScene, "goal">): string =>
   goal?.of === "strip" ? countPart(goal.at) : ASKED_PART;
 
+/** The least length of an arrow beside the words of the whole. */
+const ARROW = 14;
+
+/** The percent of a whole strip, an arrow from its words to each end where there is room for one. */
+function allFigures({ x, size, text, half }: NonNullable<LaidWhole["all"]>, box: Box): Drawn[] {
+  const y = box.y + box.height / 2;
+  const length = box.width / 2 - half - 4;
+  const arrows = [-1, 1].map((way) => {
+    const end = x + way * (box.width / 2 - 4);
+    const head = `M${end - way * 5} ${y - 4} L${end} ${y} L${end - way * 5} ${y + 4}`;
+    return path("strip-span", `M${x + way * half} ${y} H${end} ${head}`);
+  });
+  return [...(length < ARROW ? [] : arrows), words("strip-number", x, y, size, text)];
+}
+
 /** A strip: its ground, its parts with their percents, what came at its end or went past it. */
 function wholeFigures(whole: LaidWhole): Drawn[] {
   const { box, parts, came, gone, all, trying } = whole;
-  const middle = box.y + box.height / 2;
   return [
     boxed(trying ? "strip-whole trying" : "strip-whole", box),
     ...parts.flatMap((part) => [
@@ -79,7 +93,7 @@ function wholeFigures(whole: LaidWhole): Drawn[] {
     ]),
     ...(came !== null && parts.length === 0 ? [boxed("strip-came", came), hatch(came)] : []),
     ...(gone === null ? [] : [boxed("strip-gone", gone)]),
-    ...(all === null ? [] : [words("strip-number", all.x, middle, all.size, all.text)]),
+    ...(all === null ? [] : allFigures(all, box)),
     boxed("strip-edge", box),
   ];
 }

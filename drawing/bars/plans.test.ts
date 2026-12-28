@@ -340,7 +340,7 @@ describe("what the panel of two plans says", () => {
       });
       return asked?.words.text;
     });
-    expect(words).toEqual(["Одной доле больше на:", "Всем долям больше на:", "Sweets:"]);
+    expect(words).toEqual(["Каждому больше на:", "Всем больше на:", "Sweets:"]);
   });
 
   test("is the answer in the place of the one asked", () => {

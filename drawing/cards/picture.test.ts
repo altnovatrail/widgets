@@ -355,12 +355,54 @@ describe("wrapping", () => {
 
   test("keeps on one line what no-break spaces hold together, till it is wider than a line", () => {
     expect(wrap("it is 72\u00a0cm", 50, 10)).toEqual(["it is", "72\u00a0cm"]);
-    expect(wrap("so x\u202f+\u202fy = 7", 47, 10)).toEqual(["so", "x\u202f+\u202fy =", "7"]);
+    expect(wrap("so x\u202f+\u202fy = 7", 47, 10)).toEqual(["so", "x\u202f+\u202fy", "=\u00a07"]);
     // Cut at those spaces then, and not inside a word.
     expect(wrap("a\u00a0bcde\u00a0fghi", 36, 10)).toEqual(["a", "bcde", "fghi"]);
     // Each as wide as a plain space.
     expect(reckon("a\u00a0b")).toBe(reckon("a b"));
     expect(wordsOf(" one\u00a0two\tthree\n")).toEqual(["one\u00a0two", "three"]);
+  });
+
+  test.each([
+    ["The rope is 12 cm long", ["12 cm"]],
+    ["на 100 % и 25 % от 5 м", ["100 %", "25 %", "5 м"]],
+    ["едет 60 км/ч, это 1 000 м в минуту", ["60 км/ч", "1 000 м"]],
+    ["the ratio 2 : 3 of all", ["2 : 3"]],
+    ["A + B = 12, and so", ["A + B = 12"]],
+    ["how far is + 5 there", ["+ 5"]],
+    ["ждал 5 с, и ушёл", ["5 с"]],
+    ["Which digit is hidden in 517 3★2?", ["517 3★2?"]],
+    ["the number 1★ 345 is even", ["1★ 345"]],
+    ["x + y = 21, y + z = 27, x + z = 24. One", ["x + y = 21", "y + z = 27", "x + z = 24."]],
+    // A word that only begins as a unit does, or a preposition, goes with what comes after it.
+    ["было 5 с мамой и 3 мяча, 4 mice", []],
+    ["из 6 в 7 рядов", []],
+  ])("reads as one what an author left apart in %s", (text, held) => {
+    const words = wordsOf(text).filter((word) => /\s/.test(word));
+    expect(words.map((word) => word.replace(/\s/g, " ").replace(/,$/, ""))).toEqual(held);
+    expect(wordsOf(text).join(" ").replace(/\s/g, " ")).toBe(text);
+  });
+
+  test("breaks a sum longer than half a line before its sign of equality first", () => {
+    expect(wordsOf("240 + 360 + 480 = 1080").map((w) => w.replace(/\s/g, " "))).toEqual([
+      "240 + 360 + 480",
+      "= 1080",
+    ]);
+    // A long side of it before a "+" and never within a product.
+    expect(wordsOf("2 × x + 3 × y + 4 × z = 136").map((w) => w.replace(/\s/g, " "))).toEqual([
+      "2 × x",
+      "+ 3 × y",
+      "+ 4 × z",
+      "= 136",
+    ]);
+  });
+
+  test("cuts a sum too wide for a line at its signs, and a number from its unit last", () => {
+    const lines = (text: string, width: number) =>
+      wrap(text, width, 12).map((line) => line.replace(/\s/g, " "));
+    expect(lines("5 мин + 7 мин = 12 мин", 90)).toEqual(["5 мин", "+ 7 мин", "= 12 мин"]);
+    expect(lines("7 cm + 5 cm = 12 cm", 66)).toEqual(["7 cm", "+ 5 cm", "= 12 cm"]);
+    expect(lines("1 000 000 м", 82)).toEqual(["1 000 000", "м"]);
   });
 
   test("breaks a word wider than a line by its characters, never inside one", () => {

@@ -82,10 +82,11 @@ export interface Sizes {
   readonly towerEdge: number;
   readonly trackNumber: number;
   /**
-   * A button under the figures: its width and height, the type of its words and the room between
-   * two.
+   * A button under the figures: its width and height, the type of its words, the least room beside
+   * them within it, and the room between two.
    */
   readonly button: {
+    readonly pad: number;
     readonly width: number;
     readonly height: number;
     readonly size: number;
@@ -163,7 +164,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     logEdge: 30,
     towerEdge: 56,
     trackNumber: 15,
-    button: { width: 136, height: 36, size: 15, gap: 12 },
+    button: { width: 136, height: 36, size: 15, pad: 10, gap: 12 },
     netSquare: 28,
     foldEdge: 36,
     foldGap: 6,
@@ -207,7 +208,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     logEdge: 48,
     towerEdge: 90,
     trackNumber: 24,
-    button: { width: 180, height: 44, size: 17, gap: 16 },
+    button: { width: 180, height: 44, size: 17, pad: 14, gap: 16 },
     netSquare: 56,
     foldEdge: 72,
     foldGap: 12,

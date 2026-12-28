@@ -5,7 +5,8 @@
 // asked; the cards that cut the strip; the hours played, between the buttons of one back and one on;
 // and the options. Hours supposed fill the strip for so long, by the cut that stands or the fewest
 // parts that serve: past its end the strip is drawn shorter, so that what runs over is seen, up to
-// as much again.
+// four times the strip where its parts stay wide enough to tell apart, and past that its end is
+// open, three dots after the last part, so that no two times drawn cut short look like one done.
 import { chosenIn } from "../../kinds/bars/choice.js";
 import {
   cutOf,
@@ -75,7 +76,7 @@ export interface JobLayout {
   /** What was undone of the last hour. */
   readonly undone: Box | null;
   /** What hours supposed leave over: past the end, or not done. */
-  readonly broken: { readonly box: Box; readonly past: boolean } | null;
+  readonly broken: { readonly box: Box; readonly past: boolean; readonly open: boolean } | null;
   readonly asked: LaidAsk | null;
   readonly cutWords: Line | null;
   readonly cards: readonly LaidCard[];
@@ -84,8 +85,10 @@ export interface JobLayout {
   readonly chosen: string | null;
 }
 
-/** How many times its length the parts done are drawn, at most. */
-const TIMES = 2;
+/** How many times the strip the parts done are drawn, at least and at most, and the least a part is then. */
+const TIMES = { least: 2, most: 4, part: 4 } as const;
+/** The room of the dots after the parts that go on past those drawn. */
+const ONWARD = 16;
 /** The room of the sample before the words of one who does the job. */
 const SWATCH = { phone: 14, ipad: 20 } as const;
 /** The least room the words before the cards keep. */
@@ -119,11 +122,14 @@ function stripOf(
     const strip = { x, y, width: room, height };
     return { strip, pieces: [], by: [], done: [], hours: [], undone: null, broken: null };
   }
-  const most = TIMES * into;
+  const fit = Math.floor((room - ONWARD) / (TIMES.part * into));
+  const most = Math.max(TIMES.least, Math.min(TIMES.most, fit)) * into;
   const hours = supposed ?? hoursOf(scene, state);
   const { done: all, undone } = doneAfter(scene, into, hours, most);
   const done = all.slice(0, most);
-  const each = room / Math.max(into, done.length);
+  // The count stops with the hour that comes to the most: more parts of it, or more hours, go on.
+  const open = all.length > most || (done.length === most && hours > (all.at(-1)?.hour ?? hours));
+  const each = (room - (open ? ONWARD : 0)) / Math.max(into, done.length);
   const box = (from: number, to: number): Box => ({
     x: x + from * each,
     y,
@@ -158,7 +164,7 @@ function stripOf(
     broken:
       supposed === null || done.length === into
         ? null
-        : { box: past ? box(into, done.length) : box(done.length, into), past },
+        : { box: past ? box(into, done.length) : box(done.length, into), past, open },
   };
 }
 

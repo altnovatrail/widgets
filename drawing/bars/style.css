@@ -400,6 +400,13 @@ body {
 .strip-came {
   fill: var(--added);
 }
+.strip-span {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .strip-gone {
   fill: none;
   stroke: var(--muted);

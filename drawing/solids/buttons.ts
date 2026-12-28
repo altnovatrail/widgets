@@ -13,10 +13,11 @@ import { layersOf, layOffPart, layPart } from "../../kinds/solids/pair.js";
 import { layerButton, sinkPart } from "../../kinds/solids/tank.js";
 import { rollBackPart, rollPart } from "../../kinds/solids/track.js";
 import { wrapPart } from "../../kinds/solids/wrap.js";
+import { usual } from "../cards/task.js";
 import type { Box } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
 import type { Sizes } from "./sizes.js";
-import { buttonLabel, type Language } from "./text.js";
+import { BUTTON_STATES, buttonLabel, type Language } from "./text.js";
 
 /** The buttons of a scene, by their parts, in the order they lie and the kind names them. */
 export function buttonsOf(scene: Scene): readonly string[] {
@@ -31,29 +32,53 @@ export function buttonsOf(scene: Scene): readonly string[] {
 export interface PlacedButton {
   readonly id: string;
   readonly box: Box;
+  /** The type of its words, one for the buttons of a panel. */
+  readonly size: number;
 }
 
 /** The least room beside the buttons and between them, on a panel that has no room for their sizes. */
 const EDGE = 4;
 const LEAST_GAP = 6;
 
-/** The buttons in the middle of a width from a top, nearer each other and then narrower where it is short. */
+/** How much wider a button's bold words run than the usual width of their letters. */
+const BOLD = 1.06;
+
+/** The widest a button's words are, in their type's size, whatever its press makes of them. */
+const widest = (id: string, lang: Language): number =>
+  Math.max(...BUTTON_STATES.map((state) => usual(buttonLabel(id, state, lang)))) * BOLD;
+
+/**
+ * The buttons in the middle of a width from a top, alike where the words of each fit; else each as
+ * wide as its words at any press and the room beside them, nearer each other and then in smaller
+ * type where the width is short, so that no press moves or widens one.
+ */
 export function placeButtons(
   ids: readonly string[],
   s: Sizes,
   width: number,
   top: number,
+  lang: Language,
 ): PlacedButton[] {
-  const { height } = s.button;
+  const { height, pad } = s.button;
   const n = ids.length;
-  const room = width - 2 * EDGE;
-  const own = Math.min(s.button.width, (room - (n - 1) * LEAST_GAP) / n);
-  const gap = Math.min(s.button.gap, n < 2 ? 0 : (room - n * own) / (n - 1));
-  const all = n * own + (n - 1) * gap;
-  return ids.map((id, i) => ({
-    id,
-    box: { x: (width - all) / 2 + i * (own + gap), y: top, width: own, height },
-  }));
+  const room = width - 2 * EDGE - (n - 1) * LEAST_GAP;
+  const words = ids.map((id) => widest(id, lang));
+  const least = words.reduce((sum, each) => sum + each, 0);
+  const size = Math.min(s.button.size, (room - 2 * n * pad) / least);
+  const needs = words.map((each) => each * size + 2 * pad);
+  const alike = Math.min(s.button.width, room / n);
+  const spare = Math.max(0, n * alike - (least * size + 2 * n * pad)) / n;
+  const wide = needs.every((need) => need <= alike)
+    ? needs.map(() => alike)
+    : needs.map((need) => need + spare);
+  const own = wide.reduce((sum, each) => sum + each, 0);
+  const gap = n < 2 ? 0 : Math.min(s.button.gap, LEAST_GAP + (room - own) / (n - 1));
+  let x = (width - own - (n - 1) * gap) / 2;
+  return ids.map((id, i) => {
+    const box = { x, y: top, width: wide[i] as number, height };
+    x += box.width + gap;
+    return { id, box, size };
+  });
 }
 
 /** The square the die comes to by a button, or none where the track has no square there. */
@@ -107,20 +132,29 @@ export const layButtons = (
   lang: Language,
   pressed: string | null = null,
 ): LaidButton[] =>
-  placed.map(({ id, box }) => ({
+  placed.map(({ id, box, size }) => ({
     id,
     box,
+    size,
     label: buttonLabel(id, state, lang),
     on: id === offPart || buttonMove(scene, { ...state, square: squareOf(state) }, id) !== null,
     pressed: id === pressed,
   }));
 
 /** The figures of a button. */
-export function buttonFigures({ box, label, on, pressed }: LaidButton, s: Sizes): Drawn[] {
+export function buttonFigures({ box, label, on, pressed, size }: LaidButton): Drawn[] {
   const { x, y, width, height } = box;
   const look = `${on ? "" : " off"}${pressed ? " pressed" : ""}`;
   return [
     rect(`button${look}`, x, y, width, height, height / 2),
-    words(`button-face${look}`, x + width / 2, y + height / 2, s.button.size, label),
+    words(`button-face${look}`, x + width / 2, y + height / 2, size, label),
   ];
 }
+
+/** The room a button's words keep within it, by their middle, whatever face the system lays them in. */
+export const faceRoom = (placed: readonly PlacedButton[], x: number, s: Sizes): number =>
+  Math.max(
+    ...placed.flatMap(({ box }) =>
+      Math.abs(box.x + box.width / 2 - x) < 1 ? [box.width - 2 * s.button.pad] : [],
+    ),
+  );

@@ -4,10 +4,12 @@
 // the buttons dead by turns, and the solver's answer on the button of a step.
 import { describe, expect, test } from "vitest";
 import type { Move } from "../../kinds/solids/kind.ts";
+import { usual } from "../cards/task.ts";
 import { answerShown, type Showing } from "./answer.ts";
 import { layButtons } from "./buttons.ts";
 import { layout } from "./layout.ts";
 import { panelAfter } from "./modes.fixture.ts";
+import { BUTTON_STATES, buttonLabel } from "./text.ts";
 import { named } from "./vectors.fixture.ts";
 
 const key = "views-5-key-sawn";
@@ -55,6 +57,34 @@ describe("the cubes without paint", () => {
       ["Take the layer off", false],
       ["Put together", true],
     ]);
+  });
+});
+
+describe("the buttons under a cube", () => {
+  test.each([219, 250, 298, 630])("keep room beside their words at every press, on %i", (width) => {
+    for (const name of [key, "views-5-red-cube-to-saw"]) {
+      for (const lang of ["en", "ru"] as const) {
+        const { l } = panelAfter(name, [], { width, lang });
+        const { pad, size: usually } = l.sizes.button;
+        const boxes = l.buttons.map(({ box }) => box);
+        for (const { id, box, size } of l.buttons) {
+          expect(size).toBeGreaterThanOrEqual(width < 298 ? 11 : usually - 1);
+          for (const state of BUTTON_STATES) {
+            const words = usual(buttonLabel(id, state, lang)) * size;
+            expect(words + 2 * pad, buttonLabel(id, state, lang)).toBeLessThanOrEqual(box.width);
+          }
+        }
+        // One row, centred, none over another.
+        const left = Math.min(...boxes.map(({ x }) => x));
+        const right = Math.max(...boxes.map((box) => box.x + box.width));
+        expect(left).toBeGreaterThanOrEqual(4 - 0.01);
+        expect(left).toBeCloseTo(width - right);
+        for (const [i, box] of boxes.entries()) {
+          const next = boxes[i + 1];
+          if (next !== undefined) expect(next.x - box.x - box.width).toBeGreaterThan(5.99);
+        }
+      }
+    }
   });
 });
 

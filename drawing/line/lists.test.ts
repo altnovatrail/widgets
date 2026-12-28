@@ -9,18 +9,18 @@ import type { Scene } from "../../kinds/line/kind.ts";
 import type { State } from "../../kinds/line/line.ts";
 import { enterDoes, release } from "./gesture.ts";
 import { layout, placeBox, TARGET } from "./layout.ts";
-import type { Cell } from "./lists.ts";
+import { beyondDots, type Cell, cellLabel, type ListsShown } from "./lists.ts";
 import { barUnder, picture, stageParts } from "./picture.ts";
 import { commonTold } from "./shared.ts";
 import { moveParts, stageMarks } from "./showing.ts";
 
 const WIDTHS = [298, 630];
-const vector = (name: string): Scene => {
+const vector = (name: string, topic = "remainders-4"): Scene => {
   const read = line.read(
     (
       JSON.parse(
         readFileSync(
-          new URL(`../../kinds/line/vectors/remainders-4-${name}.json`, import.meta.url),
+          new URL(`../../kinds/line/vectors/${topic}-${name}.json`, import.meta.url),
           "utf8",
         ),
       ) as { scene: unknown }
@@ -211,5 +211,61 @@ describe("the marks and the answer", () => {
     expect(commonTold(scene, line.start(scene))?.rings).toEqual([]);
     // A fork that asks nothing has no answer to show.
     expect(commonTold(vector("fork"), line.start(vector("fork")))).toBeUndefined();
+  });
+});
+
+describe("a list of divisors with no place for them all", () => {
+  const dots = (name: string, topic: string, width: number) => {
+    const scene = vector(name, topic);
+    const l = layout(scene.line, width);
+    const lists = picture(scene, line.start(scene)).lists as ListsShown;
+    return { l, lists, dots: beyondDots(lists, l) };
+  };
+
+  test.each([250, ...WIDTHS])("goes on in dots past its last card, clear of it, on %i", (width) => {
+    // Four of the six divisors of 12, and all four of 8.
+    const { l, lists, dots: laid } = dots("box", "gcd-lcm-5", width);
+    expect(lists.lists.map(({ beyond }) => beyond)).toEqual([true, false]);
+    expect(laid).toHaveLength(3);
+    const last = placeBox(l, 3);
+    for (const { x, y } of laid) {
+      expect(y).toBeCloseTo(last.y + last.height / 2);
+      expect(x).toBeGreaterThan(last.x + last.width + 3);
+      expect(x).toBeLessThan(width - 2);
+    }
+  });
+
+  test.each([250, ...WIDTHS])(
+    "has room for its dots with its cards as many as a line holds, on %i",
+    (width) => {
+      for (const name of ["divisors-supposed", "bunches"]) {
+        const scene = vector(name, "gcd-lcm-5");
+        const l = layout(scene.line, width);
+        const lists = picture(scene, line.start(scene)).lists as ListsShown;
+        const full = { ...lists, lists: lists.lists.map((list) => ({ ...list, beyond: true })) };
+        const laid = beyondDots(full, l);
+        expect(laid).toHaveLength(3 * lists.lists.length);
+        expect(Math.max(...laid.map(({ x }) => x)), name).toBeLessThanOrEqual(width - 1.5);
+        expect(Math.min(...l.spots.map(({ at: { x } }) => x)) - l.thing / 2).toBeGreaterThan(4);
+      }
+    },
+  );
+
+  test("is said to go on, at its last card", () => {
+    const { lists } = dots("box", "gcd-lcm-5", 298);
+    expect([3, 2, 7].map((index) => cellLabel(lists, index, "en"))).toEqual([
+      "Divisors of 12 — 3, and so on",
+      "Divisors of 12 — 4",
+      "Divisors of 8 — 1",
+    ]);
+  });
+
+  test("goes on in none where every divisor stands, nor does a list by steps, which never ends", () => {
+    for (const [name, topic] of [
+      ["short-list", "gcd-lcm-5"],
+      ["laid-and-chosen", "remainders-4"],
+    ] as const) {
+      expect(dots(name, topic, 630).dots, name).toEqual([]);
+    }
   });
 });

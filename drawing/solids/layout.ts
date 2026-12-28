@@ -714,7 +714,7 @@ export function layout(
     out.track = { ...out.track, log: { at, edge } };
     bottom = at.y + height;
   }
-  const buttons = hosted ? [] : placeButtons(buttonsOf(scene), s, width, bottom + p.row);
+  const buttons = hosted ? [] : placeButtons(buttonsOf(scene), s, width, bottom + p.row, lang);
   if (buttons.length > 0) bottom += p.row + s.button.height;
   let dice: number | null = null;
   if (scene.dice.length > 0 && scene.track === null) {

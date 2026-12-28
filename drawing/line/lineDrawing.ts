@@ -74,7 +74,7 @@ import {
   whole,
 } from "./layout.js";
 import { lettersLaid } from "./letters.js";
-import { cellOf } from "./lists.js";
+import { beyondDots, cellOf } from "./lists.js";
 import { logLaid } from "./log.js";
 import { pairsLaid } from "./pairs.js";
 import {
@@ -1129,6 +1129,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         out.push(this.#circle("onward", dot, ONWARD.dot));
       }
     });
+    if (lists === null) return out;
+    for (const dot of beyondDots(lists, l))
+      out.push(this.#circle("onward", dot, ONWARD.dot - 0.25));
     return out;
   }
 

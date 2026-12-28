@@ -240,6 +240,9 @@ export const typeWithin = (n: number, width: number, size: number): number =>
  */
 const NOTE_ROOM = 7;
 
+/** The room past the end of a row as wide as a phone's panel, whose own side has none. */
+const CLEAR = 5;
+
 /** An item where it lies. */
 export interface LaidItem extends RowItem {
   readonly box: Box;
@@ -472,12 +475,17 @@ export function layRows(
   const inner = width - 2 * s.side;
   const word = scene.supposeNumber ? NOTE_ROOM * s.note.size : 0;
   const tail = word > 0 ? s.note.gap + word : 0;
-  const beyond = tail + (full === null ? 0 : join.out);
-  const room = inner - s.label - beyond;
   const widest = Math.max(
     ...(full === null ? written : [...written, full]).map((r) => rowWidth(r, s, span)),
   );
-  const scale = Math.max(Math.min(1, least / s.item), Math.min(1, room / widest));
+  const lowest = Math.min(1, least / s.item);
+  const kept = tail + (full === null ? 0 : join.out);
+  // Never so much that a row that fits in one line goes on in a second for it.
+  const clear =
+    kept + s.side > 0 ? 0 : Math.max(0, Math.min(CLEAR, inner - s.label - widest * lowest));
+  const beyond = kept + clear;
+  const room = inner - s.label - beyond;
+  const scale = Math.max(lowest, Math.min(1, room / widest));
   const item = s.item * scale;
   const signRoom = s.sign * scale;
   const block = s.label + Math.min(widest * scale, room);

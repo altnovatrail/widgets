@@ -2,7 +2,8 @@
 // alone: the head, each team's picture over its column — or its number, where a team is a name
 // alone, whose row then opens with that number —, and the words over the points; a row for each
 // team, its picture or its name, a cell for its match with each other and a grey one for itself,
-// its points and, where the statement tells any, those told; the row of all together; the line of
+// its points and, where the statement tells any, those told, all in one column of points where no
+// result is told and none can be laid; the row of all together; the line of
 // the draws told; the options; and at the foot the room of the working of the answer, only while
 // the solver shows it. No state moves anything. What a state lays is matchesShown.ts's. Nothing
 // here names the DOM.
@@ -97,9 +98,15 @@ export interface MatchesLayout extends Board {
   readonly total: { readonly id: string; readonly box: Box };
   readonly told: { readonly id: string; readonly box: Box } | null;
   readonly draws: { readonly id: string; readonly box: Box } | null;
-  /** The columns' words: over the points now and over those told. */
+  /** The columns' words: over the points now, or the one column of them all, and over those told. */
   readonly over: { readonly points: Box; readonly told: Box | null };
 }
+
+/**
+ * The room before the one column of a table whose points are only told: the points of a table no one
+ * lays are never counted, and their parts keep it, clear of the numbers told.
+ */
+const UNCOUNTED = 6;
 
 /** What a team's row writes: nothing beside a picture, or its number where the columns go by them. */
 const nameOf = (thing: Thing, n: number, numbered: boolean): string => {
@@ -107,8 +114,11 @@ const nameOf = (thing: Thing, n: number, numbered: boolean): string => {
   return "name" in thing && isTag(thing) ? `${n} ${thing.name}` : String(n);
 };
 
-/** The least a column of a match, of the points and of the teams narrows to on a narrow panel. */
-const LEAST = { cell: 24.2, points: 26, first: 44 } as const;
+/**
+ * The least a column of a match, of the points and of the teams narrows to on a narrow panel: a
+ * match's takes a finger, but on a table no one lays, whose names have its room.
+ */
+const LEAST = { cell: 24.2, still: 18, points: 26, first: 44 } as const;
 
 /**
  * The columns of a table of `n` teams in a room: a match's as wide as the device has it, or to its
@@ -121,8 +131,9 @@ function columnsOf(
   after: number,
   wanted: number,
   t: TableSizes,
+  narrow: number,
 ): { readonly first: number; readonly cell: number; readonly points: number } {
-  const cell = Math.min(t.cell, Math.max(LEAST.cell, (room - wanted - after * t.points) / n));
+  const cell = Math.min(t.cell, Math.max(narrow, (room - wanted - after * t.points) / n));
   const points = Math.max(LEAST.points, Math.min(t.points, (room - n * cell - wanted) / after));
   const least = Math.min(wanted, LEAST.first);
   const first = Math.max(least, Math.min(wanted, room - n * cell - after * points));
@@ -147,13 +158,29 @@ export function matchesLayout(
   const picture = t.thing + 4;
   const { points, total } = matches.told;
   const given = points.size > 0 || total !== null;
-  const after = given ? 2 : 1;
+  // Teams' points only told and one asked are one list: apart, the "?" would stand by no number of its
+  // kind. A total alone keeps its column, for a lesson goes on from it to a table the learner lays.
+  const listed =
+    points.size > 0 && !scene.turn && !scene.lay && !matches.won && matches.results.size === 0;
+  const after = given && !listed ? 2 : 1;
+  const before = listed ? UNCOUNTED : 0;
   const wide = looks.map(
     (look, i) => (isTag(look) ? 6 : picture) + reckon(names[i] as string) * t.name,
   );
   const wanted = Math.min(t.names, Math.max(...wide));
-  const { first, cell, points: pitch } = columnsOf(width - 2 * s.edge, n, after, wanted, t);
-  const across = first + n * cell + pitch * after;
+  const {
+    first,
+    cell,
+    points: pitch,
+  } = columnsOf(
+    width - 2 * s.edge - before,
+    n,
+    after,
+    wanted,
+    t,
+    listed ? LEAST.still : LEAST.cell,
+  );
+  const across = first + n * cell + before + pitch * after;
   const left = (width - across) / 2;
   const grid: Box = {
     x: left + first,
@@ -162,6 +189,15 @@ export function matchesLayout(
     height: n * t.row,
   };
   const right = grid.x + grid.width;
+  const column = (k: number, y: number, height: number): Box => ({
+    x: right + before + k * pitch,
+    y,
+    width: pitch,
+    height,
+  });
+  /** Where the points counted stand: in one column with those told, before a number of it. */
+  const counted = (told: boolean, y: number, height: number): Box =>
+    listed && told ? { x: right, y, width: before, height } : column(0, y, height);
   const figures: Drawn[] = [];
   const stamps: Stamp[] = [];
   const teams = matches.teams.map((team, i): LaidTeam => {
@@ -193,28 +229,17 @@ export function matchesLayout(
       const box: Box = { x: grid.x + k * cell, y, width: cell, height: t.row };
       return [{ id, match: matchAt(matches, id) as Match, team, box }];
     });
-    const column = (k: number): Box => ({
-      x: right + k * pitch,
-      y,
-      width: pitch,
-      height: t.row,
-    });
+    const told = points.has(team);
     return {
       id: teamPart(team),
       team,
       head,
       cells,
-      points: { id: pointsPart(team), box: column(0) },
-      told: points.has(team) ? { id: toldPart(team), box: column(1) } : null,
+      points: { id: pointsPart(team), box: counted(told, y, t.row) },
+      told: told ? { id: toldPart(team), box: column(after - 1, y, t.row) } : null,
     };
   });
   const foots = grid.y + grid.height;
-  const column = (k: number, y: number, height: number): Box => ({
-    x: right + k * pitch,
-    y,
-    width: pitch,
-    height,
-  });
   let bottom = foots + t.row;
   let draws: MatchesLayout["draws"] = null;
   if (matches.told.draws !== null) {
@@ -229,10 +254,13 @@ export function matchesLayout(
     height: bottom + (foot ? LINE[on].height + s.top : 0) + s.top,
     teams,
     all: { x: left, y: foots, width: first + grid.width, height: t.row },
-    total: { id: TOTAL, box: column(0, foots, t.row) },
-    told: total === null ? null : { id: TOLD_TOTAL, box: column(1, foots, t.row) },
+    total: { id: TOTAL, box: counted(total !== null, foots, t.row) },
+    told: total === null ? null : { id: TOLD_TOTAL, box: column(after - 1, foots, t.row) },
     draws,
-    over: { points: column(0, s.top, t.head), told: given ? column(1, s.top, t.head) : null },
+    over: {
+      points: column(0, s.top, t.head),
+      told: after === 2 ? column(1, s.top, t.head) : null,
+    },
     options: options.laid,
     figures: [...figures, ...options.figures],
     stamps: [...stamps, ...options.stamps],

@@ -292,12 +292,88 @@ export const HOLDING = "\u00a0\u2007\u202f\ufeff";
 export const BREAKS = new RegExp(`[^\\S${HOLDING}]+`);
 const HOLDS = new RegExp(`[${HOLDING}]+`);
 
-/** The words of a text, between the spaces a line may break at. */
-export const wordsOf = (text: string): string[] => text.split(BREAKS).filter((w) => w !== "");
+/** What tells the seconds of Russian, "5 с", from its word "с", "with", as in "5 с мамой": no word they go with. */
+const SECONDS = String.raw`с(?=\.|\s*(?:$|[,;:!?)\]»”"…=<>+−–—×·÷/])|\s+(?:и|или|а|но|в|на|за|до|от|по|после)\s)`;
+/** The short units of a number, the squares and cubes of a length and its speeds. */
+const UNIT = String.raw`(?:(?:km|cm|mm|m|км|см|мм|м)(?:[²³]|\/(?:h|min|s|ч|мин|с))?|kg|g|ml|l|min|h|s|кг|г|мл|л|мин|ч|р\.|°[CС]|${SECONDS})(?![\p{L}\p{N}])`;
+/** A number, its thousands apart or not, a digit of them hidden by a star or not, and one with its unit. */
+const NUMBER = String.raw`(?:\d[\d*\p{So}]{0,2}(?:\s[\d*\p{So}]{3})+|\d+)(?:[.,/]\d+)*(?!\d)`;
+const MEASURE = String.raw`${NUMBER}(?:\s+${UNIT}|\s*%)?`;
+/** What stands on a side of a sign: a number, letters or signs for digits, "A" and "★3", or a blank, in brackets or not. */
+const VALUE = String.raw`(?<![\p{L}\p{N}.,/])\(*(?:${MEASURE}|\p{Lu}{1,3}|\p{L}|\d*[?…*\p{So}][\d?…*\p{So}]*)(?![\p{L}\p{N}])\)*`;
+const MEASURES = new RegExp(String.raw`(?<![\p{L}\p{N}.,/])${MEASURE}`, "gu");
+const SUMS = new RegExp(String.raw`${VALUE}(?:\s+[-+−–×·÷:=<>≤≥≈]\s+${VALUE})+`, "gu");
+/** The space after a sign, and after one with no number before it, as in a sentence. */
+const SIGNED = /(?<=(?:^|\s)[-+−–×·÷:=<>≤≥≈])\s+/g;
+const LOOSE = new RegExp(String.raw`(?<=(?:^|\s)[+−×÷=])\s+(?=${VALUE})`, "gu");
+/** The longest sum or equality that stands whole on one line, characters: half a line of a phone. */
+const SHORT = 16;
+
+const BREAKING = new RegExp(`[^\\S${HOLDING}]`, "g");
+
+/** The text with the spaces a pattern finds made no-break ones, as many as they were, its own kept. */
+const hold = (text: string, spaces: RegExp = /\s+/g): string =>
+  text.replace(spaces, (found) => found.replace(BREAKING, "\u00a0"));
+
+/** Holds each part of a sum on one line, a long one as `long` does; the spaces between, a group of `at`, stay. */
+const heldParts = (sum: string, at: RegExp, long: (part: string) => string): string =>
+  sum
+    .split(at)
+    .map((part, i) => (i % 2 === 1 ? part : part.length <= SHORT ? hold(part) : long(part)))
+    .join("");
+
+/**
+ * A short sum held whole; a long one breaks before its "=", a long side of it before each "+" and "−",
+ * and a long product before each sign.
+ */
+const heldSum = (sum: string): string =>
+  sum.length <= SHORT
+    ? hold(sum)
+    : heldParts(sum, /(\s)(?=[=<>≤≥≈]\s)/, (side) =>
+        heldParts(side, /(\s)(?=[-+−–]\s)/, (product) => hold(product, SIGNED)),
+      );
+
+/**
+ * The text with what is read as one held on one line, its spaces made no-break ones: a "%" and a short
+ * unit to their number, the thousands of a number, a ratio, a short sum or equality, and a sign to the
+ * number after it. As long as it was, and for the eye alone: a part's label says the words as they
+ * came. app holds the words of its own papers by the same rule.
+ */
+export const heldText = (text: string): string =>
+  hold(
+    hold(text, /(?<=\S)\s+(?=%)/g)
+      .replace(MEASURES, (measure) => hold(measure))
+      .replace(SUMS, (sum, at: number) =>
+        // A sum its author holds in part breaks where the author lets it.
+        HOLDS.test(text.slice(at, at + sum.length)) ? sum : heldSum(sum),
+      ),
+    LOOSE,
+  );
+
+/** The words of a text, between the spaces a line may break at, what is read as one held together. */
+export const wordsOf = (text: string): string[] =>
+  heldText(text)
+    .split(BREAKS)
+    .filter((w) => w !== "");
+
+/** Where a word too wide for a line is cut, the least it takes first: before "=", a sign, a unit, anywhere. */
+const CUTS = [
+  `(?=[=<>≤≥≈][${HOLDING}])`,
+  `(?=[-+−–][${HOLDING}])`,
+  `(?=[×·÷:][${HOLDING}])`,
+  "(?!\\d)",
+  "",
+].map((before) => new RegExp(`[${HOLDING}]+${before}`));
 
 /** A word as a line takes it: whole, or where it is too wide for any, cut at the spaces that hold it. */
-export const partsOf = (word: string, fits: (part: string) => boolean): string[] =>
-  fits(word) ? [word] : word.split(HOLDS).filter((part) => part !== "");
+export const partsOf = (word: string, fits: (part: string) => boolean, from = 0): string[] => {
+  const cut = CUTS[from];
+  if (cut === undefined || fits(word)) return [word];
+  return word
+    .split(cut)
+    .filter((part) => part !== "")
+    .flatMap((part) => partsOf(part, fits, from + 1));
+};
 
 const LISTED = TYPE_CLASSES.length - 2;
 /** The listed characters, each with its width; a space that holds two words together is as wide as any. */

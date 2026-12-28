@@ -13,7 +13,7 @@ const words = {
   en: {
     panel: "A number as a strip, and its changes by percents.",
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
-    percent: "{n}%",
+    percent: "{n} %",
     first: "At first",
     up: "{n} more",
     down: "{n} less",
@@ -94,7 +94,7 @@ export const percentSaid = (lang: Language): { readonly panel: string; readonly 
 export const percentText = (n: number, lang: Language): string =>
   filled(words[lang].percent, { n });
 
-/** A change in words, as "20% more". */
+/** A change in words, as "20 % more". */
 export const turnText = ({ up, percent }: Turn, lang: Language): string =>
   filled(up ? words[lang].up : words[lang].down, { n: percentText(percent, lang) });
 
