@@ -1,0 +1,113 @@
+{
+  "description": "Step 6 of the key of the lesson compare-groups, grade 5: the three shelves at first, 54, 32 and the third untold, 120 in all as now: 34, the 6 that came given back. 46 makes the move again, 40 is what the shelf holds now, 20 takes the 14 of shelf 2 off too.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "first",
+          "label": "Shelf 1 at first",
+          "more": 54
+        },
+        {
+          "id": "second",
+          "label": "Shelf 2 at first",
+          "more": 32
+        },
+        {
+          "id": "third",
+          "label": "Shelf 3 at first",
+          "more": "same"
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 120
+        },
+        {
+          "over": "third",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "20",
+          "label": "20"
+        },
+        {
+          "id": "34",
+          "label": "34"
+        },
+        {
+          "id": "40",
+          "label": "40"
+        },
+        {
+          "id": "46",
+          "label": "46"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "46"
+        },
+        "state": {
+          "chosen": "46"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "40"
+        },
+        "state": {
+          "chosen": "40"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "chosen": "20"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "34"
+        },
+        "state": {
+          "chosen": "34"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 34,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "first": 54,
+        "second": 32,
+        "third": 34
+      }
+    }
+  }
+}

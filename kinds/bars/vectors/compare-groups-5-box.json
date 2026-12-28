@@ -1,0 +1,115 @@
+{
+  "description": "Step 1 of the last stage of the lesson compare-groups, grade 5, the riddle's pears again: 25 is written in both baskets as they are now. 50 is both together, 43 is 50 without the 7 that moved, 7 is how many moved.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "first",
+          "label": "Basket 1 now",
+          "units": 1
+        },
+        {
+          "id": "second",
+          "label": "Basket 2 now",
+          "units": 1
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 50
+        },
+        {
+          "over": "second",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [7, 25, 43, 50]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 50
+        },
+        "state": {
+          "written": 50
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 43
+        },
+        "state": {
+          "written": 43
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 7
+        },
+        "state": {
+          "written": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 25
+        },
+        "state": {
+          "written": 25
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 25
+        },
+        "state": {
+          "written": 25
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 25
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "unit": 25,
+      "bars": {
+        "first": 25,
+        "second": 25
+      }
+    }
+  }
+}

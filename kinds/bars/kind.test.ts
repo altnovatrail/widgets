@@ -1200,6 +1200,11 @@ describe("the tasks of the topic", () => {
     "compare-groups-a-week-of-skipping": "1080",
     "compare-groups-paths-through-the-wood": "360",
     "compare-groups-sunflower-seeds-in-packets": "320",
+    // Grade 5, on strips, amounts at first and after things change hands among them.
+    "compare-groups-buttons-in-three-jars": "13",
+    "compare-groups-lemons-in-three-baskets": "15",
+    "compare-groups-lanterns-for-a-garden-party": "130",
+    "compare-groups-shells-that-change-hands": "22",
     // Grade 4, on strips of which none is one part.
     "ratio-sharing-paper-cranes-of-two": "270",
     "ratio-sharing-canoes-on-a-lake": "24",

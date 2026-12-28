@@ -1,0 +1,109 @@
+{
+  "description": "Step 1 of the fork of the lesson compare-groups, grade 5: three jars of beads, 30 in each now, after 9 went from the first to the second and 15 from the second to the third; jar 2 in three lines. The scene has no goal, so that a number supposed tells no answer. 45, the last move alone undone, and 24, both moves made again, break the brace of the 9; 36 breaks none.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "before",
+          "label": "Jar 2 at first",
+          "more": "same"
+        },
+        {
+          "id": "between",
+          "label": "After the first move",
+          "units": 1,
+          "more": 15
+        },
+        {
+          "id": "now",
+          "label": "Jar 2 now",
+          "units": 1
+        }
+      ],
+      "unit": 30,
+      "braces": [
+        {
+          "more": "between",
+          "than": "before",
+          "number": 9
+        },
+        {
+          "over": "before",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 45
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 45
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 24
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 24
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 36
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 36
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "36"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 30
+          }
+        },
+        "refused": "not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

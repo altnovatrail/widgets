@@ -1,0 +1,127 @@
+{
+  "description": "Step 1 of the key of the lesson compare-groups, grade 5: three shelves hold 120 books and as many each now, after 14 went from the first to the second and 6 from the second to the third. The number tapped is written on every shelf: 60 is 120 shared by 2 shelves, 100 is 120 without the books that moved, 20 is those books, 40 fits.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "first",
+          "label": "Shelf 1 now",
+          "units": 1
+        },
+        {
+          "id": "second",
+          "label": "Shelf 2 now",
+          "units": 1
+        },
+        {
+          "id": "third",
+          "label": "Shelf 3 now",
+          "units": 1
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 120
+        },
+        {
+          "over": "second",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [20, 40, 60, 100]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 60
+        },
+        "state": {
+          "written": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 100
+        },
+        "state": {
+          "written": 100
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 20
+        },
+        "state": {
+          "written": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 40
+        },
+        "state": {
+          "written": 40
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 40
+        },
+        "state": {
+          "written": 40
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 40
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 120
+        },
+        "refused": "no-number"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 40,
+    "asks": "value",
+    "witness": {
+      "unit": 40,
+      "bars": {
+        "first": 40,
+        "second": 40,
+        "third": 40
+      }
+    }
+  }
+}
