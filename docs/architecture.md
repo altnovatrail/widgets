@@ -3576,7 +3576,7 @@ What the fourth year's lesson of paths asks of `dots`, by spec's map of the less
 - **On the panel** a point is a disc of 11 px of radius on a phone and 15 on an iPad with its name inside, less where two points stand closer or a line passes it by, and takes a tap within a square as wide as the points let it be, 24 to 44 px; where they would be closer than 24 the figure takes no tap. The figure lies lower over a row of options only where its points stay a finger apart. Lines drawn are thick, the point the pencil stands at is filled. `show_move` shows where to set the pencil, then the next line of a stroke that can still be finished; `show_answer` the rest of the learner's own stroke where it can be finished, else a whole one, or a ring round every point of an odd number of lines, always where their number is asked, and the number framed. The handle `draw` plays the move.
 - **The tests.** `kinds/dots/stroke.test.ts` holds the goals, the reading of a state and the rest of a stroke to every stroke tried one by one over all figures of four and five points; `drawing/dots/stroke.test.ts` the panel. `drawing/dots/paths-4.test.ts` holds the lesson's words to every stroke a child may draw: the Key's is stuck only where it began at a point of an even number of lines, the house's may also come to its end too soon; `template/dots-paths-4.engines.test.ts` plays the lesson, its undo out of sight and its figure still on the steps that do not draw. The vectors `paths-4-*` are the lesson's scenes — the Riddle, the Key, the two halves of the Fork, the last stage and the four tasks of the learner's own —; `dots-stroke-*` the bounds, the moves, other figures and the refusals.
 
-### 3.192. A ring of places, and two wrong clocks, of `cycle`
+### 3.196. A ring of places, and two wrong clocks, of `cycle`
 
 What the lessons of remainders, of powers and of clocks of the fifth year ask of `cycle`, by spec's map of the lessons of grade 5, `draft/course/lessons-grade-5.md`: a ring of any number of places from 3 to 12, on which a count jumps and only what is left over stays; a ring of the last digits a number comes round in as it is multiplied on; and two clocks that are both wrong. `kinds/cycle/ring.ts`, `ringScene.ts` and `ringPlay.ts` are the kind's sixth mode, the ring; the two wrong clocks are the mode of clocks that part, in `drift.ts`, `driftScene.ts` and `driftPlay.ts`; `drawing/cycle/ring.ts` and `ringShowing.ts` lay the ring.
 
@@ -3599,7 +3599,7 @@ What the lessons of remainders, of powers and of clocks of the fifth year ask of
 - **Its tests.** In Node `kinds/cycle/ring.test.ts` holds the rests and the digits to a count made one by one, `kinds/cycle/pair.test.ts` the two clocks, and `drawing/cycle/ring.test.ts` and `drift.test.ts` every vector's parts at every width; in the engines `drawing/cycle/ring.engines.test.ts` plays a sum, a ring closed and counted, a fork's options and the token on its way.
 - **Not the kind's yet**: single minutes on a clock that turns (Д121); the minutes a clock gains in an hour, read off two faces, and after how many hours both are right again on one face (Д128).
 
-### 3.196. The row of the steps, a row with signs and lists of divisors of `line`
+### 3.197. The row of the steps, a row with signs and lists of divisors of `line`
 
 What three lessons of grade 5 ask of `line`, by spec's map of the lessons of grade 5: a row that grows by more each time, seen by its steps; a long sum with + and − in turn, joined two neighbours at a time; and the largest number that goes into two, found on their divisors from the largest down. `kinds/line/steps.ts` and `step.ts` hold the steps, `pairs.ts` the signs, `lists.ts` the divisors and `pattern.ts` the rule and the two questions; `drawing/line/steps.ts` and `signs.ts` lay the first two.
 
@@ -3618,7 +3618,7 @@ What three lessons of grade 5 ask of `line`, by spec's map of the lessons of gra
 - **The lessons' vectors**: `patterns-5-riddle`, 18; the key's `-key-steps`, `-key-next`, 11, and `-key`, 124; `-fork` with `-fork-number`, 47, and `-fork-next`, 45; `-box`. `clever-counting-5-riddle`, 3; `-key-first`, `-key-next`, `-key-join` and `-key`, 25; `-fork` with `-fork-next`, 13; `-box`. `gcd-lcm-5-riddle`, 4; `-key-lists`, `-key-ring` and `-key`; `-fork` with `-fork-next`, 60; `-box`. Beside them rows and lists for the learner's own tasks and the scenes refused, `steps-*`, `signs-*`, `divisors-*` and `pattern-past-*`.
 - **The tests.** `kinds/line/patterns-5.test.ts` holds the readings, the refusals, the states and the three lessons' numbers with their options; `drawing/line/steps.test.ts` and `signs.test.ts` the panel at a phone's width and an iPad's; `template/line-patterns-5.engines.test.ts` plays the three lessons.
 
-### 3.197. Equal lines off a grid, the largest and the smallest sum, and the star of `sums`
+### 3.198. Equal lines off a grid, the largest and the smallest sum, and the star of `sums`
 
 Lines said only to be equal on a triangle, a cross and a star, and the goals that ask how large or how small their sum may be, by spec's map of the lessons of grade 5, `draft/course/lessons-grade-5.md`, the topic `number-puzzles`: `kinds/sums/magic.ts` keeps the star, `kinds/sums/lineSum.ts` the goals.
 
@@ -3631,7 +3631,7 @@ Lines said only to be equal on a triangle, a cross and a star, and the goals tha
 - **On the panel** each line off a grid whose circles all hold a number has its sum written in a pill at its end, for the child compares the sums and does not add them up again; on a grid nothing is written, since there adding is the task. The pill's room is kept from the first. The panel's name adds "The lines are equal: each has the same sum.", «Суммы линий равны.»; a star's line is "Line 1", «Линия 1».
 - **Its scene vectors**: `sums-number-puzzles-5-key`, 15, `-smallest`, 12, `-largest-cross`, 10, `-lost-sum`, 12 where 13 shares out evenly and no laying makes it, `-sum` and `-riddle`, 9 a side, and `-fork`, a cross whose middle is 4 with its suppositions 4, 7 and 5; `sums-star-five`, equal lines, and `sums-star-six`, 1 to 12 with 26 a line; the refusals `sums-equal-refused-largest` and `-smallest`. `kinds/sums/lineSum.test.ts` holds the goals to every laying of small sets of cards.
 
-### 3.198. The product in one line of `sums`
+### 3.199. The product in one line of `sums`
 
 Two factors and what they make on one line with digits of all three hidden, the sixth figure of `sums`, by the same map, the topic `missing-digits`: `??? × ? = 2359` and `AB × CB = DDD`. `kinds/sums/product.ts` reads it with its own goal and what a supposition finds, `drawing/sums/productLayout.ts` lays it.
 
@@ -3646,7 +3646,7 @@ Two factors and what they make on one line with digits of all three hidden, the 
 - **The steps** lay what the last digits tell first, then the "?" where they leave some, a letter in all its cells, what one factor laid gives of the other, and the result's other digits from both.
 - **Its scene vectors**: `sums-missing-digits-5-key`, 27 × 37 = 999 with the wrong turn 3; `-fork`, 7 of 2359 with its suppositions; `-riddle`, 7 × 13; `-letter`, 9 with no factor told the smaller; `-apart`, `-factor`, 337, and `-fill`; `sums-product-fillings`, `-hidden-sum` and `-look`, and the refusals `sums-product-refused-…`. `kinds/sums/product.test.ts` holds the fillings to every pair of factors and the bound to every place six hidden cells may take; `drawing/sums/product.test.ts` the panel of this and of the equal lines off a grid.
 
-### 3.199. A ratio before and after a change of `bars`
+### 3.200. A ratio before and after a change of `bars`
 
 Two amounts whose ratio is told before a change and after it, as 2 : 3 and then 5 : 6: what spec's map of the lessons of grade 5 asks of the lesson of sharing in parts. A scene holds `ratio` and is a mode of the kind of its own, schema 1.18. `kinds/bars/ratio.ts` reads the scene and holds the rules, `ratioParts.ts` the parts, `ratioSchema.ts` its part of the schema.
 
@@ -3660,7 +3660,7 @@ Two amounts whose ratio is told before a change and after it, as 2 : 3 and then 
 - **The scene vectors**: `ratio-sharing-5-*`, the lesson's; `ratio-gap`, two people older by as many years; `ratio-fewer`, an amount that shrinks; `ratio-equal`, one size from the start; `ratio-cases`, the moves and their refusals; and the `ratio-refused-…` files. The largest graph of theirs is 175 states.
 - **Not the kind's yet**: a number supposed on a ratio, which no scene of the map asks; a fork's wrong way is an option there.
 
-### 3.200. Percents of a number and of what comes out of it, of `bars`
+### 3.201. Percents of a number and of what comes out of it, of `bars`
 
 A number raised by a percent and what came out lowered by another, each percent of a new whole: what the lesson of percents of grade 5 is about. A scene holds `percent` and is a mode of the kind of its own, schema 1.18: `kinds/bars/percent.ts`, `percentParts.ts` and `percentSchema.ts`.
 
@@ -3674,7 +3674,7 @@ A number raised by a percent and what came out lowered by another, each percent 
 - **The panel of a mode.** A ratio, percents, two plans and a job are laid by one drawing, `drawing/bars/modeDrawing.ts`, of what a `ModePanel` of `drawing/bars/modePanel.ts` gives with no DOM: the layout, the parts reported, the targets with their moves, the figures and the words. A mode added is a line of the table of `kinds/bars/modes.ts`, its panel, and a line of `drawing/bars/modesDrawing.ts`.
 - **The tests**: in Node, `ratio.test.ts` and `percent.test.ts` of `kinds/bars/`, which count every key by hand a second way, and of `drawing/bars/`; in the engines, `drawing/bars/modes.engines.test.ts`, both by touch and keys. The lessons are played on the test host with the tasks that write them.
 
-### 3.201. A number split into primes, the lines of a grid and the fewest squares, of `cells`
+### 3.202. A number split into primes, the lines of a grid and the fewest squares, of `cells`
 
 What the fifth year's lessons of primes and factors, of counting figures and of cutting ask of `cells`, by spec's map of the lessons of grade 5, `draft/course/lessons-grade-5.md`: two numbers below 30 that make 546, read off its primes; how many rectangles a grid has, by its pairs of lines; how few squares a field falls into. `kinds/cells/factors.ts`, `lines.ts` and `squares.ts` hold the rules and the goals, `drawing/cells/flatFactors.ts` and `flatLines.ts` the panel. The operations `factors` and `lines` are laid by the flat panel alone, each without another operation that takes a tap and with no options of a task; the goal `squares_fewest` stands beside a cut that is a sketch.
 
@@ -3697,7 +3697,7 @@ What the fifth year's lessons of primes and factors, of counting figures and of 
 - **The tests**: `kinds/cells/factors.test.ts`, `lines.test.ts` and `squares.test.ts` hold the rules, and the counts to every rectangle and every sharing-out tried one by one; `drawing/cells/flatFactors.test.ts` and `flatLines.test.ts` the panel at a phone's width and an iPad's.
 - **Not the kind's yet**: a prime past 13 split off, two trees in one scene, as a greatest common divisor asks, and lines of a grid with holes.
 
-### 3.202. A cube told by its bare cubes, a building by its views, a tank and two blocks of `solids`
+### 3.203. A cube told by its bare cubes, a building by its views, a tank and two blocks of `solids`
 
 What the lessons `views` and `volume` of the fifth year ask of `solids`, by spec's map of the lessons of grade 5, `draft/course/lessons-grade-5.md`: a painted cube told by its cubes without paint alone, whose edge is found by putting the layer back; the fewest cubes that two or three views allow, built and checked against them; the volume of a stone by the water it moves; and how many times a cube of twice the edge holds a smaller one. Each stands in place of the building, one to a scene, with goals of its own. `kinds/solids/wrap.ts`, `build.ts`, `tank.ts` and `pair.ts` hold them, each an entry of one form, `Mode` of `kinds/solids/mode.ts`: what it adds to the state at the start, whether a state read is its own, its moves, those the graph follows, and the goals a state meets with no thing chosen. Every answer is read off the scene with no search.
 
@@ -3724,7 +3724,7 @@ What the lessons `views` and `volume` of the fifth year ask of `solids`, by spec
 - **Its tests.** In Node, `kinds/solids/build.test.ts` holds the fewest and the most to every building of a floor tried one by one, `wrap.test.ts`, `tank.test.ts` and `pair.test.ts` the goals, the moves and what is refused; `drawing/solids/build.test.ts`, `wrap.test.ts`, `tank.test.ts` and `pair.test.ts` the drawings at a phone's and an iPad's width. In the engines every vector is played as the others are, and `drawing/solids/engines.test.ts` plays the button that takes cubes off.
 - **Not the kind's yet**: a hole through a painted cube (Д147); a tank drawn beside a second one; a brick turned as it is laid.
 
-### 3.203. A sheet cut apart, a triangle in its rectangle and a ring of points, of `dots`
+### 3.204. A sheet cut apart, a triangle in its rectangle and a ring of points, of `dots`
 
 What the fifth year's lessons of lengths, of area and of paths ask of `dots`, by spec's map of the lessons of grade 5, `draft/course/lessons-grade-5.md`: the ways round all the parts of a cut sheet, a triangle as half of a rectangle wherever its top stands, and whether lines can give each point the number it is to have. Each is a picture of its own, a member of the scene beside no other picture, with goals and moves of its own: `kinds/dots/sheet.ts`, `triangle.ts`, `degrees.ts`; `drawing/dots/sheet.ts`, `triangle.ts` and `ring.ts` lay them, `under.ts` the sum and the button under them, all with no DOM. The scene schema of the three is 1.14.
 
@@ -3739,7 +3739,7 @@ What the fifth year's lessons of lengths, of area and of paths ask of `dots`, by
 - **What the tutor shows.** `show_answer` writes the sum under the picture, in the room it keeps from the first — "42 + 2 × 30 = 102", "10 × 6 ÷ 2 = 30", "4 + 3 + 3 + 2 + 1 = 13 — never", and of an even sum the points that ask too much, "3 + 3 > 2 + 1 + 1 — never" —, with the cuts' lengths, the area tinted, or the lines, the learner's kept where they can be finished and a whole way in their place where they cannot; `show_move` the next line of a ring that leads there.
 - **The tests.** `kinds/dots/figured.test.ts` holds the ways round to the unit sides counted over every sheet of up to 6 by 6, the areas to their corners, and the ring to every set of lines over every list of three, four and five numbers; `drawing/dots/figured.test.ts` the panel at every width. The vectors `lengths-5-*`, `area-5-*` and `paths-5-*` are the lessons' scenes, `dots-sheet-*`, `dots-triangle-*`, `dots-degrees-*` and `dots-measure-list-*` the refusals.
 
-### 3.204. Things shared out and unlike heaps of `boxes`
+### 3.205. Things shared out and unlike heaps of `boxes`
 
 Two modes of `boxes` beside its bag, for grade 5's lessons of what is sure when things are shared out and of the largest and the smallest: `spread`, things alike among boxes, and `heaps`, a total laid in boxes no two of which hold as many. A scene's root member names its mode; `kinds/boxes/modes.ts` puts the bag, `spread.ts` and `heaps.ts` together as one kind, with one schema, `modesSchema.ts` its part for the two, and one pair of limits. A move of another mode is refused `op-not-in-scene`.
 
@@ -3753,7 +3753,7 @@ Two modes of `boxes` beside its bag, for grade 5's lessons of what is sure when 
 - **The handles**: `round`, `put`, `give`, `take` and `suppose` as the moves. `show_answer` lays the things the answer lacks faded over those laid, with each heap's number in green, and rings the box asked of and the option of the key; refused `other-handful` where the things laid lead to no such boxes. `show_unlucky` lays the even sharing alone; on heaps, where no luck is, it is refused `op-not-in-scene`. `unitsShowings.ts` works them out.
 - **The tests.** In Node, `spread.test.ts` and `heaps.test.ts` hold every key to every way to lay few things, `hands.test.ts` a pair's key to the counts of its bag; `units.test.ts` every part on every vector at every width and the heights of the lessons' scenes on a phone, `modes.test.ts` the figures, words, taps and showings. In the engines `template/boxes-5.engines.test.ts` plays both lessons' steps. Its scene vectors are `sure-to-get-5-…` and `largest-smallest-5-…`, tasks of Сам beside them, and `boxes-spread-…`, `boxes-heaps-…` and `boxes-pair-…`.
 
-### 3.205. A supposition of the learner's own, a condition and things in words of `logic`
+### 3.206. A supposition of the learner's own, a condition and things in words of `logic`
 
 What the fifth year's lesson of ordering asks of `logic`, by spec's map of the lessons of grade 5: four or five names in a row, a clue "if Ana is first, Cy is third", a name the learner supposes at a place, follows and takes back with everything that came of it, an order that cannot be told, and lists known by words. Read, solved, supposed and drawn by the kind's own files; a scene without them is what it was. The fifth year's lesson of true and false, up to five who count their liars, is set out with the tellers.
 
@@ -3771,7 +3771,7 @@ What the fifth year's lesson of ordering asks of `logic`, by spec's map of the l
 - **Not the kind's yet**: a supposition of the learner's own on a table or of more names than one; a thing with a picture and words together but the name it is given under it.
 
 
-### 3.206. Two plans of sharing out the same things, of `bars`
+### 3.207. Two plans of sharing out the same things, of `bars`
 
 The same things shared out so many each with some left over, and so many each with some missing or fewer left: what the lesson of excess and deficit of grade 5 asks, by spec's map of the lessons, `draft/course/lessons-grade-5.md`. A scene holds `plans` and is a mode of the kind of its own, schema 1.19: `kinds/bars/plans.ts`, `plansParts.ts` and `plansSchema.ts`.
 
@@ -3785,7 +3785,7 @@ The same things shared out so many each with some left over, and so many each wi
 - **The scene vectors**: `excess-deficit-5-*`, the lesson's; `plans-two-shortages`, both plans with things missing; `plans-fits`, one that comes out; `plans-cases`, the moves and their refusals; and the `plans-refused-…` files. The largest graph a scene may have is 12 counts beside six options, 84 states.
 - **The tests**: `plans.test.ts` of `kinds/bars/`, which holds the key to every number of those who get counted one by one, and of `drawing/bars/`; in the engines, `drawing/bars/plans.engines.test.ts`, with the job's.
 
-### 3.207. A job done together, by the hour, of `bars`
+### 3.208. A job done together, by the hour, of `bars`
 
 Two or three who each do a whole job alone in a time told, and how long it takes them together: what the lesson of work and rates of grade 5 asks, by the same map. A scene holds `job` and is a mode of the kind of its own, schema 1.19: `kinds/bars/job.ts`, `jobParts.ts` and `jobSchema.ts`.
 
@@ -3799,7 +3799,7 @@ Two or three who each do a whole job alone in a time told, and how long it takes
 - **The tests**: `job.test.ts` of `kinds/bars/`, which holds the time to the shares of each hour summed, and of `drawing/bars/`.
 - **Not the kind's yet**: a job whose time together is no whole number, and one whose time alone is asked.
 
-### 3.208. Places filled by multiplying, and a table of matches, of `tree`
+### 3.209. Places filled by multiplying, and a table of matches, of `tree`
 
 What the fifth year's lessons of counting and of tournaments ask of `tree`, by spec's map of the lessons of grade 5, `draft/course/lessons-grade-5.md`. A scene has `choices` or `matches` in place of a tree and of coins, with its options, moves and goal. In `kinds/tree/`, `choices.ts` and `choicesPlay.ts` hold the places, `matches.ts` and `matchesPlay.ts` the table, `otherScenes.ts` reads both and `otherSchema.ts` has their schemas; in `drawing/tree/`, `placesLayout.ts`, `placesShown.ts`, `matchesLayout.ts` and `matchesShown.ts` lay them, `board.ts` and `boardText.ts` hold what the two share, `boardShowings.ts` the solver's showings.
 
