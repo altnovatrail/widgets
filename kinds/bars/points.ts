@@ -3,9 +3,11 @@
 // tap on a head makes it one of the other kind, swap, and a tap there gives it back, and the points
 // of all the heads together change with it; heads of a third kind may stand beside them, as many as
 // the statement tells, and never change. No points fall below zero on the way. A learner taps an
-// option too, choose. The goal, count, asks how many heads are of a kind once all of them make the
-// total told, worked out from the scene, whatever a move reaches: a state meets it where the option
-// chosen is that number, or, with none chosen, where so many heads are swapped as make the total.
+// option too, choose. In place of the total a scene may tell by how many the points of one of the
+// two kinds pass the other's, apart. The goal, count, asks how many heads are of a kind once all of
+// them make the number told, worked out from the scene, whatever a move reaches: a state meets it
+// where the option chosen is that number, or, with none chosen, where so many heads are swapped as
+// make it.
 // Where the heads are covered no one tells which is which, and none is swapped.
 import {
   array,
@@ -44,11 +46,17 @@ export interface HeadKind {
   readonly worth: number;
 }
 
+/** By how many the points of the heads of one of the first two kinds pass the other's. */
+export interface Apart {
+  readonly of: 0 | 1;
+  readonly by: number;
+}
+
 /**
  * A scene of points as the kind reads it: `free` the heads of the first two kinds, whose split the
  * learner changes or finds; `kept` the third kind, with its heads. `answer` is the number its goal
- * asks, `needed` how many heads of the second kind make the total, `answering` the option whose ID
- * is the answer; null each with no goal, and the option with none.
+ * asks, `needed` how many heads of the second kind make the number told, `answering` the option
+ * whose ID is the answer; null each with no goal, and the option with none.
  */
 export interface PointsScene {
   readonly kinds: readonly [HeadKind, HeadKind];
@@ -58,6 +66,7 @@ export interface PointsScene {
   readonly label: string | null;
   readonly sum: boolean;
   readonly total: number | null;
+  readonly apart: Apart | null;
   readonly options: readonly Option[] | null;
   readonly swap: boolean;
   readonly goal: { readonly asks: "count"; readonly of: string } | null;
@@ -83,6 +92,12 @@ export const pointsAt = ({ kinds, kept, free }: Kinds, swapped: number): number 
   kinds[0].worth * (free - swapped) +
   kinds[1].worth * swapped +
   (kept === null ? 0 : kept.worth * kept.count);
+
+/** The points of the heads of each of the first two kinds, with so many swapped. */
+export const pointsOfKinds = ({ kinds, free }: Kinds, swapped: number): [number, number] => [
+  kinds[0].worth * (free - swapped),
+  kinds[1].worth * swapped,
+];
 
 /** The most heads that may be swapped before the points fall below zero. */
 export function mostSwapped(scene: Kinds): number {
@@ -169,18 +184,30 @@ export function pointsMeet(scene: PointsScene, state: PointsState): boolean {
   return scene.swap && swappedOf(scene, state) === scene.needed;
 }
 
+/** The points with every head of the first kind, how far off they are, and what one swap changes. */
+function supposing(scene: PointsScene) {
+  const { total, apart, kinds } = scene;
+  const [first, second] = kinds;
+  if (apart === null) {
+    const supposed = pointsAt(scene, 0);
+    const off = Math.abs((total ?? 0) - supposed);
+    return { supposed, off, swap: Math.abs(second.worth - first.worth) };
+  }
+  // Apart, a swap takes from the points of one kind and adds to the other's.
+  const [supposed] = pointsOfKinds(scene, 0);
+  const off = supposed + (apart.of === 0 ? -apart.by : apart.by);
+  return { supposed, off, swap: first.worth + second.worth };
+}
+
 /**
  * The goal's key, a number, and what shows it: the points with every head of the first kind, how far
- * they are from the total, what one swap changes, and so many heads of each kind.
+ * they are from the number told, what one swap changes, and so many heads of each kind.
  */
 export function pointsAsk(scene: PointsScene): Ask<PointsState> {
-  const { answer, needed, total, kinds, kept, free } = scene;
-  if (answer === null || needed === null || total === null) return { key: "fewest" };
-  const supposed = pointsAt(scene, 0);
+  const { answer, needed, kinds, kept, free } = scene;
+  if (answer === null || needed === null) return { key: "fewest" };
   const witness: { readonly [member: string]: Json } = {
-    supposed,
-    off: Math.abs(total - supposed),
-    swap: Math.abs(kinds[1].worth - kinds[0].worth),
+    ...supposing(scene),
     heads: {
       [kinds[0].id]: free - needed,
       [kinds[1].id]: needed,
@@ -260,12 +287,41 @@ function readKinds(points: Members, heads: number, errors: SceneError[]): Kinds 
   return read;
 }
 
-/** How many heads of the second kind make the total, one at least of each kind; or undefined. */
-export function neededFor(read: Kinds, total: number): number | undefined {
+/** The number a scene tells: the total of all the heads, or by how many one kind's points pass. */
+type Told = Pick<PointsScene, "total" | "apart">;
+
+/** How many heads of the second kind make the number told, one at least of each kind; or undefined. */
+export function neededFor(read: Kinds, { total, apart }: Told): number | undefined {
   for (let swapped = 1; swapped < read.free; swapped++) {
-    if (pointsAt(read, swapped) === total) return swapped;
+    if (apart === null) {
+      if (pointsAt(read, swapped) === total) return swapped;
+      continue;
+    }
+    const points = pointsOfKinds(read, swapped);
+    if (points[apart.of] - points[apart.of === 0 ? 1 : 0] === apart.by) return swapped;
   }
   return undefined;
+}
+
+/** The fact told in place of the total: whose points pass the other's, and by how many. */
+function readApart(
+  value: unknown,
+  read: Kinds | undefined,
+  total: unknown,
+  errors: SceneError[],
+): Apart | null {
+  if (value === undefined) return null;
+  const path = pointer(at, "apart");
+  if (total !== undefined) errors.push({ path, message: "the total or this, not both" });
+  const members = object(value, path, errors, ["of", "by"]);
+  if (members === undefined || read === undefined) return null;
+  const ids = read.kinds.map(({ id }) => id);
+  const of = string(members.of, pointer(path, "of"), errors, ids, "one of the first two kinds");
+  const by = integer(members.by, pointer(path, "by"), errors, 1, maxPoints);
+  if (read.kinds.some(({ worth }) => worth < 0)) {
+    errors.push({ path, message: "two kinds of which neither takes points away" });
+  }
+  return of === undefined || by === undefined ? null : { of: of === ids[0] ? 0 : 1, by };
 }
 
 const flag = (value: unknown, path: string, errors: SceneError[]): boolean => {
@@ -303,7 +359,8 @@ function readGoal(
 
 /**
  * A scene of points read, or every error it names: of its form, or of its numbers — points below
- * zero, a total that heads of both kinds do not make, options none of which is the answer.
+ * zero, a total, or points of one kind past the other's, that heads of both kinds do not make,
+ * options none of which is the answer.
  */
 export function readPoints(input: unknown): Read<PointsScene> {
   const errors: SceneError[] = [];
@@ -315,7 +372,7 @@ export function readPoints(input: unknown): Read<PointsScene> {
       at,
       errors,
       ["heads", "kinds"],
-      ["kept", "covered", "label", "sum", "total", "options"],
+      ["kept", "covered", "label", "sum", "total", "apart", "options"],
     );
   if (root === undefined || members === undefined) return { ok: false, errors };
   const heads = integer(members.heads, pointer(at, "heads"), errors, minHeads, mostHeads);
@@ -333,20 +390,28 @@ export function readPoints(input: unknown): Read<PointsScene> {
     members.total === undefined
       ? null
       : (integer(members.total, pointer(at, "total"), errors, 1, maxPoints) ?? null);
+  const apart = readApart(members.apart, read, members.total, errors);
+  if (members.apart !== undefined && members.label !== undefined) {
+    errors.push({
+      path: pointer(at, "label"),
+      message: "a name of what is counted in all, not apart",
+    });
+  }
   const options =
     members.options === undefined
       ? null
       : (readOptions(members.options, errors, pointer(at, "options")) ?? null);
   const swap = readSwap(root.operations, covered, errors);
   const goal = readGoal(root.goal, read, errors);
-  if (root.goal !== undefined && members.total === undefined) {
+  if (root.goal !== undefined && members.total === undefined && members.apart === undefined) {
     errors.push({ path: at, message: 'the member "total" beside a goal' });
   }
+  const told = total !== null || apart !== null;
   const needed =
-    goal === null || total === null || read === undefined ? null : neededFor(read, total);
+    goal === null || !told || read === undefined ? null : neededFor(read, { total, apart });
   if (needed === undefined) {
     const message = "a number that heads of both kinds make, one of each at least";
-    errors.push({ path: pointer(at, "total"), message });
+    errors.push({ path: pointer(at, apart === null ? "total" : "apart"), message });
   }
   if (errors.length > 0 || read === undefined) return { ok: false, errors };
   const answer =
@@ -367,6 +432,7 @@ export function readPoints(input: unknown): Read<PointsScene> {
     label,
     sum,
     total,
+    apart,
     options,
     swap,
     goal,

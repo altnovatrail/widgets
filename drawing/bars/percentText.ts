@@ -18,6 +18,7 @@ const words = {
     up: "{n} more",
     down: "{n} less",
     cut: "Cut into",
+    cutShort: "Into",
     add: "Put on {n}",
     take: "Take off {n}",
     onePart: "a part",
@@ -54,6 +55,7 @@ const words = {
     up: "на {n} больше",
     down: "на {n} меньше",
     cut: "Разрезать на",
+    cutShort: "На",
     add: "Добавить {n}",
     take: "Убрать {n}",
     onePart: "часть",
@@ -103,6 +105,8 @@ export function titleText(scene: PercentScene, at: number, lang: Language): stri
 }
 
 export const cutText = (lang: Language): string => words[lang].cut;
+/** The same where many cards leave it little room. */
+export const cutShort = (lang: Language): string => words[lang].cutShort;
 
 /** What the button that moves a part says: its percent at the cut that stands, or a part. */
 export const shiftText = (up: boolean, into: number | null, lang: Language): string => {

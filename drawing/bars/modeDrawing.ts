@@ -73,14 +73,14 @@ export class ModeDrawing<
     super.clear();
   }
 
-  protected entered(_view: View<Scene, State, Move>, _l: Layout, target: ModeTarget<Move>): void {
+  protected entered(view: View<Scene, State, Move>, _l: Layout, target: ModeTarget<Move>): void {
     if (target.move === null) {
       if (this.surface.undo()) this.say("");
       else this.refuse(this.#panel.refusal("no-undo", this.lang));
     } else {
       const taken = this.surface.play(target.move);
       if (taken.ok) this.#say(target);
-      else this.refuse(this.#panel.refusal(taken.reason, this.lang));
+      else this.refuse(this.#panel.refusal(taken.reason, this.lang, view.scene));
     }
     this.lay();
   }

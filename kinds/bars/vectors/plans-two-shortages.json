@@ -1,0 +1,93 @@
+{
+  "description": "Two shortages: 6 each lack 4, 8 each lack 20, 16 more for 2 more each: 8 friends, 44 pears. The larger is missing more than two whole groups.",
+  "scene": {
+    "plans": {
+      "who": "Friends",
+      "what": "Pears",
+      "shares": [
+        {
+          "each": 6,
+          "short": 4
+        },
+        {
+          "each": 8,
+          "short": 20
+        }
+      ],
+      "options": [
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "44",
+          "label": "44"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        }
+      ]
+    },
+    "operations": {
+      "group": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "what"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": 3,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "group": 4
+        },
+        "state": {
+          "laid": 7,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 8,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "44"
+        },
+        "state": {
+          "laid": 8,
+          "chosen": "44"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 44,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 16,
+      "who": 8,
+      "what": 44
+    }
+  }
+}

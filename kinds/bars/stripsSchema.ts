@@ -237,7 +237,7 @@ export const stripsOperations: { readonly [name: string]: Schema } = {
     },
   ),
   suppose: closed(
-    'On strips and on percents: a fork\'s option may suppose a number of the unit, where it is not told, or of the "?".',
+    'On strips, on percents, on two plans and on a job: a fork\'s option may suppose a number of the unit, where it is not told, or of the "?".',
     {},
   ),
 };
@@ -337,7 +337,7 @@ export const stripsStateMembers: { readonly [name: string]: Schema } = {
   },
   supposed: {
     description:
-      "On strips and on percents that play suppose, the number supposed, or null where none is.",
+      "On strips, on percents, on two plans and on a job that play suppose, the number supposed, or null where none is.",
     oneOf: [
       member("Of the unit.", "unit", whole("The number.", 1, maxNumber)),
       member('Of the "?".', "asked", whole("The number.", 1, maxNumber)),

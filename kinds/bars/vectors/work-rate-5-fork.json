@@ -1,0 +1,155 @@
+{
+  "description": "The fork: 12 hours alone and 24 alone. In 24 parts 2 and 1 an hour, 8 hours; 18 and 36 run past the end of the strip, and so do the 12 of the first alone.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 12
+        },
+        {
+          "label": "Second pump",
+          "alone": 24
+        }
+      ],
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "18",
+          "label": "18"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 18
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 18
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 36
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 36
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 12
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 8
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 5
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "36"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "into": 24,
+      "each": [2, 1],
+      "time": 8
+    }
+  }
+}

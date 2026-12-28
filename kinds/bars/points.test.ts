@@ -14,6 +14,7 @@ import {
   type PointsScene,
   type PointsState,
   pointsAt,
+  pointsOfKinds,
   swappedOf,
 } from "./points.ts";
 
@@ -34,6 +35,22 @@ const withPoints = (members: Json, root: Json = {}): Json => ({
   ...key,
   points: { ...(key.points as Json), ...members },
   ...root,
+});
+
+/** Fourteen hens and rabbits, the legs of one kind past the other's by so many. */
+const withApart = (of: string, by: number, more: Json = {}): Json => ({
+  points: {
+    heads: 14,
+    kinds: [
+      { id: "hen", label: "Hens", worth: 2 },
+      { id: "rabbit", label: "Rabbits", worth: 4 },
+    ],
+    sum: true,
+    apart: { of, by },
+    ...more,
+  },
+  operations: { swap: {} },
+  goal: { count: { of: "rabbit" } },
 });
 
 function read(scene: unknown): PointsScene {
@@ -146,6 +163,34 @@ describe("a scene of points is refused", () => {
       /the answer/,
     ],
     ["with one option", withPoints({ options: pills(9) }), "/points/options", /2 to 6/],
+    [
+      "with a total beside the points apart",
+      withApart("hen", 8, { total: 44 }),
+      "/points/apart",
+      /not both/,
+    ],
+    [
+      "with a name of the points in all beside the points apart",
+      withApart("hen", 8, { label: "Legs" }),
+      "/points/label",
+      /not apart/,
+    ],
+    ["with points apart of no kind", withApart("cow", 8), "/points/apart/of", /first two/],
+    ["with points apart by nothing", withApart("hen", 0), "/points/apart/by", /1 to 216/],
+    ["with points apart that no split makes", withApart("hen", 9), "/points/apart", /both kinds/],
+    ["with points apart of one kind alone", withApart("hen", 28), "/points/apart", /each at least/],
+    [
+      "with points apart of a kind that takes away",
+      withPoints({ total: undefined, apart: { of: "hit", by: 5 } }),
+      "/points/apart",
+      /neither takes/,
+    ],
+    [
+      "with points apart that are no object",
+      withPoints({ total: undefined, apart: 8 }),
+      "/points/apart",
+      /object/,
+    ],
   ])("%s", (_name, scene, path, message) => {
     const done = bars.read(JSON.parse(JSON.stringify(scene)));
     expect(done.ok).toBe(false);
@@ -186,6 +231,23 @@ describe("the points and the key", () => {
     }
     expect(asked).toBeGreaterThan(200);
     expect(maxPoints).toBe(216);
+  });
+
+  test("are found by how many one kind's pass the other's, in every split", () => {
+    let asked = 0;
+    for (let rabbits = 1; rabbits < 14; rabbits++) {
+      const [hens, legs] = [2 * (14 - rabbits), 4 * rabbits];
+      if (hens === legs) continue;
+      const scene = withApart(hens > legs ? "hen" : "rabbit", Math.abs(hens - legs));
+      const swap = { supposed: 28, swap: 6, off: 6 * rabbits };
+      expect(prove(bars, scene, "0")).toMatchObject({ key: rabbits, witness: swap });
+      const one = read(scene);
+      expect(pointsOfKinds(one, rabbits)).toEqual([hens, legs]);
+      expect(bars.meets(one, plays(one, { swap: { count: rabbits } }) as PointsState)).toBe(true);
+      expect(bars.meets(one, plays(one, { swap: { count: 14 } }) as PointsState)).toBe(false);
+      asked += 1;
+    }
+    expect(asked).toBe(13);
   });
 
   test("never fall below zero on the way: the most swapped is the last with none", () => {
@@ -279,6 +341,14 @@ describe("the parts of points", () => {
     expect(ids(scene, ["total", "hit"])).toContain("hit");
     expect(ids(scene, ["total"])).not.toContain("total");
     expect(offered(read(scene))).toEqual(["option-1", "option-2"]);
+  });
+
+  test("have the points now of each kind where the scene tells them apart", () => {
+    const now = (scene: Json, hidden: string[] = []) =>
+      ids(scene, hidden).filter((id) => !/^(hen|rabbit)(-\d+)?$/.test(id));
+    expect(now(withApart("hen", 10))).toEqual(["sum-hen", "sum-rabbit", "total"]);
+    expect(now(withApart("hen", 10), ["sum-hen", "total"])).toEqual(["sum-rabbit"]);
+    expect(now(withApart("hen", 10, { sum: false }))).toEqual(["total"]);
   });
 
   test("of covered heads are the names and the covered ones", () => {

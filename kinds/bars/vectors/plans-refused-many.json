@@ -1,0 +1,30 @@
+{
+  "description": "A scene refused: 13 children, one more than the strips take.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 20
+        },
+        {
+          "each": 7,
+          "short": 6
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plans/shares",
+        "message": "plans that use as many things for 1 to 12 who get them"
+      }
+    ]
+  }
+}

@@ -15,9 +15,11 @@ import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
 import type { SceneShowings } from "../handles.js";
 import { BarsDrawing } from "./barsDrawing.js";
+import { jobPanel } from "./jobShown.js";
 import { ModeDrawing } from "./modeDrawing.js";
 import type { ModePanel } from "./modePanel.js";
 import { percentPanel } from "./percentShown.js";
+import { plansPanel } from "./plansShown.js";
 import { PointsDrawing } from "./pointsDrawing.js";
 import { ratioPanel } from "./ratioShown.js";
 import type { AnyShowing } from "./show.js";
@@ -56,6 +58,8 @@ const drawings: Readonly<Record<ModeName | "things", Makes>> = {
   points: drawn(PointsDrawing),
   ratio: panelled(ratioPanel),
   percent: panelled(percentPanel),
+  plans: panelled(plansPanel),
+  job: panelled(jobPanel),
 };
 
 export class ModesDrawing

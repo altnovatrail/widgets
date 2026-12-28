@@ -1,10 +1,22 @@
 // The kind bars whole: things in groups and rows, of kind.ts, or a mode with a root member of its
 // own — strips of amounts, of stripsKind.ts, heads that bring points or take them away, of
-// points.ts, two ratios of one story, of ratio.ts, or percents of a number as it stands, of
-// percent.ts —, with one name, one schema and one pair of limits. A mode is a line of the table:
+// points.ts, two ratios of one story, of ratio.ts, percents of a number as it stands, of
+// percent.ts, two plans of one sharing out, of plans.ts, or a job done by the hour, of job.ts —, with one name, one schema and one pair of limits. A mode is a line of the table:
 // the member of the root that gives it, the names of the moves it plays and its rules.
 import { isObject } from "../../cores/json.js";
 import type { Json, Kind, Played } from "../../cores/kind.js";
+import {
+  type JobMove,
+  type JobScene,
+  type JobState,
+  jobAsk,
+  jobGraphState,
+  jobMeets,
+  jobMoves,
+  jobStart,
+  playJob,
+  readJob,
+} from "./job.js";
 import type { Move, Scene, State } from "./kind.js";
 import {
   type PercentMove,
@@ -18,6 +30,18 @@ import {
   playPercent,
   readPercent,
 } from "./percent.js";
+import {
+  type PlansMove,
+  type PlansScene,
+  type PlansState,
+  plansAsk,
+  plansGraphState,
+  plansMeet,
+  plansMoves,
+  plansStart,
+  playPlans,
+  readPlans,
+} from "./plans.js";
 import {
   type PointsMove,
   type PointsScene,
@@ -54,12 +78,15 @@ import {
 } from "./stripsKind.js";
 
 /** A scene of any mode, with its state and its moves. */
-export type AnyScene = Scene | StripsScene | PointsScene | RatioScene | PercentScene;
-export type AnyState = State | StripsState | PointsState | RatioState | PercentState;
-export type AnyMove = Move | StripsMove | PointsMove | RatioMove | PercentMove;
+export type AnyScene =
+  Scene | StripsScene | PointsScene | RatioScene | PercentScene | PlansScene | JobScene;
+export type AnyState =
+  State | StripsState | PointsState | RatioState | PercentState | PlansState | JobState;
+export type AnyMove =
+  Move | StripsMove | PointsMove | RatioMove | PercentMove | PlansMove | JobMove;
 
 /** The modes with a root member of their own, by it. */
-export type ModeName = "strips" | "points" | "ratio" | "percent";
+export type ModeName = "strips" | "points" | "ratio" | "percent" | "plans" | "job";
 
 /** The rules of a mode, as the kind has them. */
 type Rules<S, T extends Json, M extends Json> = Pick<
@@ -126,6 +153,24 @@ const modes: Readonly<Record<ModeName, Mode>> = {
       asks: percentAsk,
     },
   ),
+  plans: mode<PlansScene, PlansState, PlansMove>("shares", ["group", "suppose"], {
+    read: readPlans,
+    start: plansStart,
+    play: playPlans,
+    moves: plansMoves,
+    graphState: plansGraphState,
+    meets: plansMeet,
+    asks: plansAsk,
+  }),
+  job: mode<JobScene, JobState, JobMove>("workers", ["slice", "hour", "suppose"], {
+    read: readJob,
+    start: jobStart,
+    play: playJob,
+    moves: jobMoves,
+    graphState: jobGraphState,
+    meets: jobMeets,
+    asks: jobAsk,
+  }),
 };
 
 const modeNames = Object.keys(modes) as readonly ModeName[];
@@ -147,6 +192,10 @@ export const isPoints = (scene: AnyScene): scene is PointsScene => modeOf(scene)
 export const isRatio = (scene: AnyScene): scene is RatioScene => modeOf(scene) === "ratio";
 /** Whether a scene lays changes by percents. */
 export const isPercent = (scene: AnyScene): scene is PercentScene => modeOf(scene) === "percent";
+/** Whether a scene lays two plans of one sharing out. */
+export const isPlans = (scene: AnyScene): scene is PlansScene => modeOf(scene) === "plans";
+/** Whether a scene lays a job done by the hour. */
+export const isJob = (scene: AnyScene): scene is JobScene => modeOf(scene) === "job";
 /** Whether a scene lays things in groups or rows. */
 export const isThings = (scene: AnyScene): scene is Scene => modeOf(scene) === null;
 

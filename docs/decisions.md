@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R316.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R317.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6733,6 +6733,7 @@
 - A card writes its number bare, with a triangle up or down; the row's name says "gives 5" or "takes away 1".
 - A third kind, `kept`, has the number of heads its statement tells and is never swapped.
 - One head at least is of each kind, and a total that no such split makes is refused.
+- In place of the total a scene may tell by how many the points of one kind pass the other's, `apart`; the points now then stand at each kind's name, and neither kind takes away.
 - Heads are 24 at most, and past twelve a row lays them in two lines, both rows alike.
 
 — *Why:* the lesson supposes that every throw was a hit and then turns hits into misses, each turn taking away the points not won and those lost, 5 and 1 at once; the child sees that step of 6 only where the whole sum stands beside the swap. The grade does not know numbers below zero, and "−1" on a card would be read as one. A count keeps twenty-four heads at 25 states, and a right split is right whichever cards were tapped. A quiz of the learner's own tasks has twenty-four questions, and twelve cards are as many as a phone lays in a line at a finger's width.
@@ -6741,6 +6742,7 @@
 - the points as parts of the first mode's things, below zero — its strips of parts and its bar of the whole draw what there is, not what is lost, and the released scenes would change their reading;
 - a state that names each head — 4,096 for twelve, and one right split in many forms, each of which a lesson's step would have to take;
 - "−1" on a card, or a minus in the row's name;
+- the points of the two kinds in one sum beside a number told apart — the child compares two numbers, and their sum is neither;
 - heads that change where they lie — the two kinds stand mixed, and the child counts them by colour alone; two rows show how many of each at a glance;
 - a button that swaps — a tap on a card says which way it goes, and a button more is one to lay on a phone;
 - a panel that writes how far the points are from the total and what one swap changes — these two numbers are the lesson's own question, and the witness keeps them for the tutor;
@@ -7278,3 +7280,27 @@
 - a `true-count` of one or of all but one — `one-true` and `one-false` say it, with a case for each teller.
 
 — *Consequence:* `kinds/logic/scene.ts`; `kinds/logic/match.ts`; `kinds/logic/suppose.ts`; `kinds/logic/kind.ts`; `kinds/logic/truth.ts`; `kinds/logic/cases.ts`; `kinds/logic/parts.ts`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/logic.handles.json`; the vectors `ordering-5-…`, `true-and-false-5-…`, `logic-if-…`, `logic-words-…`, `logic-assume-refused` and `logic-tellers-counts…`; `drawing/logic/`; `template/logic-ordering-5.engines.test.ts`; `template/logic-true-and-false-5.engines.test.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.
+
+## Two plans of sharing out, and a job by the hour, of `bars`
+
+**R316. Two plans of sharing out the same things, and a job done together, are two modes of `bars` more, `plans` and `job`, schema 1.19. The learner lays one more who gets, or plays one more hour, and the picture says when the numbers meet.**
+
+- Both plans take one more who gets at once, and stand to one scale from the start; what is left over is solid, what is missing dashed.
+- With no one counted, a strip lays its first groups and its last with the middle left out, and both end alike.
+- A job is one strip with no number on it. The learner chooses the cut among several, and an hour does not pass while someone does no whole number of parts in it; the refusal names who.
+- A cut or a count that is not the answer is no mistake and no refusal says it is; undo takes it back.
+- A number supposed shows what does not meet: how far apart the strips end, or what runs past the job's end.
+- One who undoes a job, one who starts late and a third are members of the same scene.
+
+— *Why:* spec's map of the lessons of grade 5 builds two lessons on them. The things are one number in both plans, so two strips that end alike are the idea itself, and the two of a group more, seven times, are the fourteen between what is left and what is missing. In a job the mistake is to add the times or to take their middle; a strip that is filled hour by hour shows that times do not add and shares do. The count drawn in full on a riddle would be its answer.
+
+— *Rejected:*
+- the plans as two strips of `strips` — a strip there is as long as its number from the start, and here the number is what is asked;
+- each plan with a count of its own — the same children get in both, and two counts would let them differ;
+- the number of things written at the strips' ends — it is what one step asks;
+- the job cut for the learner into the right parts at once — finding a number both times go into is the lesson's first step;
+- an hour of parts of a part — a third of a part drawn is no share a child counts;
+- a job of any time, as 2 hours 24 minutes — no strip ends on an hour, and grade 5's tasks come out whole;
+- a button "One more child" — the name is the scene's own, and Russian would have to decline it; the count stands between a minus and a plus beside the name.
+
+— *Consequence:* `kinds/bars/`; `drawing/bars/`; `docs/architecture.md`; `run/DEBT.md`.

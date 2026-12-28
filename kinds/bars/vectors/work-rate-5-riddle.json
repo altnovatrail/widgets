@@ -1,0 +1,73 @@
+{
+  "description": "The riddle of the lesson of working together: two pumps alike, 6 hours each alone; both together fill the pool in 3.",
+  "scene": {
+    "job": {
+      "label": "Pool",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 6
+        },
+        {
+          "label": "Second pump",
+          "alone": 6
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "into": 6,
+      "each": [1, 1],
+      "time": 3
+    }
+  }
+}

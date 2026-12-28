@@ -1,0 +1,38 @@
+{
+  "description": "A scene refused: both plans would end alike before a tap.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 2,
+          "left": 3
+        },
+        {
+          "each": 7,
+          "short": 2
+        }
+      ]
+    },
+    "operations": {
+      "group": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/group",
+        "message": "more who get than the fewest the strips are laid for"
+      }
+    ]
+  }
+}

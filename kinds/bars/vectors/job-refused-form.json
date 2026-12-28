@@ -1,0 +1,40 @@
+{
+  "description": "A scene refused: one who does it, a time past 24, a drain that is none, an unknown unit.",
+  "scene": {
+    "job": {
+      "unit": "week",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 25,
+          "drains": false
+        }
+      ]
+    },
+    "goal": {
+      "together": {},
+      "rate": {
+        "into": 12
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/unit",
+        "message": "one of hour, minute, day"
+      },
+      {
+        "path": "/job/workers",
+        "message": "an array of 2 to 3 items"
+      },
+      {
+        "path": "/goal",
+        "message": "one goal, together or rate"
+      }
+    ]
+  }
+}

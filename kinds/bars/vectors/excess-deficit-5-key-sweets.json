@@ -1,0 +1,97 @@
+{
+  "description": "The key's last step: 7 children have 43 sweets, by either plan.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8
+        },
+        {
+          "each": 7,
+          "short": 6
+        }
+      ],
+      "options": [
+        {
+          "id": "14",
+          "label": "14"
+        },
+        {
+          "id": "35",
+          "label": "35"
+        },
+        {
+          "id": "43",
+          "label": "43"
+        },
+        {
+          "id": "49",
+          "label": "49"
+        }
+      ]
+    },
+    "operations": {
+      "group": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "what"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": 1,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "group": 6
+        },
+        "state": {
+          "laid": 7,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "49"
+        },
+        "state": {
+          "laid": 7,
+          "chosen": "49"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "43"
+        },
+        "state": {
+          "laid": 7,
+          "chosen": "43"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 43,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 14,
+      "who": 7,
+      "what": 43
+    }
+  }
+}

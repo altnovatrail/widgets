@@ -10,17 +10,21 @@ import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/bars/bars.handles.json" with { type: "json" };
 import schema from "../../kinds/bars/bars.schema.json" with { type: "json" };
 import { countsOf } from "../../kinds/bars/counts.ts";
+import type { JobState } from "../../kinds/bars/job.ts";
 import { chosenOf, type Move, type State } from "../../kinds/bars/kind.ts";
 import {
   type AnyMove,
   type AnyScene,
   type AnyState,
+  isJob,
   isPercent,
+  isPlans,
   isPoints,
   isRatio,
   isStrips,
 } from "../../kinds/bars/modes.ts";
 import type { PercentState } from "../../kinds/bars/percent.ts";
+import type { PlansState } from "../../kinds/bars/plans.ts";
 import type { PointsState } from "../../kinds/bars/points.ts";
 import type { RatioState } from "../../kinds/bars/ratio.ts";
 import type { StripsState } from "../../kinds/bars/stripsKind.ts";
@@ -35,9 +39,11 @@ import {
 } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
 import { barsHandles } from "./handles.ts";
+import { jobPanel } from "./jobShown.ts";
 import type { ModeShowing } from "./modePanel.ts";
 import { percentLayout } from "./percent.ts";
 import { percentReported } from "./percentShown.ts";
+import { plansPanel } from "./plansShown.ts";
 import { pointsLayout } from "./points.ts";
 import { type PointsShowing, pointsReported } from "./pointsShown.ts";
 import { ratioLayout } from "./ratio.ts";
@@ -72,6 +78,14 @@ const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) 
   if (isPercent(scene)) {
     const laid = percentLayout(scene, of as PercentState, 640, { lang: "en", hidden });
     return percentReported(laid, scene, undefined, "en");
+  }
+  if (isPlans(scene)) {
+    const laid = plansPanel.layout(scene, of as PlansState, 640, { lang: "en", hidden });
+    return plansPanel.reported(laid, scene, undefined, "en");
+  }
+  if (isJob(scene)) {
+    const laid = jobPanel.layout(scene, of as JobState, 640, { lang: "en", hidden });
+    return jobPanel.reported(laid, scene, undefined, "en");
   }
   const state = of as State;
   return shownParts(
@@ -109,6 +123,9 @@ function handleOf(move: AnyMove): { readonly name: string; readonly args: Json }
   if ("split" in move) return { name: "split", args: move.split as unknown as Json };
   if ("divide" in move) return { name: "divide", args: { into: move.divide } };
   if ("shift" in move) return { name: "shift", args: { count: move.shift } };
+  if ("group" in move) return { name: "group", args: { count: move.group } };
+  if ("slice" in move) return { name: "slice", args: { into: move.slice } };
+  if ("hour" in move) return { name: "hour", args: { count: move.hour } };
   if ("cut" in move) return { name: "cut", args: move.cut as unknown as Json };
   if ("write" in move) return { name: "write", args: { number: move.write } };
   if ("suppose" in move) {
@@ -267,6 +284,9 @@ describe("the arguments of the handles of bars", () => {
     for (const into of [1, 5]) expect(handles.fits("split", { row: "after", into })).toBe(true);
     for (const into of [2, 4, 5, 10]) expect(handles.fits("divide", { into })).toBe(true);
     for (const count of [1, 10]) expect(handles.fits("shift", { count })).toBe(true);
+    for (const count of [-11, 11]) expect(handles.fits("group", { count })).toBe(true);
+    for (const into of [2, 36]) expect(handles.fits("slice", { into })).toBe(true);
+    for (const count of [-24, 24]) expect(handles.fits("hour", { count })).toBe(true);
     for (const count of [-10, 10]) {
       expect(handles.fits("take_parts", { bar: "beads", count })).toBe(true);
     }
@@ -283,6 +303,12 @@ describe("the arguments of the handles of bars", () => {
       ["divide", {}],
       ["shift", { count: 0 }],
       ["shift", { count: 11 }],
+      ["group", { count: 0 }],
+      ["group", { count: 12 }],
+      ["slice", { into: 1 }],
+      ["slice", { into: 37 }],
+      ["hour", { count: 0 }],
+      ["hour", { count: 25 }],
       ["take_parts", { bar: "brace", count: 1 }],
       ["write", { number: 0 }],
       ["write", { number: 10_001 }],
@@ -295,7 +321,7 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are seventeen moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are twenty moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
@@ -313,6 +339,9 @@ describe("the arguments of the handles of bars", () => {
       ["split", "solve"],
       ["divide", "solve"],
       ["shift", "solve"],
+      ["group", "solve"],
+      ["slice", "solve"],
+      ["hour", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -505,6 +534,9 @@ describe("the handles of bars through the shell", () => {
       split: { row: "before", into: 2 },
       divide: { into: 5 },
       shift: { count: 1 },
+      group: { count: 1 },
+      slice: { into: 12 },
+      hour: { count: 1 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {

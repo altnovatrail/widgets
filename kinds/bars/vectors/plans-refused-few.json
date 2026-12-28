@@ -1,0 +1,34 @@
+{
+  "description": "A scene refused: no one is counted, and the ends of a strip would lay more than get.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 4
+        },
+        {
+          "each": 7
+        }
+      ]
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plans/shares",
+        "message": "more than 3 who get, where group lays no one more"
+      }
+    ]
+  }
+}

@@ -2,9 +2,11 @@
 // with the states their sequences reach, a scene by its vector's name, a scene of the tests' own,
 // and the widths a panel is tried at.
 import { bars, things } from "../../kinds/bars/index.ts";
+import type { JobScene, JobState } from "../../kinds/bars/job.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
-import { isPercent, isPoints, isRatio, isStrips } from "../../kinds/bars/modes.ts";
+import { isJob, isPercent, isPlans, isPoints, isRatio, isStrips } from "../../kinds/bars/modes.ts";
 import type { PercentScene, PercentState } from "../../kinds/bars/percent.ts";
+import type { PlansScene, PlansState } from "../../kinds/bars/plans.ts";
 import type { PointsScene, PointsState } from "../../kinds/bars/points.ts";
 import type { RatioScene, RatioState } from "../../kinds/bars/ratio.ts";
 import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.ts";
@@ -64,6 +66,22 @@ export const percentVectors = vectorsOf(folder, bars).flatMap(({ file, scene, st
 
 /** The scene of a vector of the mode of percents, by its file's name without the extension. */
 export const namedPercent = (file: string): PercentScene => namedIn(percentVectors, file);
+
+/** Every vector of the mode of two plans, with the states its sequences reach. */
+export const plansVectors = vectorsOf(folder, bars).flatMap(({ file, scene, states }) =>
+  isPlans(scene) ? [{ file, scene, states: states as readonly PlansState[] }] : [],
+);
+
+/** The scene of a vector of the mode of two plans, by its file's name without the extension. */
+export const namedPlans = (file: string): PlansScene => namedIn(plansVectors, file);
+
+/** Every vector of the mode of a job, with the states its sequences reach. */
+export const jobVectors = vectorsOf(folder, bars).flatMap(({ file, scene, states }) =>
+  isJob(scene) ? [{ file, scene, states: states as readonly JobState[] }] : [],
+);
+
+/** The scene of a vector of the mode of a job, by its file's name without the extension. */
+export const namedJob = (file: string): JobScene => namedIn(jobVectors, file);
 
 export { overlap, within } from "../boxes.fixture.ts";
 export { PANEL };

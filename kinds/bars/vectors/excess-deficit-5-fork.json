@@ -1,0 +1,109 @@
+{
+  "description": "The fork: 3 each leave 17 and 5 each leave 1, two rests, 16 apart: 8 children. For 9, two rests added, the ends are 2 apart.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 3,
+          "left": 17
+        },
+        {
+          "each": 5,
+          "left": 1
+        }
+      ],
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "9",
+          "label": "9"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 9
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 8
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 16,
+      "who": 8,
+      "what": 41
+    }
+  }
+}

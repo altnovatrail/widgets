@@ -7,10 +7,13 @@
 import { isObject } from "../../cores/json.js";
 import { countsOf } from "../../kinds/bars/counts.js";
 import { bars } from "../../kinds/bars/index.js";
+import type { JobScene } from "../../kinds/bars/job.js";
 import type { Scene } from "../../kinds/bars/kind.js";
 import {
   type AnyScene,
+  isJob,
   isPercent,
+  isPlans,
   isPoints,
   isRatio,
   isStrips,
@@ -18,6 +21,7 @@ import {
 } from "../../kinds/bars/modes.js";
 import type { PercentScene } from "../../kinds/bars/percent.js";
 import { asksUnder } from "../../kinds/bars/percentParts.js";
+import type { PlansScene } from "../../kinds/bars/plans.js";
 import type { PointsScene } from "../../kinds/bars/points.js";
 import type { RatioScene } from "../../kinds/bars/ratio.js";
 import { maxHeads, packOf, showsCards } from "../../kinds/bars/scene.js";
@@ -58,12 +62,15 @@ export const SAMPLE: readonly string[] = [
   "compare-groups-fewest-toys.json",
   "compare-groups-lollipop-jars.json",
   "equal-groups-3-trays.json",
+  "excess-deficit-5-key-each.json",
   "fractions-3-three-cuts.json",
   "fractions-5-key-eighth.json",
   "fractions-boats-more-blue.json",
+  "job-drain.json",
+  "job-late.json",
+  "job-three.json",
   "legs-and-ears-2-notebook.json",
   "legs-and-ears-4-riddle.json",
-  "legs-and-ears-animal-quiz-four-left-out.json",
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
   "legs-and-ears-rabbit-ears.json",
@@ -71,6 +78,8 @@ export const SAMPLE: readonly string[] = [
   "percents-5-fork.json",
   "percents-5-key-next.json",
   "percents-5-key-part.json",
+  "plans-cases.json",
+  "points-apart-hens.json",
   "points-quiz-left-out.json",
   "ratio-cases.json",
   "ratio-fewer.json",
@@ -78,6 +87,8 @@ export const SAMPLE: readonly string[] = [
   "ratio-sharing-5-key-part.json",
   "strips-same-part.json",
   "strips-told.json",
+  "work-rate-5-key-both.json",
+  "work-rate-5-key-hours.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -191,6 +202,7 @@ function laidPoints(scene: PointsScene, found: Set<string>): void {
   if (scene.covered) found.add("covered heads");
   if (scene.sum) found.add("the points now");
   if (scene.total !== null) found.add("the total told");
+  if (scene.apart !== null) found.add("points of one kind past the other's");
   if (scene.options !== null) found.add("options on points");
 }
 
@@ -211,6 +223,44 @@ function laidPercent(scene: PercentScene, found: Set<string>): void {
   if (asksUnder(scene)) found.add("a number asked under a strip");
   if (scene.divides) found.add("cards that cut a strip");
   if (scene.options !== null) found.add("options on percents");
+}
+
+/** What a scene of two plans lays: how its plans end, what it asks, its count and its options. */
+function laidPlans(scene: PlansScene, found: Set<string>): void {
+  for (const { over } of scene.shares) {
+    if (over !== 0) found.add(over > 0 ? "things left over" : "things missing");
+  }
+  found.add(scene.groups ? "a count of those who get" : "a strip with its middle left out");
+  if (scene.goal !== null) {
+    found.add(scene.goal === "who" ? "those who get asked" : "a number asked under two plans");
+  }
+  if (scene.options !== null) found.add("options on two plans");
+}
+
+/** What a scene of a job lays: who does it, its cut, its hours, what it asks and its options. */
+function laidJob(scene: JobScene, found: Set<string>): void {
+  if (scene.workers.length > 2) found.add("three who do a job");
+  if (scene.workers.some(({ drains }) => drains)) found.add("one who undoes");
+  if (scene.workers.some(({ late }) => late > 0)) found.add("one who starts late");
+  if (scene.cuts !== null) found.add("cards that cut a job");
+  if (scene.hours) found.add("a count of hours");
+  if (scene.goal?.of === "rate") found.add("parts of an hour asked");
+  if (scene.options !== null) found.add("options on a job");
+}
+
+/** What a move on two plans plays to a state. */
+function playedPlans(move: Record<string, unknown>): string {
+  if (move.suppose !== undefined) return "a number supposed on two plans";
+  if (move.group === undefined) return "a choice on two plans";
+  return Number(move.group) > 0 ? "one more who gets" : "one fewer who gets";
+}
+
+/** What a move on a job plays to a state. */
+function playedJob(move: Record<string, unknown>): string {
+  if (move.suppose !== undefined) return "hours supposed";
+  if (move.slice !== undefined) return "a job cut";
+  if (move.hour === undefined) return "a choice on a job";
+  return Number(move.hour) > 0 ? "an hour on" : "an hour back";
 }
 
 /** What a move on a ratio plays to a state. */
@@ -263,6 +313,14 @@ function laidMode(
     laidRatio(scene, found);
     return playedRatio;
   }
+  if (isPlans(scene)) {
+    laidPlans(scene, found);
+    return playedPlans;
+  }
+  if (isJob(scene)) {
+    laidJob(scene, found);
+    return playedJob;
+  }
   if (isPercent(scene)) laidPercent(scene, found);
   return playedPercent;
 }
@@ -275,8 +333,9 @@ function laidMode(
  * dealt, a box packed or a year passed or gone back, one or several at once, a pair joined or
  * parted, a choice, one in place of another and one let go — and a thing past the bar's end; and of
  * strips, their forms, their braces and each tap on them; of points, what the heads bring, the
- * numbers under them and each tap on them; of a ratio, what stays and what comes or goes; and of
- * percents, the changes and what is told and asked, with each tap on either. A vector the kind does
+ * numbers under them and each tap on them; of a ratio, what stays and what comes or goes; of
+ * percents, the changes and what is told and asked; of two plans, how each ends and the count; and
+ * of a job, who does it, its cut and its hours, with each tap on any. A vector the kind does
  * not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {

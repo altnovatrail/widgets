@@ -56,7 +56,7 @@ export interface ModePanel<Scene, State, Move, Layout extends Size> {
   /** Every refusal a tap on a scene may bring, for the room their line keeps; none, no line. */
   refusals(scene: Scene, lang: Language): readonly string[];
   /** Why the rules refused a tap; empty where the tap asked for what stands already. */
-  refusal(reason: string, lang: Language): string;
+  refusal(reason: string, lang: Language, scene?: Scene): string;
 }
 
 /** A figure, and the room a text of the scene's or the interface's words keeps to. */
@@ -90,6 +90,18 @@ export const lineIn = (text: string, x: number, y: number, room: number, size: n
   size: Math.min(size, room / (LOOSE * reckon(text))),
   room,
 });
+
+/** A line in no more room than its words mostly take, so that what follows stands beside them. */
+export const lineBeside = (
+  text: string,
+  x: number,
+  y: number,
+  room: number,
+  size: number,
+): Line => {
+  const line = lineIn(text, x, y, room, size);
+  return { ...line, room: Math.min(room, LOOSE * reckon(text) * line.size) };
+};
 
 /** The width a line is reckoned to take. */
 export const lineWidth = ({ text, size, room }: Line): number =>

@@ -34,8 +34,10 @@ import {
   type Tab,
 } from "../play.engines.ts";
 import { movedParts } from "./gesture.ts";
+import { jobPanel } from "./jobShown.ts";
 import { CELL_MS } from "./motion.ts";
 import { percentPanel } from "./percentShown.ts";
+import { plansPanel } from "./plansShown.ts";
 import { ratioPanel } from "./ratioShown.ts";
 import { SAMPLE } from "./sample.ts";
 
@@ -56,6 +58,8 @@ export const taps = (move: AnyMove, scene?: unknown): number => {
   if (ofStrips(move)) return "cut" in move ? move.cut.count : tapsTaking(move);
   if ("swap" in move) return Math.abs(move.swap.count);
   if ("shift" in move) return move.shift;
+  if ("group" in move) return Math.abs(move.group);
+  if ("hour" in move) return Math.abs(move.hour);
   if ("add" in move) return move.add.count;
   if ("take" in move) return move.take.count;
   if ("grow" in move) return Math.abs(move.grow.count);
@@ -174,7 +178,7 @@ async function touchStrips(
 ): Promise<void> {
   if ("suppose" in move) {
     const { suppose } = move;
-    // A scene of percents supposes at its "?" by the same handle.
+    // A scene of percents, of two plans or of a job supposes at its "?" by the same handle.
     const args =
       "unit" in suppose
         ? { of: "unit", number: suppose.unit }
@@ -227,6 +231,10 @@ export async function touch(page: Tab, vector: Vector, move: AnyMove): Promise<v
   if ("split" in move || "divide" in move || "shift" in move) {
     const at = "split" in move ? ratioPanel.tapped(move) : percentPanel.tapped(move);
     return touchPart(page, vector, move, at[0]);
+  }
+  if ("group" in move) return touchPart(page, vector, move, plansPanel.tapped(move)[0]);
+  if ("slice" in move || "hour" in move) {
+    return touchPart(page, vector, move, jobPanel.tapped(move)[0]);
   }
   if ("move" in move) return moveBy(page, vector, move);
   if ("pair" in move) return pairBy(page, move);

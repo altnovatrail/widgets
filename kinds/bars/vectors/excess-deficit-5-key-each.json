@@ -1,0 +1,77 @@
+{
+  "description": "The key's first step: 5 sweets each, or 7 each, so each child gets 2 more.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8
+        },
+        {
+          "each": 7,
+          "short": 6
+        }
+      ],
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "goal": {
+      "plan": {
+        "of": "each"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 14,
+      "who": 7,
+      "what": 43
+    }
+  }
+}

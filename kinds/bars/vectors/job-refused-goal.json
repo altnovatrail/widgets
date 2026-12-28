@@ -1,0 +1,36 @@
+{
+  "description": "A scene refused: a cut asked in a goal that the scene has not.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ],
+      "into": 12
+    },
+    "goal": {
+      "rate": {
+        "worker": 2,
+        "into": 24
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rate/into",
+        "message": "a cut the scene has"
+      }
+    ]
+  }
+}

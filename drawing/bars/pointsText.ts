@@ -2,7 +2,7 @@
 // takes away, the points now and the total, the labels of the parts for a screen reader and the log
 // of calls, what each shows, and why the rules refused a tap. No number below zero is written or
 // said anywhere: what a kind takes away is told in words. A language it lacks falls back to English.
-import type { HeadKind, PointsScene } from "../../kinds/bars/points.js";
+import type { Apart, HeadKind, PointsScene } from "../../kinds/bars/points.js";
 import type { Language } from "../line/text.js";
 
 export type { Language } from "../line/text.js";
@@ -19,6 +19,8 @@ const words = {
     cards: "cards: {n}",
     sum: "In all",
     total: "must be",
+    apart: "{kind}: more by",
+    now: "{kind}: now",
     chosen: "chosen",
     answer: "the answer: {n}",
     answers: "the answer",
@@ -36,6 +38,8 @@ const words = {
     cards: "карточек: {n}",
     sum: "Всего",
     total: "надо",
+    apart: "{kind}: больше на",
+    now: "{kind}: сейчас",
     chosen: "выбрано",
     answer: "ответ: {n}",
     answers: "ответ",
@@ -69,6 +73,16 @@ export const cardsLook = (n: number, lang: Language): string => filled(words[lan
 export const sumLabel = (scene: Pick<PointsScene, "label">, lang: Language): string =>
   scene.label ?? words[lang].sum;
 export const totalLabel = (lang: Language): string => words[lang].total;
+
+/** Whose points pass the other's, before by how many. */
+export const apartLabel = (
+  { kinds }: Pick<PointsScene, "kinds">,
+  { of }: Apart,
+  lang: Language,
+): string => filled(words[lang].apart, { kind: kinds[of].label });
+
+/** The points now of the heads of one kind, for a screen reader. */
+export const nowLabel = (kind: string, lang: Language): string => filled(words[lang].now, { kind });
 
 export const chosenLook = (lang: Language): string => words[lang].chosen;
 export const answersLook = (lang: Language): string => words[lang].answers;

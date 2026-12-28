@@ -1,0 +1,103 @@
+{
+  "description": "The key's third step: of 12 parts both pumps together fill 4 in an hour, met by the cut into 12 too.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 12
+        }
+      ],
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        }
+      ]
+    },
+    "operations": {
+      "slice": {
+        "into": [4, 8, 12, 16]
+      }
+    },
+    "goal": {
+      "rate": {
+        "into": 12
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cut": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "slice": 16
+        },
+        "state": {
+          "cut": 16,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "slice": 12
+        },
+        "state": {
+          "cut": 12,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "cut": 12,
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "cut": 12,
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "into": 12,
+      "each": [3, 1],
+      "time": 3
+    }
+  }
+}

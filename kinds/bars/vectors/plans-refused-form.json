@@ -1,0 +1,43 @@
+{
+  "description": "A scene refused: a plan with both a rest and a shortage, 13 each, 41 left over, a name too long.",
+  "scene": {
+    "plans": {
+      "who": "All the children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8,
+          "short": 6
+        },
+        {
+          "each": 13,
+          "left": 41
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plans/who",
+        "message": "a text of 1 to 14 characters"
+      },
+      {
+        "path": "/plans/shares/0",
+        "message": "left or short, not both"
+      },
+      {
+        "path": "/plans/shares/1/each",
+        "message": "a whole number from 1 to 12"
+      },
+      {
+        "path": "/plans/shares/1/left",
+        "message": "a whole number from 0 to 40"
+      }
+    ]
+  }
+}

@@ -406,6 +406,41 @@ body {
   stroke-width: 1.25px;
   stroke-dasharray: 3 3;
 }
+/* Two plans and a job: what is missing of a plan, dashed; a line where both strips end alike, and in
+   red how far apart they end under a number supposed; a part of a job no one has done yet, what the
+   second and the third do, and what was undone of the last hour. */
+.strip-missing,
+.strip-undone {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.25px;
+  stroke-dasharray: 4 3;
+}
+.strip-undone {
+  fill: var(--strip);
+  fill-opacity: 0.35;
+}
+.plan-even {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.plan-apart {
+  fill: var(--red);
+  font-weight: 700;
+}
+.strip-bare {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1px;
+}
+.strip-unit.job-2 {
+  fill: var(--tint-1);
+}
+.strip-unit.job-3 {
+  fill: var(--tint-5);
+}
 .strip-whole.trying {
   fill: var(--strip);
   stroke-dasharray: 5 3;

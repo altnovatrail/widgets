@@ -1,0 +1,58 @@
+{
+  "description": "A scene refused: a total and its name beside apart, and a kind that takes away.",
+  "scene": {
+    "points": {
+      "heads": 14,
+      "kinds": [
+        {
+          "id": "hen",
+          "label": "Hens",
+          "worth": 2
+        },
+        {
+          "id": "rabbit",
+          "label": "Rabbits",
+          "worth": -1
+        }
+      ],
+      "sum": true,
+      "apart": {
+        "of": "rabbit",
+        "by": 20
+      },
+      "total": 44,
+      "label": "Legs"
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rabbit"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/apart",
+        "message": "the total or this, not both"
+      },
+      {
+        "path": "/points/apart",
+        "message": "two kinds of which neither takes points away"
+      },
+      {
+        "path": "/points/label",
+        "message": "a name of what is counted in all, not apart"
+      },
+      {
+        "path": "/points/apart",
+        "message": "a number that heads of both kinds make, one of each at least"
+      }
+    ]
+  }
+}

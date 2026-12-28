@@ -1,0 +1,29 @@
+{
+  "description": "A scene refused: 4 and 6 hours alone are together no whole number of hours.",
+  "scene": {
+    "job": {
+      "label": "Tank",
+      "workers": [
+        {
+          "label": "First pump",
+          "alone": 4
+        },
+        {
+          "label": "Second pump",
+          "alone": 6
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/workers",
+        "message": "a job done after a whole time, 1 to 24, and never below nothing"
+      }
+    ]
+  }
+}

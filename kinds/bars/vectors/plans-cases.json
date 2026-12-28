@@ -1,0 +1,292 @@
+{
+  "description": "The moves on two plans and their refusals: one more and several, none past 12 or under the fewest both plans can serve, a number of who get supposed, an option, and the moves of other modes.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Sweets",
+      "shares": [
+        {
+          "each": 5,
+          "left": 8
+        },
+        {
+          "each": 7,
+          "short": 6
+        }
+      ],
+      "options": [
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "9",
+          "label": "9"
+        }
+      ]
+    },
+    "operations": {
+      "group": {},
+      "suppose": {}
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": 1,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "group": -1
+        },
+        "refused": "too-few"
+      },
+      {
+        "move": {
+          "group": 10
+        },
+        "state": {
+          "laid": 11,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 12,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 2
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "group": 12
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "group": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "group": 1.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "group": "1"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "group": -5
+        },
+        "state": {
+          "laid": 7,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "group": -1
+        },
+        "state": {
+          "laid": 6,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 9
+          }
+        },
+        "state": {
+          "laid": 1,
+          "supposed": {
+            "asked": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 13
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 5
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 5,
+            "unit": 5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 7
+          }
+        },
+        "state": {
+          "laid": 2,
+          "supposed": {
+            "asked": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "laid": 2,
+          "supposed": null,
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "laid": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "laid": 2,
+          "supposed": null,
+          "chosen": "7"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "a",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "group": 1,
+          "choose": "7"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "turn": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "gap": 14,
+      "who": 7,
+      "what": 43
+    }
+  }
+}

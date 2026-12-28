@@ -1,0 +1,33 @@
+{
+  "description": "A scene refused: no one starts at once, so the time would count hours no one works.",
+  "scene": {
+    "job": {
+      "workers": [
+        {
+          "label": "A",
+          "alone": 4,
+          "late": 2
+        },
+        {
+          "label": "B",
+          "alone": 12,
+          "late": 2
+        }
+      ]
+    },
+    "goal": {
+      "together": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/job/workers",
+        "message": "one at least who starts at once"
+      }
+    ]
+  }
+}
