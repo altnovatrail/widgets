@@ -1,0 +1,148 @@
+{
+  "description": "The last stage's first step, back to the riddle's ribbons: the learner lays both lists full, 12, 6, 4, 3 and 8, 4, 2, 1.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Divisors of 12",
+          "divisors": 12,
+          "given": 1
+        },
+        {
+          "label": "Divisors of 8",
+          "divisors": 8,
+          "given": 1
+        }
+      ]
+    },
+    "operations": {
+      "next": {}
+    },
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "lengths": [1, 1]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [3, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 2]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 3]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 4]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [3, 3]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "lists": [[12, 6, 4], [8, 4]]
+    }
+  }
+}

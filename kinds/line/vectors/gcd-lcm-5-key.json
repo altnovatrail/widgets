@@ -1,8 +1,8 @@
 {
-  "description": "The key's fifth step: planks of 72 and 48 cm in pieces of 24, 3 and 2 of them, 5 pieces; 24 answers how long a piece is, 2 counts the second plank alone. The step's marks judge the option tapped, so the scene has no goal.",
+  "description": "The key's last step: the pieces of both planks, 3 and 2, 5 in all. 24 answers how long a piece is, 3 counts the first plank alone and 2 the second. The step's marks judge the option tapped.",
   "scene": {
     "line": {
-      "places": 12,
+      "places": 8,
       "first": 1,
       "lists": [
         {
@@ -13,12 +13,15 @@
         {
           "label": "Divisors of 48",
           "divisors": 48,
-          "given": 3
+          "given": 4
         }
       ],
       "things": {
         "n2": {
           "card": 2
+        },
+        "n3": {
+          "card": 3
         },
         "n5": {
           "card": 5
@@ -27,9 +30,14 @@
           "card": 24
         }
       },
-      "box": ["n2", "n5", "n24"]
+      "box": ["n2", "n3", "n5", "n24"]
     },
-    "operations": {}
+    "operations": {},
+    "goal": {
+      "common": {
+        "want": "sum"
+      }
+    }
   },
   "seed": "0",
   "start": {
@@ -40,6 +48,11 @@
   },
   "sequences": [],
   "proof": {
-    "undecided": "no-goal"
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "lists": [[72, 36, 24], [48, 24]],
+      "counts": [3, 2]
+    }
   }
 }

@@ -12,6 +12,7 @@ import { layout, placeBox, TARGET } from "./layout.ts";
 import type { Cell } from "./lists.ts";
 import { pairsLaid } from "./pairs.ts";
 import { goesOn, picture, stageParts } from "./picture.ts";
+import { commonTold } from "./shared.ts";
 import { firstLine, signsLaid, signsLayout } from "./signs.ts";
 
 const PHONES = [298, 390];
@@ -195,9 +196,20 @@ describe("lists of divisors", () => {
     at(`gcd-lcm-5-${name}`, more).shown.lists?.lists.map(({ cells }) => said(cells));
 
   test("go down from the number itself, and end at 1 with no tile after it", () => {
-    expect(rows("box")).toEqual(["12 + . . . .", "8 + . . . ."]);
-    expect(rows("box", { lengths: [6, 4] })).toEqual(["12 6 4 3 2 1", "8 4 2 1 . ."]);
-    expect(rows("key-ring")).toEqual(["72 36 24 18 … .", "48 24 16 … . ."]);
+    expect(rows("short-list")).toEqual(["12 + . . . .", "8 + . . . ."]);
+    expect(rows("short-list", { lengths: [6, 4] })).toEqual(["12 6 4 3 2 1", "8 4 2 1 . ."]);
+    expect(rows("key-ring")).toEqual(["72 36 24 18", "48 24 16 12"]);
+    expect(rows("vegetable-beds")).toEqual(["70 … . . .", "98 … . . .", "112 … . . ."]);
+  });
+
+  test("show the answer of a count by its option framed, the number shared ringed in each list", () => {
+    const { scene, state } = at("gcd-lcm-5-key");
+    expect(commonTold(scene, state)).toEqual({ laid: [], box: ["n5"], rings: [3, 6] });
+    const plank = at("gcd-lcm-5-key-plank");
+    expect(commonTold(plank.scene, plank.state)).toMatchObject({ box: ["p3"], rings: [3, 6] });
+    // With no option of the count the number shared is not shown in its place.
+    const beds = at("gcd-lcm-5-vegetable-beds", { lengths: [5, 5, 5] });
+    expect(commonTold(beds.scene, beds.state)).toBeNull();
   });
 
   test("hold a number where it stands, or between two of them", () => {

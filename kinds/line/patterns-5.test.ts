@@ -1,4 +1,4 @@
-// The rows of grade 5 by the kind's rules, and its three lessons that stand on them: a row whose
+// The rows of grade 5 by the kind's rules, and the two lessons that stand on them: a row whose
 // steps are written, one that doubles, the first number past a bound; a row with signs joined by
 // neighbours; and lists of divisors from the largest. What each refuses, the solver's way, what a
 // supposition gives, every option of a lesson's question — one right, the others what a child may
@@ -528,14 +528,14 @@ describe("a list of divisors", () => {
   });
 
   test("ends at 1, though its room goes on", () => {
-    const scene = sceneOf("gcd-lcm-5-box");
+    const scene = sceneOf("gcd-lcm-5-short-list");
     expect(playedTo(scene, ...Array.from({ length: 4 }, () => ({ next: 2 })))).toBe("list-full");
     const moves = line.moves(scene, { ...line.start(scene), lengths: [6, 4] } as State);
     expect(moves.filter((move) => "next" in move)).toEqual([]);
   });
 });
 
-describe("the three lessons", () => {
+describe("the lessons of a row", () => {
   test("have one option right in each question, the others what a child may get wrong", () => {
     for (const [name, key, among] of [
       ["patterns-5-riddle", 18, [17, 18, 22]],
@@ -550,8 +550,6 @@ describe("the three lessons", () => {
       ["clever-counting-5-riddle", 3, [3, 6, 9 + 8 + 7 + 6 + 5 + 4]],
       ["clever-counting-5-key", 25, [5, 5 * 5, 10 * 5, 275]],
       ["clever-counting-5-fork-next", 13, [8 - 5, 4 * 2, 8 + 5]],
-      ["gcd-lcm-5-riddle", 4, [2, 4, 24]],
-      ["gcd-lcm-5-fork-next", 60, [4, 60, 12 * 20]],
     ] as const) {
       expect(proofOf(given(name)), name).toMatchObject({ key });
       expect(options(name), name).toEqual(among);
@@ -565,7 +563,6 @@ describe("the three lessons", () => {
       return {
         places: read.places,
         holds: read.holds,
-        lists: read.lists?.map(({ label }) => label),
       };
     };
     for (const [stage, ...steps] of [
@@ -579,8 +576,6 @@ describe("the three lessons", () => {
         "clever-counting-5-key-join",
       ],
       ["clever-counting-5-fork", "clever-counting-5-fork-next"],
-      ["gcd-lcm-5-key", "gcd-lcm-5-key-lists", "gcd-lcm-5-key-ring"],
-      ["gcd-lcm-5-fork", "gcd-lcm-5-fork-next"],
     ] as const) {
       for (const step of steps) expect(told(step), step).toEqual(told(stage));
     }

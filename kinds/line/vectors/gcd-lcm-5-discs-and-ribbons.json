@@ -1,0 +1,46 @@
+{
+  "description": "The second task of the stage solved alone in grade 5's lesson of what two numbers share, the twin of gcd-lcm-discs-and-ribbons: discs in bags of 30 and ribbons in bags of 54, as many of each for the first time at 270, which is past the lists' room; asked are the bags of discs, 9.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Discs in whole bags",
+          "first": 30,
+          "step": 30,
+          "given": 1
+        },
+        {
+          "label": "Ribbons in whole bags",
+          "first": 54,
+          "step": 54,
+          "given": 1
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "common": {
+        "want": "one",
+        "of": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "lists": [[30, 60, 90, 120, 150, 180, 210, 240, 270], [54, 108, 162, 216, 270]],
+      "counts": [9, 5]
+    }
+  }
+}

@@ -739,7 +739,7 @@
           "unevaluatedProperties": false
         },
         "common": {
-          "description": "The first number that stands in every list of the line, the least, or of lists of divisors the greatest, among the first 100 of each, the key. A state meets it by a card of the number chosen among the options, or, on a line with none, where every list has laid the number, for which each has room.",
+          "description": "The first number that stands in every list of the line, the least, or of lists of divisors the greatest, among the first 100 of each, the key. A state meets it by a card of the number chosen among the options, or, on a line with none, where every list has laid the number, for which each has room. With \"want\" the key goes one step past that number, to how many times it goes into the number whose divisors a list lays, or a list's step into it: an option alone meets it, and on a line with none the answer is told beside the panel.",
           "type": "object",
           "properties": {
             "from": {
@@ -753,8 +753,55 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
+            },
+            "want": {
+              "description": "What the goal asks of the counts the number shared gives, at most 10000: one, the count of the list \"of\"; sum, all of them together, as 5 pieces of 24 from planks of 72 and 48; product, all of them multiplied, as 35 posters of 42 by 30 in a square of 210. Of lists of divisors, or lists that each start at 0 or at their step. The number shared itself where left out.",
+              "enum": [
+                "one",
+                "sum",
+                "product"
+              ]
+            },
+            "of": {
+              "description": "The list whose count \"want\" one asks, by its number from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
             }
           },
+          "oneOf": [
+            {
+              "description": "The count of one list, which is named.",
+              "properties": {
+                "want": {
+                  "description": "One.",
+                  "const": "one"
+                },
+                "of": {
+                  "description": "The list."
+                }
+              },
+              "required": [
+                "want",
+                "of"
+              ]
+            },
+            {
+              "description": "No list named.",
+              "properties": {
+                "want": {
+                  "description": "Not one.",
+                  "not": {
+                    "const": "one"
+                  }
+                },
+                "of": {
+                  "description": "None.",
+                  "not": {}
+                }
+              }
+            }
+          ],
           "unevaluatedProperties": false
         },
         "opposite": {

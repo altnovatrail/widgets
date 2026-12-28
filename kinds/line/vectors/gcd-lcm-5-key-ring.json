@@ -1,8 +1,8 @@
 {
-  "description": "The key's third step: the numbers laid, 72, 36, 24, 18 and 48, 24, 16, and a ring asked on the first number in both, 24. The step's marks judge the cards ringed.",
+  "description": "The key's third step: both lists full, 72, 36, 24, 18 and 48, 24, 16, 12, and nothing to play: 24 to ring in each by the step's marks.",
   "scene": {
     "line": {
-      "places": 12,
+      "places": 8,
       "first": 1,
       "lists": [
         {
@@ -13,7 +13,7 @@
         {
           "label": "Divisors of 48",
           "divisors": 48,
-          "given": 3
+          "given": 4
         }
       ]
     },

@@ -1,17 +1,17 @@
 {
-  "description": "The riddle of grade 5's lesson of divisors: ribbons of 12 and 8 cm cut into equal pieces, as long as can be: the largest number in both lists of divisors, 4; 2 goes into both and is not the largest, 24 is a number they both go into.",
+  "description": "The riddle of grade 5's lesson of what two numbers share: ribbons of 12 and 8 cm cut into equal pieces, as long as can be, 4 cm. 2 goes into both and is not the largest, 24 is a number they both go into. The words over the lists say no divisors yet.",
   "scene": {
     "line": {
-      "places": 12,
+      "places": 8,
       "first": 1,
       "lists": [
         {
-          "label": "Divisors of 12",
+          "label": "First ribbon, in cm",
           "divisors": 12,
           "given": 1
         },
         {
-          "label": "Divisors of 8",
+          "label": "Second ribbon, in cm",
           "divisors": 8,
           "given": 1
         }
@@ -29,7 +29,9 @@
       },
       "box": ["n2", "n4", "n24"]
     },
-    "operations": {},
+    "operations": {
+      "choose": {}
+    },
     "goal": {
       "common": {}
     }
@@ -37,11 +39,35 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": []
+      "posts": [],
+      "chosen": null
     },
     "goal": false
   },
-  "sequences": [],
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n24"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n4"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n4"
+        },
+        "goal": true
+      }
+    ]
+  ],
   "proof": {
     "key": 4,
     "asks": "value",

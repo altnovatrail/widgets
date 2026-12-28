@@ -1,0 +1,56 @@
+{
+  "description": "The key's fourth step: how many pieces of 24 cm the plank of 72 gives, 3. 4 pieces are longer than the plank, and 48 is what is left of it after the first. The step's marks judge the option tapped.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Divisors of 72",
+          "divisors": 72,
+          "given": 4
+        },
+        {
+          "label": "Divisors of 48",
+          "divisors": 48,
+          "given": 4
+        }
+      ],
+      "things": {
+        "p3": {
+          "card": 3
+        },
+        "p4": {
+          "card": 4
+        },
+        "p48": {
+          "card": 48
+        }
+      },
+      "box": ["p3", "p4", "p48"]
+    },
+    "operations": {},
+    "goal": {
+      "common": {
+        "want": "one",
+        "of": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "lists": [[72, 36, 24], [48, 24]],
+      "counts": [3, 2]
+    }
+  }
+}

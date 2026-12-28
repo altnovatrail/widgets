@@ -1,18 +1,18 @@
 {
-  "description": "The fork's answer asked: the first number in both lists, 60, of 4, 60 and 240.",
+  "description": "The fork's second step: the first number in both lists, 60, of four options; 240 stands in both, but later, 40 in the lower alone and 4 in neither.",
   "scene": {
     "line": {
       "places": 12,
       "first": 1,
       "lists": [
         {
-          "label": "One lamp: every 12 seconds",
+          "label": "First: every 12 seconds",
           "first": 12,
           "step": 12,
           "given": 6
         },
         {
-          "label": "The other: every 20 seconds",
+          "label": "Second: every 20 seconds",
           "first": 20,
           "step": 20,
           "given": 4
@@ -22,6 +22,9 @@
         "n4": {
           "card": 4
         },
+        "n40": {
+          "card": 40
+        },
         "n60": {
           "card": 60
         },
@@ -29,7 +32,7 @@
           "card": 240
         }
       },
-      "box": ["n4", "n60", "n240"]
+      "box": ["n4", "n40", "n60", "n240"]
     },
     "operations": {},
     "goal": {

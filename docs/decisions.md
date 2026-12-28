@@ -7068,7 +7068,7 @@
 
 ## The steps of a row, its signs and a number's divisors on `line`
 
-**R307. A row of cards of `line` may have its steps written between its cards, `"steps"`, by an operation `step`, one after another from the left. A row joined in pairs may stand with signs in turn, `"signs": true`, and is then joined by neighbours. A list may hold the divisors of a number, `"divisors"`. A row's rule may be so many `times` the number before, and a goal may ask the `step` after a place, or by `past` the first number over a bound. The schema of the three is 1.33.**
+**R307. A row of cards of `line` may have its steps written between its cards, `"steps"`, by an operation `step`, one after another from the left. A row joined in pairs may stand with signs in turn, `"signs": true`, and is then joined by neighbours. A list may hold the divisors of a number, `"divisors"`. A row's rule may be so many `times` the number before, and a goal may ask the `step` after a place, or by `past` the first number over a bound. The goal `common` may go one step past the number shared, by `want`, to the counts it gives. The schema of the three is 1.33.**
 
 - **A step stands only between two cards given.** The step the rule alone tells is the answer to the first question of the lesson, and written by the panel it would be told.
 - **The steps are a count in the state, not their numbers**: each follows from its two cards, and a lesson's step expects one state.
@@ -7076,6 +7076,7 @@
 - **Four in a row tell a row that multiplies.** Three, 1, 2, 4, go on by growing steps as well, to 7.
 - **Neighbours alone are joined where the cards have signs**, from the first card on for the answer: two cards apart, each with its sign, would have to be taken across what stands between.
 - **The solver joins those neighbours in any order**, 64 states for twelve cards, where from the left alone they would be seven: a child begins anywhere, and a hint from there must know the way.
+- **A count is met by an option alone.** The number in both lists is often not yet the answer: planks of 72 and 48 in pieces of 24 are asked how many pieces they give. The lists laid to 24 would else count as an answer nobody gave.
 - **The value of a row with signs is never below nothing**, as no number of the grade is; "−5" over a card says that it is taken away.
 
 — *Why:* the lessons of patterns, of clever counting and of the greatest shared divisor each rest on one move seen: the odd numbers appear between the cards, the same 5 stands over each two neighbours, and 24 comes third in one list and second in the other. All three are rows of cards, which `line` has with its options, its suppositions and its handles.
@@ -7087,9 +7088,11 @@
 - signs given card by card — no lesson has two pluses in turn, and the rule of the pairs would no longer say which cards leave the same;
 - a row with signs in one line that scrolls or shrinks on a phone — twelve cards would be under a finger's width;
 - the divisors written out by the scene — a list could then leave one out, and the key would not be proven;
-- a list of divisors from the smallest — the first number in both would be 1.
+- a list of divisors from the smallest — the first number in both would be 1;
+- a question of a count with no goal, judged by a lesson's marks alone — a task solved alone has no marks, and its key would not be proven;
+- a free sum over the lists for `want` — one, sum and product are the three the module's own solver asks.
 
-— *Consequence:* `kinds/line/steps.ts`; `kinds/line/step.ts`; `kinds/line/pairs.ts`; `kinds/line/lists.ts`; `kinds/line/pattern.ts`; `kinds/line/suppose.ts`; `kinds/line/line.schema.json`; `kinds/line/line.handles.json`; `drawing/line/steps.ts`; `drawing/line/signs.ts`; `drawing/line/pairs.ts`; `drawing/line/lists.ts`; their tests and vectors; `template/line-patterns-5.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/line/steps.ts`; `kinds/line/step.ts`; `kinds/line/pairs.ts`; `kinds/line/lists.ts`; `kinds/line/common.ts`; `kinds/line/pattern.ts`; `kinds/line/suppose.ts`; `kinds/line/line.schema.json`; `kinds/line/line.handles.json`; `drawing/line/steps.ts`; `drawing/line/signs.ts`; `drawing/line/pairs.ts`; `drawing/line/lists.ts`; their tests and vectors; `template/line-patterns-5.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
 ## A product in one line of `sums`
 

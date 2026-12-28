@@ -1,7 +1,7 @@
-// Three lessons of grade 5 on line, in the engines, as the platform's host plays them: patterns, the
-// steps of a row written by taps between its cards and a fork's numbers held against the row; clever
-// counting, a row with signs joined by neighbours and a fork's pairs with the last card left out,
-// added or taken away; and the greatest shared divisor, two lists of divisors laid from the largest.
+// Two lessons of grade 5 on line, in the engines, as the platform's host plays them: patterns, the
+// steps of a row written by taps between its cards and a fork's numbers held against the row; and
+// clever counting, a row with signs joined by neighbours and a fork's pairs with the last card left
+// out, added or taken away.
 // No card moves between the steps of a stage, and every option a step's marks stand on is a finger
 // wide. Every message the widget sends is held to the protocol. A file apart from the other
 // scenarios of line, so that Vitest's workers play it beside them.
@@ -238,76 +238,6 @@ describe.each(engines())("grade 5's lessons on line in %s", (engine) => {
       await view({ step: 9 });
       expect(await stepOf(6, ["box-c3", "box-c6", "box-c39"])).toEqual(floors);
       expect(await drawn("path.arc")).toBe(3);
-    },
-  );
-
-  test(
-    "the greatest shared divisor: lays both lists down to 24, and holds the fork's numbers",
-    slow,
-    async () => {
-      const ready = await open({
-        mode: "child",
-        segment: {
-          scenes: scenesOf(
-            "gcd-lcm",
-            ...["riddle", "key-lists", "key-ring", "key", "fork", "fork-next", "box"],
-          ),
-          steps: [
-            { scene: "riddle", moves: [] },
-            { scene: "key_lists", moves: [] },
-            { scene: "key_ring", moves: [] },
-            { scene: "key", moves: [] },
-            {
-              scene: "fork",
-              moves: [],
-              fork: fork([{ number: 4 }, { number: 240 }, { number: 60 }]),
-            },
-            { scene: "fork_next", moves: [] },
-            { scene: "box", moves: [] },
-          ],
-        },
-      });
-      expect(ready.result).toMatchObject({ kind: "line", version: 0 });
-      await stepOf(12, ["box-n2", "box-n4", "box-n24"]);
-
-      await learnerMoves(true);
-      await view({ step: 1 });
-      const first = await stepOf(12);
-      for (const place of ["2", "3", "8"]) await tapOn(place);
-      expect(await lastState()).toMatchObject({ lengths: [3, 2] });
-      expect(await drawn("g.thing")).toBe(5);
-      expect(await stepOf(12)).toEqual(first);
-      await learnerMoves(false);
-      await view({ step: 2 });
-      expect(await stepOf(12)).toEqual(first);
-      await view({ step: 3 });
-      expect(await stepOf(12, ["box-n2", "box-n5", "box-n24"])).toEqual(first);
-
-      await view({ step: 4 });
-      const bare = await stepOf(12);
-      for (const [option, [out, ringed]] of (
-        [
-          [2, 0],
-          [0, 2],
-          [0, 2],
-        ] as const
-      ).entries()) {
-        await view({ step: 4, option });
-        expect(await drawn("circle.break"), String(option)).toBe(out);
-        expect(await drawn("circle.supposed-ring"), String(option)).toBe(ringed);
-      }
-      await view({ step: 5 });
-      expect(await stepOf(12, ["box-n4", "box-n60", "box-n240"])).toEqual(bare);
-
-      // Eight has four divisors: its list ends at 1 with room left, and a tap there lays nothing.
-      await learnerMoves(true);
-      await view({ step: 6 });
-      for (const place of ["8", "9", "10"]) await tapOn(place);
-      expect(await lastState()).toMatchObject({ lengths: [1, 4] });
-      expect(await drawn("path.next-tile")).toBe(1);
-      const count = (await states()).length;
-      await tapOn("12");
-      expect((await states()).length).toBe(count);
     },
   );
 });

@@ -1,17 +1,19 @@
 {
-  "description": "The box after the lesson: the riddle's two lists laid by the learner, the largest number in both chosen.",
+  "description": "The last stage's second step: both lists full, and the riddle's options to tap by the step's marks, 4 the one right.",
   "scene": {
     "line": {
-      "places": 12,
+      "places": 8,
       "first": 1,
       "lists": [
         {
           "label": "Divisors of 12",
-          "divisors": 12
+          "divisors": 12,
+          "given": 4
         },
         {
           "label": "Divisors of 8",
-          "divisors": 8
+          "divisors": 8,
+          "given": 4
         }
       ],
       "things": {
@@ -27,10 +29,7 @@
       },
       "box": ["n2", "n4", "n24"]
     },
-    "operations": {
-      "next": {},
-      "choose": {}
-    },
+    "operations": {},
     "goal": {
       "common": {}
     }
@@ -38,142 +37,11 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null,
-      "lengths": [1, 1]
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [2, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [3, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [4, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [4, 2]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [4, 3]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "n4"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n4",
-          "lengths": [4, 3]
-        },
-        "goal": true
-      }
-    ],
-    [
-      {
-        "move": {
-          "choose": "n2"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n2",
-          "lengths": [1, 1]
-        },
-        "goal": false
-      }
-    ],
-    [
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [1, 2]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [1, 3]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [1, 4]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "refused": "list-full"
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "refused": "list-full"
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": 4,
     "asks": "value",

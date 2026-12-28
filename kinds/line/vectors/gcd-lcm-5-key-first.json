@@ -1,0 +1,33 @@
+{
+  "description": "The key's first step: planks of 72 and 48 cm, one card in each list, under words that say no divisors: which way the length of a piece goes is told by an option beside the panel, so the scene has no goal and no move.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "First plank, in cm",
+          "divisors": 72,
+          "given": 1
+        },
+        {
+          "label": "Second plank, in cm",
+          "divisors": 48,
+          "given": 1
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

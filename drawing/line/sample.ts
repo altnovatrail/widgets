@@ -26,6 +26,7 @@ export const SAMPLE: readonly string[] = [
   "cases.json",
   "clever-counting-5-fork.json",
   "gaps-12-d4-4.json",
+  "gcd-lcm-5-key-plank.json",
   "gears-untold.json",
   "line-lesson-alternation-fork.json",
   "line-lesson-posts-fork.json",

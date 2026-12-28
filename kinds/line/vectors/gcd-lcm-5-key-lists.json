@@ -1,17 +1,19 @@
 {
-  "description": "The key's second step: the divisors of 72 and of 48 laid from the largest down, each list as far as the learner taps: 72, 36, 24 and 48, 24. The first number in both ends it.",
+  "description": "The key's second step: the divisors of 72 and of 48 laid from the largest down, four in each list, so that no tap goes past the state the step expects. The goal is met once both have come to 24; the step asks them full.",
   "scene": {
     "line": {
-      "places": 12,
+      "places": 8,
       "first": 1,
       "lists": [
         {
           "label": "Divisors of 72",
-          "divisors": 72
+          "divisors": 72,
+          "given": 1
         },
         {
           "label": "Divisors of 48",
-          "divisors": 48
+          "divisors": 48,
+          "given": 1
         }
       ]
     },
@@ -81,6 +83,16 @@
           "lengths": [4, 3]
         },
         "goal": true
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 4]
+        },
+        "goal": true
       }
     ],
     [
@@ -118,47 +130,51 @@
         "move": {
           "next": 2
         },
-        "state": {
-          "posts": [],
-          "lengths": [1, 5]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "lengths": [1, 6]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
         "refused": "list-full"
       },
-      {
-        "move": {
-          "next": 2
-        },
-        "refused": "list-full"
-      }
-    ],
-    [
       {
         "move": {
           "next": 3
         },
         "refused": "no-list"
+      }
+    ],
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 1]
+        },
+        "goal": false
       },
       {
         "move": {
-          "next": 0
+          "next": 1
         },
-        "refused": "no-list"
+        "state": {
+          "posts": [],
+          "lengths": [3, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "refused": "list-full"
       }
     ]
   ],

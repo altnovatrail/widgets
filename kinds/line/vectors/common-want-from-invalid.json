@@ -1,0 +1,51 @@
+{
+  "description": "A count asked of lists that do not start at 0 or at their step.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "By 5 from 3",
+          "first": 3,
+          "step": 5,
+          "given": 1
+        },
+        {
+          "label": "By 6 from 1",
+          "first": 1,
+          "step": 6,
+          "given": 1
+        }
+      ],
+      "things": {
+        "n3": {
+          "card": 3
+        },
+        "n5": {
+          "card": 5
+        }
+      },
+      "box": ["n3", "n5"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "common": {
+        "want": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/common/want",
+        "message": "lists of divisors, or that each start at 0 or at their step, and a number past 0"
+      }
+    ]
+  }
+}
