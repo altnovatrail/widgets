@@ -1,7 +1,8 @@
 // Where the panel of cards lays each part, in CSS pixels, from the scene and the width alone: the
 // groups that only show, side by side in a band of small cards split by hairlines; each group of
 // cards to choose or to mark on its own, its heading above, its cards in centred lines, large up
-// to five and medium past them, those of tasks one under another where a line would break a word;
+// to five and medium past them, those of tasks one under another where a line would break a word or,
+// on a phone, a text would take more than a few lines;
 // the options as pills; and the table of signs, a row for each card and a column for each
 // condition; a group of tiles apart, end to end or round a ring, by tiles.ts; circles first, their
 // cards in their parts, two by circles.ts and three by three.ts, the totals of some parts together
@@ -73,6 +74,8 @@ export interface Text {
   readonly y: number;
   readonly size: number;
   readonly anchor: "middle" | "start" | "end";
+  /** The width the drawing squeezes the line into where its face lays it wider. */
+  readonly room?: number;
 }
 
 /** A hairline between parts. */
@@ -371,8 +374,9 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     const most = Math.ceil(group.cards.length / count);
     // A card of a task takes its share of the line, as wide as the room lets the most of them.
     const taskWidth = (n: number) => Math.max(slot, (room0 - gap * (n - 1)) / n);
-    // Tasks side by side whose cards would break a word are laid one under another, each across the
-    // room and as high as its text needs: a word cut in two is hard for a child to read.
+    // Tasks side by side whose cards would break a word, or on a phone stand as columns of a word or
+    // two a line, are laid one under another, each across the room and as high as its text needs: a
+    // word cut in two is hard for a child to read.
     const stacked =
       most > 1 &&
       group.cards.some((c) => c.text !== null && !holdsWords(c.text, taskWidth(most), on));
@@ -445,6 +449,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
                 y: l.y + top,
                 size: l.size,
                 anchor: l.look === "text" ? ("start" as const) : ("middle" as const),
+                ...(l.room === undefined ? {} : { room: l.room }),
               })),
               choosable: choosable.has(b.card.id),
               learn,

@@ -11,7 +11,7 @@
 // no state, so all of it lies over the panel and no part moves. What the solver's showings lay
 // beside it is told.ts.
 import { isObject } from "../../cores/json.js";
-import { cellId } from "../../kinds/cards/parts.js";
+import { cellId, rowId } from "../../kinds/cards/parts.js";
 import { caseIn, type Tried, tryCase } from "../../kinds/logic/cases.js";
 import { chosenOf, type Move, pairsIn, type Scene, type State } from "../../kinds/logic/kind.js";
 import { headPart, saysPart, tellerPart } from "../../kinds/logic/parts.js";
@@ -346,6 +346,10 @@ function distance(id: string, kind: string): number {
   if (HELD.has(kind)) return of.held;
   return kind === "cursor" ? of.cursor : of.pointed;
 }
+
+/** The stretches of each row that runs through tables in bands, by its part: a mark rings each. */
+export const rowPieces = (l: Layout): ReadonlyMap<string, readonly Box[]> =>
+  new Map((l.table?.rows ?? []).flatMap((r) => (r.pieces ? [[rowId(r.id), r.pieces]] : [])));
 
 /** The rectangle a mark is drawn on, round its part's box or within it, with its corners' radius. */
 export function markBox(id: string, box: Box, kind: string): Box & { readonly r: number } {

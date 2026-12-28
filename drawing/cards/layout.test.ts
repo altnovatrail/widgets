@@ -22,7 +22,7 @@ import {
   TARGET,
   tableCards,
 } from "./layout.ts";
-import { CARD_SIZES, reckon } from "./picture.ts";
+import { CARD_SIZES, reckon, usual } from "./picture.ts";
 import { chosenTag } from "./showing.ts";
 import { text } from "./text.ts";
 
@@ -155,7 +155,7 @@ describe("the panel's sections", () => {
   // The width of a lesson's panel on a phone of 390 CSS px.
   const LESSON = 298;
 
-  test("lay tasks one under another across the panel where side by side would break a word", () => {
+  test("lay tasks one under another across a phone's panel", () => {
     const l = layout(tasks, LESSON);
     const words = tasks.groups[0]?.cards.map((c) => c.text?.split(" "));
     expect(l.cards.map((c) => c.lines.flatMap((t) => t.text.split(" ")))).toEqual(words);
@@ -178,7 +178,6 @@ describe("the panel's sections", () => {
   test("keep the first line of a task a tap chooses clear of its tag, before a tap as after", {
     timeout: 60_000,
   }, () => {
-    let beside = 0;
     for (const { file, scene } of vectors.filter((v) =>
       v.scene.groups.some((g) => g.cards.some((c) => c.text !== null)),
     )) {
@@ -192,21 +191,44 @@ describe("the panel's sections", () => {
             const tag = chosenTag(card.box, text(lang).chosenTag, l.device, l.width).box;
             expect(tag.y + tag.height, `${file} ${width} ${card.id}`).toBeLessThanOrEqual(ink);
           }
-          if (l.device === "phone" && card.box.width < 120) beside += 1;
         }
       }
     }
-    expect(beside).toBeGreaterThan(0);
   });
 
-  test("keep tasks side by side where each line holds its words", () => {
-    const wide = layout(tasks, PAGE_WIDTH);
-    expect(new Set(wide.cards.map((c) => c.box.y)).size).toBe(1);
-    const english = layout(named("recog.json"), LESSON);
-    expect(new Set(english.cards.map((c) => c.box.y)).size).toBe(1);
-    expect(english.cards[0]?.box.width).toBeCloseTo(
-      (LESSON - 2 * ROOM.phone.side - 2 * ROOM.phone.gap.large) / 3,
-    );
+  test("keep tasks side by side on an iPad where each line holds its words, on a phone the short ones alone", () => {
+    const lines = (scene: Scene, width: number) =>
+      new Set(layout(scene, width).cards.map((c) => c.box.y)).size;
+    const english = named("recog.json");
+    expect([lines(tasks, PAGE_WIDTH), lines(english, PAGE_WIDTH)]).toEqual([1, 1]);
+    expect(lines(english, LESSON)).toBe(3);
+    const answers = (words: readonly string[]) =>
+      read({
+        signs,
+        groups: [
+          {
+            id: "g",
+            cards: words.map((text, i) => ({ id: `c${i}`, text, signs: { colour: "blue" } })),
+          },
+        ],
+      });
+    expect(lines(answers(["2 раза", "3 раза", "4 раза"]), LESSON)).toBe(1);
+    // Five in a line of an iPad's least width would break a word.
+    expect(lines(answers(Array(5).fill("Сколько прямоугольников на картинке?")), 600)).toBe(5);
+  });
+
+  test("fill a task's card with its words: every line but the last within a word of its room", () => {
+    for (const width of [LESSON, PAGE_WIDTH]) {
+      for (const card of layout(tasks, width).cards) {
+        card.lines.slice(0, -1).forEach((line, i) => {
+          const next = card.lines[i + 1]?.text.split(" ")[0];
+          const room = line.room as number;
+          expect(room).toBeLessThan(card.box.width);
+          expect(usual(line.text) * line.size).toBeLessThanOrEqual(room);
+          expect(usual(`${line.text} ${next}`) * line.size).toBeGreaterThan(room);
+        });
+      }
+    }
   });
 
   test("lay the table at the mockup's sizes, its rows in the order the table names its groups", () => {
@@ -479,7 +501,8 @@ describe("the panel's sections", () => {
     for (const c of l.cards) {
       expect(c.box.width).toBeGreaterThanOrEqual(CARD_SIZES.phone.large.width);
       for (const line of c.lines) {
-        expect(line.x + reckon(line.text) * line.size).toBeLessThanOrEqual(c.box.x + c.box.width);
+        expect(line.x + usual(line.text) * line.size).toBeLessThanOrEqual(c.box.x + c.box.width);
+        expect(line.x + (line.room as number)).toBeLessThanOrEqual(c.box.x + c.box.width);
       }
     }
   });

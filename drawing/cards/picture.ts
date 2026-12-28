@@ -5,6 +5,7 @@
 // and a phone's. Nothing here names the DOM: the shapes and the lines are laid by the drawing.
 
 import type { Card, Scene } from "../../kinds/cards/scene.js";
+import { wordsWidth } from "../line/words.js";
 
 /** Where the widget stands: an iPad's sheet, or a phone's, whose cards are smaller. */
 export type Device = "ipad" | "phone";
@@ -306,6 +307,17 @@ export function reckon(text: string): number {
   return Array.from(text).reduce((sum, character) => sum + advance(character), 0);
 }
 
+/**
+ * How wide a text usually is, in its type's size, by the shares `wordsWidth` gives the letters; a
+ * character of no class of letters, as a dash or an emoji, is reckoned at its widest.
+ */
+export function usual(text: string): number {
+  return Array.from(text).reduce(
+    (sum, c) => sum + (RECKONED.has(c) ? wordsWidth(c, 1) : advance(c)),
+    0,
+  );
+}
+
 /** A line of text at its middle height, centred on x on a creature's card, from x on a task's. */
 export interface TextLine {
   /** The class of the look it is written in: a card's ID, the words of its values, a task's text. */
@@ -314,6 +326,8 @@ export interface TextLine {
   readonly x: number;
   readonly y: number;
   readonly size: number;
+  /** The width the drawing keeps the line to, where it is reckoned by a face's usual letters. */
+  readonly room?: number;
 }
 
 /** Where a creature's card lays its picture, its ID and its words, from its top left corner. */
@@ -334,9 +348,15 @@ const MARKS = /^\p{P}+$/u;
  * A text broken into lines no wider than a width at a type's size, by words, a word wider than a
  * line by characters, never inside one: each character reckoned at the widest of its class keeps
  * a line within its width in every engine. A character wider than a line takes a line alone, and
- * the marks a broken word ends with take its last letter with them where the line holds both.
+ * the marks a broken word ends with take its last letter with them where the line holds both. A
+ * drawing that keeps its lines to their room may reckon them by another measure, in the type's size.
  */
-export function wrap(text: string, width: number, size: number): string[] {
+export function wrap(
+  text: string,
+  width: number,
+  size: number,
+  measure: (text: string) => number = reckon,
+): string[] {
   const room = width / size;
   const lines: string[] = [];
   let line = "";
@@ -346,20 +366,20 @@ export function wrap(text: string, width: number, size: number): string[] {
   };
   for (const word of wordsOf(text)) {
     const joined = line === "" ? word : `${line} ${word}`;
-    if (reckon(joined) <= room) {
+    if (measure(joined) <= room) {
       line = joined;
       continue;
     }
     push();
     const first = lines.length;
     for (const character of Array.from(word)) {
-      if (line !== "" && reckon(line + character) > room) push();
+      if (line !== "" && measure(line + character) > room) push();
       line += character;
     }
     while (lines.length > first && MARKS.test(line)) {
       const before = Array.from(lines.at(-1) as string);
       const last = before.pop() as string;
-      if (before.length === 0 || reckon(last + line) > room) break;
+      if (before.length === 0 || measure(last + line) > room) break;
       lines[lines.length - 1] = before.join("");
       line = last + line;
     }
@@ -451,18 +471,29 @@ export function typeSizes(): number[] {
 const taskWidth = (width: number, on: Device): number =>
   Math.max(width, CARD_SIZES[on].large.width);
 
-/** Whether a task's card of a width, side by side with others, breaks no word of its text. */
+/** The most lines a task's text takes on a phone's card beside others: past them the column is all breaks. */
+const BESIDE_LINES = 3;
+
+/**
+ * Whether a task's card of a width, side by side with others, holds its text: breaks no word of it,
+ * and on a phone, whose column holds two or three words, takes few lines, as "3 times" does.
+ */
 export function holdsWords(text: string, width: number, on: Device): boolean {
   const { size, pad } = TASK[on].beside;
-  const room = (taskWidth(width, on) - 2 * pad) / size;
-  return wordsOf(text).every((word) => reckon(word) <= room);
+  const room = taskWidth(width, on) - 2 * pad;
+  return (
+    wordsOf(text).every((word) => reckon(word) * size <= room) &&
+    (on === "ipad" || wrap(text, room, size, usual).length <= BESIDE_LINES)
+  );
 }
 
 /**
  * The box of a card of a task as wide as the panel gives it, a large creature's card at least,
  * and as high as one with its ID, or as its text needs: the text alone, with no picture of it.
  * One of tasks laid one under another lies `across` the panel, as high as its text alone needs; one
- * of a group a tap chooses from, `picks`, keeps the room of the tag above its text.
+ * of a group a tap chooses from, `picks`, keeps the room of the tag above its text. Its lines are
+ * reckoned at the usual width of each letter, so a sentence fills its card, and the drawing squeezes
+ * the line a wider face passes the room by: at the widest letters half of every line stood empty.
  */
 export function taskBox(
   text: string,
@@ -475,12 +506,14 @@ export function taskBox(
   const wide = taskWidth(width, on);
   const height = size * LEADING;
   const top = picks ? tagged : pad;
-  const lines = wrap(text, wide - 2 * pad, size).map((line, i) => ({
+  const room = wide - 2 * pad;
+  const lines = wrap(text, room, size, usual).map((line, i) => ({
     look: "text" as const,
     text: line,
     x: pad,
     y: top + height * i + height / 2,
     size,
+    room,
   }));
   return { width: wide, height: Math.max(least, top + pad + height * lines.length), lines };
 }

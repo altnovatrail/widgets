@@ -2,8 +2,9 @@
 // to bottom: the row of places where the scene has one, each place its picture, its number small
 // under it and a slot under that for a name; the table where the scene asks one, the names down
 // its left side in words, the things along its top as pictures, its cells empty for the pen, on
-// several lists each list's table beside the one before under one column of names, so that a name's
-// row is one line through all; the line of pairs where the scene plays fill, a slot under what it stands for — a column of the
+// several lists each list's table beside the one before after one column of names, so that a name's
+// row is one line through all, and where a phone holds no more tables side by side the next under
+// them in a band of their own, the names written again; the line of pairs where the scene plays fill, a slot under what it stands for — a column of the
 // table, else its member's own tag —; the room of the bar's line where a supposition may leave a
 // name with nothing; or, in place of the row, the table and the pairs, the tellers of a scene and
 // the table of their cases, laid by tellers.ts; and, past a hairline, the row of options, laid as line's box is: an item a lesson's step
@@ -99,11 +100,17 @@ export interface Sizes {
   readonly lists: Readonly<
     Record<"three" | "four", { readonly names: number; readonly column: number }>
   > & { readonly gap: number };
-  /** The same of the three tables of a scene of three lists, of three columns each at most. */
-  readonly thirds: { readonly names: number; readonly column: number; readonly gap: number };
+  /** The same of three tables or more side by side, of three columns each; null where only two stand so. */
+  readonly thirds: {
+    readonly names: number;
+    readonly column: number;
+    readonly gap: number;
+  } | null;
   /** A row of the table, the picture at a column's head, a name's type and the type of smaller words. */
   readonly line: number;
   readonly head: number;
+  /** The same two of tables in bands, one under another. */
+  readonly banded: { readonly line: number; readonly head: number };
   readonly type: number;
   readonly small: number;
   /** A place of the row, its picture and its number's type. */
@@ -124,8 +131,9 @@ export interface Sizes {
  * three with the names' column 64 and columns of 72, of four 58 and 58, rows of 40 and heads'
  * pictures of 32; a place of a row 64 wide, a slot of 56 by 32, a name in 12 px; on an iPad the
  * names' column 100, columns of 120 by 52 and places of 96. Two tables fill the same width side by
- * side, their columns 39 of three and 29 of four on a phone, and three theirs of 26, past the 24 a
- * tap asks.
+ * side, their columns 39 of three and 29 of four on a phone. Three side by side would leave a phone
+ * columns of 26, under the 24 a tap asks once the sheet is drawn back, so the third stands under the
+ * two in lines of 32, which keep the panel under the height that would draw the sheet back.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -134,9 +142,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     gap: 8,
     table: { three: { names: 64, column: 72 }, four: { names: 58, column: 58 } },
     lists: { three: { names: 48, column: 39 }, four: { names: 50, column: 29 }, gap: 8 },
-    thirds: { names: 44, column: 26, gap: 6 },
+    thirds: null,
     line: 40,
     head: 32,
+    banded: { line: 32, head: 28 },
     type: 12,
     small: 10,
     place: 64,
@@ -156,6 +165,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     thirds: { names: 100, column: 51, gap: 18 },
     line: 52,
     head: 40,
+    banded: { line: 52, head: 40 },
     type: 15,
     small: 12,
     place: 96,
@@ -180,6 +190,8 @@ export const WORDS_EDGE = 3;
  * of the one chosen, 3 within the cell, keeps clear of the name.
  */
 const NAMED = { less: 4, lift: 3, edge: 5 } as const;
+/** The narrowest a column of tables side by side is: past it, fewer tables stand in a band. */
+const LEAST_COLUMN = 26;
 /** The corners of a slot. */
 export const SLOT_CORNER = 6;
 /** The room between a place's picture and its number, and between the number and the slot. */
@@ -209,12 +221,14 @@ export interface LaidPlace {
 export interface LaidMember {
   readonly id: string;
   readonly box: Box;
+  /** A row's stretch in each band of tables, where they stand in more than one; the box is the first. */
+  readonly pieces?: readonly Box[];
 }
 
 /** The table of a scene; on several lists every table, the columns of one list and then of the next. */
 export interface LaidTable {
   readonly box: Box;
-  /** The cells that hold the names, down the left side, and the things, along the top. */
+  /** The cells that hold the names, down the left side of the first band, and the things, along the top. */
   readonly names: readonly LaidMember[];
   readonly things: readonly LaidMember[];
   /** Each name's row and each thing's column, the head's cell within it. */
@@ -511,24 +525,44 @@ function layHead(head: Head, cell: Box, sheet: Sheet): void {
   }
 }
 
-/** The room between two tables of a scene of so many lists. */
-const gapOf = (s: Sizes, lists: number): number => (lists === 3 ? s.thirds : s.lists).gap;
+/** The sizes of so many tables side by side, of a count of columns each. */
+function sizesOf(s: Sizes, count: number, tables: number) {
+  if (tables > 2 && s.thirds !== null) return s.thirds;
+  const by = tables === 1 ? s.table : s.lists;
+  return { ...by[count >= 4 ? "four" : "three"], gap: s.lists.gap };
+}
 
 /**
- * The widths of the first column and of each other, for so many lists of a count of columns, shrunk
- * to the room alike.
+ * The widths of the first column and of each other, for so many tables side by side of a count of
+ * columns, shrunk to the room alike, and the gap between two tables.
  */
 function columnsOf(
   s: Sizes,
   count: number,
   room: number,
-  lists = 1,
-): { names: number; column: number } {
-  const by = lists === 1 ? s.table : s.lists;
-  const sizes = lists === 3 ? s.thirds : by[count >= 4 ? "four" : "three"];
-  const gaps = (lists - 1) * gapOf(s, lists);
-  const k = Math.min(1, (room - gaps) / (sizes.names + lists * count * sizes.column));
-  return { names: Math.floor(sizes.names * k), column: Math.floor(sizes.column * k) };
+  tables = 1,
+): { names: number; column: number; gap: number } {
+  const sizes = sizesOf(s, count, tables);
+  const gaps = (tables - 1) * sizes.gap;
+  const k = Math.min(1, (room - gaps) / (sizes.names + tables * count * sizes.column));
+  return {
+    names: Math.floor(sizes.names * k),
+    column: Math.floor(sizes.column * k),
+    gap: sizes.gap,
+  };
+}
+
+/**
+ * How many tables of so many lists stand side by side in a band: as many as keep their columns
+ * `LEAST_COLUMN` wide, two at most where the sizes have none for three; the rest stand under them.
+ * Two lists of up to four stand side by side at any width.
+ */
+export function tablesInBand(on: Device, count: number, room: number, lists: number): number {
+  if (lists <= 2 && count <= 4) return lists;
+  const s = SIZES[on];
+  let tables = s.thirds === null ? Math.min(lists, 2) : lists;
+  while (tables > 1 && columnsOf(s, count, room, tables).column < LEAST_COLUMN) tables -= 1;
+  return tables;
 }
 
 /** The side of a name's picture before its words: a line of the table less 8 CSS px each way. */
@@ -564,63 +598,98 @@ function layName(scene: Scene, s: Sizes, index: number, cell: Box, sheet: Sheet)
  * columns, a tick in the cell of each pair the scene gives. On several lists the columns of each past
  * the first stand past a gap in an outline of their own, their rows the first's: a name is written
  * once, and its row is one part through every table, as a clue of two things is carried along it.
+ * Tables no phone holds side by side stand in bands, one under another from one edge, the names
+ * written at the start of each; a name's part and its row's lie in the first band, since a box round
+ * a row's stretches would cover the rows of others between them, and a mark on the row rings each.
  */
 function layTable(scene: Scene, on: Device, width: number, top: number, sheet: Sheet): LaidTable {
-  const s = SIZES[on];
   const count = scene.what.length;
   const lists = listsOf(scene).length;
   const things = thingsOf(scene);
-  const { names, column } = columnsOf(s, count, width - 2 * s.side, lists);
-  const heads = things.map((thing) => headOf(scene, s, thing, column));
-  const head = Math.max(s.line, ...heads.map((h) => Math.ceil(h.height)));
-  const gap = gapOf(s, lists);
-  const wide = names + column * things.length + (lists - 1) * gap;
-  const high = head + s.line * scene.who.length;
+  const room = width - 2 * SIZES[on].side;
+  const inBand = tablesInBand(on, count, room, lists);
+  const s = inBand < lists ? { ...SIZES[on], ...SIZES[on].banded } : SIZES[on];
+  const { names, column, gap } = columnsOf(s, count, room, inBand);
+  const wide = names + column * count * inBand + (inBand - 1) * gap;
   const x0 = (width - wide) / 2;
-  const columnX = (j: number) => x0 + names + column * j + Math.floor(j / count) * gap;
-  const rowY = (i: number) => top + head + s.line * i;
+  const heads = things.map((thing) => headOf(scene, s, thing, column));
+  const bands: { top: number; head: number; high: number; tables: number }[] = [];
+  let bottom = top;
+  for (let first = 0; first < lists; first += inBand) {
+    const tables = Math.min(inBand, lists - first);
+    const held = heads.slice(first * count, (first + tables) * count);
+    const head = Math.max(s.line, ...held.map((h) => Math.ceil(h.height)));
+    const high = head + s.line * scene.who.length;
+    const y = first === 0 ? top : bottom + s.gap;
+    bands.push({ top: y, head, high, tables });
+    bottom = y + high;
+  }
+  const bandOf = (j: number) => bands[Math.floor(j / (count * inBand))] as (typeof bands)[number];
+  const columnX = (j: number) => {
+    const at = j % (count * inBand);
+    return x0 + names + column * at + Math.floor(at / count) * gap;
+  };
+  const rowY = (i: number, band: (typeof bands)[number]) => band.top + band.head + s.line * i;
+  const nameBox = (i: number, band: (typeof bands)[number]): Box => ({
+    x: x0,
+    y: rowY(i, band),
+    width: names,
+    height: s.line,
+  });
   for (let list = 0; list < lists; list++) {
-    const [x, before] = list === 0 ? [x0, names] : [columnX(list * count), 0];
+    const band = bandOf(list * count);
+    const [x, before] = list % inBand === 0 ? [x0, names] : [columnX(list * count), 0];
     const across = before + column * count;
     // The first column of a table past the first opens at its frame, and needs no line of the grid.
     const columns = things.flatMap((_, j) =>
       Math.floor(j / count) === list && columnX(j) > x ? [columnX(j)] : [],
     );
     sheet.figures.push(
-      rect("sheet", x, top, across, high),
-      rect("heads", x, top, across, head),
-      ...(before === 0 ? [] : [rect("heads", x, top + head, before, high - head)]),
-      ...scene.who.map((_, i) => rect("grid", x, rowY(i) - 0.5, across, 1)),
-      ...columns.map((at) => rect("grid", at - 0.5, top, 1, high)),
-      rect("frame", x, top, across, high),
+      rect("sheet", x, band.top, across, band.high),
+      rect("heads", x, band.top, across, band.head),
+      ...(before === 0
+        ? []
+        : [rect("heads", x, band.top + band.head, before, band.high - band.head)]),
+      ...scene.who.map((_, i) => rect("grid", x, rowY(i, band) - 0.5, across, 1)),
+      ...columns.map((at) => rect("grid", at - 0.5, band.top, 1, band.high)),
+      rect("frame", x, band.top, across, band.high),
     );
   }
+  const [firstBand, ...below] = bands as [(typeof bands)[number], ...typeof bands];
   const table: LaidTable = {
-    box: { x: x0, y: top, width: wide, height: high },
-    names: scene.who.map((name, i) => ({
-      id: name.id,
-      box: { x: x0, y: rowY(i), width: names, height: s.line },
-    })),
+    box: { x: x0, y: top, width: wide, height: bottom - top },
+    names: scene.who.map((name, i) => ({ id: name.id, box: nameBox(i, firstBand) })),
     things: things.map((thing, j) => ({
       id: thing.id,
-      box: { x: columnX(j), y: top, width: column, height: head },
+      box: { x: columnX(j), y: bandOf(j).top, width: column, height: bandOf(j).head },
     })),
-    rows: scene.who.map((name, i) => ({
-      id: name.id,
-      box: { x: x0, y: rowY(i), width: wide, height: s.line },
-    })),
+    rows: scene.who.map((name, i) => {
+      const pieces = bands.map((band) => ({
+        x: x0,
+        y: rowY(i, band),
+        width: names + column * count * band.tables + (band.tables - 1) * gap,
+        height: s.line,
+      }));
+      const box = pieces[0] as Box;
+      return pieces.length === 1 ? { id: name.id, box } : { id: name.id, box, pieces };
+    }),
     columns: things.map((thing, j) => ({
       id: thing.id,
-      box: { x: columnX(j), y: top, width: column, height: high },
+      box: { x: columnX(j), y: bandOf(j).top, width: column, height: bandOf(j).high },
     })),
     cells: scene.who.flatMap((name, i) =>
       things.map((thing, j) => ({
         name: name.id,
         thing: thing.id,
-        box: { x: columnX(j), y: rowY(i), width: column, height: s.line },
+        box: { x: columnX(j), y: rowY(i, bandOf(j)), width: column, height: s.line },
       })),
     ),
   };
+  for (const band of below) {
+    scene.who.forEach((_, i) => {
+      layName(scene, s, i, nameBox(i, band), sheet);
+    });
+  }
   table.names.forEach((cell, i) => {
     layName(scene, s, i, cell.box, sheet);
   });
@@ -869,7 +938,11 @@ function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[]
       const label = creatureWords(scene, thing) ?? thingWords(scene, thing, lang);
       return { id: headPart(m.id), label, box: m.box };
     }),
-    ...table.rows.map((m) => ({ id: rowId(m.id), label: rowLabel(name(m.id), lang), box: m.box })),
+    ...table.rows.map((m) => ({
+      id: rowId(m.id),
+      label: rowLabel(name(m.id), lang),
+      box: m.box,
+    })),
     ...table.columns.map((m) => ({
       id: columnId(m.id),
       label: columnLabel(name(m.id), lang),

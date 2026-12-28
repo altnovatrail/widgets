@@ -13,12 +13,14 @@
 // panel asks its height while it stands.
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/logic/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
+import type { Box } from "../frame.js";
 import { words } from "../line/shapes.js";
 import { inPanel, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
+import type { Mark } from "../solver.js";
 import { saysUnder, type Target, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, slotPart, type Written } from "./layout.js";
-import { heldOf, markBox, panelMarks, shownParts, stateLaid } from "./showing.js";
+import { heldOf, markBox, panelMarks, rowPieces, shownParts, stateLaid } from "./showing.js";
 import { pickedHeard, said, tapSaid } from "./text.js";
 import { latest, type Showing, type Showings, toldLaid } from "./told.js";
 
@@ -101,6 +103,17 @@ export class LogicDrawing
     return this.roomed(words(w.look, w.at.x, w.at.y, w.size, w.text), w.room);
   }
 
+  // The marks round their parts, on each stretch of a row that runs through tables in bands.
+  #marks(marks: readonly Mark[], boxes: ReadonlyMap<string, Box>, l: Layout): SVGElement[] {
+    const pieces = rowPieces(l);
+    return marks.flatMap((mark) => {
+      const round = (_: Mark, box: Box) => inPanel(markBox(mark.id, box, mark.kind), l);
+      const stretches = pieces.get(mark.id);
+      if (stretches === undefined) return this.marked([mark], boxes, round);
+      return stretches.flatMap((box) => this.marked([mark], new Map([[mark.id, box]]), round));
+    });
+  }
+
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
     const w = said(this.lang);
     const scene = view.scene;
@@ -129,9 +142,7 @@ export class LogicDrawing
         ...told.stamps.map((stamp) => this.stamp(stamp)),
         ...told.written.map((written) => this.#written(written)),
         ...told.figures.map((drawn) => this.figure(drawn)),
-        ...this.marked(marks, this.boxes(view, l), (mark, box) =>
-          inPanel(markBox(mark.id, box, mark.kind), l),
-        ),
+        ...this.#marks(marks, this.boxes(view, l), l),
       ],
     };
   }

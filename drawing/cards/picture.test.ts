@@ -22,6 +22,7 @@ import {
   TYPE_CLASSES,
   taskBox,
   typeSizes,
+  usual,
   VIEW,
   wrap,
 } from "./picture.ts";
@@ -347,7 +348,8 @@ describe("the boxes", () => {
     const within = (box: ReturnType<typeof taskBox>) => {
       for (const line of box.lines) {
         expect(line.look).toBe("text");
-        expect(line.x + reckon(line.text) * line.size).toBeLessThanOrEqual(box.width - line.x);
+        expect(line.x + usual(line.text) * line.size).toBeLessThanOrEqual(box.width - line.x);
+        expect(line.room).toBe(box.width - 2 * line.x);
         expect(line.y + (line.size * LEADING) / 2).toBeLessThanOrEqual(box.height);
       }
     };
@@ -383,7 +385,7 @@ describe("the boxes", () => {
   });
 
   test("of a task's card a tap chooses from leaves its tag room above the text on a phone alone", () => {
-    const text = "Which basket holds three apples and no pears?";
+    const text = "Which basket holds three apples and no pears? And which holds one of each?";
     const still = taskBox(text, 96, "phone");
     const picked = taskBox(text, 96, "phone", false, true);
     const lower = (picked.lines[0]?.y ?? 0) - (still.lines[0]?.y ?? 0);
@@ -401,8 +403,19 @@ describe("the boxes", () => {
     }
   });
 
+  test("of a task's card reckon a letter at its usual width, any other sign at its widest", () => {
+    expect(usual("basket")).toBeLessThan(reckon("basket"));
+    expect(usual("Сложи")).toBeLessThan(reckon("Сложи"));
+    expect(usual("—🍎")).toBe(reckon("—🍎"));
+    expect(usual("")).toBe(0);
+  });
+
   test("of a task's card beside others tell whether it holds each word of its text", () => {
-    expect(holdsWords("Add 27 and 45 in a column.", 92, "phone")).toBe(true);
+    expect(holdsWords("Add 27 and 45.", 92, "phone")).toBe(true);
+    // No word breaks, but the text takes more than three lines.
+    const long = "Add 27 and 45 in a column. Then tell how many tens there are.";
+    expect(holdsWords(long, 92, "phone")).toBe(false);
+    expect(holdsWords(long, 92, "ipad")).toBe(true);
     expect(holdsWords("Сложи 27 и 45 столбиком.", 92, "phone")).toBe(false);
     expect(holdsWords("Сложи 27 и 45 столбиком.", 230, "ipad")).toBe(true);
     // A card is a large creature's width at least, whatever it is given.

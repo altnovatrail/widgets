@@ -792,6 +792,7 @@ export class CardsDrawing
       "dominant-baseline": "central",
     });
     element.textContent = t.text;
+    if (t.room !== undefined) element.dataset.room = String(t.room);
     return element;
   }
 }
