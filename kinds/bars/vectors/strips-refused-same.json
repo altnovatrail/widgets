@@ -1,0 +1,49 @@
+{
+  "description": "A scene refused: one brace gives the equal part and the part that is the same no number of their own.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "mia",
+          "label": "Mia",
+          "units": 3,
+          "more": "same"
+        },
+        {
+          "id": "leo",
+          "label": "Leo",
+          "units": 5,
+          "more": "same"
+        }
+      ],
+      "braces": [
+        {
+          "over": "mia",
+          "number": 50
+        },
+        {
+          "same": "mia",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/strips/bars/0",
+        "message": "a strip whose amount the numbers told give"
+      },
+      {
+        "path": "/strips/bars/1",
+        "message": "a strip whose amount the numbers told give"
+      }
+    ]
+  }
+}

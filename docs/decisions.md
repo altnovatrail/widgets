@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R309.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R310.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6351,7 +6351,8 @@
 — *Consequence:* `kinds/cells/paper.ts`; `kinds/cells/folds.ts`; `kinds/cells/unfold.ts`; `kinds/cells/punch.ts`; `kinds/cells/holes.ts`; `kinds/cells/operation.ts`; `kinds/cells/kind.ts`; `kinds/cells/sheet.ts`; `kinds/cells/card.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/unfold.test.ts`; `kinds/cells/vectors/mirror-and-turn-3-*.json`, `paper-unfold-*.json`, `paper-as-count-options.json`, `paper-as-opened-invalid.json`, `paper-shown-no-options.json`; `drawing/cells/flatPaper.ts`; `drawing/cells/flatPictures.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatSigns.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/picture.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/play.engines.ts`; `template/cells-mirror-and-turn-3.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
 **R278. An amount is a strip of equal parts with its number on a brace: a second mode of `bars`, its scene told by its numbers, its cuts by the scene.**
-- A scene holds `strips` in place of `bars`: up to four strips to one scale, of equal units with a part more, of a whole cut into parts of which some are taken, or cut into pieces of a size; braces tell a number or ask it. A move, a state and a part of one mode are none of the other's.
+- A scene holds `strips` in place of `bars`: up to four strips to one scale, of equal units with a part more, of a whole cut into parts of which some are taken, or cut into pieces of a size; braces tell a number or ask it. A whole is cut into 2 to 10 parts, and one unknown part, `"more": "same"`, may stand in two strips or more.
+- A share on a brace, `3/8`, is the kind's own count of the scene's parts, never a text of the author's. A move, a state and a part of one mode are none of the other's.
 - The scene writes only the numbers its statement tells. The unit and the wholes are found from them, and a scene whose numbers leave one open or disagree is refused.
 - Into how many parts a whole is cut, and how many of them go, the scene says; the learner makes the cut and crosses the parts out, in that order.
 - A strip of units may name their colour, where the statement names the things by it: red boats on a blue strip would say the wrong word. Every other strip's colour is what its parts are.
@@ -6367,6 +6368,7 @@
 - a kind of its own — the bundle, the options, the panel and the showings are those of `bars`, and a lesson lays things and strips in turn;
 - the amounts written beside the braces — the same number twice, and a scene that may contradict itself;
 - a free number of parts at a cut — the states above, and a cut by the wrong number is a fork's option, not a slip of the finger;
+- a share written as a label of the scene — the picture could lie, and no solver would read it;
 - the strips drawn anew to the number supposed — the picture would fit any guess, and the lengths would jump;
 - the number a unit supposed makes written at the "?" — a fork's right option would say the answer a step before the child is asked for it;
 - every brace broken ringed — one is enough to see that the guess is wrong, and the first is the one to look at;
@@ -7089,3 +7091,22 @@
 - the core taught to multiply two unknowns — every kind would pay for a rule one figure needs.
 
 — *Consequence:* `kinds/sums/product.ts`, `column.ts`, `columnGoals.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `suppose.ts`, `showings.ts`, `schema.ts`, `sums.schema.json`, `sums.handles.json`; `drawing/sums/productLayout.ts`, `layout.ts`, `shown.ts`, `gesture.ts`, `marks.ts`, `text.ts`, `handles.ts`, `sample.ts`, `style.css`; their tests; `docs/architecture.md`; `run/DEBT.md`.
+
+**R309. A ratio before and after a change, and percents of a number, are two modes of `bars` more, `ratio` and `percent`, schema 1.18: a scene tells what its statement tells, and the kind works out the rest.**
+
+- A ratio lays both rows with parts as wide until the learner's cut makes every part one size; only then are the two to one scale. What stays through the change — one of the two, both together or the gap — is the scene's word, and which way the change goes, the ratios'.
+- Percents lay a strip for every number, each made from the one before by a cut into 2, 4, 5 or 10 parts and some of them put on or taken off. The new strip is whole again, 100 % of its own.
+- The learner may make a wrong cut or a wrong change; no refusal says it is wrong, and undo takes it back.
+- A number supposed on percents rings the strip its percent was wrongly taken of where the last number is asked, and the number told that does not come out where the first is.
+- Both are laid by one drawing, over a `ModePanel` that has no DOM.
+
+— *Why:* spec's map of the lessons of grade 5 builds its lesson of sharing in parts on two ratios brought to one part, and its lesson of percents on a whole that changes between two percents: the mistake of both is to add what is not of one size. The parts drawn to true scale from the start would show the answer's cut, and one strip for both percents would draw the mistake itself.
+
+— *Rejected:*
+- the two as scenes of `strips` — a strip there is as long as its number from the start and never moves, and its numbers are found from one unit, where a ratio's two rows have two;
+- a percent of any number from 1 to 100 — a strip of a hundred parts is no picture on a phone, and the map asks 10 % and 20 %;
+- a cut of a ratio's row past 5, or a line past 24 parts at the cut the scene comes to — a child no longer counts them;
+- the wrong strip ringed where the first number is asked — 288 cuts a strip whose fifth is no whole number, so what is seen to fail is the 240 told;
+- a drawing in the document for each of the two — they would differ in nothing but what they lay.
+
+— *Consequence:* `kinds/bars/`; `drawing/bars/`; `docs/architecture.md`; `run/DEBT.md`.

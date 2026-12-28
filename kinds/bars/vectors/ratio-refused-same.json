@@ -1,0 +1,34 @@
+{
+  "description": "A scene refused: the ratio after is the ratio before.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 3],
+      "after": [4, 6],
+      "stays": "blue",
+      "change": 8
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ratio/after",
+        "message": "a ratio the change makes another"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "description": "A scene refused: no whole number up 30 percent makes 100.",
+  "scene": {
+    "percent": {
+      "changes": [
+        {
+          "up": 30
+        }
+      ],
+      "last": 100
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/percent/last",
+        "message": "numbers and parts of whole numbers from 1 to 10000"
+      }
+    ]
+  }
+}

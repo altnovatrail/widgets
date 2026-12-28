@@ -1,0 +1,39 @@
+{
+  "description": "A scene refused: the first number asked beside its own.",
+  "scene": {
+    "percent": {
+      "label": "Price",
+      "changes": [
+        {
+          "up": 20
+        },
+        {
+          "down": 10
+        }
+      ],
+      "first": 600,
+      "found": [1]
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/worth/at",
+        "message": "a strip whose number is not told"
+      },
+      {
+        "path": "/percent/found/0",
+        "message": "a strip named once, not told and not asked"
+      }
+    ]
+  }
+}

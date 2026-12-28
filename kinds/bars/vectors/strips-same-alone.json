@@ -1,0 +1,55 @@
+{
+  "description": "The part that is the same alone in one strip, with two equal parts in the other, both strips together told: 12 and 20.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "more": "same"
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "units": 2,
+          "more": "same"
+        }
+      ],
+      "braces": [
+        {
+          "more": "ben",
+          "than": "ann",
+          "number": 8
+        },
+        {
+          "all": true,
+          "number": 32
+        },
+        {
+          "over": "ann",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "unit": 4,
+      "bars": {
+        "ann": 12,
+        "ben": 20
+      }
+    }
+  }
+}

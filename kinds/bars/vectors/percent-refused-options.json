@@ -1,0 +1,44 @@
+{
+  "description": "A scene refused: none of the options is the answer.",
+  "scene": {
+    "percent": {
+      "label": "Price",
+      "changes": [
+        {
+          "up": 20
+        },
+        {
+          "down": 10
+        }
+      ],
+      "first": 600,
+      "options": [
+        {
+          "id": "660",
+          "label": "660"
+        },
+        {
+          "id": "780",
+          "label": "780"
+        }
+      ]
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/percent/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

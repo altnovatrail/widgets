@@ -122,10 +122,8 @@ bundleInEngines("bars", (on) => {
     everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
-        // Strips and points lie on panels of their own, each tried by its file.
-        const own =
-          isObject(vector.scene) && ("strips" in vector.scene || "points" in vector.scene);
-        if (own) continue;
+        // Every mode but that of things lies on a panel of its own, tried by its file.
+        if (!isObject(vector.scene) || !("bars" in vector.scene)) continue;
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "bars" });
         const read = bars.read(vector.scene);

@@ -1,0 +1,24 @@
+{
+  "description": "A scene refused: 20 percent of 288 is no whole number.",
+  "scene": {
+    "percent": {
+      "changes": [
+        {
+          "up": 20
+        }
+      ],
+      "first": 288
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/percent/first",
+        "message": "numbers and parts of whole numbers from 1 to 10000"
+      }
+    ]
+  }
+}

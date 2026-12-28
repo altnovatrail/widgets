@@ -280,6 +280,7 @@ body {
 .strip-part,
 .strip-taken,
 .strip-piece,
+.strip-same,
 .strip-rest {
   stroke: var(--ink);
   stroke-width: 1px;
@@ -301,6 +302,10 @@ body {
 }
 .strip-more {
   fill: var(--tint-1);
+}
+/* The part whose number no one tells, one look in every strip that has it. */
+.strip-same {
+  fill: var(--tint-6);
 }
 .strip-part {
   fill: var(--tint-3);
@@ -349,6 +354,10 @@ body {
   fill: var(--ink);
   font-weight: 700;
 }
+/* The line between the two numbers of a share. */
+.share-line {
+  fill: var(--ink);
+}
 .brace-number.asked,
 .brace-number.trying {
   fill: var(--violet);
@@ -358,6 +367,48 @@ body {
 }
 .spent {
   opacity: 0.4;
+}
+/* A ratio before a change and after it, and a number with its changes by percents: a line of words
+   from its left end; the two amounts of a ratio, where the scene names no colours; the edges of a
+   ratio's own parts over the cells they are cut into; what a change brought or moved under slanted
+   strokes, what it took away dashed. */
+.row-words {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: start;
+}
+.row-words.end {
+  text-anchor: end;
+}
+.row-words.quiet {
+  fill: var(--muted);
+}
+.strip-unit.second {
+  fill: var(--tint-1);
+}
+.strip-bound {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.strip-hatch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25px;
+  opacity: 0.35;
+}
+.strip-came {
+  fill: var(--added);
+}
+.strip-gone {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25px;
+  stroke-dasharray: 3 3;
+}
+.strip-whole.trying {
+  fill: var(--strip);
+  stroke-dasharray: 5 3;
 }
 /* Points: a kind's name and the words of the line under the heads, from their left end; a tray with
    a place for every head; a card in its kind's colour, covered on the button's ground; its bare
@@ -406,7 +457,7 @@ body {
   fill: var(--tint-2);
   stroke: var(--ink);
 }
-[data-host-moves] :is(.number-card, .number-face) {
+[data-host-moves] :is(.number-card, .number-face, .mover) {
   visibility: hidden;
 }
 /* The solver's showings, in its green: a thing of the answer faded, its picture and its strip; the

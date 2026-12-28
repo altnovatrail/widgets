@@ -1,0 +1,85 @@
+{
+  "description": "The parcels by what one book costs, a number to write in every equal part: 10, as two books are 20.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "mia",
+          "label": "Mia",
+          "units": 3,
+          "more": "same"
+        },
+        {
+          "id": "leo",
+          "label": "Leo",
+          "units": 5,
+          "more": "same"
+        }
+      ],
+      "braces": [
+        {
+          "over": "mia",
+          "number": 50
+        },
+        {
+          "over": "leo",
+          "number": 70
+        },
+        {
+          "over": "leo",
+          "from": 1,
+          "to": 1,
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [5, 10, 20]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 5
+        },
+        "state": {
+          "written": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 10
+        },
+        "state": {
+          "written": 10
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "unit": 10,
+      "bars": {
+        "mia": 50,
+        "leo": 70
+      }
+    }
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "description": "The key's last price, 648. A number tried: 660 takes 60 off, ten percent of the first strip, not of the one that stands.",
+  "scene": {
+    "percent": {
+      "label": "Price",
+      "changes": [
+        {
+          "up": 20
+        },
+        {
+          "down": 10
+        }
+      ],
+      "first": 600,
+      "found": [2]
+    },
+    "operations": {
+      "divide": {},
+      "suppose": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 660
+          }
+        },
+        "state": {
+          "steps": [],
+          "supposed": {
+            "asked": 660
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 648
+          }
+        },
+        "state": {
+          "steps": [],
+          "supposed": {
+            "asked": 648
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 700
+          }
+        },
+        "state": {
+          "steps": [],
+          "supposed": {
+            "asked": 700
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 10
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 10,
+              "parts": 0
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 10,
+              "parts": 1
+            }
+          ],
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "divide": 2
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 2,
+              "parts": 0
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            },
+            {
+              "into": 2,
+              "parts": 1
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "refused": "none-left"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 648,
+    "asks": "value",
+    "witness": {
+      "numbers": [600, 720, 648],
+      "worth": [120, 72]
+    }
+  }
+}

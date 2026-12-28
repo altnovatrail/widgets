@@ -13,6 +13,7 @@ import type { Box } from "../frame.js";
 import { bar, type Drawn, path, rect, words } from "../line/shapes.js";
 import { chosenRing, type StagePart } from "../panel.js";
 import { allMarks, type Mark } from "../solver.js";
+import { curl } from "./curl.js";
 import { backArrow } from "./layout.js";
 import {
   besideAt,
@@ -69,6 +70,7 @@ export function stripsAnswer(
 const FILL: Readonly<Record<LaidPiece["is"], string>> = {
   unit: "strip-unit",
   more: "strip-more",
+  same: "strip-same",
   part: "strip-part",
   taken: "strip-taken",
   piece: "strip-piece",
@@ -108,33 +110,20 @@ function pieceFigures(piece: LaidPiece, color: StripColor | null): Drawn[] {
   ];
 }
 
-/** A curly brace from one end to the other, its point halfway on the far side. */
-function curl(brace: LaidBrace): string {
-  const { x, y, width, height } = brace.curve;
-  // Drawn along an axis, and across it from the strip's side to the point's.
-  const beside = brace.side === "beside";
-  const [length, deep] = beside ? [height, width] : [width, height];
-  const half = deep / 2;
-  const r = Math.min(half, length / 4);
-  const at = (along: number, across: number): string => {
-    if (beside) return `${x + across} ${y + along}`;
-    return `${x + along} ${brace.side === "under" ? y + across : y + height - across}`;
-  };
-  const middle = length / 2;
-  return [
-    `M${at(0.75, 0)}`,
-    `Q${at(0.75, half)} ${at(r, half)}`,
-    `L${at(middle - r, half)}`,
-    `Q${at(middle, half)} ${at(middle, deep)}`,
-    `Q${at(middle, half)} ${at(middle + r, half)}`,
-    `L${at(length - r, half)}`,
-    `Q${at(length - 0.75, half)} ${at(length - 0.75, 0)}`,
-  ].join(" ");
-}
-
 /** A brace with its number, or the answer in place of its "?"; ringed where a number breaks it. */
 function braceFigures(brace: LaidBrace, answer: number | null): Drawn[] {
-  const { number, text, trying, broken } = brace;
+  const { number, text, trying, broken, share } = brace;
+  if (share !== null) {
+    const { x, y, size } = number;
+    const half = (String(share.den).length * size * 0.66) / 2 + 2;
+    const apart = size * 0.62;
+    return [
+      path("strip-brace", curl(brace.curve, brace.side)),
+      words("brace-number told", x, y - apart, size, String(share.num)),
+      bar("share-line", x - half, y, x + half, y, 1.5),
+      words("brace-number told", x, y + apart, size, String(share.den)),
+    ];
+  }
   const asks = brace.brace.number === null;
   const look = answer !== null ? "answer" : trying ? "trying" : asks ? "asked" : "told";
   const said = answer === null ? text : String(answer);
@@ -143,7 +132,7 @@ function braceFigures(brace: LaidBrace, answer: number | null): Drawn[] {
   // No taller: the strip's name stands right over the number, and its letters hang into the room.
   const tall = number.size * 0.6;
   return [
-    path(broken ? "strip-brace broken" : "strip-brace", curl(brace)),
+    path(broken ? "strip-brace broken" : "strip-brace", curl(brace.curve, brace.side)),
     ...(broken ? [rect("strip-broken", x - half, number.y - tall, 2 * half, 2 * tall, tall)] : []),
     words(`brace-number ${look}`, x, number.y, number.size, said),
   ];

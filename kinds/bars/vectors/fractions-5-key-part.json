@@ -1,0 +1,247 @@
+{
+  "description": "The key of parts of a rest, grade 5: 3/8 of the flour went, then 1/3 of what was left, and 100 are left. What is left is two thirds of the rest, so one third of it is 50.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "flour",
+          "label": "Flour",
+          "into": [
+            {
+              "parts": 8,
+              "taken": 3
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "flour",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "flour",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "left": "flour",
+          "number": 100
+        },
+        {
+          "one": "flour",
+          "cut": 2,
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "33",
+          "label": "33"
+        },
+        {
+          "id": "50",
+          "label": "50"
+        },
+        {
+          "id": "100",
+          "label": "100"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "flour": []
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "flour",
+            "count": 3
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [3]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "33"
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 1]
+          },
+          "chosen": "33"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "50"
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 1]
+          },
+          "chosen": "50"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "flour",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [2, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "flour",
+            "count": 4
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "refused": "all-cut"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "refused": "not-cut"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "flour": 240
+      }
+    }
+  }
+}

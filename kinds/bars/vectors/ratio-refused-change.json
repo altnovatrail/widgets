@@ -1,0 +1,34 @@
+{
+  "description": "A scene refused: a change of 9 is no whole number in two parts.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 3],
+      "after": [2, 1],
+      "stays": "blue",
+      "change": 9
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ratio/change",
+        "message": "a whole number of things in a part"
+      }
+    ]
+  }
+}

@@ -20,10 +20,18 @@
 // twice or of two rows that hold as many, year or a goal of ages over a group that is no age, a
 // goal of ages out of rows of groups, at a time when someone is not born, of a gap where a is not
 // older or of a number no whole years reach — may still match it. The mode of strips is said in
-// stripsSchema.ts, that of points in pointsSchema.ts.
+// stripsSchema.ts, that of points in pointsSchema.ts, that of a ratio in ratioSchema.ts, that of
+// percents in percentSchema.ts.
 import { fractionSchema } from "../../cores/arith.js";
 import type { Json } from "../../cores/kind.js";
 import { idPattern, maxIdLength, pictures } from "../line/things.js";
+import {
+  percentGoals,
+  percentMember,
+  percentMoveForms,
+  percentOperations,
+  percentStateMembers,
+} from "./percentSchema.js";
 import {
   headKindDefinition,
   pointsGoals,
@@ -32,6 +40,13 @@ import {
   pointsOperations,
   pointsStateMembers,
 } from "./pointsSchema.js";
+import {
+  ratioGoals,
+  ratioMember,
+  ratioMoveForms,
+  ratioOperations,
+  ratioStateMembers,
+} from "./ratioSchema.js";
 import {
   byNames,
   goalNames,
@@ -76,7 +91,7 @@ import {
 } from "./stripsSchema.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.17";
+export const version = "1.18";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -195,11 +210,13 @@ export function barsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind bars",
     description:
-      'A scene of one of three modes. Heads of two kinds, each kind bringing points or taking some away, all of the first kind at the start, a tap making one the second\'s and back, with the points of all of them now and the total told, a third kind whose heads the statement counts, or the heads covered; its goal how many heads of a kind make the total. A kind is the part of its ID, "hit"; a head of it "hit-1", a covered one "head-1"; the points now "sum", the total "total". Or strips of amounts, one to four to one scale: of equal units and a part of its own number, of a whole cut into equal parts of which some are taken, or cut into pieces of a size, with braces that tell a number or ask it; cut, taken from, a number written in every unit or supposed; its goal the number asked, or how many pieces. A strip is the part of its ID, "mia"; a unit or a piece of it "mia-1", its part more "mia-more", what is left over "buns-rest", a part of a cut "beads-1-2"; a brace "brace-1"; a number to write "number-9". Or strips of parts and rows of things: things, each a picture, or a card of its number of parts, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one, a thing in packs of ten laid as its packs and its ones, and a group standing for copies like it; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another, whether two rows pair, the holders things are dealt out into, the boxes drawn round the lines of a group, or the years that pass, each one thing more in every row; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, the fewest moves that make two groups hold as many, the things of the longer of two rows left over once they pair column by column, the fewest things passed that make every group hold as many, how many more a group takes to hold a number, how many things the groups hold with their copies, how many each holder gets once the things are dealt out, how many boxes of a size the things fill, or, of rows that are ages, how old a person is, by how many years one is older than another, what some ages make together, or in how many years, or how many ago, an age or a sum of ages is a number. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; a pack of ten of it "yard-p1"; a box packed "packed-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
+      'A scene of one of five modes. A ratio of two amounts before a change and after it, each row two strips of equal parts, one thing the same in both; every part of a row cut in as many until all are one size; its goal the number of one part or of an amount. A row is the part "before", a strip "before-red", a button "split-before-2". Or percents, a number as a strip and one or two changes of it, each by a percent of what it is then; the strip of now cut into equal parts, so many of them put on or taken off; its goal the number of a strip, of a change or of one part. A strip is the part "strip-1", a part of its cut "strip-1-2", its number "number-1", a change "change-1". Or heads of two kinds, each kind bringing points or taking some away, all of the first kind at the start, a tap making one the second\'s and back, with the points of all of them now and the total told, a third kind whose heads the statement counts, or the heads covered; its goal how many heads of a kind make the total. A kind is the part of its ID, "hit"; a head of it "hit-1", a covered one "head-1"; the points now "sum", the total "total". Or strips of amounts, one to four to one scale: of equal units and a part of its own number, of a whole cut into equal parts of which some are taken, or cut into pieces of a size, with braces that tell a number or ask it; cut, taken from, a number written in every unit or supposed; its goal the number asked, or how many pieces. A strip is the part of its ID, "mia"; a unit or a piece of it "mia-1", its part more "mia-more", what is left over "buns-rest", a part of a cut "beads-1-2"; a brace "brace-1"; a number to write "number-9". Or strips of parts and rows of things: things, each a picture, or a card of its number of parts, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one, a thing in packs of ten laid as its packs and its ones, and a group standing for copies like it; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another, whether two rows pair, the holders things are dealt out into, the boxes drawn round the lines of a group, or the years that pass, each one thing more in every row; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, the fewest moves that make two groups hold as many, the things of the longer of two rows left over once they pair column by column, the fewest things passed that make every group hold as many, how many more a group takes to hold a number, how many things the groups hold with their copies, how many each holder gets once the things are dealt out, how many boxes of a size the things fill, or, of rows that are ages, how old a person is, by how many years one is older than another, what some ages make together, or in how many years, or how many ago, an age or a sum of ages is a number. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; a pack of ten of it "yard-p1"; a box packed "packed-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
     type: "object",
     properties: {
       strips: stripsMember,
       points: pointsMember,
+      ratio: ratioMember,
+      percent: percentMember,
       bars: {
         description: "What the panel lays: the things, the groups and the options.",
         type: "object",
@@ -481,6 +498,8 @@ export function barsSchema(): Schema {
         properties: {
           ...stripsOperations,
           ...pointsOperations,
+          ...ratioOperations,
+          ...percentOperations,
           add: {
             description:
               "The things the scene lets join a group, each pair a button under its group; a group holds at most 2 kinds with those added.",
@@ -872,6 +891,8 @@ export function barsSchema(): Schema {
           },
           ...stripsGoals,
           ...pointsGoals,
+          ...ratioGoals,
+          ...percentGoals,
           "years-until": yearsTo("In how many years", "reaches the age", "will make"),
           "years-ago": yearsTo("How many years ago", "was the age", "made"),
         },
@@ -880,7 +901,7 @@ export function barsSchema(): Schema {
         unevaluatedProperties: false,
       },
     },
-    oneOf: ["bars", "strips", "points"].map((member) => ({
+    oneOf: ["bars", "strips", "points", "ratio", "percent"].map((member) => ({
       description: `A scene that gives ${member}.`,
       properties: named([member], "The mode"),
       required: [member],
@@ -889,6 +910,8 @@ export function barsSchema(): Schema {
       mode("bars", thingsOperationNames, goalNames),
       mode("strips", Object.keys(stripsOperations), Object.keys(stripsGoals)),
       mode("points", Object.keys(pointsOperations), Object.keys(pointsGoals)),
+      mode("ratio", Object.keys(ratioOperations), Object.keys(ratioGoals)),
+      mode("percent", [...Object.keys(percentOperations), "suppose"], Object.keys(percentGoals)),
       {
         description: "A scene that plays move lays rows of groups.",
         if: {
@@ -1059,10 +1082,12 @@ export function barsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on an option, things put into a group or taken back, heads grown, things gone from a group to another, two things paired, rounds dealt, boxes packed or years passed; on strips, a strip cut, parts taken, a number written or supposed; on points, heads swapped or given back.",
+          "A tap on an option, things put into a group or taken back, heads grown, things gone from a group to another, two things paired, rounds dealt, boxes packed or years passed; on strips, a strip cut, parts taken, a number written or supposed; on points, heads swapped or given back; on a ratio, every part of a row cut; on percents, the strip of now cut and parts of it moved.",
         oneOf: [
           ...stripsMoveForms,
           ...pointsMoveForms,
+          ...ratioMoveForms,
+          ...percentMoveForms,
           {
             description:
               "Years that pass, each one thing more in every row, or, below 0, go back, one fewer in each.",
@@ -1240,6 +1265,8 @@ export function barsSchema(): Schema {
         properties: {
           ...stripsStateMembers,
           ...pointsStateMembers,
+          ...ratioStateMembers,
+          ...percentStateMembers,
           counts: {
             description:
               "On a scene that plays add, grow or move, each group's count of each kind it holds, shows heads of or the scene lets join it.",
@@ -1303,7 +1330,7 @@ export function barsSchema(): Schema {
         oneOf: [
           {
             description:
-              "How many parts, things or years, the number a scene of strips asks, or how many heads of a kind make the total.",
+              "How many parts, things or years, the number a scene of strips, of a ratio or of percents asks, or how many heads of a kind make the total.",
             type: "integer",
             minimum: 1,
             maximum: maxNumber,

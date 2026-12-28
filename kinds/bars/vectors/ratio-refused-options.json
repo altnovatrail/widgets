@@ -1,0 +1,50 @@
+{
+  "description": "A scene refused: none of the options is the answer.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 3],
+      "after": [5, 6],
+      "stays": "blue",
+      "change": 8,
+      "options": [
+        {
+          "id": "40",
+          "label": "40"
+        },
+        {
+          "id": "90",
+          "label": "90"
+        }
+      ]
+    },
+    "goal": {
+      "amount": {
+        "of": "both",
+        "at": "before"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ratio/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

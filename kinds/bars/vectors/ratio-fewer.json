@@ -1,0 +1,69 @@
+{
+  "description": "The second of two shrinks while the first stays: 1 : 4, 18 cards go, 2 : 5. Every part before is cut in two, 2 : 8; three parts went, one is 6, and 30 are left of 48.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "stamps",
+          "label": "Stamps"
+        },
+        {
+          "id": "cards",
+          "label": "Cards"
+        }
+      ],
+      "before": [1, 4],
+      "after": [2, 5],
+      "stays": "stamps",
+      "change": 18
+    },
+    "operations": {
+      "split": {}
+    },
+    "goal": {
+      "amount": {
+        "of": "cards",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "split": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "before": [2, 8],
+      "after": [2, 5],
+      "moved": 3,
+      "part": 6
+    }
+  }
+}

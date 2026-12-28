@@ -1,0 +1,151 @@
+{
+  "description": "The fork of percents: down 20 percent, 240 after. The four parts left are 240, one is 60, and before there were 300; 20 percent of the 240 put back on make 288, whose four fifths are no 240.",
+  "scene": {
+    "percent": {
+      "label": "Price",
+      "changes": [
+        {
+          "down": 20
+        }
+      ],
+      "last": 240,
+      "options": [
+        {
+          "id": "288",
+          "label": "288"
+        },
+        {
+          "id": "300",
+          "label": "300"
+        }
+      ]
+    },
+    "operations": {
+      "divide": {},
+      "suppose": {}
+    },
+    "goal": {
+      "worth": {
+        "of": "strip",
+        "at": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "steps": [],
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 288
+          }
+        },
+        "state": {
+          "steps": [],
+          "supposed": {
+            "asked": 288
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 300
+          }
+        },
+        "state": {
+          "steps": [],
+          "supposed": {
+            "asked": 300
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "divide": 5
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 0
+            }
+          ],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": 1
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "288"
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ],
+          "supposed": null,
+          "chosen": "288"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "300"
+        },
+        "state": {
+          "steps": [
+            {
+              "into": 5,
+              "parts": 1
+            }
+          ],
+          "supposed": null,
+          "chosen": "300"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 300,
+    "asks": "value",
+    "witness": {
+      "numbers": [300, 240],
+      "worth": [60]
+    }
+  }
+}

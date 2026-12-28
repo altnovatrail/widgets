@@ -1,0 +1,171 @@
+{
+  "description": "The key's flour: what was left after the first cut, all three thirds of 50, is 150.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "flour",
+          "label": "Flour",
+          "into": [
+            {
+              "parts": 8,
+              "taken": 3
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "flour",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "flour",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "left": "flour",
+          "number": 100
+        },
+        {
+          "left": "flour",
+          "after": 1,
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "150",
+          "label": "150"
+        },
+        {
+          "id": "160",
+          "label": "160"
+        },
+        {
+          "id": "200",
+          "label": "200"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "flour": []
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "flour",
+            "count": 3
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [3]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "flour",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "200"
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 1]
+          },
+          "chosen": "200"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "150"
+        },
+        "state": {
+          "cuts": {
+            "flour": [3, 1]
+          },
+          "chosen": "150"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 150,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "flour": 240
+      }
+    }
+  }
+}

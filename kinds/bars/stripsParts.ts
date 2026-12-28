@@ -1,5 +1,5 @@
 // The parts of a scene of strips, each with its ID: a strip, "mia"; its units from the left,
-// "mia-1", and the part of its own number beside them, "mia-more"; of a whole cut into parts, those
+// "mia-1", and the part beside them, of its own number or the same in every strip, "mia-more"; of a whole cut into parts, those
 // of each cut from the left, "beads-1-2" the second part of the first cut; of a strip cut by a size
 // its pieces, "buns-7", and what is left over, "buns-rest"; a brace by its place in the scene,
 // "brace-1"; the button that cuts a strip, "cut-buns", and the one that takes the last move back,
@@ -67,7 +67,7 @@ const count = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1
 function piecesOf(scene: StripsScene, strip: Strip): string[] {
   if (strip.form === "units") {
     const units = count(strip.units).map((n) => piecePart(strip.id, n));
-    return strip.more > 0 ? [...units, morePart(strip.id)] : units;
+    return strip.more > 0 || strip.same ? [...units, morePart(strip.id)] : units;
   }
   if (strip.form === "into") {
     return strip.cuts.flatMap((cut, k) =>

@@ -21,7 +21,7 @@ import {
   stripsTargets,
 } from "./stripsGesture.ts";
 import { stripsAnswer, stripsFigures, stripsMarks, stripsReported } from "./stripsShown.ts";
-import { stripsRefusal, stripsSaid } from "./stripsText.ts";
+import { braceLabel, stripsRefusal, stripsSaid } from "./stripsText.ts";
 import { namedStrips, overlap, stripsVectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 const en = { lang: "en" } as const;
@@ -619,5 +619,78 @@ describe("a brace a number breaks", () => {
       const top = (ring !== undefined && "y" in ring ? Number(ring.y) : 0) - 1.25;
       expect(top - (y + size / 2), String(width)).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+describe("a share on a brace", () => {
+  test("is one number over the other, its lane taller, the strips under it no wider for it", () => {
+    const scene = namedStrips("fractions-5-key-whole");
+    const cut = { cut: { bar: "flour", count: 1 } };
+    const state = reached(scene, cut, { take: { bar: "flour", count: 3 } }, cut, {
+      take: { bar: "flour", count: 1 },
+    });
+    for (const width of WIDTHS) {
+      const l = laid(scene, state, width);
+      const [first, second] = l.braces;
+      expect([first?.text, first?.share]).toEqual(["3/8", { num: 3, den: 8 }]);
+      expect([second?.text, second?.stands]).toEqual(["1/3", true]);
+      const drawn = stripsFigures(l, scene, undefined);
+      const faces = drawn.flatMap((one) => ("text" in one ? [one] : []));
+      const [over, under] = ["3", "8"].map((text) => faces.find((one) => one.text === text));
+      const line = drawn.find((one) => one.look === "share-line");
+      if (!over || !under || !line || !("d" in line)) throw new Error("no share");
+      const middle = Number(line.d.split(" ")[1]);
+      expect(over.y).toBeLessThan(middle);
+      expect(under.y).toBeGreaterThan(middle);
+      // Both clear of the strip and of the strip's name.
+      expect(over.y - over.size / 2).toBeGreaterThan(l.strips[0]?.name?.y ?? 0);
+      expect(under.y + under.size / 2).toBeLessThan(first?.curve.y ?? 0);
+      const labels = shown(l, scene, state).map((part) => `${part.label} | ${part.look}`);
+      expect(labels).toContain("brace: what cut 1 takes of Flour | 3/8");
+    }
+  });
+});
+
+describe("one part of a cut", () => {
+  test("has a brace as wide as it, once its cut is made, however many are taken", () => {
+    const scene = namedStrips("fractions-5-key-eighth");
+    const one = (...moves: StripsMove[]) => {
+      const l = laid(scene, reached(scene, ...moves), 298);
+      const brace = l.braces.find(({ brace: { over } }) => over.of === "one");
+      return { brace, piece: l.strips[0]?.pieces.find((part) => part.id === "flour-1-1") };
+    };
+    const cut = { cut: { bar: "flour", count: 1 } };
+    const take = (count: number) => ({ take: { bar: "flour", count } });
+    expect(one().brace?.stands).toBe(false);
+    for (const moves of [[cut], [cut, take(1)], [cut, take(3)], [cut, take(3), cut]]) {
+      const { brace, piece } = one(...moves);
+      expect(brace?.stands).toBe(true);
+      expect(brace?.curve.width).toBeCloseTo(piece?.box.width ?? 0);
+      expect(brace?.curve.x).toBeCloseTo(piece?.box.x ?? 0);
+    }
+    expect(braceLabel(scene, { of: "one", strip: "flour", cut: 1 }, "en")).toBe(
+      "brace: one part of cut 1 of Flour",
+    );
+  });
+});
+
+describe("the part that is the same", () => {
+  test("is as wide in every strip and of no number, a brace over it as wide", () => {
+    const scene = namedStrips("strips-same-part");
+    for (const width of WIDTHS) {
+      const l = laid(scene, {}, width);
+      const same = l.strips.map(({ pieces }) => pieces.find(({ is }) => is === "same"));
+      expect(same.map((piece) => piece?.number)).toEqual([null, null]);
+      expect(same[0]?.box.width).toBeCloseTo(same[1]?.box.width ?? 0);
+      const brace = l.braces.find(({ brace: { over } }) => over.of === "same");
+      expect(brace?.curve.x).toBeCloseTo(same[0]?.box.x ?? 0);
+      expect(brace?.curve.width).toBeCloseTo(same[0]?.box.width ?? 0);
+      const said = new Map(shown(l, scene, {}).map((part) => [part.id, part]));
+      expect(said.get("mia-more")?.label).toBe("Mia, the part that is the same");
+      expect(said.get("mia")?.look).toBe("3 equal parts, the part that is the same");
+      expect(said.get("brace-3")?.label).toBe("brace: the part that is the same, Mia");
+    }
+    const drawn = stripsFigures(laid(scene, {}, 298), scene, undefined);
+    expect(drawn.filter(({ look }) => look.split(" ").includes("strip-same"))).toHaveLength(2);
   });
 });
