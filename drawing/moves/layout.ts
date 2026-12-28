@@ -85,7 +85,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     },
     sides: {
       ...{ widest: 420, least: 104, face: 42, tag: 15, tagSize: 12, seat: 36, hull: 22 },
-      ...{ loadSize: 12, cell: 50, line: 8, above: 10 },
+      ...{ loadSize: 12, apart: 28, cell: 50, line: 8, above: 10 },
     },
     train: {
       ...{ ends: 15, widest: 420, pace: 26, size: 13, length: 26, lengthSize: 14, lengthRoom: 64 },
@@ -123,7 +123,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     },
     sides: {
       ...{ widest: 600, least: 150, face: 62, tag: 20, tagSize: 15, seat: 54, hull: 30 },
-      ...{ loadSize: 15, cell: 72, line: 12, above: 14 },
+      ...{ loadSize: 15, apart: 40, cell: 72, line: 12, above: 14 },
     },
     train: {
       ...{ ends: 20, widest: 720, pace: 34, size: 17, length: 32, lengthSize: 18, lengthRoom: 84 },

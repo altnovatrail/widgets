@@ -3,12 +3,13 @@
 // buttons and the numbers marked, the log's numbers, a moment of a motion; every part of every scene
 // vector within the panel, with what it shows; and what a showing rings.
 import { describe, expect, test } from "vitest";
-import type { Move } from "../../kinds/games/kind.ts";
+import { type Move, positionOf } from "../../kinds/games/kind.ts";
 import { parts } from "../../kinds/games/parts.ts";
 import type { Scene } from "../../kinds/games/scene.ts";
 import { layout } from "./layout.ts";
-import { answerShown, NOTHING, numberShown, type Showing } from "./showings.ts";
+import { answerShown, NOTHING, nextShown, numberShown, type Showing } from "./showings.ts";
 import { type Over, partsOf, showingMarks, shownItems, targetsOf } from "./shown.ts";
+import { gameSaid } from "./text.ts";
 import {
   laidWith,
   named,
@@ -27,12 +28,15 @@ const loses = named("games-loses-game");
 const strip = named("games-strip-game");
 const other = named("games-other-starts");
 const fork = named("games-fork-10");
+const heaps = named("games-heaps-named");
+const largest = named("games-heaps-largest");
 
 const itemsOf = (scene: Scene, moves: readonly Move[] = [], over: Partial<Over> = {}) =>
   shownItems(seenOf(scene, moves), layout(scene, 640), { ...PLAIN, ...over });
 const turnOf = (scene: Scene, moves: readonly Move[], lang: "en" | "ru" = "en") =>
   textsOf(itemsOf(scene, moves, { lang }), "turn")[0];
 const take = (...counts: number[]): Move[] => counts.map((n) => ({ take: n }));
+const from = (heap: 1 | 2, count: number): Move => ({ take: { heap, count } });
 
 describe("the line of the turn", () => {
   test("says the last take and whose turn it is, on a heap and on a strip", () => {
@@ -112,6 +116,100 @@ describe("the board", () => {
     const items = itemsOf(key, [{ mark: 3 }, { mark: 6 }]);
     expect(textsOf(items, "bad")).toEqual(["3", "6"]);
     expect(textsOf(items, "end")).toEqual(["0"]);
+  });
+});
+
+describe("two heaps", () => {
+  test("say the last take by its heap, and how many each holds unless a step hides it", () => {
+    expect(turnOf(heaps, [from(2, 1)])).toMatch(
+      /^The other took [12] from heap [12]\. Your turn\.$/,
+    );
+    expect(turnOf(heaps, [from(2, 1)], "ru")).toMatch(
+      /^Соперник взял [12] из кучи [12]\. Твой ход\.$/,
+    );
+    expect(textsOf(itemsOf(heaps), "heap-name")).toEqual(["Heap 1: 4 left", "Heap 2: 5 left"]);
+    expect(textsOf(itemsOf(heaps, [], { lang: "ru" }), "heap-name")).toEqual([
+      ...["Куча 1: осталось 4", "Куча 2: осталось 5"],
+    ]);
+    const hidden = new Set(["left-2"]);
+    expect(textsOf(itemsOf(heaps, [], { hidden }), "heap-name")).toEqual([
+      ...["Heap 1: 4 left", "Heap 2"],
+    ]);
+    expect(textsOf(itemsOf(named("games-heaps-look")), "heap-name").join()).not.toMatch(/left$/);
+  });
+
+  test("are named with their rule, any number or some, in both languages", () => {
+    expect(gameSaid(largest, "en")).toBe(
+      "A game of two with two heaps. A turn takes any number from one heap. Whoever takes the last one wins.",
+    );
+    expect(gameSaid(heaps, "ru")).toBe(
+      "Игра с двумя кучами на двоих. За ход берут 1 или 2 из одной кучи. Кто берёт последним, проигрывает.",
+    );
+  });
+
+  test("lay the things chosen on a tint, a stretch a row, and the button by how many they are", () => {
+    const chosen = (id: string | undefined, lang: "en" | "ru" = "en") => {
+      const items = itemsOf(largest, [], { chosen: id, lang });
+      return [laidWith(items, "picked"), ...textsOf(items, "button-face")];
+    };
+    expect(chosen(undefined)).toEqual([0, "Choose what to take"]);
+    expect(chosen(undefined, "ru")).toEqual([0, "Выбери, сколько взять"]);
+    expect(chosen("heap-1.thing-18")).toEqual([1, "Take 3"]);
+    expect(chosen("heap-2.thing-9", "ru")).toEqual([2, "Взять 11"]);
+    const l = layout(largest, 640);
+    const parts = partsOf(seenOf(largest), l, { ...PLAIN, chosen: "heap-2.thing-19" });
+    const looks = new Map(parts.map(({ id, label, look }) => [id, [label, look]]));
+    expect(looks.get("heap-2.thing-19")).toEqual([
+      expect.stringMatching(/^Heap 2, .* 19$/),
+      "chosen",
+    ]);
+    expect(looks.get("heap-2.thing-18")?.[1]).toBe("");
+    expect(looks.get("take")).toEqual(["Take 1", ""]);
+    expect(looks.get("left-2")).toEqual(["Heap 2: 19 left", ""]);
+  });
+
+  test("take from the heap named alone, its points in the colour of who took, its log lines two", () => {
+    const seen = seenOf(heaps, [from(2, 1)]);
+    const items = shownItems(seen, layout(heaps, 640), PLAIN);
+    const left = positionOf(heaps, seen.state).left as readonly [number, number];
+    expect(laidWith(items, "thing")).toBe(left[0] + left[1]);
+    expect(laidWith(items, "gone", "child")).toBe(1);
+    expect(textsOf(items, "log-name")).toEqual([
+      ...["You", "Heap 1", "Heap 2", "The other", "Heap 1", "Heap 2"],
+    ]);
+    expect(textsOf(items, "num").slice(0, 3)).toEqual(["1", "4", "4"]);
+    // The heap taken from wears the colour of who took.
+    expect(textsOf(items, "num").length).toBe(6);
+    expect(laidWith(items, "num", "child")).toBe(2);
+    const parts = partsOf(seen, layout(heaps, 640), PLAIN);
+    expect(parts.find(({ id }) => id === "log.1.child-took")?.look).toBe("1 from heap 2");
+    expect(parts.find(({ id }) => id === "log.1.child-left-2")?.label).toBe(
+      "round 1, left in heap 2 after you",
+    );
+  });
+
+  test("shrink the things on their way from their own heap alone", () => {
+    const items = itemsOf(heaps, [from(2, 2)], { moment: { back: 1, part: 0.5 } });
+    expect(textsOf(items, "heap-name")).toEqual(["Heap 1: 4 left", "Heap 2: 3 left"]);
+    expect(laidWith(items, "thing")).toBe(9);
+    expect(laidWith(items, "gone")).toBe(2);
+  });
+
+  test("ring the things a showing takes, and the button where it is laid", () => {
+    const showing = nextShown(seenOf(largest)) as Showing;
+    expect(showing.next).toEqual(["heap-1.thing-20", "take"]);
+    const parts = partsOf(seenOf(largest), layout(largest, 640), { ...PLAIN, showing });
+    expect(parts.filter(({ look }) => look.endsWith("next")).map(({ id }) => id)).toEqual([
+      ...["heap-1.thing-20", "take"],
+    ]);
+    const bricks = named("games-4-bricks");
+    const answer = answerShown(seenOf(bricks)) as Showing;
+    const marks = showingMarks(seenOf(bricks), layout(bricks, 640), answer);
+    expect(marks).toEqual([{ id: "take", kind: "answer" }]);
+    // Four bricks in two rows by a stretch each, none while a take is on its way.
+    expect(laidWith(itemsOf(bricks, [], { showing: answer }), "mark", "answer")).toBe(2);
+    const moment = { back: 0, part: 0.5 };
+    expect(laidWith(itemsOf(bricks, [], { showing: answer, moment }), "mark")).toBe(0);
   });
 });
 
@@ -241,8 +339,8 @@ describe("a showing", () => {
   test("rings the button, or with none laid the things a take takes and the cell it comes to", () => {
     expect(rings(key, [], { next: ["take-2"] })).toEqual(["answer take-2"]);
     expect(rings(key, [], { next: ["take-2"] }, true)).toEqual([
-      "answer thing-8",
       "answer thing-7",
+      "answer thing-8",
     ]);
     expect(rings(strip, [], { answer: ["take-1"] }, true)).toEqual(["answer cell-2"]);
     expect(rings(key, take(2, 2, 1), { answer: ["take-2"] }, true)).toEqual([]);

@@ -1,0 +1,166 @@
+{
+  "description": "Three pairs, the most a river takes, on a raft of three seats: no two of the cat, the dog and the hen may be left. Two go over and one of them comes back: three crossings.",
+  "scene": {
+    "boat": {
+      "look": "raft",
+      "seats": 3,
+      "riders": [
+        {
+          "id": "boy",
+          "picture": "boy"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "rows": false
+        },
+        {
+          "id": "dog",
+          "picture": "dog",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "rows": false
+        }
+      ],
+      "apart": [["cat", "dog"], ["cat", "hen"], ["hen", "dog"]]
+    },
+    "moves": ["cross"],
+    "log": 3,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "boy": 0,
+        "cat": 0,
+        "dog": 0,
+        "hen": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "boy": 1,
+            "cat": 1,
+            "dog": 1
+          }
+        },
+        "state": {
+          "far": {
+            "boy": 1,
+            "cat": 1,
+            "dog": 1,
+            "hen": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "boy": 1
+          }
+        },
+        "refused": "left-together"
+      },
+      {
+        "move": {
+          "cross": {
+            "boy": 1,
+            "dog": 1
+          }
+        },
+        "state": {
+          "far": {
+            "boy": 0,
+            "cat": 1,
+            "dog": 0,
+            "hen": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "boy": 1,
+            "dog": 1,
+            "hen": 1
+          }
+        },
+        "state": {
+          "far": {
+            "boy": 1,
+            "cat": 1,
+            "dog": 1,
+            "hen": 1
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "boy": 1,
+            "cat": 1
+          }
+        },
+        "refused": "left-together"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "boy": 1,
+            "dog": 1,
+            "hen": 1
+          }
+        },
+        {
+          "cross": {
+            "boy": 1,
+            "hen": 1
+          }
+        },
+        {
+          "cross": {
+            "boy": 1,
+            "cat": 1,
+            "hen": 1
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "boy": 1,
+          "cat": 1,
+          "dog": 1,
+          "hen": 1
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

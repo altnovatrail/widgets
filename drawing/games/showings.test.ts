@@ -36,6 +36,12 @@ describe("the answer", () => {
     expect(answer("games-fork-10")).toEqual({ ...NOTHING, answer: ["take-2"] });
     expect(answer("games-bad-8")).toEqual({ ...NOTHING, answer: ["number-3", "number-6"] });
     expect(answer("games-give-20")).toEqual({ ...NOTHING, answer: ["number-20"] });
+    expect(answer("games-4-bricks")).toEqual({
+      ...NOTHING,
+      answer: [8, 9, 10, 11].map((n) => `heap-1.thing-${n}`).concat("take"),
+    });
+    const { state } = seenOf(named("games-heaps-first"), [{ take: { heap: 2, count: 2 } }]);
+    expect(answerShown({ scene: named("games-heaps-first"), state })).toBe("past");
     expect(lineOf(answer("games-heap-8"))).toEqual([2, 1, 2, 1, 2]);
     expect(lineOf(answerShown(seenOf(key, [{ take: 2 }])))).toEqual([2, 1, 2]);
   });
@@ -62,6 +68,7 @@ describe("a number", () => {
     expect(leads("games-strip-bad", 12)).toBe("no-number");
     expect(leads("games-strip-bad", 13)).toBe("no-number");
     expect(leads("games-riddle-4", 3)).toBe("no-table");
+    expect(leads("games-heaps-named", 3)).toBe("no-table");
   });
 });
 

@@ -3,6 +3,8 @@
 // way, or which of the crossings told is the first the rules refuse; or two ways told side by side.
 // A way may tell a crossing with nobody aboard, the mistake of a boat that comes back by itself, so
 // that a fork can lay it into a log; any other crossing the rules refuse is refused as it is read.
+// Two sorts who may not be left together are named by their IDs, and neither rows: one who rows
+// could go over alone, and "left together" would hang on who holds the oar.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { type Picture, pictures } from "../line/things.js";
@@ -14,8 +16,11 @@ import {
   banks,
   cross,
   over,
+  type Pair,
   type Rider,
   type Standing,
+  type Vessel,
+  vessels,
 } from "./boat.js";
 import {
   along,
@@ -34,6 +39,9 @@ export const maxSeats = 3;
 export const maxSorts = 4;
 export const maxRiders = 7;
 export const maxLoad = 1000;
+
+/** The most pairs who may not be left together: every two of the sorts beside one that rows. */
+export const maxApart = ((maxSorts - 1) * (maxSorts - 2)) / 2;
 
 /** What a tap plays on a river, and its goals. */
 export const boatMoves = ["cross"] as const;
@@ -125,8 +133,43 @@ function readRider(
     : { id, pictures: looks, count, takes, weighs, rows };
 }
 
+/** The pairs who may not be left together, each two sorts of the scene that do not row, once. */
+function readApart(
+  value: unknown,
+  errors: SceneError[],
+  riders: readonly Rider[],
+): readonly Pair[] | undefined {
+  const path = "/boat/apart";
+  const items = array(value, path, errors, 1, maxApart);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const sortOf = (id: unknown, at: string): number => {
+    const sort = riders.findIndex((rider) => rider.id === id);
+    if (sort < 0) errors.push({ path: at, message: "the ID of a sort of riders" });
+    else if (riders[sort]?.rows) errors.push({ path: at, message: "a sort that does not row" });
+    else if (riders[sort]?.pictures.length !== 1) {
+      errors.push({ path: at, message: "a sort of one picture, which the pair is drawn by" });
+    }
+    return sort;
+  };
+  const pairs: Pair[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer(path, i);
+    const [a, b] = (array(item, at, errors, 2, 2) ?? []).map((id, j) => sortOf(id, pointer(at, j)));
+    if (a === undefined || b === undefined) continue;
+    const pair: Pair = a < b ? [a, b] : [b, a];
+    if (a === b) errors.push({ path: at, message: "two sorts" });
+    else if (pairs.some(([one, other]) => one === pair[0] && other === pair[1])) {
+      errors.push({ path: at, message: "a pair named once" });
+    }
+    pairs.push(pair);
+  }
+  return errors.length > before ? undefined : pairs;
+}
+
 function readBoat(value: unknown, errors: SceneError[]): Boat | undefined {
-  const members = object(value, "/boat", errors, ["seats", "riders"], ["carries"]);
+  const optionals = ["carries", "apart", "look"];
+  const members = object(value, "/boat", errors, ["seats", "riders"], optionals);
   if (members === undefined) return undefined;
   const before = errors.length;
   const seats = integer(members.seats, "/boat/seats", errors, 1, maxSeats);
@@ -144,7 +187,17 @@ function readBoat(value: unknown, errors: SceneError[]): Boat | undefined {
   if (!read.some(({ rows }) => rows)) {
     errors.push({ path: "/boat/riders", message: "somebody who rows" });
   }
-  return errors.length > before ? undefined : { seats, carries, riders: read };
+  const look = string(
+    members.look ?? "boat",
+    "/boat/look",
+    errors,
+    vessels,
+    `one of ${vessels.join(", ")}`,
+  ) as Vessel | undefined;
+  const apart = members.apart === undefined ? [] : readApart(members.apart, errors, read);
+  return errors.length > before || look === undefined || apart === undefined
+    ? undefined
+    : { seats, carries, riders: read, apart, look };
 }
 
 /** Who is aboard, as a move names them: each sort's ID with how many, none for an empty boat. */
@@ -165,6 +218,7 @@ const stuck: Readonly<Record<string, string>> = {
   "no-rower": "a crossing with somebody who rows",
   "too-many": "no more riders than the boat has seats for",
   "too-heavy": "no more than the boat carries",
+  "left-together": "a crossing that leaves no two together who may not be",
 };
 
 /** The crossings told, each a move in form. */
@@ -297,7 +351,7 @@ function readBoatGoal(
 
 /**
  * A scene of a boat. Beyond the schema it refuses two sorts of one ID, more than seven riders in all,
- * a crossing told that the rules refuse but one of a way with nobody aboard, a goal `breaks` whose
+ * two who may not be left together of whom one rows, a crossing told that the rules refuse but one of a way with nobody aboard, a goal `breaks` whose
  * crossings all pass or name riders who are elsewhere, and a place no count of the riders fits.
  */
 export function readBoatScene(input: Input, errors: SceneError[]): BoatScene | undefined {

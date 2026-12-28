@@ -47,6 +47,10 @@ const loaded = {
   riders: [rider("bear", 2, { weighs: 60 }), rider("fox", 2, { weighs: 30 })],
 };
 const family = { seats: 2, riders: [rider("girl"), rider("cat", 3, { rows: false })] };
+const farmed = {
+  seats: 2,
+  riders: [rider("girl"), rider("fox", 1, { rows: false }), rider("hen", 1, { rows: false })],
+};
 const row = (count: number, turn: number, more: object = {}) => ({
   things: { look: "cup", count, turn },
   moves: ["turn"],
@@ -79,6 +83,30 @@ describe("the boat", () => {
     expect(go(boat(loaded), { bear: 1, fox: 1 })).toBe("too-heavy");
     expect(go(boat(family), { cat: 1 })).toBe("no-rower");
     expect(go(boat(family), { girl: 1, cat: 1 })).toEqual({ far: [1, 1], boat: "far" });
+  });
+
+  test("leaves no two who may not be left together on a bank where nobody who rows stays", () => {
+    const farm = (seats: number, last: object = rider("corn", 1, { rows: false })) =>
+      boat({
+        seats,
+        riders: [rider("girl"), ...["fox", "hen"].map((id) => rider(id, 1, { rows: false })), last],
+        apart: [["fox", "hen"]],
+      });
+    const two = farm(2);
+    expect(go(two, { girl: 1, corn: 1 })).toBe("left-together");
+    expect(go(two, { girl: 1, hen: 1 }, { girl: 1 }, { girl: 1, fox: 1 })).toEqual({
+      far: [1, 1, 1, 0],
+      boat: "far",
+    });
+    // The far bank keeps the rule as the near one does.
+    expect(go(two, { girl: 1, hen: 1 }, { girl: 1 }, { girl: 1, fox: 1 }, { girl: 1 })).toBe(
+      "left-together",
+    );
+    // Together aboard they do no harm, and beside one who rows neither.
+    expect(go(farm(3), { girl: 1, fox: 1, hen: 1 })).toMatchObject({ boat: "far" });
+    expect(go(farm(2, rider("boy")), { girl: 1 })).toMatchObject({ boat: "far" });
+    // Another rule broken is told first.
+    expect(go(two, { fox: 1 })).toBe("no-rower");
   });
 
   test("plays every crossing the rules take and no other", () => {
@@ -118,6 +146,9 @@ describe("the boat", () => {
     expect(keyOf(river(loaded)).key).toBe(9);
     expect(keyOf(river(family)).key).toBe(5);
     expect(keyOf(river({ seats: 1, riders: [rider("a", 2)] })).key).toBe("unreachable");
+    // One who rows and two kept apart, a seat for one of them: there, back and there again.
+    expect(keyOf(river({ ...farmed, apart: [["fox", "hen"]] })).key).toBe(3);
+    expect(keyOf(river({ ...farmed, seats: 3, apart: [["fox", "hen"]] })).key).toBe(1);
   });
 
   test("is asked for a place on the way, or for the first crossing that breaks a rule", () => {
@@ -265,6 +296,26 @@ describe("the schema and the kind", () => {
       true,
     ],
     ["a river to look at", { boat: heavy }, true, true],
+    ["a raft", river({ ...heavy, look: "raft" }), true, true],
+    ["a ship", river({ ...heavy, look: "ship" }), false, false],
+    ["two kept apart", river({ ...farmed, apart: [["fox", "hen"]] }), true, true],
+    ["no pair", river({ ...farmed, apart: [] }), false, false],
+    ["one alone", river({ ...farmed, apart: [["fox"]] }), false, false],
+    ["one apart from itself", river({ ...farmed, apart: [["fox", "fox"]] }), false, false],
+    [
+      "a pair told twice",
+      river({
+        ...farmed,
+        apart: [
+          ["fox", "hen"],
+          ["hen", "fox"],
+        ],
+      }),
+      true,
+      false,
+    ],
+    ["a pair of nobody's", river({ ...farmed, apart: [["fox", "cow"]] }), true, false],
+    ["a pair with one who rows", river({ ...farmed, apart: [["fox", "girl"]] }), true, false],
     ["a row", row(5, 2), true, true],
     ["a row to look at", { things: { look: "lamp", count: 3, turn: 1, up: [2] } }, true, true],
     ["ways of a row", { things: row(4, 3).things, ways: ways([t(0, 3)], [t(0, 3)]) }, true, true],

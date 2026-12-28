@@ -34,7 +34,7 @@ import { joined, type Showing, toldLesson } from "./showings.js";
 import { partsOf, showingMarks, shownItems, standingParts, targetsOf } from "./shown.js";
 import { onSides, type Picks } from "./sides.js";
 import { sidesAct } from "./sidesGesture.js";
-import { sidesSaid, turningSaid } from "./sidesText.js";
+import { sidesSaid, turningSaid, vesselSaid } from "./sidesText.js";
 import { roadSaid, said } from "./text.js";
 import { trainSaid } from "./trainText.js";
 
@@ -198,7 +198,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     if (taken.ok) this.#told(target);
     else {
       this.#picks = before;
-      this.refuse(refused(scene, taken.reason, this.lang, does.move));
+      this.refuse(refused(scene, taken.reason, this.lang, does.move, view.state));
     }
     this.lay();
   }
@@ -266,7 +266,10 @@ export class MovesDrawing extends ShowingPanelDrawing<
     const words = said(this.lang);
     if (onSides(scene)) {
       const w = sidesSaid(this.lang);
-      if (scene.mode === "boat") return { label: scene.ways === null ? w.river : w.riverWays };
+      if (scene.mode === "boat") {
+        const { river } = vesselSaid(scene.boat, this.lang);
+        return { label: scene.ways === null ? river : w.riverWays };
+      }
       return { label: scene.ways === null ? w.row : turningSaid(scene, this.lang).ways };
     }
     if (scene.mode === "train") {

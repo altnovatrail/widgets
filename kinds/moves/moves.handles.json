@@ -198,7 +198,7 @@
     },
     {
       "name": "cross",
-      "description": "Take riders over the river, as the learner does by a tap on each and then on the button: those named go aboard, the boat goes to the other bank, and the log gains a line. Refused with nobody aboard or nobody who rows, for more than the boat has seats for or carries, for riders who stand on the other bank, for a sort the scene has not, and on a scene that does not play cross. The learner can undo it.",
+      "description": "Take riders over the river, as the learner does by a tap on each and then on the button: those named go aboard, the boat goes to the other bank, and the log gains a line. Refused with nobody aboard or nobody who rows, for more than the boat has seats for or carries, for riders who stand on the other bank, for two left together who may not be, for a sort the scene has not, and on a scene that does not play cross. The learner can undo it.",
       "inputSchema": {
         "description": "Who goes aboard.",
         "type": "object",

@@ -1,0 +1,28 @@
+{
+  "description": "Two heaps only to look at: nothing to tap and no goal.",
+  "scene": {
+    "heaps": [2, 13],
+    "take": "any"
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

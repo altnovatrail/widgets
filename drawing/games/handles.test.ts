@@ -42,9 +42,16 @@ const scene = (name: string): Json =>
 // what no schema takes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if (Object.keys(move).length !== 1) return { name: "", args: {} };
-  if ("take" in move) return { name: "take", args: { count: move.take } };
+  if ("take" in move) {
+    const { take } = move;
+    return { name: "take", args: typeof take === "object" ? { ...take } : { count: take } };
+  }
   if ("mark" in move) return { name: "mark", args: { number: move.mark } };
-  if ("suppose" in move) return { name: "suppose", args: { take: move.suppose } };
+  if ("suppose" in move) {
+    const { suppose } = move;
+    if (typeof suppose !== "object") return { name: "suppose", args: { take: suppose } };
+    return { name: "suppose", args: { take: suppose.count, heap: suppose.heap } };
+  }
   return move.answer === 1 ? { name: "answer", args: {} } : { name: "", args: {} };
 }
 
@@ -53,7 +60,7 @@ fileOfHandles("games", file, new Handles(widget()).list(), gamesHandles, { spec 
 test("the arguments take what the kind takes, and nothing past the schema", () => {
   const handles = new Handles(widget());
   const taken: [string, Json][] = [
-    ["take", { count: 9 }],
+    ["take", { count: 20, heap: 2 }],
     ["answer", {}],
     ["mark", { number: 36 }],
     ["suppose", { take: 1 }],
@@ -63,7 +70,8 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
   const past: [string, Json][] = [
     ["take", {}],
     ["take", { count: 0 }],
-    ["take", { count: 10 }],
+    ["take", { count: 21, heap: 1 }],
+    ["take", { count: 1, heap: 3 }],
     ["answer", { count: 1 }],
     ["mark", { number: 37 }],
     ["suppose", { take: 1.5 }],
@@ -118,6 +126,10 @@ describe("the handles of games through the shell", () => {
     await refused("games-win-unreachable", "show_answer", "no-answer");
     await refused("games-riddle-4", "show_number", "no-table", { number: 3 });
     await refused("games-heap-8", "take", "not-allowed", { count: 3 });
+    await refused("games-heap-8", "take", "not-a-move", { count: 1, heap: 2 });
+    await refused("games-heaps-named", "take", "not-a-move", { count: 1 });
+    await refused("games-heaps-named", "take", "not-allowed", { count: 3, heap: 2 });
+    await refused("games-heaps-named", "show_number", "no-table", { number: 3 });
     await refused("games-heap-8", "answer", "your-turn");
     await refused("games-heap-8", "suppose", "op-not-in-scene", { take: 1 });
     await refused("games-other-starts", "take", "other-turn", { count: 1 });
@@ -161,6 +173,9 @@ describe("the handles of games through the shell", () => {
     expect(await first.call("show_answer", {}, 0)).toMatchObject(refused);
     const other = await step("games-other-starts", ["answer"]);
     expect(await other.call("answer", {}, 0)).toMatchObject(refused);
+    const heaps = await step("games-heaps-named", ["take"]);
+    expect(await heaps.call("take", { count: 1, heap: 2 }, 0)).toMatchObject(refused);
+    expect(await heaps.call("show_next", {}, 0)).toMatchObject(refused);
     // Its button laid, the opponent takes, and the learner's hidden ones stay so.
     const takes = await step("games-other-starts", ["take-1", "take-2"]);
     expect(await takes.call("answer", {}, 0)).toMatchObject({ outcome: "done" });
@@ -173,6 +188,7 @@ describe("the handles of games through the shell", () => {
       ["games-heap-8", ["heap", "thing-8", "log.1.other-took"]],
       ["games-other-starts", ["answer"]],
       ["games-strip-12", ["cell-4", "counter"]],
+      ["games-heaps-named", ["left-1", "heap-2", "heap-2.thing-5", "take", "log.1.child-left-2"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({

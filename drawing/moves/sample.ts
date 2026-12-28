@@ -25,13 +25,13 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/moves/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "moves-apart-raft.json",
   "moves-board-fork.json",
   "moves-board-key.json",
   "moves-board-left.json",
   "moves-boat-breaks.json",
   "moves-boat-fork.json",
   "moves-boat-one-back.json",
-  "moves-boat-rower.json",
   "moves-motion-before.json",
   "moves-motion-clock.json",
   "moves-motion-riddle.json",
@@ -88,8 +88,10 @@ function roadLaid(scene: RoadScene, found: Set<string>): void {
 }
 
 function riverLaid(scene: BoatScene, found: Set<string>): void {
-  const { riders, carries } = scene.boat;
+  const { riders, carries, apart, look } = scene.boat;
   found.add("a river");
+  if (look !== "boat") found.add(`a ${look}`);
+  if (apart.length > 0) found.add("two who may not be left together");
   if (carries !== null) found.add("a load");
   if (riders.some(({ takes }) => takes > 1)) found.add("a rider on two seats");
   if (riders.some(({ rows }) => !rows)) found.add("an oar");
@@ -137,7 +139,8 @@ function sceneLaid(scene: Scene, found: Set<string>): void {
  * What a vector draws and plays, each thing a few words: the jugs, by their count, with the tap,
  * names and water at first, or two ways; the road, its pictures turned over or not, its names and a
  * late start, kilometres and hours, times of day, the gap drawn in the log, a riddle's row; the
- * river, its load, a rider on two seats, an oar and a boat that comes back alone; the row by its
+ * river, its load, a rider on two seats, an oar, a raft, a boat that comes back alone and two who may
+ * not be left together; the row by its
  * look, some up at first, or a long one; the train, what it passes with its letters, places on its
  * way and a length asked, or the way the other train goes; the board, with all its places or fewer;
  * the goal by its name; a scene with nothing to tap; and each move it plays to a state. A vector

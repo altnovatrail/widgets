@@ -1,5 +1,5 @@
 // The words of a river and of a row of things turned over in the text language: the panel's name,
-// its buttons and the heads of its logs; who a rider is and where it stands, and which way a thing
+// its buttons and the heads of its logs, of a boat or of a raft; who a rider is and where it stands, and which way a thing
 // lies; what the panel says as a tap chooses them, and why the rules or the boat's room took no
 // tap. A language it lacks falls back to English.
 
@@ -8,9 +8,13 @@ import {
   type Aboard,
   type Bank,
   type Boat,
+  leftTogether,
   loadOf,
+  type Pair,
   type Rider,
+  type Standing,
   seatsTaken,
+  type Vessel,
 } from "../../kinds/moves/boat.js";
 import { ridersOf } from "../../kinds/moves/parts.js";
 import type { BoatScene, ThingsScene } from "../../kinds/moves/scene.js";
@@ -20,42 +24,93 @@ import type { SidesScene } from "./sides.js";
 
 const words = {
   en: {
-    river: "A river with a boat and a log of the crossings.",
     riverWays: "Two ways to cross, side by side.",
     row: "Things in a row and a log of the moves.",
     banks: { near: "near bank", far: "far bank" },
-    boat: "boat",
-    aboard: "in the boat",
     rows: "rows",
     cross: "Cross",
     start: "start",
     nobody: "nobody",
-    empty: "Nobody is in the boat. Tap who goes.",
-    noRower: "Nobody in the boat can row.",
-    noRoom: "There is no more room in the boat.",
-    elsewhere: "The boat is at the other bank.",
-    seated: "When all are in, tap “Cross”.",
   },
   ru: {
-    river: "Река с лодкой и запись переправ.",
     riverWays: "Два способа переправиться, рядом.",
     row: "Вещи в ряд и запись ходов.",
     banks: { near: "этот берег", far: "тот берег" },
-    boat: "лодка",
-    aboard: "в лодке",
     rows: "гребёт",
     cross: "Переправить",
     start: "начало",
     nobody: "никого",
-    empty: "В лодке никого нет. Нажми на тех, кто поплывёт.",
-    noRower: "В лодке некому грести.",
-    noRoom: "В лодке больше нет места.",
-    elsewhere: "Лодка у другого берега.",
-    seated: "Когда все сядут, нажми «Переправить».",
   },
 } as const;
 
 export const sidesSaid = (lang: Language) => words[lang];
+
+/** The words that name what crosses the river, by its look. */
+interface VesselWords {
+  readonly river: string;
+  readonly boat: string;
+  readonly aboard: string;
+  readonly empty: string;
+  readonly noRower: string;
+  readonly noRoom: string;
+  readonly elsewhere: string;
+  readonly seated: string;
+  readonly heavy: (weigh: string, carries: string) => string;
+}
+
+const vesselWords: Readonly<Record<Language, Readonly<Record<Vessel, VesselWords>>>> = {
+  en: {
+    boat: {
+      river: "A river with a boat and a log of the crossings.",
+      boat: "boat",
+      aboard: "in the boat",
+      empty: "Nobody is in the boat. Tap who goes.",
+      noRower: "Nobody in the boat can row.",
+      noRoom: "There is no more room in the boat.",
+      elsewhere: "The boat is at the other bank.",
+      seated: "When all are in, tap “Cross”.",
+      heavy: (weigh, carries) => `That is ${weigh}, and the boat carries up to ${carries}.`,
+    },
+    raft: {
+      river: "A river with a raft and a log of the crossings.",
+      boat: "raft",
+      aboard: "on the raft",
+      empty: "Nobody is on the raft. Tap who goes.",
+      noRower: "Nobody on the raft can row.",
+      noRoom: "There is no more room on the raft.",
+      elsewhere: "The raft is at the other bank.",
+      seated: "When all are on, tap “Cross”.",
+      heavy: (weigh, carries) => `That is ${weigh}, and the raft carries up to ${carries}.`,
+    },
+  },
+  ru: {
+    boat: {
+      river: "Река с лодкой и запись переправ.",
+      boat: "лодка",
+      aboard: "в лодке",
+      empty: "В лодке никого нет. Нажми на тех, кто поплывёт.",
+      noRower: "В лодке некому грести.",
+      noRoom: "В лодке больше нет места.",
+      elsewhere: "Лодка у другого берега.",
+      seated: "Когда все сядут, нажми «Переправить».",
+      heavy: (weigh, carries) => `Это ${weigh}, а лодка держит до ${carries}.`,
+    },
+    raft: {
+      river: "Река с плотом и запись переправ.",
+      boat: "плот",
+      aboard: "на плоту",
+      empty: "На плоту никого нет. Нажми на тех, кто поплывёт.",
+      noRower: "На плоту некому грести.",
+      noRoom: "На плоту больше нет места.",
+      elsewhere: "Плот у другого берега.",
+      seated: "Когда все сядут, нажми «Переправить».",
+      heavy: (weigh, carries) => `Это ${weigh}, а плот держит до ${carries}.`,
+    },
+  },
+};
+
+/** The words of a river's boat or raft. */
+export const vesselSaid = ({ look }: Boat, lang: Language): VesselWords => vesselWords[lang][look];
 
 /** What a move on a row is called: things are turned over, lamps switched. */
 const turnings = {
@@ -174,26 +229,45 @@ export function chosenSaid(scene: ThingsScene, chosen: number, lang: Language): 
 }
 
 /** That those aboard are too heavy, by what they weigh. */
-const heavySaid = (weigh: number, carries: number, lang: Language): string =>
-  lang === "ru"
-    ? `Это ${kilograms(weigh, lang)}, а лодка держит до ${kilograms(carries, lang)}.`
-    : `That is ${kilograms(weigh, lang)}, and the boat carries up to ${kilograms(carries, lang)}.`;
+const heavySaid = (boat: Boat, weigh: number, carries: number, lang: Language): string =>
+  vesselSaid(boat, lang).heavy(kilograms(weigh, lang), kilograms(carries, lang));
 
-/** Why the rules took no move of those chosen, by their code; nothing for a code no tap brings. */
+/** The names of two sorts who may not be left together: "fox and hen", «лиса и курица». */
+export const pairSaid = ({ riders }: Boat, pair: Pair, lang: Language): string =>
+  pair
+    .map((sort) => thingName({ picture: pictureOf(riders[sort] as Rider, 0) }, lang))
+    .join(lang === "ru" ? " и " : " and ");
+
+/** That two may not be left together: "Not to be left alone together: fox and hen." */
+export const apartSaid = (boat: Boat, pair: Pair, lang: Language): string =>
+  lang === "ru"
+    ? `Нельзя оставлять вдвоём: ${pairSaid(boat, pair, lang)}.`
+    : `Not to be left alone together: ${pairSaid(boat, pair, lang)}.`;
+
+/**
+ * Why the rules took no move of those chosen, by their code, with where all stand for the two it
+ * would leave together; nothing for a code no tap brings.
+ */
 export function sidesRefusal(
   scene: SidesScene,
   reason: string,
   aboard: Aboard,
   lang: Language,
+  at?: Standing,
 ): string {
-  const w = words[lang];
   if (scene.mode === "things") return reason === "not-so-many" ? exactlySaid(scene, lang) : "";
+  const { boat } = scene;
+  const w = vesselSaid(boat, lang);
   if (reason === "nobody") return w.empty;
   if (reason === "no-rower") return w.noRower;
   if (reason === "too-many") return w.noRoom;
-  const { carries } = scene.boat;
+  if (reason === "left-together" && at !== undefined) {
+    const pair = leftTogether(boat, at, aboard);
+    return pair === undefined ? "" : apartSaid(boat, pair, lang);
+  }
+  const { carries } = boat;
   if (reason !== "too-heavy" || carries === null) return "";
-  return heavySaid(loadOf(scene.boat, aboard), carries, lang);
+  return heavySaid(boat, loadOf(boat, aboard), carries, lang);
 }
 
 /** Whether a rider still has room beside those aboard. */
@@ -202,18 +276,20 @@ export const hasRoom = (boat: Boat, aboard: Aboard, rider: Rider): boolean =>
 
 /** The words a tap on a river or on the things may bring, each a room the line under the panel keeps. */
 export function sidesWords(scene: SidesScene, lang: Language): readonly string[] {
-  const w = words[lang];
   if (scene.mode === "things") {
     if (!scene.turn) return [];
     return [turningSaid(scene, lang).ready, exactlySaid(scene, lang), chosenSaid(scene, 0, lang)];
   }
   if (!scene.cross) return [];
-  const { riders, carries } = scene.boat;
+  const { boat } = scene;
+  const w = vesselSaid(boat, lang);
+  const { riders, carries, apart } = boat;
   const weigh = riders.reduce((sum, { count, weighs }) => sum + count * (weighs ?? 0), 0);
   return [
     ...[w.empty, w.noRoom, w.elsewhere, w.seated],
     ...(riders.every(({ rows }) => rows) ? [] : [w.noRower]),
-    ...(carries === null ? [] : [heavySaid(weigh, carries, lang)]),
+    ...(carries === null ? [] : [heavySaid(boat, weigh, carries, lang)]),
+    ...apart.map((pair) => apartSaid(boat, pair, lang)),
   ];
 }
 

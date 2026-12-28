@@ -8,7 +8,7 @@
 // row of things turned over are sidesGesture.ts's, a board of numbers board.ts's. What the panel
 // says after a tap is what to tap next, why the rules took no move, that the log had the line
 // already, or the line the move wrote.
-import type { Move } from "../../kinds/moves/kind.js";
+import { type Move, type State, standingOf } from "../../kinds/moves/kind.js";
 import {
   CROSS,
   jugPart,
@@ -171,12 +171,22 @@ export function barWords(scene: Scene, lang: Language): readonly string[] {
   return scene.moves.length > 0 ? jugWords(scene, lang) : [];
 }
 
-/** Why the rules refused a move, of a boat too heavy by what those aboard weigh. */
-export function refused(scene: Scene, reason: string, lang: Language, move?: Move): string {
+/**
+ * Why the rules refused a move, of a boat too heavy by what those aboard weigh, of two who may not
+ * be left together by where all stand at a state.
+ */
+export function refused(
+  scene: Scene,
+  reason: string,
+  lang: Language,
+  move?: Move,
+  state: State = {},
+): string {
   if (scene.mode === "train") return reason === "off" ? trainSaid(scene.train, lang).off : "";
   // A tap on a board takes two numbers that stand there.
   if (scene.mode === "board") return "";
   if (!onSides(scene)) return refusalSaid(scene, reason, lang);
   const aboard = move !== undefined && "cross" in move ? move.cross : {};
-  return sidesRefusal(scene, reason, aboard, lang);
+  const at = scene.mode === "boat" ? standingOf(scene, state) : undefined;
+  return sidesRefusal(scene, reason, aboard, lang, at);
 }

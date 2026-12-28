@@ -438,9 +438,10 @@ function asks(scene: Scene): Ask<State> {
  * past the road's end, road-ends; past the last minute it counts, too-long; there or of a train a
  * number the riddle's row has not, no-number. On a river: a sort the scene has not, no-rider;
  * riders who stand on the other bank, not-there; an empty boat, nobody; with nobody who rows,
- * no-rower; more than the seats, too-many; more than it carries, too-heavy. Of things: more or
- * fewer than a move turns, not-so-many; more than stand so, not-there. Of a train whose last
- * carriage is off, off. Of a board a number that does not stand there, not-there.
+ * no-rower; more than the seats, too-many; more than it carries, too-heavy; two left together who
+ * may not be, left-together. Of things: more or fewer than a move turns, not-so-many; more than
+ * stand so, not-there. Of a train whose last carriage is off, off. Of a board a number that does
+ * not stand there, not-there.
  */
 export function movesKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {

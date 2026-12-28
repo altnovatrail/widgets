@@ -1,16 +1,33 @@
-// A scene of the kind games: two take turns from a heap, or move one counter along a strip, so many
-// at a time, and the last one decides who wins. The strip is the heap told another way: the cells
-// ahead of the counter are what is left. Under a heap may lie a table of numbers to mark bad; on a
-// strip the cells themselves are marked. The reading works the game out where the goal needs it, and
-// refuses a scene whose question has no one answer.
+// A scene of the kind games: two take turns from a heap, from one of two heaps, or move one counter
+// along a strip, so many at a time, and the last one decides who wins. The strip is the heap told
+// another way: the cells ahead of the counter are what is left. Under a heap may lie a table of
+// numbers to mark bad; on a strip the cells themselves are marked; beside two heaps, bad by pairs,
+// nothing is. The reading works the game out where the goal needs it, and refuses a scene whose
+// question has no one answer.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { type Look, type Picture, pictures, readLook } from "../line/things.js";
-import { isBad, type Position, type Rule, sureTakes, type Turn, turns } from "./game.js";
+import {
+  isBad,
+  type Left,
+  type Position,
+  type Rule,
+  sureTakes,
+  type Take,
+  type Turn,
+  total,
+  turns,
+} from "./game.js";
 
 /** The things of a heap: the fewest and the most, and the largest number of its table. */
 export const minHeap = 2;
 export const maxHeap = 36;
+
+/** The things of each of two heaps: the most, two rows of ten of each on a phone's panel. */
+export const maxOfTwo = 20;
+
+/** The rule that takes any number, which two heaps alone may have: of one it ends the game at once. */
+export const ANY = "any";
 
 /** The cells of a strip: the fewest and the most, which a phone's panel holds in one row. */
 export const minCells = 3;
@@ -45,14 +62,15 @@ const COUNTER: Thing = { picture: "frog" };
  * of some that is bad, the heap to give the other; the game won.
  */
 export type Goal =
-  | { readonly asks: "first"; readonly take: number }
+  | { readonly asks: "first"; readonly take: Take }
   | { readonly asks: "bad"; readonly of: readonly number[]; readonly bad: readonly number[] }
   | { readonly asks: "give"; readonly of: readonly number[]; readonly bad: readonly number[] }
   | { readonly asks: "win" };
 
-/** What the game lies on: a heap with a table of numbers from 0 or none, or a strip of cells. */
+/** What the game lies on: a heap with a table of numbers from 0 or none, two heaps, or a strip of cells. */
 export type Board =
   | { readonly of: "heap"; readonly count: number; readonly table: number | null }
+  | { readonly of: "heaps"; readonly counts: readonly [number, number] }
   | { readonly of: "strip"; readonly cells: number; readonly at: number };
 
 export interface Scene {
@@ -69,8 +87,14 @@ export interface Scene {
 export const playsGame = ({ plays }: Scene): boolean => plays.has("take") || plays.has("suppose");
 
 /** How many are left as the scene is given. */
-export const leftAtFirst = (board: Board): number =>
-  board.of === "heap" ? board.count : board.cells - board.at;
+export function leftAtFirst(board: Board): Left {
+  if (board.of === "heaps") return board.counts;
+  return board.of === "heap" ? board.count : board.cells - board.at;
+}
+
+/** The numbers of the rule that each have a button; none beside two heaps, whose things are tapped. */
+export const buttonTakes = ({ board, rule }: Pick<Scene, "board" | "rule">): readonly number[] =>
+  board.of === "heaps" || rule.take === ANY ? [] : rule.take;
 
 /** The position the scene is given at. */
 export const startOf = (scene: Scene): Position => ({
@@ -83,13 +107,14 @@ export const startOf = (scene: Scene): Position => ({
  * heap's own; on a strip a cell and the cells ahead of it, the same count either way.
  */
 export const across = (board: Board, n: number): number =>
-  board.of === "heap" ? n : board.cells - n;
+  board.of === "strip" ? board.cells - n : n;
 
 /**
  * The numbers a tap may mark: of the table from 1, as 0 is the end; on a strip the cells ahead of
- * the counter's first, but the last, which ends the game.
+ * the counter's first, but the last, which ends the game; beside two heaps none.
  */
 export function marked(board: Board): readonly number[] {
+  if (board.of === "heaps") return [];
   if (board.of === "heap") return Array.from({ length: board.table ?? 0 }, (_, i) => i + 1);
   return Array.from({ length: board.cells - board.at - 1 }, (_, i) => board.at + 1 + i);
 }
@@ -100,13 +125,22 @@ export const badAt = (scene: Pick<Scene, "board" | "rule">, n: number): boolean 
 
 /** The rounds the log keeps room for: as many as the game may last, at most what a phone holds. */
 export const rounds = (scene: Scene): number =>
-  Math.min(maxRounds, Math.ceil(leftAtFirst(scene.board) / 2) + (scene.starts === "other" ? 1 : 0));
+  Math.min(
+    maxRounds,
+    Math.ceil(total(leftAtFirst(scene.board)) / 2) + (scene.starts === "other" ? 1 : 0),
+  );
 
-function readRule(input: { readonly [member: string]: unknown }, errors: SceneError[]) {
-  const items = array(input.take, "/take", errors, 1, maxTakes);
+function readRule(
+  input: { readonly [member: string]: unknown },
+  errors: SceneError[],
+): Rule | undefined {
   const last = string(input.last ?? "wins", "/last", errors, lasts, `one of ${lasts.join(", ")}`) as
     | Rule["last"]
     | undefined;
+  if (input.take === ANY && Object.hasOwn(input, "heaps")) {
+    return last === undefined ? undefined : { take: ANY, last };
+  }
+  const items = array(input.take, "/take", errors, 1, maxTakes);
   const before = errors.length;
   const take = new Set<number>();
   for (const [i, item] of (items ?? []).entries()) {
@@ -123,10 +157,22 @@ function readRule(input: { readonly [member: string]: unknown }, errors: SceneEr
   return { take: [...take].sort((a, b) => a - b), last };
 }
 
+function readHeaps(value: unknown, errors: SceneError[]): Board | undefined {
+  const items = array(value, "/heaps", errors, 2, 2) ?? [];
+  const [one, two] = items.map((n, i) => integer(n, pointer("/heaps", i), errors, 1, maxOfTwo));
+  return one === undefined || two === undefined ? undefined : { of: "heaps", counts: [one, two] };
+}
+
 function readBoard(
   input: { readonly [member: string]: unknown },
   errors: SceneError[],
 ): Board | undefined {
+  if (Object.hasOwn(input, "heaps")) {
+    if (input.table !== undefined) {
+      errors.push({ path: "/table", message: "no table beside two heaps, whose pairs are bad" });
+    }
+    return readHeaps(input.heaps, errors);
+  }
   if (Object.hasOwn(input, "heap")) {
     const count = integer(input.heap, "/heap", errors, minHeap, maxHeap);
     const table =
@@ -200,7 +246,7 @@ function readBad(value: unknown, errors: SceneError[], laid: Laid): Goal | undef
 
 function readGive(value: unknown, errors: SceneError[], laid: Laid): Goal | undefined {
   const path = "/goal/give";
-  if (laid.board.of === "strip") {
+  if (laid.board.of !== "heap") {
     errors.push({ path, message: "give only beside a heap" });
     return undefined;
   }
@@ -270,13 +316,14 @@ function readGoal(value: unknown, errors: SceneError[], laid: Laid): Goal | unde
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
-  const [heap, strip] = [Object.hasOwn(input, "heap"), Object.hasOwn(input, "strip")];
-  if (heap === strip)
-    return { ok: false, errors: [{ path: "", message: "one board, heap or strip" }] };
+  const boards = ["heap", "heaps", "strip"].filter((name) => Object.hasOwn(input, name));
+  const [on] = boards;
+  if (on === undefined || boards.length > 1)
+    return { ok: false, errors: [{ path: "", message: "one board, heap, heaps or strip" }] };
   const optional = ["table", "thing", "last", "starts", "moves", "goal"];
-  object(input, "", errors, [heap ? "heap" : "strip", "take"], optional);
+  object(input, "", errors, [on, "take"], optional);
   const board = readBoard(input, errors);
-  const thing = readThing(input.thing, errors, heap ? HEAP_THING : COUNTER);
+  const thing = readThing(input.thing, errors, on === "strip" ? COUNTER : HEAP_THING);
   const rule = input.take === undefined ? undefined : readRule(input, errors);
   const starts = string(
     input.starts ?? "child",
@@ -286,7 +333,7 @@ export function readScene(input: unknown): Read<Scene> {
     `one of ${turns.join(", ")}`,
   ) as Turn | undefined;
   const plays = readPlays(input.moves, errors);
-  if (heap && plays?.has("mark") === true && input.table === undefined) {
+  if (on !== "strip" && plays?.has("mark") === true && input.table === undefined) {
     errors.push({ path: "/moves", message: "mark only beside a table" });
   }
   if (plays?.has("suppose") === true && starts === "other") {

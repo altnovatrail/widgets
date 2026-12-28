@@ -5,7 +5,7 @@
 // member of the scene counts here with no change.
 import { isObject } from "../../cores/json.js";
 import { games } from "../../kinds/games/index.js";
-import { playsGame } from "../../kinds/games/scene.js";
+import { ANY, buttonTakes, playsGame } from "../../kinds/games/scene.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -19,6 +19,8 @@ export const SAMPLE: readonly string[] = [
   "games-fork-10.json",
   "games-give-20.json",
   "games-heap-36.json",
+  "games-heaps-largest.json",
+  "games-heaps-named.json",
   "games-look.json",
   "games-loses-game.json",
   "games-other-starts.json",
@@ -37,14 +39,14 @@ export const UNHANDLED: readonly string[] = [];
 
 /** The state's end, where a sequence plays the game to it: who took the last. */
 const ended = (state: unknown): string | undefined => {
-  if (!isObject(state) || state.left !== 0) return undefined;
+  if (!isObject(state) || !["0", "0,0"].includes(String(state.left))) return undefined;
   return state.turn === "other" ? "the last taken by the learner" : "the last taken by the other";
 };
 
 /**
- * What a vector draws and plays, each thing a few words: a heap of one row or more, or a strip, with
- * a table or none; how the things look; how many buttons; what the last one brings and who begins;
- * the goal by its name; the game's end; a scene with nothing to tap; and each move it plays to a
+ * What a vector draws and plays, each thing a few words: a heap of one row or more, two so, or a
+ * strip, with a table or none; how the things look; how many buttons; what the last one brings and
+ * who begins; the goal by its name; the game's end; a scene with nothing to tap; and each move it plays to a
  * state. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -55,12 +57,18 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const { scene } = read;
   const { board, plays, rule } = scene;
   if (board.of === "strip") found.add("a strip");
-  else {
+  else if (board.of === "heaps") {
+    found.add(Math.max(...board.counts) > 10 ? "two heaps of rows" : "two heaps of one row");
+    found.add(rule.take === ANY ? "any number at a time" : "two heaps by numbers");
+  } else {
     found.add(board.count > 15 ? "a heap of rows" : "a heap of one row");
     if (board.table !== null) found.add(board.table > 15 ? "a table of rows" : "a table");
   }
   found.add(`the look ${Object.keys(scene.thing)[0]}`);
-  if (plays.has("take")) found.add(`${rule.take.length} buttons`);
+  if (plays.has("take")) {
+    const buttons = buttonTakes(scene).length;
+    found.add(buttons === 0 ? "one button for the things tapped" : `${buttons} buttons`);
+  }
   if (playsGame(scene)) found.add(`the last one ${rule.last}`);
   if (scene.starts === "other") found.add("the opponent begins");
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);

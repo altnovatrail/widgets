@@ -1,0 +1,77 @@
+{
+  "description": "Which crossing told breaks a rule: the second leaves the fox with the hen, for the girl goes back alone.",
+  "scene": {
+    "boat": {
+      "seats": 3,
+      "riders": [
+        {
+          "id": "girl",
+          "picture": "girl"
+        },
+        {
+          "id": "fox",
+          "picture": "fox",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "rows": false
+        },
+        {
+          "id": "corn",
+          "picture": "corn",
+          "rows": false
+        }
+      ],
+      "apart": [["fox", "hen"], ["hen", "corn"]]
+    },
+    "goal": {
+      "breaks": {
+        "moves": [
+          {
+            "cross": {
+              "girl": 1,
+              "fox": 1,
+              "hen": 1
+            }
+          },
+          {
+            "cross": {
+              "girl": 1
+            }
+          },
+          {
+            "cross": {
+              "girl": 1,
+              "corn": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "girl": 0,
+        "fox": 0,
+        "hen": 0,
+        "corn": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "cross": {
+        "girl": 1
+      }
+    }
+  }
+}

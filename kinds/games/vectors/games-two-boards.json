@@ -14,7 +14,7 @@
     "errors": [
       {
         "path": "",
-        "message": "one board, heap or strip"
+        "message": "one board, heap, heaps or strip"
       }
     ]
   }

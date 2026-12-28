@@ -1,0 +1,155 @@
+{
+  "description": "The task pouring-moves-penguin-raft of olympiad-tasks-4 on a raft: seven penguins, three seats, 5 crossings, as in a boat.",
+  "scene": {
+    "boat": {
+      "look": "raft",
+      "seats": 3,
+      "riders": [
+        {
+          "id": "penguin",
+          "picture": "penguin",
+          "count": 7
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 5,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "penguin": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 3
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 2
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 5
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 4
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 7
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "penguin": 4
+          }
+        },
+        "refused": "too-many"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        {
+          "cross": {
+            "penguin": 3
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "penguin": 7
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

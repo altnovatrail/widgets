@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/games/1.0/games.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/games/1.1/games.schema.json",
   "title": "A scene of the widget kind games",
-  "description": "A game of two in which the opponent answers every move of the learner at once with its best. On one of two boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, \"turn\"; the heap \"heap\", its things \"thing-1\", … and how many are left \"left\", or the cells \"cell-1\", … and the counter \"counter\"; a button \"take-2\", or \"answer\" where the turn is the opponent's; the table \"table\", its numbers \"number-0\", …; the log \"log\", a round \"log.1\" and its numbers \"log.1.child-took\", \"log.1.child-left\", \"log.1.other-took\" and \"log.1.other-left\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A game of two in which the opponent answers every move of the learner at once with its best. On one of three boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; two heaps, from either of which, but never both, one takes so many or any number at a time; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, \"turn\"; the heap \"heap\", its things \"thing-1\", … and how many are left \"left\", of two heaps \"heap-1\" and \"heap-2\", their things \"heap-1.thing-1\", … and \"left-1\" and \"left-2\", or the cells \"cell-1\", … and the counter \"counter\"; a button \"take-2\", beside two heaps the one button \"take\" of the things tapped, or \"answer\" where the turn is the opponent's; the table \"table\", its numbers \"number-0\", …; the log \"log\", a round \"log.1\" and its numbers \"log.1.child-took\", \"log.1.child-left\", \"log.1.other-took\" and \"log.1.other-left\", of two heaps \"log.1.child-left-1\", …. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "heap": {
@@ -16,6 +16,18 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 36
+    },
+    "heaps": {
+      "description": "How many things each of two heaps has at first. A turn takes from one of them alone, and the last one is the last of both.",
+      "type": "array",
+      "items": {
+        "description": "How many.",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      },
+      "minItems": 2,
+      "maxItems": 2
     },
     "strip": {
       "description": "The strip: a row of cells numbered from 1, the last the end of the game, and the counter both move on. The cells ahead of the counter are what is left; the cells themselves are marked bad.",
@@ -40,7 +52,7 @@
       "unevaluatedProperties": false
     },
     "thing": {
-      "description": "How every thing of the heap looks, or the counter on the strip; a rock, or a frog on a strip, where left out.",
+      "description": "How every thing of the heap or of the two looks, or the counter on the strip; a rock, or a frog on a strip, where left out.",
       "type": "object",
       "oneOf": [
         {
@@ -302,21 +314,30 @@
       "unevaluatedProperties": false
     },
     "take": {
-      "description": "How many one may take at a time, or how many cells one may move the counter, each number once and 1 among them, so that a move is always left.",
-      "type": "array",
-      "items": {
-        "description": "A number.",
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 9
-      },
-      "contains": {
-        "description": "One at a time.",
-        "const": 1
-      },
-      "minItems": 1,
-      "maxItems": 4,
-      "uniqueItems": true
+      "description": "How many one may take at a time, or how many cells one may move the counter.",
+      "oneOf": [
+        {
+          "description": "Each number once and 1 among them, so that a move is always left.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "contains": {
+            "description": "One at a time.",
+            "const": 1
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        {
+          "description": "Any number, from one of two heaps.",
+          "const": "any"
+        }
+      ]
     },
     "last": {
       "description": "What the last one brings to whoever takes it; wins where left out.",
@@ -422,35 +443,55 @@
       "properties": {
         "heap": {
           "description": "The member heap."
+        },
+        "take": {
+          "description": "Numbers named.",
+          "type": "array"
         }
       },
       "required": [
         "heap"
       ],
       "not": {
-        "description": "A scene that gives a strip.",
-        "properties": {
-          "strip": {
-            "description": "The member strip."
+        "description": "A scene that gives two heaps or a strip.",
+        "anyOf": [
+          {
+            "description": "A scene that gives heaps.",
+            "properties": {
+              "heaps": {
+                "description": "The member heaps."
+              }
+            },
+            "required": [
+              "heaps"
+            ]
+          },
+          {
+            "description": "A scene that gives strip.",
+            "properties": {
+              "strip": {
+                "description": "The member strip."
+              }
+            },
+            "required": [
+              "strip"
+            ]
           }
-        },
-        "required": [
-          "strip"
         ]
       }
     },
     {
-      "description": "A game on a strip.",
+      "description": "A game on two heaps.",
       "properties": {
-        "strip": {
-          "description": "The member strip."
+        "heaps": {
+          "description": "The member heaps."
         }
       },
       "required": [
-        "strip"
+        "heaps"
       ],
       "not": {
-        "description": "A scene that gives heap or table, or the goal give.",
+        "description": "A scene that gives heap, strip or table, or plays mark.",
         "anyOf": [
           {
             "description": "A scene that gives heap.",
@@ -461,6 +502,85 @@
             },
             "required": [
               "heap"
+            ]
+          },
+          {
+            "description": "A scene that gives strip.",
+            "properties": {
+              "strip": {
+                "description": "The member strip."
+              }
+            },
+            "required": [
+              "strip"
+            ]
+          },
+          {
+            "description": "A scene that gives table.",
+            "properties": {
+              "table": {
+                "description": "The member table."
+              }
+            },
+            "required": [
+              "table"
+            ]
+          },
+          {
+            "description": "A scene that plays mark.",
+            "properties": {
+              "moves": {
+                "description": "With mark.",
+                "contains": {
+                  "description": "mark.",
+                  "const": "mark"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A game on a strip.",
+      "properties": {
+        "strip": {
+          "description": "The member strip."
+        },
+        "take": {
+          "description": "Numbers named.",
+          "type": "array"
+        }
+      },
+      "required": [
+        "strip"
+      ],
+      "not": {
+        "description": "A scene that gives heap, two heaps or table, or the goal give.",
+        "anyOf": [
+          {
+            "description": "A scene that gives heap.",
+            "properties": {
+              "heap": {
+                "description": "The member heap."
+              }
+            },
+            "required": [
+              "heap"
+            ]
+          },
+          {
+            "description": "A scene that gives heaps.",
+            "properties": {
+              "heaps": {
+                "description": "The member heaps."
+              }
+            },
+            "required": [
+              "heaps"
             ]
           },
           {
@@ -766,10 +886,39 @@
           "type": "object",
           "properties": {
             "take": {
-              "description": "How many.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9
+              "description": "How many, and of two heaps from which.",
+              "oneOf": [
+                {
+                  "description": "How many, from the one heap or along the strip.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9
+                },
+                {
+                  "description": "So many from one of two heaps.",
+                  "type": "object",
+                  "properties": {
+                    "heap": {
+                      "description": "Which heap, from the first.",
+                      "enum": [
+                        1,
+                        2
+                      ]
+                    },
+                    "count": {
+                      "description": "How many.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "heap",
+                    "count"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
             }
           },
           "required": [
@@ -809,10 +958,39 @@
           "type": "object",
           "properties": {
             "suppose": {
-              "description": "How many.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9
+              "description": "How many, and of two heaps from which.",
+              "oneOf": [
+                {
+                  "description": "How many, from the one heap or along the strip.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9
+                },
+                {
+                  "description": "So many from one of two heaps.",
+                  "type": "object",
+                  "properties": {
+                    "heap": {
+                      "description": "Which heap, from the first.",
+                      "enum": [
+                        1,
+                        2
+                      ]
+                    },
+                    "count": {
+                      "description": "How many.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
+                    }
+                  },
+                  "required": [
+                    "heap",
+                    "count"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
             }
           },
           "required": [
@@ -826,10 +1004,27 @@
       "type": "object",
       "properties": {
         "left": {
-          "description": "On a heap that plays the game, how many are left.",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 36
+          "description": "On a heap that plays the game, how many are left, of two in each.",
+          "oneOf": [
+            {
+              "description": "Of one heap.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 36
+            },
+            {
+              "description": "Of two heaps, from the first.",
+              "type": "array",
+              "items": {
+                "description": "Of one of them.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
         },
         "at": {
           "description": "On a strip that plays the game, the counter's cell.",

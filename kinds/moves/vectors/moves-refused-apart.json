@@ -1,0 +1,62 @@
+{
+  "description": "What the pairs may not be: a sort with itself, one the scene has not, one that rows, one of two pictures, a pair told twice; and a vessel of no such look.",
+  "scene": {
+    "boat": {
+      "look": "canoe",
+      "seats": 2,
+      "riders": [
+        {
+          "id": "girl",
+          "picture": "girl"
+        },
+        {
+          "id": "fox",
+          "picture": "fox",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "rows": false
+        },
+        {
+          "id": "calf",
+          "picture": ["cow", "goat"],
+          "rows": false
+        }
+      ],
+      "apart": [["fox", "fox"], ["girl", "wolf"], ["hen", "calf"]]
+    },
+    "moves": ["cross"],
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/boat/look",
+        "message": "one of boat, raft"
+      },
+      {
+        "path": "/boat/apart/0",
+        "message": "two sorts"
+      },
+      {
+        "path": "/boat/apart/1/0",
+        "message": "a sort that does not row"
+      },
+      {
+        "path": "/boat/apart/1/1",
+        "message": "the ID of a sort of riders"
+      },
+      {
+        "path": "/boat/apart/2/1",
+        "message": "a sort of one picture, which the pair is drawn by"
+      }
+    ]
+  }
+}

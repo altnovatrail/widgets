@@ -1,0 +1,69 @@
+{
+  "description": "Two heaps of four and the learner begins: whatever is taken, the opponent does the same from the other heap.",
+  "scene": {
+    "heaps": [4, 4],
+    "take": "any",
+    "moves": ["take"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [4, 4],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 2
+          }
+        },
+        "state": {
+          "left": [2, 2],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [1, 1],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "left": [0, 0],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 22, 1]
+    },
+    "ends": []
+  }
+}

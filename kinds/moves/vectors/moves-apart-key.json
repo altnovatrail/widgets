@@ -1,0 +1,358 @@
+{
+  "description": "Only the girl rows, a boat for two: a fox may not be left with a hen, nor the hen with the corn. The hen goes first and once comes back with her: seven crossings. The fox or the corn taken first leaves two together, and so does the girl who goes back alone from the fox and the hen.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "girl",
+          "picture": "girl"
+        },
+        {
+          "id": "fox",
+          "picture": "fox",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "rows": false
+        },
+        {
+          "id": "corn",
+          "picture": "corn",
+          "rows": false
+        }
+      ],
+      "apart": [["fox", "hen"], ["hen", "corn"]]
+    },
+    "moves": ["cross"],
+    "log": 7,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "girl": 0,
+        "fox": 0,
+        "hen": 0,
+        "corn": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "fox": 0,
+            "hen": 1,
+            "corn": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 0,
+            "fox": 0,
+            "hen": 1,
+            "corn": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "fox": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "fox": 1,
+            "hen": 1,
+            "corn": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 0,
+            "fox": 1,
+            "hen": 0,
+            "corn": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "corn": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "fox": 1,
+            "hen": 0,
+            "corn": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 0,
+            "fox": 1,
+            "hen": 0,
+            "corn": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "fox": 1,
+            "hen": 1,
+            "corn": 1
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "fox": 0,
+            "hen": 1,
+            "corn": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 0,
+            "fox": 0,
+            "hen": 1,
+            "corn": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "fox": 1
+          }
+        },
+        "state": {
+          "far": {
+            "girl": 1,
+            "fox": 1,
+            "hen": 1,
+            "corn": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "refused": "left-together"
+      },
+      {
+        "move": {
+          "cross": {
+            "hen": 1
+          }
+        },
+        "refused": "no-rower"
+      },
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "corn": 1
+          }
+        },
+        "refused": "not-there"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "fox": 1
+          }
+        },
+        "refused": "left-together"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "corn": 1
+          }
+        },
+        "refused": "left-together"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "fox": 1
+          }
+        },
+        "refused": "left-together"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1,
+            "corn": 1
+          }
+        },
+        "refused": "left-together"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        },
+        {
+          "cross": {
+            "girl": 1
+          }
+        },
+        {
+          "cross": {
+            "girl": 1,
+            "corn": 1
+          }
+        },
+        {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        },
+        {
+          "cross": {
+            "girl": 1,
+            "fox": 1
+          }
+        },
+        {
+          "cross": {
+            "girl": 1
+          }
+        },
+        {
+          "cross": {
+            "girl": 1,
+            "hen": 1
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "girl": 1,
+          "fox": 1,
+          "hen": 1,
+          "corn": 1
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

@@ -1,21 +1,22 @@
 // The panel of games as SVG in the widget's document: the line of the turn, the heap or the strip,
 // the buttons, the table and the log over the state, the tutor's showings in green, and the marks
 // over all — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor. A tap
-// on a button takes, and the opponent's answer follows in the same move, one take after the other
+// on a button takes, of two heaps the things a tap on one chose before it, which is no move, and the opponent's answer follows in the same move, one take after the other
 // over the time of a motion. The log is written from the view's trail, the moves that led to the
 // state, which the shell keeps. What lies where, what a state and a showing lay, what a touch means
-// and how a motion goes are worked out in layout.ts, rounds.ts, shown.ts, showings.ts, gesture.ts
-// and motion.ts; the document, its touch, keys, camera, frames and the showings kept by their
-// version are the panel's every kind shares, panelDrawing.ts.
-import type { Move, State } from "../../kinds/games/kind.js";
-import { ANSWER, takePart } from "../../kinds/games/parts.js";
-import type { Scene } from "../../kinds/games/scene.js";
+// and how a motion goes are worked out in layout.ts, rounds.ts, shown.ts, showings.ts, gesture.ts,
+// heaps.ts and motion.ts; the document, its touch, keys, camera, frames, the part chosen and the
+// showings kept by their version are the panel's every kind shares, panelDrawing.ts.
+import { type Move, positionOf, type State } from "../../kinds/games/kind.js";
+import { ANSWER, GO, takePart } from "../../kinds/games/parts.js";
+import { buttonTakes, type Scene } from "../../kinds/games/scene.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
-import { hiddenOf, markBox, type StagePart } from "../panel.js";
+import { cursorSaid, hiddenOf, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { allMarks } from "../solver.js";
 import { act, movedParts, movedSaid, type Target, undoes } from "./gesture.js";
+import { heapsAct } from "./heaps.js";
 import { type Layout, layout } from "./layout.js";
 import { type Motion, momentAt, motion } from "./motion.js";
 import { joined, type Showing } from "./showings.js";
@@ -30,7 +31,7 @@ export class GamesDrawing extends ShowingPanelDrawing<
   Move,
   Layout,
   Target,
-  never,
+  string,
   Showing
 > {
   /** What the running motion goes through. */
@@ -50,7 +51,10 @@ export class GamesDrawing extends ShowingPanelDrawing<
   }
 
   protected override buttons(scene: Scene): readonly string[] {
-    return scene.plays.has("take") ? [...scene.rule.take.map(takePart), ANSWER] : [];
+    if (!scene.plays.has("take")) return [];
+    return scene.board.of === "heaps"
+      ? [GO, ANSWER]
+      : [...buttonTakes(scene).map(takePart), ANSWER];
   }
 
   protected override undoes(scene: Scene): boolean {
@@ -62,7 +66,12 @@ export class GamesDrawing extends ShowingPanelDrawing<
   }
 
   #over(view: Seen): Over {
-    return { lang: this.lang, hidden: new Set(hiddenOf(view)), showing: this.showing(view) };
+    return {
+      lang: this.lang,
+      hidden: new Set(hiddenOf(view)),
+      showing: this.showing(view),
+      chosen: this.chosen,
+    };
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -70,7 +79,7 @@ export class GamesDrawing extends ShowingPanelDrawing<
   }
 
   protected reach(view: Seen, l: Layout): readonly Target[] {
-    return targetsOf(view, l);
+    return targetsOf(view, l, this.chosen);
   }
 
   protected override motion(before: Seen, view: Seen, _change: Change<Move>): number {
@@ -101,11 +110,28 @@ export class GamesDrawing extends ShowingPanelDrawing<
   }
 
   protected entered(view: Seen, _l: Layout, target: Target): void {
-    const move = act(view.scene, target.id);
+    const move =
+      view.scene.board.of === "heaps" ? this.#onHeaps(view, target) : act(view.scene, target.id);
     if (move === undefined || !this.surface.play(move).ok) return;
     const [now, l] = [this.view, this.layout];
     if (now === undefined || l === undefined) return;
     this.say(movedSaid(target.id, move, this.shown(now, l)));
+  }
+
+  // The move of a tap beside two heaps; one on a thing chooses it or lets it go, and says what the
+  // button takes now. A move turns the state, which lets the thing chosen go by itself.
+  #onHeaps(view: Seen, target: Target): Move | undefined {
+    const position = positionOf(view.scene, view.state);
+    const does = heapsAct(view.scene, position, target.id, this.chosen);
+    if (does === undefined || "move" in does) return does?.move;
+    this.chosen = does.choose;
+    this.owed = true;
+    const l = this.layout;
+    if (l !== undefined) {
+      this.say(cursorSaid(this.shown(view, l).find(({ id }) => id === GO)));
+    }
+    this.lay();
+    return undefined;
   }
 
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
@@ -118,7 +144,7 @@ export class GamesDrawing extends ShowingPanelDrawing<
     const marks = [
       ...showingMarks(view, l, over.showing),
       ...allMarks(
-        ({ move }: { readonly move: Move }) => movedParts(scene, move),
+        ({ move }: { readonly move: Move }) => movedParts(view, move),
         view.lesson,
         undefined,
         this.highlights,

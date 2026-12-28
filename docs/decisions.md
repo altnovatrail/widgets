@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R314.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R315.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6624,7 +6624,7 @@
 
 ## The games against an opponent
 
-**R289. The kind `games` is a game of two on one count, how many are left, laid as a heap or as a strip, on the core of games. The opponent's answer comes in the learner's own move, its best by the core, and from a bad number the least; where the turn is the opponent's, its take is a move of its own, by its button. The state holds what is left, whose turn it is and the numbers marked bad, never who took what. The rule always takes 1 among its numbers. A fork's option is a supposition: a first take, its answer and the reply sure to win, in one move. The first move asked has to be the only one sure to win. The heap goes to 36, and its table with it. The limits are 5,000 states and 10 million units of work.**
+**R289. The kind `games` is a game of two on one count, how many are left, laid as a heap or as a strip, or on the counts of two heaps, on the core of games. The opponent's answer comes in the learner's own move, its best by the core, and from a bad number the least; where the turn is the opponent's, its take is a move of its own, by its button. The state holds what is left, whose turn it is and the numbers marked bad, never who took what. The rule always takes 1 among its numbers, or beside two heaps any number. A fork's option is a supposition: a first take, its answer and the reply sure to win, in one move. The first move asked has to be the only one sure to win. The heap goes to 36, and its table with it. The limits are 5,000 states and 10 million units of work.**
 - **The end is read off the turn**: once nothing is left, `turn` is the one who did not make the last move, which with the rule says who won.
 - **0 on the table and the strip's last cell are the end**, laid apart and never marked: which of the two is good to be left with follows from the rule, and a child would argue with the mark, not with the game.
 - **Toward the bad numbers the search goes one mark at a time**, a wrong one let go and then the least not marked, since the sets of marks of a table of 36 pass any limit; every other mark is a move all the same.
@@ -6722,7 +6722,6 @@
 - a red line that is numbered — the count would say three beside three;
 - `never` as a flag of a goal of moves — a scene would say its own answer, where the solver proves it;
 - a parity or an invariant told by the widget — it is what the child has to find, and the tutor's words hold it;
-- riders who may not be left together on a bank — one task of Сам asks it, and it is a rule of the bank, not of the boat, with a refusal and a picture of its own.
 
 — *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-sides-4.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.
 
@@ -7223,3 +7222,30 @@
 - pictures on the things — a child, a nut and a book are one disc, for the count alone is asked, and the text names them.
 
 — *Consequence:* `kinds/boxes/`; `drawing/boxes/`; `template/boxes-5.engines.test.ts`, `boxes.engines.test.ts`; `README.md`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Two heaps of `games`, and riders kept apart and a raft of `moves`
+
+**R314. A game of `games` may have two `heaps` of 1 to 20 things, a turn taking from one of them any number, `"any"`, or those of the rule; its take names the heap. On the panel a tap on a thing chooses it with all after it, and one button takes them. From the schema 1.6 of `moves` a boat may name up to three pairs of sorts `apart`, whom it does not leave on a bank with nobody who rows, and may look a raft, `"look": "raft"`.**
+- **The heaps have no table, no marks and no goal of bad numbers**: what is bad there is a pair.
+- **The opponent answers with the least of its best takes**, of as many the first heap's, as from one heap.
+- **What is chosen is the panel's alone**: no state holds it, and a move, a step or an undo lets it go.
+- **The rule of a pair is asked after the boat's own**, of the bank it leaves, and its refusal names the two; the pairs stand under the banks all along the way.
+- **Two kept apart never row**, and each has one picture: one who rows is never left alone, and a sign shows whom it is of.
+- **A raft changes no rule, no state and no key**, only the picture and every word that says "boat".
+
+— *Why:* the lesson of two heaps is that they are made equal and kept so, which a child sees where the two lie from one left end, and which "any number" alone makes the whole answer. Up to twenty takes from either of two heaps are more buttons than a phone holds, while a heap goes from its end anyway, so the thing tapped says both numbers at once; the button after it lets a child count what is tinted before the opponent answers. Twenty is what the core of games lays within its limit of work, and two rows of ten of each fit a phone with the log. A child who leaves the fox with the hen has broken no rule of the boat, so the bar has to say whom it was about, and a rule told once at the top of a task is forgotten by the fifth crossing. A panel that says "boat" beside a task of a raft makes a child ask whether it is the same thing.
+
+— *Rejected:*
+- a tap that takes at once — the largest take is one slip of a finger away, and an undo takes the answer back with it;
+- a stepper of how many beside a choice of the heap — three taps for a number the heap shows;
+- a button for each take of each heap — forty of them, or a rule cut to a few numbers, with which equal heaps are not the whole answer;
+- `"any"` from one heap — whoever begins takes all;
+- a table of pairs, 21 by 21 — no phone lays it at a finger's size, and the diagonal it would show is the lesson's answer;
+- three heaps — no task of the topic asks them, and their graph passes the limits of the core;
+- the pairs held against the bank the boat comes to as well — whoever brings it there stands beside them;
+- the pairs told by the bar alone, once broken — the child would learn the rule by breaking it;
+- what is left on the bank eaten, as a state of its own — a crossing refused is taken again at once, and the task counts right crossings;
+- the pairs as a rule of who may be aboard together — no task tells one;
+- a free name of the vessel from the scene — it would need its cases in Russian, where the bar says "на плоту" and "плот держит".
+
+— *Consequence:* `kinds/games/`; `drawing/games/`; `kinds/moves/boat.ts`; `kinds/moves/boatScene.ts`; `kinds/moves/boatSchema.ts`; `kinds/moves/parts.ts`; `kinds/moves/schema.ts`; `drawing/moves/`, its files `sides*.ts`; `docs/architecture.md`; `run/DEBT.md`.

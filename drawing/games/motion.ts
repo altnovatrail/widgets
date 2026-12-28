@@ -24,8 +24,7 @@ export interface Moment {
   readonly part: number;
 }
 
-const same = (a: Ply, b: Ply | undefined): boolean =>
-  a.who === b?.who && a.take === b.take && a.left === b.left;
+const same = (a: Ply, b: Ply | undefined): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * The motion from a view to the next: the takes past those both have made, as another option of a

@@ -1,0 +1,45 @@
+{
+  "description": "A pair told twice, once either way round.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "girl",
+          "picture": "girl"
+        },
+        {
+          "id": "fox",
+          "picture": "fox",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "rows": false
+        },
+        {
+          "id": "corn",
+          "picture": "corn",
+          "rows": false
+        }
+      ],
+      "apart": [["fox", "hen"], ["hen", "fox"]]
+    },
+    "moves": ["cross"],
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/boat/apart/1",
+        "message": "a pair named once"
+      }
+    ]
+  }
+}

@@ -79,16 +79,22 @@
     },
     {
       "name": "take",
-      "description": "Take so many from the heap, or move the counter so many cells on along the strip, as the learner does by a tap on the button: the opponent answers at once with its best take, and the log gains both. Refused for a number the rule does not take, for more than are left, where the turn is the opponent's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it, the take and its answer together.",
+      "description": "Take so many from the heap, or from one of two heaps, or move the counter so many cells on along the strip, as the learner does by a tap on the button, beside two heaps on the first thing to go and then on the button: the opponent answers at once with its best take, and the log gains both. Refused for a number the rule does not take, for more than are left, beside two heaps with no heap named and beside one with a heap, where the turn is the opponent's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it, the take and its answer together.",
       "inputSchema": {
         "description": "How many to take.",
         "type": "object",
         "properties": {
           "count": {
-            "description": "How many, a number of the rule; its button is \"take-<count>\".",
+            "description": "How many, a number of the rule; its button is \"take-<count>\", beside two heaps \"take\".",
             "type": "integer",
             "minimum": 1,
-            "maximum": 9
+            "maximum": 20
+          },
+          "heap": {
+            "description": "Which of two heaps, 1 or 2; left out on any other board.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
           }
         },
         "required": ["count"],
@@ -136,7 +142,13 @@
             "description": "How many, a number of the rule.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 9
+            "maximum": 20
+          },
+          "heap": {
+            "description": "Which of two heaps, 1 or 2; left out on any other board.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
           }
         },
         "required": ["take"],
@@ -146,7 +158,7 @@
     },
     {
       "name": "show_next",
-      "description": "Show the next move, in green, without making it: the button of a take that is sure to win, or of the opponent's turn; toward bad numbers the next number to mark, or one marked that is not bad. It stays until clear, your next reply or the next change of the state. Refused with no goal, where the goal is met already, once the game is over, at a bad number, from which nothing is sure to win, and while the lesson's step hides the button, or the table the number lies on.",
+      "description": "Show the next move, in green, without making it: the button of a take that is sure to win, beside two heaps with the things it takes, or of the opponent's turn; toward bad numbers the next number to mark, or one marked that is not bad. It stays until clear, your next reply or the next change of the state. Refused with no goal, where the goal is met already, once the game is over, at a bad number, from which nothing is sure to win, and while the lesson's step hides the button, or the table the number lies on.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -156,7 +168,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, in green, without making a move: how many to take first, ringed on its button; every bad number asked, ringed; or, for the game won, both players' takes to the end in the log. It stays until clear, your next reply or the next change of the state. Refused with no goal; for the first take, once one was made; for the game won, once it is over and where the opponent can always win; and while the lesson's step hides the button, the log or the table it lies on.",
+      "description": "Show the answer, in green, without making a move: how many to take first, ringed on its button, of two heaps on the things it takes too; every bad number asked, ringed; or, for the game won, both players' takes to the end in the log. It stays until clear, your next reply or the next change of the state. Refused with no goal; for the first take, once one was made; for the game won, once it is over and where the opponent can always win; and while the lesson's step hides the button, the log or the table it lies on.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -166,7 +178,7 @@
     },
     {
       "name": "show_number",
-      "description": "Show why a number is bad or not, in green: the number ringed, and in the row the numbers its takes lead to — a bad one among them where the number is not bad. It stays until clear, your next reply or the next change of the state. Refused for a number the scene has not, on a heap with no table, and while the lesson's step hides the table.",
+      "description": "Show why a number is bad or not, in green: the number ringed, and in the row the numbers its takes lead to — a bad one among them where the number is not bad. It stays until clear, your next reply or the next change of the state. Refused for a number the scene has not, on a heap with no table and on two heaps, and while the lesson's step hides the table.",
       "inputSchema": {
         "description": "The number to show.",
         "type": "object",

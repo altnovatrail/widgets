@@ -8,11 +8,13 @@ import { searchKeySchema } from "../../cores/search.js";
 import { colors, lookForm, pictures, shapes } from "../line/things.js";
 import { turns } from "./game.js";
 import {
+  ANY,
   goals,
   lasts,
   maxAmong,
   maxCells,
   maxHeap,
+  maxOfTwo,
   maxTake,
   maxTakes,
   minAmong,
@@ -22,7 +24,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.1";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -58,6 +60,24 @@ const having = (description: string, members: readonly string[]): Schema => ({
   required: members,
 });
 
+/** A take of the learner's: so many, or beside two heaps so many from the one named. */
+const takeForm = (description: string): Schema => ({
+  description,
+  oneOf: [
+    whole("How many, from the one heap or along the strip.", 1, maxTake),
+    {
+      description: "So many from one of two heaps.",
+      type: "object",
+      properties: {
+        heap: { description: "Which heap, from the first.", enum: [1, 2] },
+        count: whole("How many.", 1, maxOfTwo),
+      },
+      required: ["heap", "count"],
+    },
+  ],
+  unevaluatedProperties: false,
+});
+
 /** A scene whose goal is the one named. */
 const asking = (goal: string): Schema => ({
   description: `A scene with the goal ${goal}.`,
@@ -84,6 +104,16 @@ const playing = (operation: string): Schema => ({
   required: ["moves"],
 });
 
+/** A scene on a board where the rule names its numbers: of one heap any number ends the game. */
+const onBoard = (description: string, board: string): Schema => ({
+  description,
+  properties: {
+    [board]: { description: `The member ${board}.` },
+    take: { description: "Numbers named.", type: "array" },
+  },
+  required: [board],
+});
+
 const provided = (description: string, given: Schema, then: Schema): Schema => ({
   description,
   if: given,
@@ -104,7 +134,7 @@ export function gamesSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind games",
     description:
-      'A game of two in which the opponent answers every move of the learner at once with its best. On one of two boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, "turn"; the heap "heap", its things "thing-1", … and how many are left "left", or the cells "cell-1", … and the counter "counter"; a button "take-2", or "answer" where the turn is the opponent\'s; the table "table", its numbers "number-0", …; the log "log", a round "log.1" and its numbers "log.1.child-took", "log.1.child-left", "log.1.other-took" and "log.1.other-left". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A game of two in which the opponent answers every move of the learner at once with its best. On one of three boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; two heaps, from either of which, but never both, one takes so many or any number at a time; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, "turn"; the heap "heap", its things "thing-1", … and how many are left "left", of two heaps "heap-1" and "heap-2", their things "heap-1.thing-1", … and "left-1" and "left-2", or the cells "cell-1", … and the counter "counter"; a button "take-2", beside two heaps the one button "take" of the things tapped, or "answer" where the turn is the opponent\'s; the table "table", its numbers "number-0", …; the log "log", a round "log.1" and its numbers "log.1.child-took", "log.1.child-left", "log.1.other-took" and "log.1.other-left", of two heaps "log.1.child-left-1", …. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       heap: whole("How many things the heap has at first.", minHeap, maxHeap),
@@ -113,6 +143,14 @@ export function gamesSchema(): Schema {
         1,
         maxHeap,
       ),
+      heaps: {
+        description:
+          "How many things each of two heaps has at first. A turn takes from one of them alone, and the last one is the last of both.",
+        type: "array",
+        items: whole("How many.", 1, maxOfTwo),
+        minItems: 2,
+        maxItems: 2,
+      },
       strip: closed(
         "The strip: a row of cells numbered from 1, the last the end of the game, and the counter both move on. The cells ahead of the counter are what is left; the cells themselves are marked bad.",
         {
@@ -127,7 +165,7 @@ export function gamesSchema(): Schema {
       ),
       thing: {
         description:
-          "How every thing of the heap looks, or the counter on the strip; a rock, or a frog on a strip, where left out.",
+          "How every thing of the heap or of the two looks, or the counter on the strip; a rock, or a frog on a strip, where left out.",
         type: "object",
         oneOf: [
           lookForm("A bead of a colour.", { bead: color }, ["bead"]),
@@ -145,14 +183,19 @@ export function gamesSchema(): Schema {
         unevaluatedProperties: false,
       },
       take: {
-        description:
-          "How many one may take at a time, or how many cells one may move the counter, each number once and 1 among them, so that a move is always left.",
-        type: "array",
-        items: whole("A number.", 1, maxTake),
-        contains: { description: "One at a time.", const: 1 },
-        minItems: 1,
-        maxItems: maxTakes,
-        uniqueItems: true,
+        description: "How many one may take at a time, or how many cells one may move the counter.",
+        oneOf: [
+          {
+            description: "Each number once and 1 among them, so that a move is always left.",
+            type: "array",
+            items: whole("A number.", 1, maxTake),
+            contains: { description: "One at a time.", const: 1 },
+            minItems: 1,
+            maxItems: maxTakes,
+            uniqueItems: true,
+          },
+          { description: "Any number, from one of two heaps.", const: ANY },
+        ],
       },
       last: {
         description: "What the last one brings to whoever takes it; wins where left out.",
@@ -219,16 +262,32 @@ export function gamesSchema(): Schema {
     required: ["take"],
     oneOf: [
       {
-        ...having("A game on a heap.", ["heap"]),
-        not: having("A scene that gives a strip.", ["strip"]),
+        ...onBoard("A game on a heap.", "heap"),
+        not: {
+          description: "A scene that gives two heaps or a strip.",
+          anyOf: ["heaps", "strip"].map((name) => having(`A scene that gives ${name}.`, [name])),
+        },
       },
       {
-        ...having("A game on a strip.", ["strip"]),
+        ...having("A game on two heaps.", ["heaps"]),
         not: {
-          description: "A scene that gives heap or table, or the goal give.",
+          description: "A scene that gives heap, strip or table, or plays mark.",
           anyOf: [
-            having("A scene that gives heap.", ["heap"]),
-            having("A scene that gives table.", ["table"]),
+            ...["heap", "strip", "table"].map((name) =>
+              having(`A scene that gives ${name}.`, [name]),
+            ),
+            playing("mark"),
+          ],
+        },
+      },
+      {
+        ...onBoard("A game on a strip.", "strip"),
+        not: {
+          description: "A scene that gives heap, two heaps or table, or the goal give.",
+          anyOf: [
+            ...["heap", "heaps", "table"].map((name) =>
+              having(`A scene that gives ${name}.`, [name]),
+            ),
             asking("give"),
           ],
         },
@@ -263,7 +322,7 @@ export function gamesSchema(): Schema {
             description:
               "So many taken, or cells moved, with the opponent's best answer in the same move.",
             type: "object",
-            properties: { take: whole("How many.", 1, maxTake) },
+            properties: { take: takeForm("How many, and of two heaps from which.") },
             required: ["take"],
           },
           {
@@ -283,7 +342,7 @@ export function gamesSchema(): Schema {
             description:
               "A take supposed, as a fork's option plays it: the take, the opponent's best answer and, where one is sure to win, the learner's reply to it, so that the option ends at the number one of the two is left with; taken back whole by one undo.",
             type: "object",
-            properties: { suppose: whole("How many.", 1, maxTake) },
+            properties: { suppose: takeForm("How many, and of two heaps from which.") },
             required: ["suppose"],
           },
         ],
@@ -293,7 +352,19 @@ export function gamesSchema(): Schema {
           "A state: how many are left and whose turn it is, and the marks; never what each took, which the panel writes from the moves made.",
         type: "object",
         properties: {
-          left: whole("On a heap that plays the game, how many are left.", 0, maxHeap),
+          left: {
+            description: "On a heap that plays the game, how many are left, of two in each.",
+            oneOf: [
+              whole("Of one heap.", 0, maxHeap),
+              {
+                description: "Of two heaps, from the first.",
+                type: "array",
+                items: whole("Of one of them.", 0, maxOfTwo),
+                minItems: 2,
+                maxItems: 2,
+              },
+            ],
+          },
           at: whole("On a strip that plays the game, the counter's cell.", 1, maxCells),
           turn: {
             description:

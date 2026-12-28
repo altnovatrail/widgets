@@ -4,8 +4,8 @@
 // each the log, its lines counted from the top, the first the state before any move, and in each
 // line its numbers; or, where the scene tells two ways, the log of each. Of a road or a
 // train with a riddle's row the numbers of the row stand in place of the button and the log. Of a
-// river: the two banks, the boat, each rider with a place of its own among those of its sort, and
-// the button that crosses; of things turned over each of them, counted from the left, and the
+// river: the two banks, the boat, each rider with a place of its own among those of its sort, each
+// two who may not be left together, and the button that crosses; of things turned over each of them, counted from the left, and the
 // button that turns; and in a line of their logs who stood where and who crossed, or the row and
 // how many stand up. Of a train: it, the bridge or the post it passes, a tunnel and a tree by the
 // same names, the number of each length, places on its way and the button of a second; or in place
@@ -27,6 +27,7 @@ export type Part =
   | { readonly id: string; readonly of: "place"; readonly place: number }
   | { readonly id: string; readonly of: "bank"; readonly bank: Bank }
   | { readonly id: string; readonly of: "rider"; readonly rider: string }
+  | { readonly id: string; readonly of: "apart"; readonly pair: number }
   | { readonly id: string; readonly of: "thing" | "tile"; readonly place: number }
   | { readonly id: string; readonly of: "jug" | "level"; readonly jug: string }
   | { readonly id: string; readonly of: "mover"; readonly mover: string }
@@ -86,6 +87,8 @@ export const UP = "up";
  */
 export const riderPart = (sort: string, n: number): string => `rider-${sort}-${n}`;
 export const thingPart = (place: number): string => `thing-${place}`;
+/** Two sorts of riders who may not be left together, by their pair's place in the scene, from 1. */
+export const apartPart = (pair: number): string => `apart-${pair}`;
 /** A place of a board, whatever number is written there now, from 1 at the left. */
 export const tilePart = (place: number): string => `tile-${place}`;
 export const jugPart = (id: string): string => `jug-${id}`;
@@ -184,6 +187,7 @@ const pictured = (scene: Scene): Part[] => {
       ...ridersOf(scene).map(({ sort, id }): Part => {
         return { id, of: "rider", rider: scene.boat.riders[sort]?.id as string };
       }),
+      ...scene.boat.apart.map((_, i): Part => ({ id: apartPart(i + 1), of: "apart", pair: i + 1 })),
       ...(scene.cross ? [{ id: CROSS, of: "cross" } as const] : []),
     ];
   }

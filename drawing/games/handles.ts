@@ -6,10 +6,13 @@
 // `table-hidden`, `log-hidden` or `button-hidden`: nothing of it would be seen, and a take would
 // begin a game the step does not play. The kind has no handle of the class show of its own:
 // the shell's highlight shows a part.
+
+import type { Heap, Take } from "../../kinds/games/game.js";
 import file from "../../kinds/games/games.handles.json" with { type: "json" };
 import type { Move, State } from "../../kinds/games/kind.js";
 import {
   ANSWER,
+  GO,
   LOG,
   numberPart,
   parts as partsOfKind,
@@ -73,9 +76,9 @@ const mark: GamesHandle = {
 function unseen({ next, answer, line, number }: Showing, hand: Hand): string | undefined {
   const { board } = hand.scene;
   const numbers =
-    board.of === "strip"
-      ? []
-      : Array.from({ length: (board.table ?? 0) + 1 }, (_, n) => numberPart(n));
+    board.of === "heap"
+      ? Array.from({ length: (board.table ?? 0) + 1 }, (_, n) => numberPart(n))
+      : [];
   const onTable = number !== null || [...next, ...answer].some((id) => numbers.includes(id));
   if (onTable && tableHidden(hand)) return "table-hidden";
   if ([...next, ...answer].some((id) => buttonHidden(hand, id))) return "button-hidden";
@@ -97,16 +100,20 @@ const showing = (
   },
 });
 
+/** So many of a heap where one of two is named, which the kind refuses on a board of another kind. */
+const takeOf = (count: unknown, heap: unknown): Take =>
+  heap === undefined ? (count as number) : { heap: heap as Heap, count: count as number };
+
 /** The handles of games beside the shell's, in the order of their file. */
 export const gamesHandles: readonly GamesHandle[] = [
   // Their schemas hold each argument to a whole number within the kind's limits.
-  press("take", ({ count }) => ({
-    id: takePart(count as number),
-    move: { take: count as number },
+  press("take", ({ count, heap }) => ({
+    id: heap === undefined ? takePart(count as number) : GO,
+    move: { take: takeOf(count, heap) },
   })),
   press("answer", () => ({ id: ANSWER, move: { answer: 1 } })),
   mark,
-  moveHandle(spec("suppose"), (args): Move => ({ suppose: args.take as number })),
+  moveHandle(spec("suppose"), ({ take, heap }): Move => ({ suppose: takeOf(take, heap) })),
   showing("show_next", nextShown),
   showing("show_answer", answerShown),
   showing("show_number", ({ scene }, args) => numberShown(scene, args.number as number)),

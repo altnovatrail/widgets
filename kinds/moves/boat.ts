@@ -2,8 +2,13 @@
 // and the boat takes some of them over from the bank it stands at, never more than it has seats for
 // or can carry, and never with nobody aboard who rows, as a boat does not come back by itself. Where
 // they stand is a count of each sort on the far bank and the boat's own bank, so that who of two
-// alike went over makes no other state.
+// alike went over makes no other state. Riders of two sorts may not be left together: nobody who
+// rows stays with them on the bank the boat leaves, a rule of the bank and not of the boat.
 import type { Picture } from "../line/things.js";
+
+/** How the vessel looks and what it is called; a boat where a scene does not say. */
+export const vessels = ["boat", "raft"] as const;
+export type Vessel = (typeof vessels)[number];
 
 /** The bank everybody stands on at first, drawn on the left, and the one across the river. */
 export const banks = ["near", "far"] as const;
@@ -27,7 +32,13 @@ export interface Boat {
   /** The most kilograms it carries; null where seats alone bound it. */
   readonly carries: number | null;
   readonly riders: readonly Rider[];
+  /** The sorts that may not be left together, two and two by their places among the riders. */
+  readonly apart: readonly Pair[];
+  readonly look: Vessel;
 }
+
+/** Two sorts of riders, none of whom rows. */
+export type Pair = readonly [number, number];
 
 /** Where all stand: how many of each sort are on the far bank, in the boat's order, and the boat. */
 export interface Standing {
@@ -65,7 +76,8 @@ export const loadOf = (boat: Boat, aboard: Aboard): number =>
 /**
  * Where all stand once the boat has crossed, or why it does not: no-rider, a sort the scene has
  * not; not-there, more of a sort than stand on the boat's bank; nobody, an empty boat; no-rower,
- * nobody aboard rows; too-many, more than the seats; too-heavy, more than it carries.
+ * nobody aboard rows; too-many, more than the seats; too-heavy, more than it carries;
+ * left-together, two on the bank it leaves who may not stay there with nobody who rows.
  */
 export function cross(boat: Boat, at: Standing, aboard: Aboard): Standing | string {
   if (Object.keys(aboard).some((id) => !boat.riders.some((rider) => rider.id === id))) {
@@ -78,7 +90,18 @@ export function cross(boat: Boat, at: Standing, aboard: Aboard): Standing | stri
   if (!boat.riders.some(({ rows }, i) => rows && (seated[i] as number) > 0)) return "no-rower";
   if (seatsTaken(boat, aboard) > boat.seats) return "too-many";
   if (boat.carries !== null && loadOf(boat, aboard) > boat.carries) return "too-heavy";
-  return over(boat, at, aboard);
+  return leftTogether(boat, at, aboard) === undefined ? over(boat, at, aboard) : "left-together";
+}
+
+/**
+ * The first two sorts a crossing leaves together who may not be, on the bank the boat goes from;
+ * undefined where it leaves none, or somebody who rows stays with them.
+ */
+export function leftTogether(boat: Boat, at: Standing, aboard: Aboard): Pair | undefined {
+  const seated = seatedOf(boat, aboard);
+  const stay = ashore(boat, at).map((n, i) => n - (seated[i] as number) > 0);
+  if (boat.riders.some(({ rows }, i) => rows && stay[i])) return undefined;
+  return boat.apart.find(([one, other]) => stay[one] && stay[other]);
 }
 
 /** Where all stand once those aboard are over, whatever the rules say of the crossing. */

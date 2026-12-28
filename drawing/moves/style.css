@@ -40,6 +40,7 @@
   --alone: #b3261e;
   --bank: #dce8c8;
   --hull: #8b5a2b;
+  --hull-log: #c9995f;
   --hull-ink: #ffffff;
   --seat: #5f3b18;
   --train: #2f6fb5;
@@ -82,6 +83,7 @@
   --alone: #ff9d94;
   --bank: #34432f;
   --hull: #7a4d22;
+  --hull-log: #b08050;
   --hull-ink: #ffffff;
   --seat: #cf9f6b;
   --train: #5b9be0;
@@ -310,6 +312,24 @@ body {
   stroke: var(--soft);
   stroke-width: 1.5px;
   stroke-dasharray: 4 3;
+}
+/* The ends of a raft's logs under its deck, and the two who may not be left together. */
+.log-end {
+  fill: var(--hull-log);
+  stroke: var(--hull);
+  stroke-width: 2px;
+}
+.apart {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5px;
+}
+.apart-ring,
+.apart-bar {
+  fill: none;
+  stroke: var(--alone);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
 }
 .oar {
   fill: none;
