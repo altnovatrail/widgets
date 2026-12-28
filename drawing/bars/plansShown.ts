@@ -164,6 +164,14 @@ export const plansPanel: ModePanel<PlansScene, PlansState, PlansMove, PlansLayou
   layout: plansLayout,
   reported: plansReported,
   targets: plansTargets,
+  // What is left over or missing by a few things is drawn narrower than a finger, and a mark wider
+  // than the piece would make its strip look longer than the other.
+  ringed: (l) =>
+    new Map(
+      l.plans.flatMap(({ at, plan, over }) =>
+        over === null ? [] : [[overPart(at, plan.over), over.box] as const],
+      ),
+    ),
   figures: plansFigures,
   tapped,
   // One more who gets, or one fewer, says what the first strip comes to.

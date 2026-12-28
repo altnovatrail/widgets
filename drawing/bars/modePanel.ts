@@ -44,6 +44,8 @@ export interface ModePanel<Scene, State, Move, Layout extends Size> {
     lang: Language,
   ): readonly StagePart[];
   targets(l: Layout): readonly ModeTarget<Move>[];
+  /** The box a mark is drawn round, for a part drawn smaller than the box it takes a tap by. */
+  ringed?(l: Layout): ReadonlyMap<string, Box>;
   /** The figures back to front, a text in a room of its own beside the room. */
   figures(l: Layout, showing: ModeShowing | undefined): readonly Figure[];
   /** The parts a move's tap lands on; none, for a move no tap makes. */

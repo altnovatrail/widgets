@@ -32,6 +32,7 @@ const children = namedPlans("excess-deficit-5-key-children");
 const sweets = namedPlans("excess-deficit-5-key-sweets");
 const riddle = namedPlans("excess-deficit-5-riddle");
 const fork = namedPlans("excess-deficit-5-fork");
+const rests = namedPlans("plans-two-rests");
 const pears = namedPlans("plans-two-shortages");
 
 describe("the panel of two plans", () => {
@@ -106,15 +107,15 @@ describe("the strips of two plans", () => {
   test("stand to one scale, that of the most who may get, whoever gets now", () => {
     for (const width of WIDTHS) {
       const room = width - 2 * (laid(children, {}, width).plans[0].there.x as number);
-      // Seven each for twelve is the longest: what is missing of it lies within.
-      const unit = room / (7 * 12);
+      // Six each for twelve is the longest: what is missing of it lies within.
+      const unit = room / (6 * 12);
       for (let who = 1; who <= 12; who++) {
         const [first, second] = laid(children, { laid: who }, width).plans;
-        expect(first.there.width).toBeCloseTo((5 * who + 8) * unit);
-        expect(second.there.width).toBeCloseTo((7 * who - 6) * unit);
-        expect(second.box.width).toBeCloseTo(7 * who * unit);
+        expect(first.there.width).toBeCloseTo((4 * who + 11) * unit);
+        expect(second.there.width).toBeCloseTo((6 * who - 3) * unit);
+        expect(second.box.width).toBeCloseTo(6 * who * unit);
         expect(first.shares).toHaveLength(who);
-        expect(first.over?.box.width).toBeCloseTo(8 * unit);
+        expect(first.over?.box.width).toBeCloseTo(11 * unit);
       }
     }
   });
@@ -122,9 +123,9 @@ describe("the strips of two plans", () => {
   test("draw a group as far as there are things for it, the rest of it dashed", () => {
     const { shares, over } = laid(children, { laid: 7 }, 640).plans[1];
     const [sixth, last] = shares.slice(5);
-    expect(sixth?.text).toBe("7");
+    expect(sixth?.text).toBe("6");
     expect(last?.text).toBeNull();
-    expect((last?.box.width ?? 0) * 7).toBeCloseTo(last?.whole.width ?? 0);
+    expect((last?.box.width ?? 0) * 2).toBeCloseTo(last?.whole.width ?? 0);
     expect(over?.box.x).toBeCloseTo((last?.box.x ?? 0) + (last?.box.width ?? 0));
     expect(figures(laid(children, { laid: 7 }, 640), "strip-missing")).toHaveLength(1);
     // Twenty missing at eight each is two groups with nothing in them and half a third.
@@ -132,6 +133,26 @@ describe("the strips of two plans", () => {
     expect(bare.filter(({ box }) => box.width === 0)).toHaveLength(2);
     const reported = looks(laid(pears, { laid: 8 }, 640), pears);
     expect([reported.has("plan-2-6"), reported.has("plan-2-7")]).toEqual([true, false]);
+  });
+
+  test("have a piece of a few things reported a finger wide past the last group, a mark round it as drawn", () => {
+    const pieces = [
+      [children, { laid: 7 }, "short-2", 1],
+      [fork, { supposed: { asked: 8 } }, "left-2", 1],
+      [children, { laid: 7 }, "left-1", 0],
+    ] as const;
+    for (const [scene, state, id, at] of pieces) {
+      const l = laid(scene, state, 298);
+      const drawn = l.plans[at].over?.box;
+      const box = plansPanel.reported(l, scene, undefined, "en").find((p) => p.id === id)?.box;
+      if (drawn === undefined || box === undefined) throw new Error(id);
+      expect(box.width, id).toBeCloseTo(Math.max(LEAST, drawn.width));
+      expect(box.x, id).toBeCloseTo(drawn.x);
+      expect(plansPanel.ringed?.(l).get(id), id).toEqual(drawn);
+    }
+    expect([...(plansPanel.ringed?.(laid(namedPlans("plans-fits"), {}, 298)) ?? [])]).toHaveLength(
+      1,
+    );
   });
 
   test("have a line through both ends where they end alike, and nowhere else", () => {
@@ -192,7 +213,7 @@ describe("a number supposed on two plans", () => {
     expect(l.broken?.box.width).toBeCloseTo(Math.abs(a - b));
     expect(figures(l, "strip-broken")).toHaveLength(1);
     expect(figures(l, "plan-apart")).toHaveLength(1);
-    expect(looks(l, fork).get("asked")).toBe("Children: | 9, if so");
+    expect(looks(l, fork).get("asked")).toBe("Vases: | 9, if so");
     expect(looks(l, fork).get("plan-1")).toMatch(/shares: 9, the ends are apart by 2$/);
   });
 
@@ -270,7 +291,7 @@ describe("a tap on two plans", () => {
     expect(plansPanel.refusal("no-option", "en")).toBe("That tap is not allowed.");
     expect(langs.map((lang) => plansPanel.said(lang).panel)).toEqual([
       "Two plans of sharing out the same things, one under the other.",
-      "Два способа раздать одно и то же, один под другим.",
+      "Два расклада одних и тех же вещей, один под другим.",
     ]);
   });
 });
@@ -303,11 +324,11 @@ describe("what the panel of two plans says", () => {
   test("is each plan, its groups, its end, the count and what is asked", () => {
     const now = looks(laid(children, { laid: 7 }, 298), children);
     expect(now.get("plan-1")).toBe(
-      "plan 1: 5 each, left over: 8 | shares: 7, the strips end alike",
+      "plan 1: 4 each, left over: 11 | shares: 7, the strips end alike",
     );
     expect(now.get("plan-2-7")).toBe("plan 2, share 7 | ");
-    expect(now.get("left-1")).toBe("plan 1, left over | 8");
-    expect(now.get("short-2")).toBe("plan 2, not enough | 6");
+    expect(now.get("left-1")).toBe("plan 1, left over | 11");
+    expect(now.get("short-2")).toBe("plan 2, not enough | 3");
     expect(now.get("asked")).toBe("Children: | asked");
     expect(now.get("count")).toBe("Children | 7");
     expect(now.get("more")).toMatch(/^one more/);
@@ -319,11 +340,11 @@ describe("what the panel of two plans says", () => {
       });
       return asked?.words.text;
     });
-    expect(words).toEqual(["На одну долю больше на:", "На все доли больше на:", "Sweets:"]);
+    expect(words).toEqual(["Одной доле больше на:", "Всем долям больше на:", "Sweets:"]);
   });
 
   test("is the answer in the place of the one asked", () => {
-    for (const scene of [children, sweets, riddle, fork]) {
+    for (const scene of [children, sweets, riddle, fork, rests]) {
       const shown = modeAnswer(scene, "asked", []) as ModeShowing;
       const l = laid(scene, {}, 298);
       const green = figures(l, "brace-number answer", shown).map(({ drawn }) =>

@@ -1,17 +1,17 @@
 {
-  "description": "The key's fourth step: children are laid in both plans until both strips end alike, at 7.",
+  "description": "Step 4 of the key of the lesson excess-deficit, grade 5: children are laid in both plans until both strips end alike, at 7. A thirteenth finds no room, and there can be no fewer than one.",
   "scene": {
     "plans": {
       "who": "Children",
       "what": "Sweets",
       "shares": [
         {
-          "each": 5,
-          "left": 8
+          "each": 4,
+          "left": 11
         },
         {
-          "each": 7,
-          "short": 6
+          "each": 6,
+          "short": 3
         }
       ]
     },
@@ -53,7 +53,16 @@
       },
       {
         "move": {
-          "group": 2
+          "group": 1
+        },
+        "state": {
+          "laid": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
         },
         "state": {
           "laid": 5
@@ -80,10 +89,10 @@
       },
       {
         "move": {
-          "group": -1
+          "group": 1
         },
         "state": {
-          "laid": 6
+          "laid": 8
         },
         "goal": false
       }
@@ -91,12 +100,91 @@
     [
       {
         "move": {
-          "group": 5
+          "group": 6
+        },
+        "state": {
+          "laid": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "group": -1
         },
         "state": {
           "laid": 6
         },
         "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 7
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "group": 7
+        },
+        "state": {
+          "laid": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "state": {
+          "laid": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "group": 1
+        },
+        "refused": "no-room"
+      }
+    ],
+    [
+      {
+        "move": {
+          "group": -1
+        },
+        "refused": "too-few"
       }
     ]
   ],
@@ -107,7 +195,7 @@
       "each": 2,
       "gap": 14,
       "who": 7,
-      "what": 43
+      "what": 39
     }
   }
 }

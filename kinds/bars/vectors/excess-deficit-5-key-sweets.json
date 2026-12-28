@@ -1,35 +1,35 @@
 {
-  "description": "The key's last step: 7 children have 43 sweets, by either plan.",
+  "description": "Step 5 of the key of the lesson excess-deficit, grade 5: 7 children have 39 sweets, by either plan. The step's view lays the 7, which meets the goal, and so the step is judged by the mark on its option. 42 leaves out the 3 missing, 45 adds them, 28 leaves out the 11 left over.",
   "scene": {
     "plans": {
       "who": "Children",
       "what": "Sweets",
       "shares": [
         {
-          "each": 5,
-          "left": 8
+          "each": 4,
+          "left": 11
         },
         {
-          "each": 7,
-          "short": 6
+          "each": 6,
+          "short": 3
         }
       ],
       "options": [
         {
-          "id": "14",
-          "label": "14"
+          "id": "28",
+          "label": "28"
         },
         {
-          "id": "35",
-          "label": "35"
+          "id": "39",
+          "label": "39"
         },
         {
-          "id": "43",
-          "label": "43"
+          "id": "42",
+          "label": "42"
         },
         {
-          "id": "49",
-          "label": "49"
+          "id": "45",
+          "label": "45"
         }
       ]
     },
@@ -64,34 +64,54 @@
       },
       {
         "move": {
-          "choose": "49"
+          "choose": "42"
         },
         "state": {
           "laid": 7,
-          "chosen": "49"
+          "chosen": "42"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "43"
+          "choose": "28"
         },
         "state": {
           "laid": 7,
-          "chosen": "43"
+          "chosen": "28"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "45"
+        },
+        "state": {
+          "laid": 7,
+          "chosen": "45"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "39"
+        },
+        "state": {
+          "laid": 7,
+          "chosen": "39"
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": 43,
+    "key": 39,
     "asks": "value",
     "witness": {
       "each": 2,
       "gap": 14,
       "who": 7,
-      "what": 43
+      "what": 39
     }
   }
 }

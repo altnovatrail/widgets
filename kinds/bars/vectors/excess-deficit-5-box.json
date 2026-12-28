@@ -1,0 +1,99 @@
+{
+  "description": "The last stage of the lesson excess-deficit, grade 5, the riddle's apples again: 2 are left over and 3 are missing, 5 more for all and 1 more for each, 5 children. 1 takes the rest from the shortage, 3 is what is missing, 7 the apples.",
+  "scene": {
+    "plans": {
+      "who": "Children",
+      "what": "Apples",
+      "shares": [
+        {
+          "each": 1,
+          "left": 2
+        },
+        {
+          "each": 2,
+          "short": 3
+        }
+      ],
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        }
+      ]
+    },
+    "goal": {
+      "plan": {
+        "of": "who"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "each": 1,
+      "gap": 5,
+      "who": 5,
+      "what": 7
+    }
+  }
+}

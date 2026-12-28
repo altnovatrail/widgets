@@ -32,7 +32,7 @@ const slow = { timeout: 60_000 };
 const PHONE = 298;
 
 const sweets = () => named("excess-deficit-5-key-children.json").scene;
-const fork = () => named("excess-deficit-5-fork.json").scene;
+const rests = () => named("plans-two-rests.json").scene;
 const tank = () => named("job-hours.json").scene;
 const pumps = () => named("job-suppose.json").scene;
 
@@ -115,7 +115,7 @@ bundleInEngines("bars", (on) => {
 
   test("draws a number supposed and what it breaks, let go by the next move", slow, async () => {
     for (const [scene, number, right] of [
-      [fork(), 9, "8"],
+      [rests(), 9, "8"],
       [pumps(), 18, "8"],
     ] as const) {
       await open(scene);
@@ -147,7 +147,7 @@ bundleInEngines("bars", (on) => {
 
   test("lays the theme and the language that settings bring", slow, async () => {
     for (const [scene, name] of [
-      [sweets(), "Два способа раздать"],
+      [sweets(), "Два расклада одних"],
       [tank(), "Работа одной полоской"],
     ] as const) {
       await open(scene);

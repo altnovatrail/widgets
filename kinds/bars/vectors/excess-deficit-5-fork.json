@@ -1,9 +1,9 @@
 {
-  "description": "The fork: 3 each leave 17 and 5 each leave 1, two rests, 16 apart: 8 children. For 9, two rests added, the ends are 2 apart.",
+  "description": "Both steps of the fork of the lesson excess-deficit, grade 5: 3 flowers in each vase leave 17 and 5 leave 1, two rests, 16 apart: 8 vases, 41 flowers. For 9, the two rests added, the ends are 2 apart; 41 vases are past the 12 the strips are laid for.",
   "scene": {
     "plans": {
-      "who": "Children",
-      "what": "Sweets",
+      "who": "Vases",
+      "what": "Flowers",
       "shares": [
         {
           "each": 3,
@@ -12,16 +12,6 @@
         {
           "each": 5,
           "left": 1
-        }
-      ],
-      "options": [
-        {
-          "id": "8",
-          "label": "8"
-        },
-        {
-          "id": "9",
-          "label": "9"
         }
       ]
     },
@@ -37,8 +27,7 @@
   "seed": "0",
   "start": {
     "state": {
-      "supposed": null,
-      "chosen": null
+      "supposed": null
     },
     "goal": false
   },
@@ -53,8 +42,7 @@
         "state": {
           "supposed": {
             "asked": 9
-          },
-          "chosen": null
+          }
         },
         "goal": false
       },
@@ -67,8 +55,7 @@
         "state": {
           "supposed": {
             "asked": 8
-          },
-          "chosen": null
+          }
         },
         "goal": false
       }
@@ -76,23 +63,17 @@
     [
       {
         "move": {
-          "choose": "9"
+          "suppose": {
+            "asked": 41
+          }
         },
-        "state": {
-          "supposed": null,
-          "chosen": "9"
-        },
-        "goal": false
+        "refused": "no-room"
       },
       {
         "move": {
           "choose": "8"
         },
-        "state": {
-          "supposed": null,
-          "chosen": "8"
-        },
-        "goal": true
+        "refused": "op-not-in-scene"
       }
     ]
   ],

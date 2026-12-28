@@ -97,7 +97,10 @@ export class ModeDrawing<
   protected draw(view: View<Scene, State, Move>, l: Layout, cursor: string | undefined): Laid {
     const { panel, keys } = this.#panel.said(this.lang);
     const showing = this.showing(view);
-    const boxes = new Map(this.shown(view, l).map((part) => [part.id, part.box] as const));
+    const boxes = new Map([
+      ...this.shown(view, l).map((part) => [part.id, part.box] as const),
+      ...(this.#panel.ringed?.(l) ?? []),
+    ]);
     const tapped = (move: Move) => this.#panel.tapped(move);
     const marks = modeMarks(tapped, showing, view.lesson, this.highlights, cursor);
     return {

@@ -1,17 +1,17 @@
 {
-  "description": "The key's first step: 5 sweets each, or 7 each, so each child gets 2 more.",
+  "description": "Steps 1 and 2 of the key of the lesson excess-deficit, grade 5: 4 sweets each, or 6 each, so each child gets 2 more. 6 is the whole share of the second plan, 10 adds the two shares.",
   "scene": {
     "plans": {
       "who": "Children",
       "what": "Sweets",
       "shares": [
         {
-          "each": 5,
-          "left": 8
+          "each": 4,
+          "left": 11
         },
         {
-          "each": 7,
-          "short": 6
+          "each": 6,
+          "short": 3
         }
       ],
       "options": [
@@ -20,12 +20,12 @@
           "label": "2"
         },
         {
-          "id": "7",
-          "label": "7"
+          "id": "6",
+          "label": "6"
         },
         {
-          "id": "12",
-          "label": "12"
+          "id": "10",
+          "label": "10"
         }
       ]
     },
@@ -46,10 +46,19 @@
     [
       {
         "move": {
-          "choose": "12"
+          "choose": "6"
         },
         "state": {
-          "chosen": "12"
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
         },
         "goal": false
       },
@@ -71,7 +80,7 @@
       "each": 2,
       "gap": 14,
       "who": 7,
-      "what": 43
+      "what": 39
     }
   }
 }
