@@ -1,14 +1,18 @@
 // The parts of a scene of solids as the kind gives them from the scene alone, which a module's gate
 // holds a step's names to, against those the panel reports at the scene's start on a phone's
-// sheet, the test host and an iPad: the same IDs in the same order on every scene vector.
+// sheet, the test host and an iPad: the same IDs in the same order on every scene vector; and in a
+// state with the layer laid round the cubes without paint, a block sawn apart or a layer of water
+// lifted out.
 import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
+import type { Move } from "../../kinds/solids/kind.ts";
 import { parts } from "../../kinds/solids/parts.ts";
 import { rollBackPart, rollPart } from "../../kinds/solids/track.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { layout } from "./layout.ts";
+import { panelAfter } from "./modes.fixture.ts";
 import { shown } from "./showing.ts";
-import { SHEET, vectors } from "./vectors.fixture.ts";
+import { named, SHEET, vectors } from "./vectors.fixture.ts";
 
 describe("the parts of the kind", () => {
   test.each(vectors.map(({ file, scene }) => [file, scene] as const))(
@@ -39,6 +43,33 @@ describe("the parts of the kind", () => {
       }
     },
   );
+
+  test.each([
+    ["views-5-key-sawn", [{ wrap: true }]],
+    ["views-5-key-sawn", [{ wrap: true }, { saw: true }]],
+    ["views-5-key-sawn", [{ wrap: true }, { wrap: true }]],
+    ["views-5-block-of-64-sawn", [{ saw: true }]],
+    ["volume-5-key-layer", [{ layer: true }]],
+  ] satisfies [string, Move[]][])("are those the panel reports of %s after %j", (file, moves) => {
+    const { state, now } = panelAfter(file, moves);
+    expect(parts(named(file), [], state).map((p) => p.id)).toEqual(now.parts.map((p) => p.id));
+  });
+
+  test("are those the panel reports of a block with an arrow, which it loses once sawn apart", () => {
+    const block = { bare: 8, saw: true };
+    const arrow = { block, words: { arrow: "Front" } };
+    for (const [moves, laid] of [
+      [[{ wrap: true }], true],
+      [[{ wrap: true }, { saw: true }], false],
+    ] satisfies [Move[], boolean][]) {
+      const { state, now } = panelAfter(arrow, moves);
+      const r = solids.read(arrow);
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      const ids = parts(r.scene, [], state).map((p) => p.id);
+      expect(ids).toEqual(now.parts.map((p) => p.id));
+      expect(ids.includes("arrow")).toBe(laid);
+    }
+  });
 
   test("are those the panel reports with a button of it hidden, nothing else moved", {
     timeout: 60_000,

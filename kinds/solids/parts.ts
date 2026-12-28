@@ -19,10 +19,12 @@
 // the stone beside it or in it, "stone", the water it moved, "water-layer", and the buttons "sink"
 // and "lift-out"; two blocks, "block-first" and "block-second", a tap on either taking it apart, and
 // the buttons "lay" and "lay-off" of copies of the first laid in the second; the row of options,
-// "box", and each thing, "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
-// small triangles of the drawing in depth that sight.ts works out. The eye's view, "eye", comes
-// with a look's state and is the drawing's alone, and so are the cubes a cut taken out, a layer
-// lifted or a block sawn apart brings in sight.
+// "box", and each thing, "box-<id>". They follow the scene, never the layout: which cubes are in
+// sight is the small triangles of the drawing in depth that sight.ts works out. A state adds the
+// layers and cubes of the whole once the layer is laid round the cubes without paint, and every cube
+// of a block sawn apart, as a step that starts there names them. The eye's view, "eye", comes with a
+// look's state and is the drawing's alone, and so are the cubes a cut taken out or a layer lifted
+// brings in sight.
 //
 // A lesson's step may hide the row of options, "box", with its things, or a thing by its own name,
 // so that the things come on one scene from a later step with every other part where it stood: a
@@ -34,12 +36,13 @@ import { blockCube, cubesAtStart, cutPart, layerPart } from "./block.js";
 import { offPart, placePart, standsPart } from "./build.js";
 import { cubePart, floorOf, wallPart } from "./count.js";
 import { facePart, inSight, inView, sidePart } from "./dice.js";
+import type { State } from "./kind.js";
 import { netPart } from "./net.js";
 import { sawPart } from "./paint.js";
 import { layOffPart, layPart, pairNames, pairPart } from "./pair.js";
 import { boxPart, type Scene, type View } from "./scene.js";
 import { cubesDrawn, sight } from "./sight.js";
-import { layerButton, sinkPart, stonePart, tankPart } from "./tank.js";
+import { layerButton, sinkPart, stonePart, tankPart, waterLayerPart } from "./tank.js";
 import { towerDie, towerFace, towerFaces, towerWhole } from "./tower.js";
 import { rollBackPart, rollPart, trackPart, trackSquare } from "./track.js";
 import { gridOf, type Rows, squareName, towerPart } from "./views.js";
@@ -70,6 +73,7 @@ export type Part = {
     | "place"
     | "tank"
     | "stone"
+    | "water"
     | "block"
     | "button"
     | "box"
@@ -153,17 +157,21 @@ function towers(rows: Rows, prefix = ""): Tower[] {
   return out;
 }
 
+/** What of the state adds parts or takes them off: the layer laid round a block, it sawn apart, a layer of water lifted out. */
+type PartsState = Pick<State, "wrapped" | "sawn" | "out">;
+
 /** The cubes of a block in sight, layer by layer from the table, and the cuts it names. */
-function blockParts(block: NonNullable<Scene["block"]>): Part[] {
-  const cubes = cubesAtStart(block);
+function blockParts(block: NonNullable<Scene["block"]>, { wrapped, sawn }: PartsState): Part[] {
+  const bare = block.bare !== null && wrapped !== true;
+  const cubes = bare ? cubesAtStart(block) : block.cubes;
   const seen = new Set([...sight(cubes).values()].map(({ cube }) => cube));
-  const shown = cubes.filter((_, i) => seen.has(i));
+  const shown = sawn === true ? cubes : cubes.filter((_, i) => seen.has(i));
   // A layer is what it shows beside the cuts, which are parts of their own.
   const levels = Array.from({ length: block.high }, (_, z) => z).filter((z) =>
     shown.some((c) => c.z === z && !block.cuts.some((cut) => cut.cubes.includes(c))),
   );
   // The cubes without paint tell no layer of the whole, whose size a learner is to find.
-  const layers = block.bare === null ? levels : [];
+  const layers = bare ? [] : levels;
   return [
     ...layers.map((z): Part => ({ id: layerPart(z + 1), of: "layer" })),
     ...shown.map((c): Part => ({ id: blockCube(c), of: "cube" })),
@@ -182,15 +190,12 @@ const buildParts = ({ rows, places }: NonNullable<Scene["build"]>): Part[] => [
   { id: offPart, of: "button" },
 ];
 
-/** The tank, its stone, and the buttons that move the stone and a layer of the water. */
-const tankParts = ({ after }: NonNullable<Scene["tank"]>): Part[] => [
+/** The tank, its stone, the layer of water lifted out, and the buttons that move the two. */
+const tankParts = ({ after }: NonNullable<Scene["tank"]>, { out }: PartsState): Part[] => [
   { id: tankPart, of: "tank" },
-  ...(after === null
-    ? []
-    : ([
-        { id: stonePart, of: "stone" },
-        { id: sinkPart, of: "button" },
-      ] as const)),
+  ...(after === null ? [] : [{ id: stonePart, of: "stone" } as const]),
+  ...(out === true ? [{ id: waterLayerPart, of: "water" } as const] : []),
+  ...(after === null ? [] : [{ id: sinkPart, of: "button" } as const]),
   { id: layerButton, of: "button" },
 ];
 
@@ -243,9 +248,15 @@ function viewParts(scene: Scene, view: View): Part[] {
  * the tower of dice; the track, its squares and its buttons; each die and its faces in sight, then
  * the flat faces; the row of options and its things. A button, the row of options or a thing the
  * step's hidden parts name is left out, the box where every thing is hidden too; any other name
- * hides nothing.
+ * hides nothing. A state with the layer laid round the cubes without paint, or a block sawn apart,
+ * gives the block's layers and cubes as the panel then lays them, sawn with no arrow; one with a
+ * layer of water lifted out gives that layer.
  */
-export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+export function parts(
+  scene: Scene,
+  hidden: readonly string[] = [],
+  state: PartsState = {},
+): Part[] {
   const out: Part[] = [];
   const rows = scene.rows;
   const arrow: Part[] = scene.words.arrow === undefined ? [] : [{ id: "arrow", of: "arrow" }];
@@ -266,7 +277,8 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   if (scene.build !== null) out.push(...buildParts(scene.build));
   for (const view of scene.views) out.push(...viewParts(scene, view));
   if (rows !== null && scene.plan) out.push(...planParts(rows));
-  if (scene.block !== null) out.push(...blockParts(scene.block), ...arrow);
+  if (scene.block !== null)
+    out.push(...blockParts(scene.block, state), ...(state.sawn === true ? [] : arrow));
   if (scene.net !== null) {
     out.push({ id: "net", of: "net" });
     out.push(...scene.net.squares.map(({ id }): Part => ({ id: netPart(id), of: "net-square" })));
@@ -274,7 +286,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   }
   if (scene.tower !== null) out.push(...towerParts(scene.tower));
   if (scene.track !== null) out.push(...trackParts(scene.track));
-  if (scene.tank !== null) out.push(...tankParts(scene.tank));
+  if (scene.tank !== null) out.push(...tankParts(scene.tank, state));
   if (scene.pair !== null) out.push(...pairParts(scene.pair));
   for (const die of scene.dice) {
     out.push({ id: die.id, of: "die" });
