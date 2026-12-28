@@ -96,6 +96,12 @@ const countFigure = (l: PlacesLayout, laid: LaidPlace, look: string): Drawn[] =>
 const labelFigure = ({ label }: LaidPlace): Drawn[] =>
   label === null ? [] : [words("place-label", label.x, label.y, label.size, label.text)];
 
+/** The width a figure of the panel keeps to where it is a place's label, which a wide face may pass. */
+export const labelRoom = (l: PlacesLayout, drawn: Drawn): number | null =>
+  drawn.el === "text" && drawn.look === "place-label"
+    ? (l.places.find(({ label }) => label?.y === drawn.y)?.label?.room ?? null)
+    : null;
+
 /** What a state lays over the layout. */
 export function placesFigures(
   l: PlacesLayout,

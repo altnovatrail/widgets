@@ -2,9 +2,12 @@
 // narrow panel, that no state moves anything, how high the lessons' panels stand, what a state lays —
 // the branch, the counts, the frames, the points, the rings of what a table does not keep —, the
 // solver's showings, the parts' words, and what a tap plays and marks.
+
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { tree } from "../../kinds/tree/index.ts";
 import type { Scene, State } from "../../kinds/tree/kind.ts";
+import { usual } from "../cards/task.ts";
 import type { Box } from "../frame.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { boardAnswer, boardShownLaid, boardShownSaid, boardWays } from "./boardShowings.ts";
@@ -20,15 +23,17 @@ import {
   undoes,
 } from "./modes.ts";
 import type { PlacesLayout } from "./placesLayout.ts";
-import { answerLine } from "./placesShown.ts";
+import { answerLine, labelRoom } from "./placesShown.ts";
 import { joined, NOTHING, type Showing } from "./showings.ts";
 import {
   boardVectors as boards,
+  folder,
   matchVectors,
   named,
   namedBoard,
   overlap,
   PANEL,
+  sceneOf,
   WIDTHS,
 } from "./vectors.fixture.ts";
 
@@ -84,6 +89,13 @@ describe("the panels of places and of matches", () => {
       ["tree-places-orders", 350, 510],
       ["tree-places-fork", 310, 470],
       ["tree-places-box", 350, 400],
+      ["enumeration-5-riddle", 370, 400],
+      ["enumeration-5-key-first", 350, 510],
+      ["enumeration-5-key", 350, 510],
+      ["enumeration-5-key-frame", 350, 510],
+      ["enumeration-5-key-orders", 350, 510],
+      ["enumeration-5-fork", 310, 470],
+      ["enumeration-5-box", 350, 400],
       ["tree-matches-riddle", 370, 400],
       ["tree-matches-key", 350, 510],
       ["tree-matches-fork", 310, 470],
@@ -136,6 +148,31 @@ describe("the panels of places and of matches", () => {
       expect(label?.x).toBeLessThan(box.x);
     }
     for (const { label, box } of over.places) expect(label?.y).toBeLessThan(box.y);
+  });
+
+  test("keep a long Russian label at the left of six choices on a phone's paper, clear of them", () => {
+    const labels = ["Шапка", "Голова", "Туловище", "Ноги"];
+    const { choices, goal } = JSON.parse(
+      readFileSync(new URL("enumeration-5-cut-page-creatures.json", folder), "utf8"),
+    ).scene as { choices: object; goal: object };
+    const book = sceneOf({
+      choices: { ...choices, places: labels.map((label) => ({ label })) },
+      goal,
+    });
+    for (const width of [287, PANEL]) {
+      for (const { label, box } of (laid(book, width) as PlacesLayout).places) {
+        expect(label?.y).toBe(box.y + box.height / 2);
+        const end = (label?.x ?? 0) + usual(label?.text ?? "") * (label?.size ?? 0);
+        expect(end).toBeLessThan(box.x);
+        expect(box.width / 6).toBeGreaterThanOrEqual(26);
+      }
+    }
+    // A face that lays it wider is squeezed into the room left of the choices.
+    const narrow = laid(book, 287) as PlacesLayout;
+    const rooms = figuresAt(narrow, book, {}).figures.map((drawn) => labelRoom(narrow, drawn));
+    expect(rooms.filter((room) => room !== null)).toHaveLength(4);
+    for (const { label, box } of narrow.places)
+      expect((label?.x ?? 0) + (label?.room ?? Number.NaN)).toBeLessThan(box.x);
   });
 
   test("go by numbers over the columns where a team is a name alone, by pictures else", () => {

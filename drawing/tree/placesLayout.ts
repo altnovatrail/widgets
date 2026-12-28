@@ -90,11 +90,15 @@ export interface LaidPlace {
   readonly box: Box;
   readonly picks: readonly LaidPick[];
   readonly count: Box;
-  /** Where the label starts, the middle of its line and its type; null for a place with none. */
+  /**
+   * Where the label starts, the middle of its line, its type and the width it keeps to; null for a
+   * place with none.
+   */
   readonly label: {
     readonly x: number;
     readonly y: number;
     readonly size: number;
+    readonly room: number;
     readonly text: string;
   } | null;
 }
@@ -121,11 +125,16 @@ function layRows(scene: ChoicesScene, width: number, top: number, on: Device) {
   const { places } = scene.choices;
   const room = width - 2 * edge - s.count;
   const labels = places.map((place) => reckon(place.label ?? "") * s.label);
-  const widest = Math.max(...labels);
   const tags = [...scene.things.values()].some(isTag);
   const most = Math.max(...places.map((place) => place.row.length));
   const least = tags ? s.tag * 0.8 : LEAST_PITCH[on];
-  const beside = widest > 0 && widest + LABEL_ROOM + most * least <= room;
+  // Reckoned by its widest letters a label is some half as wide again as it is drawn: one that fits by
+  // its letters' usual widths stands beside its row too, not over it among the branches.
+  const reckoned = Math.max(...labels);
+  const drawn = Math.max(...places.map((place) => usual(place.label ?? "") * s.label * 1.05));
+  const fits = (label: number) => label + LABEL_ROOM + most * least <= room;
+  const widest = fits(reckoned) ? reckoned : drawn;
+  const beside = widest > 0 && fits(widest);
   const left = beside ? widest + LABEL_ROOM : 0;
   const over = widest > 0 && !beside ? s.label + 5 : 0;
   const pitch = Math.min(tags ? s.tag : s.pitch, (room - left) / most);
@@ -166,6 +175,7 @@ function layRows(scene: ChoicesScene, width: number, top: number, on: Device) {
               x: start,
               y: beside ? rowTop + s.row / 2 : rowTop - 3 - s.label / 2,
               size: beside ? s.label : size,
+              room: beside ? widest : width - edge - start,
               text: place.label,
             },
     };

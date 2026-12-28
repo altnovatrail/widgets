@@ -48,6 +48,7 @@ import {
   type TreeLayout,
   undoes,
 } from "./modes.js";
+import { labelRoom } from "./placesShown.js";
 import { joined, markBoxes, type Showing, shownLaid, shownSaid } from "./showings.js";
 import { TABLE_SIZES } from "./tableLayout.js";
 import { keepRefused, keepWords, said } from "./text.js";
@@ -253,7 +254,10 @@ export class TreeDrawing extends ShowingPanelDrawing<
             frame.append(...h.figures.map((drawn) => this.figure(drawn)));
             return frame;
           }),
-        ...state.figures.map((drawn) => this.figure(drawn)),
+        ...state.figures.map((drawn) => {
+          const room = "places" in l ? labelRoom(l, drawn) : null;
+          return room === null ? this.figure(drawn) : this.roomed(drawn, room);
+        }),
         ...state.stamps.map((stamp) => this.stamp(stamp)),
         ...(isCoins(l) ? this.#keeping(view, l) : []),
         // The faded nodes under the numbers and strokes laid on them.
