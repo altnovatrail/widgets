@@ -1,0 +1,146 @@
+{
+  "description": "The last stage of the lesson ratio-sharing, grade 5, the riddle's dogs again, to be cut: the dogs are 2 parts above and 1 below, so every part after is cut in 2; one part of 3 came, and the dogs are 2 of them, 6. The step asks for that cut; each other cut it answers in words of its own is played here, and 2 above with 4 below matches too, in parts half as large.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "cats",
+          "label": "Cats"
+        },
+        {
+          "id": "dogs",
+          "label": "Dogs"
+        }
+      ],
+      "before": [1, 2],
+      "after": [1, 1],
+      "stays": "dogs",
+      "change": 3
+    },
+    "operations": {
+      "split": {}
+    },
+    "goal": {
+      "amount": {
+        "of": "dogs",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "split": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 1
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 3
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 4
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 4
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "before": [1, 2],
+      "after": [2, 2],
+      "moved": 1,
+      "part": 3
+    }
+  }
+}

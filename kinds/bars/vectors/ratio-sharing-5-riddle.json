@@ -1,0 +1,122 @@
+{
+  "description": "The riddle of the lesson ratio-sharing, grade 5: 2 dogs to a cat, then 3 cats more and as many cats as dogs. The dogs stay, 2 parts and then 1, so a cat's part before is 3 and the dogs are 6. A guess is judged by nothing; 3 is one part, 9 the cats and dogs at first, 12 the cats and dogs now.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "cats",
+          "label": "Cats"
+        },
+        {
+          "id": "dogs",
+          "label": "Dogs"
+        }
+      ],
+      "before": [1, 2],
+      "after": [1, 1],
+      "stays": "dogs",
+      "change": 3,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "9",
+          "label": "9"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "goal": {
+      "amount": {
+        "of": "dogs",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "before": [1, 2],
+      "after": [2, 2],
+      "moved": 1,
+      "part": 3
+    }
+  }
+}

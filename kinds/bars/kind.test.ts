@@ -1215,6 +1215,12 @@ describe("the tasks of the topic", () => {
     "ratio-sharing-canoes-on-a-lake": "24",
     "ratio-sharing-drink-in-a-barrel": "300",
     "ratio-sharing-letters-and-parcels-in-a-van": "660",
+    // Grade 5, on strips of one ratio, then on two ratios of one story, one of the two, both together
+    // and the gap what stays.
+    "ratio-sharing-flutes-in-a-parade": "48",
+    "ratio-sharing-pigeons-leave-a-roof": "60",
+    "ratio-sharing-boats-between-harbours": "120",
+    "ratio-sharing-oak-and-pine-by-a-mill": "80",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {

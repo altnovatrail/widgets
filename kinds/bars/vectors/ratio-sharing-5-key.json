@@ -1,0 +1,157 @@
+{
+  "description": "The key of the lesson ratio-sharing, grade 5, all five steps on one scene: red to blue 2 : 3, 27 red more, then 7 : 6. Blue stays, 3 parts and 6, so every part before is cut in 2, 4 : 6; 3 parts came, 9 in each, and 10 parts were there at first, 90. A step asks for the cut of 2 above and none below; each other cut it answers in words of its own is played here, and 4 above with 2 below matches too, in parts half as large.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "red",
+          "label": "Red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "color": "blue"
+        }
+      ],
+      "before": [2, 3],
+      "after": [7, 6],
+      "stays": "blue",
+      "change": 27
+    },
+    "operations": {
+      "split": {}
+    },
+    "goal": {
+      "amount": {
+        "of": "both",
+        "at": "before"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "split": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 2,
+            "after": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 2
+          }
+        },
+        "refused": "cut-so"
+      }
+    ],
+    [
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 1
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 3
+          }
+        },
+        "state": {
+          "split": {
+            "before": 3,
+            "after": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "before",
+            "into": 4
+          }
+        },
+        "state": {
+          "split": {
+            "before": 4,
+            "after": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 4,
+            "after": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 90,
+    "asks": "value",
+    "witness": {
+      "before": [4, 6],
+      "after": [7, 6],
+      "moved": 3,
+      "part": 9
+    }
+  }
+}

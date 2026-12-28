@@ -1,0 +1,86 @@
+{
+  "description": "The fork of the lesson ratio-sharing, grade 5: Lena's shells to Tom's 7 : 2, she gives him 14, then 2 : 1. Both together stay, 9 parts and 3, so every part after is cut in 3, 6 : 3; one part passed, 14, and there are 126 in all. Each number tried plays the cut it stands for: 84, 6 parts of 14, cuts in 2, which does not match, 126 in 3; 42 takes the 14 for a part below as it is and cuts nothing.",
+  "scene": {
+    "ratio": {
+      "kinds": [
+        {
+          "id": "lena",
+          "label": "Lena"
+        },
+        {
+          "id": "tom",
+          "label": "Tom"
+        }
+      ],
+      "before": [7, 2],
+      "after": [2, 1],
+      "stays": "both",
+      "change": 14
+    },
+    "operations": {
+      "split": {}
+    },
+    "goal": {
+      "amount": {
+        "of": "both",
+        "at": "after"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "split": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 2
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 2
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "split": {
+            "row": "after",
+            "into": 3
+          }
+        },
+        "state": {
+          "split": {
+            "before": 1,
+            "after": 3
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 126,
+    "asks": "value",
+    "witness": {
+      "before": [7, 2],
+      "after": [6, 3],
+      "moved": 1,
+      "part": 14
+    }
+  }
+}
