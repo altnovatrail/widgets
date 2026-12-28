@@ -32,14 +32,23 @@
 // lines from point to point than it takes, the ends asked of one that has no two points of an odd
 // number of lines, a sheet cut apart whose two cuts stand at one place or off it, that is too thin or
 // whose goal asks what its picture tells already or never does, or whose colours are fewer or more
-// than its parts, a top of a triangle off its side, a
+// than its parts, a top of a triangle off its side, its height drawn already where a tap draws it, a
 // rectangle too tall or too long, an area that is no whole number, a ring of points whose numbers no
 // lines give where a goal counts the lines — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
 import { areaOf, maxInside } from "./areas.js";
-import { bandColors, looks, maxBands, maxCorners, maxPegs, minCorners, minPegs } from "./bands.js";
+import {
+  bandColors,
+  figureColors,
+  looks,
+  maxBands,
+  maxCorners,
+  maxPegs,
+  minCorners,
+  minPegs,
+} from "./bands.js";
 import { maxDegree, maxJoined, maxLinks, maxRing, maxTold, minRing } from "./degrees.js";
 import {
   maxSymbols,
@@ -451,6 +460,12 @@ const corner = (most: number): Schema => ({
   maxItems: 2,
 });
 
+/** The colour a figure's statement names it by. */
+const figureColor = (what: string): Schema => ({
+  description: `${what}, by its name, as where the statement names it by its colour; the pale colour of every figure where left out.`,
+  enum: [...figureColors],
+});
+
 /** A figure on squared paper. */
 const squaresMember: Schema = {
   description:
@@ -488,6 +503,7 @@ const squaresMember: Schema = {
             type: "string",
             pattern: labelPattern,
           },
+          color: figureColor("The colour the figure is painted in"),
         },
         required: ["corners"],
         unevaluatedProperties: false,
@@ -870,6 +886,12 @@ const figuredMembers: Schema = {
         uniqueItems: true,
       },
       unit: unitMember,
+      color: figureColor("The colour the triangles are painted in"),
+      dashed: {
+        description:
+          "Only true: each height stands from the start as a dashed line, which a statement speaks of, with no length but the rectangle's; the scene then plays no height. No line where left out.",
+        const: true,
+      },
     },
     required: ["base", "height", "tops"],
     unevaluatedProperties: false,

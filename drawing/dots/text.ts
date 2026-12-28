@@ -16,7 +16,7 @@
 // to English.
 
 import type { Strip } from "../../kinds/dots/areas.js";
-import type { BandColor as Color, Laid, Look, Side } from "../../kinds/dots/bands.js";
+import type { BandColor as Color, FigureColor, Laid, Look, Side } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
 import { colourName, gearColour, type Language } from "../line/text.js";
 
@@ -549,13 +549,21 @@ export const sheetSideLabel = (side: Strip, lang: Language): string =>
 export const cutLabel = (cut: number, edge: 1 | 2 | null, lang: Language): string =>
   `${words[lang].cut} ${cut}${edge === null ? "" : `, ${words[lang].cutEdge} ${edge}`}`;
 
+const gray: Record<Language, string> = { en: "grey", ru: "серый" };
+
+/** A figure's label with the colour the scene paints it in: "Figure 1, yellow". */
+export const painted = (label: string, color: FigureColor | null, lang: Language): string => {
+  if (color === null) return label;
+  return `${label}, ${color === "gray" ? gray[lang] : colourName(color, lang)}`;
+};
+
 /** A rectangle with a triangle in it, by its number: "Rectangle 1". */
 export const rectangleLabel = (number: number, lang: Language): string =>
   `${words[lang].rectangle} ${number}`;
 
-/** A triangle in its rectangle, by its number: "Triangle 1". */
-export const triangleLabel = (number: number, lang: Language): string =>
-  `${words[lang].triangle} ${number}`;
+/** A triangle in its rectangle, by its number and its colour, where it has one: "Triangle 1, grey". */
+export const triangleLabel = (number: number, color: FigureColor | null, lang: Language): string =>
+  painted(`${words[lang].triangle} ${number}`, color, lang);
 
 /** A place the top of a triangle slides to, by how far it is from the left: "Place for the top: 4". */
 export const topLabel = (at: number, lang: Language): string => `${words[lang].topPlace}: ${at}`;

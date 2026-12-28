@@ -1,0 +1,125 @@
+{
+  "description": "The Key's first step of the fifth year's lesson of area: the height drawn and the rectangle to its left, 4 by 6: 24, its number chosen before or after; 20 is the way round it.",
+  "scene": {
+    "triangle": {
+      "base": 10,
+      "height": 6,
+      "tops": [4],
+      "unit": "cm"
+    },
+    "box": [20, 24, 36, 60],
+    "operations": {
+      "height": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "height": false,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "height": {}
+        },
+        "state": {
+          "height": true,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "height": true,
+          "chosen": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 36
+        },
+        "state": {
+          "height": true,
+          "chosen": 36
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "height": true,
+          "chosen": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "height": true,
+          "chosen": 24
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "height": false,
+          "chosen": 24
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "height": {}
+        },
+        "state": {
+          "height": true,
+          "chosen": 24
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "height": false,
+          "chosen": 60
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "rectangle": 60,
+      "sides": [24, 36]
+    }
+  }
+}

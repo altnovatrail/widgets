@@ -22,6 +22,7 @@ import {
 } from "./degrees.ts";
 import { dots } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
+import { parts } from "./parts.ts";
 import { maxNumber } from "./scene.ts";
 import { cutSupposed, moreOf, type Sheet, sheetPieces, sumBySides, waysRound } from "./sheet.ts";
 import { twiceOf } from "./triangle.ts";
@@ -45,6 +46,7 @@ const statesOf = (input: unknown): number => {
   if (!graph.ok) throw new Error("a graph within the kind's limits");
   return graph.graph.nodes.length;
 };
+const idsOf = (scene: Scene): string[] => parts(scene).map(({ id }) => id);
 const play = (scene: Scene, state: State, move: unknown) =>
   dots.play(scene, state, move as Move, { version: 0, seed: "0" });
 const reached = (scene: Scene, ...moves: unknown[]): State =>
@@ -225,6 +227,21 @@ describe("a triangle in its rectangle", () => {
     ]);
     expect(errorsOf({ ...still, goal: { area: { of: "middle" } } })).toMatchObject([
       { path: "/goal/area/of" },
+    ]);
+  });
+
+  test("is painted in its colour, its height dashed from the start with no tap to draw it", () => {
+    const fin = { base: 30, height: 18, tops: [24], color: "gray", dashed: true };
+    const scene = read({ triangle: fin, goal: { area: {} } });
+    expect(scene.triangle).toMatchObject({ color: "gray", dashed: true });
+    expect(keyOf({ triangle: fin, goal: { area: {} } })).toBe(270);
+    expect(idsOf(scene)).toEqual(["rectangle-1", "triangle-1", "height"]);
+    const two = read({ triangle: { ...fin, tops: [0, 24] } });
+    expect(idsOf(two)).not.toContain("height");
+    const plain = read({ triangle: { base: 30, height: 18, tops: [24] } });
+    expect(plain.triangle).toMatchObject({ color: null, dashed: false });
+    expect(errorsOf({ triangle: fin, operations: { height: {} } })).toMatchObject([
+      { path: "/operations/height" },
     ]);
   });
 
@@ -493,6 +510,8 @@ describe("a scene of these pictures that says what is no picture of theirs", () 
     ["/triangle", { triangle: [] }],
     ["/triangle/base", { triangle: { ...triangle, base: 0 } }],
     ["/triangle/unit", { triangle: { ...triangle, unit: "" } }],
+    ["/triangle/color", { triangle: { ...triangle, color: "white" } }],
+    ["/triangle/dashed", { triangle: { ...triangle, dashed: 1 } }],
     ["/triangle/tops/0", { triangle: { ...triangle, tops: [11] } }],
     ["/triangle/tops/1", { triangle: { ...triangle, tops: [4, 4] } }],
     ["/goal/area", { triangle, goal: { area: 30 } }],

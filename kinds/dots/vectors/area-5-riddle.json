@@ -1,0 +1,75 @@
+{
+  "description": "The Riddle of the fifth year's lesson of area, and its Box: a triangle on a sheet of 6 by 4, half of it, 12; 24 is the whole sheet, 10 its two lengths, 6 a half of each.",
+  "scene": {
+    "triangle": {
+      "base": 6,
+      "height": 4,
+      "tops": [4],
+      "unit": "cm"
+    },
+    "box": [6, 10, 12, 24],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "chosen": 12
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "chosen": 24
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "rectangle": 24,
+      "sides": [16, 8]
+    }
+  }
+}

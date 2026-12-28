@@ -9,7 +9,7 @@
 // they are, and a state that named the pairs would have one count of squares made in many ways.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
-import { meet, sidesOf } from "./bands.js";
+import { type FigureColor, meet, readFigureColor, sidesOf } from "./bands.js";
 import { inside, type Place, turn, twiceArea } from "./pieces.js";
 import { checkOutline, readCorners } from "./plane.js";
 import { cellPart } from "./sticks.js";
@@ -48,6 +48,8 @@ export interface SquaresFigure {
   readonly number: number;
   /** The letter written in it; null where it has none. */
   readonly label: string | null;
+  /** The colour it is painted in; null where the scene names none. */
+  readonly color: FigureColor | null;
   /** The figure's corners, in the scene's order round it. */
   readonly corners: readonly Place[];
   /** The cells wholly in the figure, by their parts, in rows from the top left. */
@@ -122,7 +124,7 @@ function readFigure(
   errors: SceneError[],
 ): SquaresFigure | undefined {
   const at = pointer("/squares/figures", number - 1);
-  const members = object(value, at, errors, ["corners"], ["label"]);
+  const members = object(value, at, errors, ["corners"], ["label", "color"]);
   if (members === undefined) return undefined;
   const label = Object.hasOwn(members, "label")
     ? string(
@@ -133,9 +135,10 @@ function readFigure(
         "one capital letter",
       )
     : null;
+  const color = readFigureColor(members, at, errors);
   const path = pointer(at, "corners");
   const corners = readCorners(members.corners, path, errors, maxFigureCorners, sheet);
-  if (corners === undefined || label === undefined) return undefined;
+  if (corners === undefined || label === undefined || color === undefined) return undefined;
   const before = errors.length;
   checkOutline(corners, path, errors);
   if (errors.length > before) return undefined;
@@ -152,7 +155,7 @@ function readFigure(
     }
   }
   const twice = Math.abs(twiceArea(corners));
-  return { number, label, corners, wholes, halves, rest, twice };
+  return { number, label, color, corners, wholes, halves, rest, twice };
 }
 
 /** The cells a figure takes, whole or some part of them. */

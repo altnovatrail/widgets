@@ -463,6 +463,19 @@
                 "description": "Its letter, one capital in the script of the lesson's language, written in it, as \"A\" or \"Б\"; none where left out.",
                 "type": "string",
                 "pattern": "^\\p{Lu}$"
+              },
+              "color": {
+                "description": "The colour the figure is painted in, by its name, as where the statement names it by its colour; the pale colour of every figure where left out.",
+                "enum": [
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "blue",
+                  "purple",
+                  "pink",
+                  "gray"
+                ]
               }
             },
             "required": [
@@ -603,6 +616,23 @@
           "description": "The unit written after each length, one to four letters; none where left out.",
           "type": "string",
           "pattern": "^[^\\s0-9?]{1,4}$"
+        },
+        "color": {
+          "description": "The colour the triangles are painted in, by its name, as where the statement names it by its colour; the pale colour of every figure where left out.",
+          "enum": [
+            "red",
+            "orange",
+            "yellow",
+            "green",
+            "blue",
+            "purple",
+            "pink",
+            "gray"
+          ]
+        },
+        "dashed": {
+          "description": "Only true: each height stands from the start as a dashed line, which a statement speaks of, with no length but the rectangle's; the scene then plays no height. No line where left out.",
+          "const": true
         }
       },
       "required": [

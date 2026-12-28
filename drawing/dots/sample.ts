@@ -23,6 +23,8 @@ export const SAMPLE: readonly string[] = [
   "area-4-fork.json",
   "area-5-fork.json",
   "area-5-key.json",
+  "area-5-shark-fin.json",
+  "area-5-yellow-scarf.json",
   "dots-bands-cases.json",
   "dots-cases.json",
   "dots-loose-lines.json",
@@ -76,7 +78,7 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * its ticks and a side it asks, a side inside it, sides said to be equal and a length of several,
  * one drawn to scale, a part of it, the way round that, a rectangle inside it, a path and its
  * squares, a figure to draw in one stroke, figures on squared paper, their letters and a side of another slope, a sheet cut apart and its length left blank, a triangle
- * in its rectangle, one or two, a ring of points and a number of it asked, the numbers said of sides
+ * in its rectangle, one or two, a figure's colour and a height drawn from the start, a ring of points and a number of it asked, the numbers said of sides
  * beside those that answer; the goal by
  * its shape or its length; and each move it plays to a state — a piece shaded and one let go, a
  * copy kept and one let go, a band checked by a tap, one let go and several checked at once, a
@@ -123,6 +125,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.squares?.figures.some((figure) => figure.label !== null)) found.add("a letter");
   if ((scene.sheet?.blank.length ?? 0) > 0) found.add("a length left blank");
   if ((scene.sheet?.colors ?? null) !== null) found.add("parts of their colours");
+  const colour = scene.triangle?.color ?? scene.squares?.figures[0]?.color ?? null;
+  if (colour !== null) found.add(colour === "gray" ? "a figure of gray" : "a figure of its colour");
+  if (scene.triangle?.dashed) found.add("a height drawn from the start");
   if ((scene.triangle?.tops.length ?? 0) > 1) found.add("two triangles");
   if (scene.ring?.wants.includes(null)) found.add("a point's number asked");
   if (scene.sideNumbers !== null) found.add("numbers of sides beside answers");

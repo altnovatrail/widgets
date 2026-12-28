@@ -319,6 +319,52 @@ describe("a triangle in its rectangle", () => {
     ).toHaveLength(11);
   });
 
+  test("takes a finger half way to the next place, and none past it", () => {
+    for (const width of [PANEL, 640]) {
+      const list = targets(scene, layout(scene, width), null).filter(({ id }) =>
+        id.startsWith("top:"),
+      );
+      const boxes = list.map(({ box }) => box).sort((a, b) => a.x - b.x);
+      for (const [i, box] of boxes.entries()) {
+        expect(box.width).toBeGreaterThan(width === PANEL ? 40 : 38);
+        expect(box.height).toBeGreaterThan(30);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        const next = boxes[i + 1];
+        if (next !== undefined) expect(box.x + box.width).toBeLessThanOrEqual(next.x + 0.01);
+      }
+    }
+  });
+
+  test("stands in one place with its height to draw and with its top to slide", () => {
+    const frames = ["area-5-key-left", "area-5-key-triangle", "area-5-key-slide"].map(
+      (name) => layout(named(name), PANEL).triangles?.rectangles,
+    );
+    expect(new Set(frames.map((frame) => JSON.stringify(frame))).size).toBe(1);
+  });
+
+  test("paints a figure in its colour, says it, and dashes a height given from the start", () => {
+    const fin = named("area-5-shark-fin");
+    const start = dots.start(fin);
+    expect(looks(laidOf(fin, start))).toEqual(
+      expect.arrayContaining(["painted gray", "figure-line", "height-line dashed"]),
+    );
+    expect(textOf(laidOf(fin, start))).toEqual(["30 cm", "18 cm"]);
+    expect(lookOf(fin, start, "height")).toBe("18 cm");
+    const labels = (at: Scene, id: string) =>
+      (["en", "ru"] as const).map((lang) => {
+        const [l, held] = [layout(at, PANEL), heldOf(at, dots.start(at))];
+        const parts = shownParts(l, held, stateLaid(l, held, undefined, lang), lang);
+        return parts.find((part) => part.id === id)?.label;
+      });
+    expect(labels(fin, "triangle-1")).toEqual(["Triangle 1, grey", "Треугольник 1, серый"]);
+    const scarf = named("area-5-yellow-scarf");
+    expect(labels(scarf, "figure-1")).toEqual(["Figure 1, yellow", "Фигура 1, жёлтый"]);
+    expect(labels(scene, "triangle-1")).toEqual(["Triangle 1", "Треугольник 1"]);
+    const two = sceneOf({ triangle: { base: 12, height: 7, tops: [0, 4], dashed: true } });
+    const lines = looks(laidOf(two, dots.start(two)));
+    expect(lines.filter((look) => look === "height-line dashed")).toHaveLength(2);
+  });
+
   test("says of a tap where the top stands that it is there, and slides it by any other", () => {
     const l = layout(scene, PANEL);
     const list = targets(scene, l, null);

@@ -3,7 +3,8 @@
 // base's under each; the places the first one's top slides to, a dot at each a finger can tap apart
 // from the next; the room of the lengths the height cuts the base in; the line of the answer's sum;
 // and the button that draws the height. A state lays the triangle by where its top stands, and the
-// height. No area is written: the learner works it out. Nothing here names the DOM.
+// height, unless the scene draws it from the start, dashed. No area is written: the learner works
+// it out. Nothing here names the DOM.
 import type { Scene } from "../../kinds/dots/kind.js";
 import {
   HEIGHT_BUTTON,
@@ -21,6 +22,7 @@ import { wordsWidth } from "../line/words.js";
 import type { StagePart } from "../panel.js";
 import { pathOf } from "./geometry.js";
 import { LENGTH_SIZE, lengthWords } from "./plane.js";
+import { fillLook } from "./squares.js";
 import {
   type Language,
   rectangleLabel,
@@ -50,8 +52,13 @@ const OVER_OPTIONS = 124;
 /** The room between a rectangle and its lengths, and between a length and the next. */
 const OFF = 6;
 const BESIDE = 4;
-/** Half the square of a place the top slides to, and the discs of a place and of the top there. */
+/**
+ * Half the square of a place the top slides to, which is its room over the rectangle, and the discs
+ * of a place and of the top there.
+ */
 const HALF = 12;
+/** The most half a place's target is, where the next one tapped leaves the room: a finger's whole. */
+const FINGER = 22;
 const PLACE = 3;
 const TOP = 6;
 /** The side of the small square where the height meets the base. */
@@ -61,7 +68,7 @@ const SQUARE = 8;
 export interface LaidPlace {
   readonly at: number;
   readonly box: Box;
-  /** The square a finger taps it in; null where the place lies too near another that is tapped. */
+  /** What a finger taps it in, half way to the next one tapped; null where the place lies too near another. */
   readonly target: Box | null;
 }
 
@@ -107,6 +114,12 @@ function tapped({ base, tops }: Triangle, scale: number): number[] {
   return taken;
 }
 
+/** The least room between two places that are tapped, in lengths of the base. */
+const gapOf = (places: readonly number[]): number => {
+  const sorted = [...places].sort((a, b) => a - b);
+  return Math.min(...sorted.slice(1).map((at, i) => at - (sorted[i] as number)));
+};
+
 /** The triangles of a scene from a height down; null on any other scene. */
 export function layTriangles(
   scene: Scene,
@@ -130,11 +143,13 @@ export function layTriangles(
   const scale = Math.max(1 / base, whole(Math.min(wide / (tops.length * base), high / height)));
   const [w, h] = [base * scale, height * scale];
   const left = whole((width - tops.length * w - gaps - beside) / 2);
-  const y = top + (slides ? HALF : 2);
+  // The dots' room is kept where the height is drawn, so the picture stands in one place in both.
+  const y = top + (slides || draws ? HALF : 2);
   const rectangles = tops.map((_, i) => ({ x: left + i * (w + between), y, width: w, height: h }));
   const [first] = rectangles as [Box];
   const fingers = slides ? tapped(triangle, scale) : [];
   const half = Math.min(HALF, scale / 2);
+  const reach = Math.min(FINGER, whole(gapOf(fingers) * scale) / 2);
   const answer = answerOf(triangle, scene);
   const foot = y + h + (draws ? 2 : 1) * (size + OFF);
   const under = foot + (answer === null ? 0 : sumRoom(size));
@@ -153,7 +168,13 @@ export function layTriangles(
           const wide = (to: number): Box => {
             return { x: x - to, y: y - HALF, width: 2 * to, height: 2 * HALF };
           };
-          return { at, box: wide(half), target: fingers.includes(at) ? wide(HALF) : null };
+          // Over the rectangle there is the dots' room alone, and in it no other target.
+          const target = { x: x - reach, y: y - HALF, width: 2 * reach, height: HALF + reach };
+          return {
+            at,
+            box: wide(fingers.includes(at) ? HALF : half),
+            target: fingers.includes(at) ? target : null,
+          };
         })
       : [],
     draws,
@@ -219,12 +240,22 @@ const rowAt = ({ size }: LaidTriangles, box: Box, row: number): number =>
 function heightFigures(laid: LaidTriangles, top: number): Drawn[] {
   const [box] = laid.rectangles as readonly [Box];
   const { base } = laid.given;
+  return [
+    ...heightLine(laid, box, top, ""),
+    ...(top === 0 || top === base
+      ? []
+      : [baseWords(laid, 0, top, 0), baseWords(laid, top, base, 0)]),
+  ];
+}
+
+/** The line of a height in its rectangle, with the square at its foot. */
+function heightLine(laid: LaidTriangles, box: Box, top: number, look: string): Drawn[] {
   const x = box.x + top * laid.scale;
   const foot = box.y + box.height;
-  const side = top === base ? x - SQUARE : x + SQUARE;
+  const side = top === laid.given.base ? x - SQUARE : x + SQUARE;
   return [
     path(
-      "height-line",
+      `height-line${look}`,
       pathOf(
         [
           { x, y: box.y },
@@ -244,11 +275,12 @@ function heightFigures(laid: LaidTriangles, top: number): Drawn[] {
         false,
       ),
     ),
-    ...(top === 0 || top === base
-      ? []
-      : [baseWords(laid, 0, top, 0), baseWords(laid, top, base, 0)]),
   ];
 }
+
+/** A triangle in the pale colour of every one, or in its own with an outline over it. */
+const paintedTriangle = (d: string, color: Triangle["color"]): Drawn[] =>
+  color === null ? [path("triangle", d)] : [path(fillLook(color), d), path("figure-line", d)];
 
 /** The rectangles and their triangles at a state, the lengths, the top's places and the button. */
 export function triangleFigures(laid: LaidTriangles, held: TrianglesHeld, lang: Language): Drawn[] {
@@ -260,7 +292,8 @@ export function triangleFigures(laid: LaidTriangles, held: TrianglesHeld, lang: 
       const top = held.tops[i] as number;
       return [
         rect(`plane${held.rectangle ? " supposed" : ""}`, box.x, box.y, box.width, box.height),
-        path("triangle", pathOf(cornersOf(laid, box, top, "triangle"), true)),
+        ...paintedTriangle(pathOf(cornersOf(laid, box, top, "triangle"), true), given.color),
+        ...(given.dashed ? heightLine(laid, box, top, " dashed") : []),
         words(
           "length",
           box.x + box.width / 2,
@@ -337,26 +370,25 @@ export function triangleStageParts(
         },
         {
           id: trianglePart(i + 1),
-          label: triangleLabel(i + 1, lang),
+          label: triangleLabel(i + 1, given.color, lang),
           look: topLook(lengthWords(at, given.unit), lang),
           box: boxAround(corners, 0),
           outline: [corners],
         },
       ];
     }),
-    ...places.map(({ at, box: place, target }) => ({
+    ...places.map(({ at, box: place }) => ({
       id: topPart(at),
       label: topLabel(at, lang),
       look: at === top ? w.topHere : "",
-      // A place a finger taps takes its whole square, over the narrower ones beside it.
-      box: target ?? place,
+      box: place,
     })),
-    ...(draws
+    ...(draws || (given.dashed && rectangles.length === 1)
       ? [
           {
             id: HEIGHT_PART,
             label: w.height,
-            look: held.height ? lengthWords(given.height, given.unit) : w.undrawn,
+            look: held.height || given.dashed ? lengthWords(given.height, given.unit) : w.undrawn,
             box: boxAround(
               [
                 { x, y: box.y },

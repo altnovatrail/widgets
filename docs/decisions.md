@@ -7200,10 +7200,12 @@
 - **A ring whose lines are only counted has up to twelve points**, one whose lines are drawn nine. A task tells of twelve things and asks for no line, and no point there takes a finger; so, too, a figure asked how few strokes it takes has more points and lines than one a stroke is laid on.
 - **Back from the sum of all the ways round is a goal of its own**, `whole`, which asks a side or the way round the sheet. The sum given is held to the sheet drawn, and with no length written the sheet is a square, as only then the sum tells one sheet.
 - **The parts of a sheet have a colour each or none has**, a list as long as there are parts.
+- **A figure on squared paper and a triangle take one colour of their own**, `color`, a band's or gray, and a triangle's height may stand `dashed` from the start: a task of the pool that names its figure by its colour, or speaks of the dashed line, keeps its words in the lesson.
 
 — *Why:* spec's map of the lessons of grade 5 has a child see that a cut is walked twice, once on either side, only when the parts stand apart; that a triangle is half of a rectangle wherever its top is, only when the top moves and the area does not; and that seven children with three friends each are impossible, not by failing to draw it but by 21 being odd. A verdict by search would say "never" with no reason a child can say, and a ring of nine points has 2³⁶ sets of lines.
 
 — *Rejected:*
+- the colour taken out of the task's words, as the younger grades' lessons did — a text changed is read, judged and solved anew;
 - the sum of all the ways round as one more member of `cut` — a cut is as long as a side, but the way round is no cut's, and a sum with cuts both ways tells no one cut's length; a word in the scene that the sheet is a square — its two lengths say so;
 - the cuts as a member of `plane` — a plane figure is its corners with lengths told of its sides, some by others; a cut sheet has parts, edges in pairs and one state apart, and every rule of `plane` would have an exception for it;
 - the parts drawn apart by hand, each dragged — no step asks how far, and every place would be a state;

@@ -55,6 +55,7 @@ import {
   insideLabel,
   itemLabel,
   type Language,
+  painted,
   pieceLabel,
   placeLabel,
   pointLabel,
@@ -687,7 +688,7 @@ export function pictureParts(l: Layout, lang: Language): PanelPart[] {
       : [
           ...l.squares.shapes.map((shape) => ({
             id: figurePart(shape.number),
-            label: `${said(lang).figure} ${shape.number}`,
+            label: painted(`${said(lang).figure} ${shape.number}`, shape.color, lang),
             box: shape.box,
             outline: [shape.corners],
           })),

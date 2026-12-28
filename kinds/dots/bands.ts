@@ -42,6 +42,26 @@ export const bandColors = lineColors.filter(
 );
 export type BandColor = (typeof bandColors)[number];
 
+/** The colours a figure is painted in, which its statement names it by: a band's, and gray. */
+export const figureColors = [...bandColors, "gray"] as const;
+export type FigureColor = (typeof figureColors)[number];
+
+/** The colour a scene paints a figure in, null where it names none; undefined with its error added where it is none of them. */
+export const readFigureColor = (
+  members: Readonly<Record<string, unknown>>,
+  at: string,
+  errors: SceneError[],
+): FigureColor | null | undefined =>
+  Object.hasOwn(members, "color")
+    ? (string(
+        members.color,
+        pointer(at, "color"),
+        errors,
+        figureColors,
+        `one of ${figureColors.join(", ")}`,
+      ) as FigureColor | undefined)
+    : null;
+
 export interface Lattice {
   /** How many pegs across and down: a peg is `[x, y]`, from 0 at the left and at the top. */
   readonly across: number;

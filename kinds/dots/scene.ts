@@ -1076,6 +1076,9 @@ function checkFigured(
   if (plays.has("height") && (read?.triangle?.tops.length ?? 1) > 1) {
     refuse("height", "one triangle, not two");
   }
+  if (plays.has("height") && read?.triangle?.dashed) {
+    refuse("height", "a height that does not stand already, dashed");
+  }
   if (plays.has("slide") && (read?.triangle?.base ?? 1) > maxSlide) {
     refuse("slide", `a base of at most ${maxSlide}, at whose whole places the top stops`);
   }

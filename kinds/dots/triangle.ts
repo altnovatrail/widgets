@@ -1,10 +1,11 @@
 // A triangle on the base of a rectangle, its top on the side across, a scene of dots: the height
-// drawn from the top cuts the rectangle in two and each of them in halves, so the triangle is half
+// drawn from the top, by a button or from the start, cuts the rectangle in two and each of them in halves, so the triangle is half
 // the rectangle wherever along its side the top stands. Two of one base and one height stand side by
 // side, each in a rectangle of its own. Every area is told by the lengths, and one that is no whole
 // number is refused where a goal asks it.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { type FigureColor, readFigureColor } from "./bands.js";
 import { sheetUnit } from "./sheet.js";
 
 /** The greatest base or height, and the greatest area of the rectangle, which a box may hold. */
@@ -25,6 +26,10 @@ export interface Triangle {
   /** Where each triangle's top stands along its side, from the left. */
   readonly tops: readonly number[];
   readonly unit: string | null;
+  /** The colour the triangles are painted in; null where the scene names none. */
+  readonly color: FigureColor | null;
+  /** Whether each height stands from the start, dashed, as a line the statement speaks of. */
+  readonly dashed: boolean;
 }
 
 /** The part of a triangle by its number, of its rectangle, of the height drawn from its top and of the button that draws it. */
@@ -41,7 +46,13 @@ export const HEIGHT_BUTTON = "button-height";
  * be read on a phone, or its area is past a box.
  */
 export function readTriangle(value: unknown, errors: SceneError[]): Triangle | undefined {
-  const members = object(value, "/triangle", errors, ["base", "height", "tops"], ["unit"]);
+  const members = object(
+    value,
+    "/triangle",
+    errors,
+    ["base", "height", "tops"],
+    ["unit", "color", "dashed"],
+  );
   if (members === undefined) return undefined;
   const base = integer(members.base, "/triangle/base", errors, 1, maxTriangle);
   const height = integer(members.height, "/triangle/height", errors, 1, maxTriangle);
@@ -55,7 +66,19 @@ export function readTriangle(value: unknown, errors: SceneError[]): Triangle | u
         "a unit of 1 to 4 letters",
       )
     : null;
-  if (base === undefined || height === undefined || items === undefined || unit === undefined) {
+  const color = readFigureColor(members, "/triangle", errors);
+  const dashed = Object.hasOwn(members, "dashed");
+  if (dashed && members.dashed !== true) {
+    errors.push({ path: "/triangle/dashed", message: "true, or left out" });
+    return undefined;
+  }
+  if (
+    base === undefined ||
+    height === undefined ||
+    items === undefined ||
+    unit === undefined ||
+    color === undefined
+  ) {
     return undefined;
   }
   const tops: number[] = [];
@@ -74,7 +97,7 @@ export function readTriangle(value: unknown, errors: SceneError[]): Triangle | u
       : base * height > maxTriangleArea
         ? `a rectangle of at most ${maxTriangleArea}`
         : undefined;
-  if (message === undefined) return { base, height, tops, unit };
+  if (message === undefined) return { base, height, tops, unit, color, dashed };
   errors.push({ path: "/triangle", message });
   return undefined;
 }

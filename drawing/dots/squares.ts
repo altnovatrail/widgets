@@ -44,6 +44,7 @@ export interface LaidSquare {
 
 export interface LaidFigure {
   readonly number: number;
+  readonly color: SquaresFigure["color"];
   readonly corners: readonly Point[];
   readonly box: Box;
   /** The box round each side of another slope than a cell's corner to corner, half of which it cuts off. */
@@ -117,6 +118,10 @@ const slopedOf = (corners: readonly Place[]): Box[] =>
     return wide === 0 || high === 0 || wide === high ? [] : [boxAround([from, to], 0)];
   });
 
+/** The look of a figure's fill: the colour the scene paints it in, or every figure's pale one. */
+export const fillLook = (color: SquaresFigure["color"]): string =>
+  color === null ? "figure-fill" : `painted ${color}`;
+
 /** The sheet of a scene from a height down, centred; null on any other scene. */
 export function laySquares(
   scene: Scene,
@@ -170,7 +175,8 @@ export function laySquares(
       width: box.width * cell,
       height: box.height * cell,
     }));
-    return { number: figure.number, corners, box: boxAround(corners, 0), halved };
+    const { number, color } = figure;
+    return { number, color, corners, box: boxAround(corners, 0), halved };
   });
   const letters = squares.figures.flatMap((figure): Drawn[] => {
     if (figure.label === null) return [];
@@ -179,7 +185,7 @@ export function laySquares(
     // The disc has the stage's colour and then the figure's, as a figure's tint lets the lines through.
     return [
       circle("letter-room", x, y, size * 0.7),
-      circle("figure-fill", x, y, size * 0.7),
+      circle(fillLook(figure.color), x, y, size * 0.7),
       words("letter", x, y, size, figure.label),
     ];
   });
@@ -207,7 +213,7 @@ export function laySquares(
     joins: plays && cell >= s.target,
     tray,
     figures: [
-      ...shapes.map(({ corners }) => path("figure-fill", closed(corners))),
+      ...shapes.map(({ corners, color }) => path(fillLook(color), closed(corners))),
       path("sheet", lines.join(" ")),
       ...shapes.map(({ corners }) => path("figure-line", closed(corners))),
       ...letters,

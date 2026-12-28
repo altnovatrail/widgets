@@ -1,0 +1,26 @@
+{
+  "description": "A height that stands from the start is drawn by no tap.",
+  "scene": {
+    "triangle": {
+      "base": 10,
+      "height": 6,
+      "tops": [4],
+      "unit": "cm",
+      "dashed": true
+    },
+    "operations": {
+      "height": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/height",
+        "message": "a height that does not stand already, dashed"
+      }
+    ]
+  }
+}

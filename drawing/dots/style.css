@@ -335,34 +335,47 @@ body {
   stroke: var(--green);
   stroke-width: 2px;
 }
-/* A sheet cut apart: its parts pale in the colours the scene gives them; a cut dashed while the parts stand together, its two edges in violet once they
+/* A sheet cut apart: its parts pale in the colours the scene gives them, as a figure or a triangle
+   is in its own; a cut dashed while the parts stand together, its two edges in violet once they
    are apart; a length of a cut on a pill, in violet where an option takes it so; a triangle in its
    rectangle, the height and the lengths it makes in violet, the places its top slides to; the lines
    an option joins the points of a ring by, a point's number it leaves unmet in red; the button that
    lays the parts apart or the height; and, in the solver's green, a length, an area and a sum. */
-.piece-colour {
+.piece-colour,
+.painted {
   fill-opacity: 0.4;
 }
-.piece-colour.red {
+.piece-colour.red,
+.painted.red {
   fill: var(--thing-red);
 }
-.piece-colour.orange {
+.piece-colour.orange,
+.painted.orange {
   fill: var(--thing-orange);
 }
-.piece-colour.yellow {
+.piece-colour.yellow,
+.painted.yellow {
   fill: var(--thing-yellow);
 }
-.piece-colour.green {
+.piece-colour.green,
+.painted.green {
   fill: var(--thing-green);
 }
-.piece-colour.blue {
+.piece-colour.blue,
+.painted.blue {
   fill: var(--thing-blue);
 }
-.piece-colour.purple {
+.piece-colour.purple,
+.painted.purple {
   fill: var(--thing-purple);
 }
-.piece-colour.pink {
+.piece-colour.pink,
+.painted.pink {
   fill: var(--thing-pink);
+}
+.painted.gray {
+  fill-opacity: 0.65;
+  fill: var(--thing-grey);
 }
 .cut-line,
 .cut-edge,
@@ -371,6 +384,11 @@ body {
   stroke: var(--violet);
   stroke-width: 3px;
   stroke-linecap: round;
+}
+.height-line.dashed {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: 7 5;
 }
 .cut-line {
   stroke: var(--ink);

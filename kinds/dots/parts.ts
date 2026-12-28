@@ -140,12 +140,10 @@ function figuredParts({
           }),
         )
       : []),
-    ...(plays.has("height")
-      ? ([
-          { id: HEIGHT_PART, of: "height" },
-          { id: HEIGHT_BUTTON, of: "button" },
-        ] as Part[])
+    ...(plays.has("height") || (triangle?.dashed && triangle.tops.length === 1)
+      ? [{ id: HEIGHT_PART, of: "height" } as Part]
       : []),
+    ...(plays.has("height") ? [{ id: HEIGHT_BUTTON, of: "button" } as Part] : []),
     ...(ring?.wants ?? []).map((_, i): Part => ({ id: ringPart(i), of: "point" })),
   ];
 }

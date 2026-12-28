@@ -177,6 +177,11 @@ describe("a figure on squared paper", () => {
     expect(
       pathsOf(asked({ across: 4, down: 4, figures: [{ label: "ab", corners: square }] }, {}, [4])),
     ).toContain("/squares/figures/0/label");
+    const painted = (color: string) => ({
+      squares: { across: 4, down: 4, figures: [{ corners: square, color }] },
+    });
+    expect(pathsOf(painted("silver"))).toEqual(["/squares/figures/0/color"]);
+    expect(pathsOf(painted("gray"))).toEqual([]);
     // Sides that cross make no figure.
     expect(
       pathsOf(
