@@ -1,0 +1,136 @@
+{
+  "description": "The fork of grade 5's lesson on two wrong clocks: both gain, 11 and 3 minutes in every hour, and after 4 hours, at 12:00, they are 32 apart. The minutes its other options suppose meet no goal: 44 is the first clock alone, 8 is one hour, 56 the two added; the right one is the hours gone themselves.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "8:00",
+      "clocks": [
+        {
+          "gains": 11
+        },
+        {
+          "gains": 3
+        }
+      ],
+      "told": true,
+      "within": 5
+    },
+    "operations": {
+      "hop": {},
+      "suppose": {}
+    },
+    "goal": {
+      "gap": {
+        "hours": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 44
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": 44
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 8
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": 8
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 4,
+            "apart": 56
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": 56
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 4
+          }
+        },
+        "state": {
+          "hops": 4,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 32,
+    "asks": "value",
+    "witness": {
+      "start": [8, 0],
+      "each": -8,
+      "hours": 4,
+      "table": [
+        {
+          "hours": 1,
+          "right": [9, 0],
+          "first": [9, 11],
+          "second": [9, 3],
+          "apart": 8
+        },
+        {
+          "hours": 2,
+          "right": [10, 0],
+          "first": [10, 22],
+          "second": [10, 6],
+          "apart": 16
+        },
+        {
+          "hours": 3,
+          "right": [11, 0],
+          "first": [11, 33],
+          "second": [11, 9],
+          "apart": 24
+        },
+        {
+          "hours": 4,
+          "right": [12, 0],
+          "first": [12, 44],
+          "second": [12, 12],
+          "apart": 32
+        }
+      ]
+    }
+  }
+}
