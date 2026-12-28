@@ -1,0 +1,170 @@
+{
+  "description": "The task true-and-false-statues-at-night of olympiad-tasks-5 with its options in order: Max and Nia each name a count of the liars, Kai and Lin call each other liars, and Oz says that Max is a liar or Kai a knight. The liars are Lin and Nia.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "max",
+          "label": "Max",
+          "picture": "boy",
+          "text": "Exactly 2 of us are liars.",
+          "says": {
+            "liars": 2
+          }
+        },
+        {
+          "id": "kai",
+          "label": "Kai",
+          "picture": "boy",
+          "text": "Lin is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "lin"
+          }
+        },
+        {
+          "id": "oz",
+          "label": "Oz",
+          "picture": "boy",
+          "text": "Max is a liar, or Kai is a knight, or both.",
+          "says": {
+            "or": [
+              {
+                "is": "liar",
+                "of": "max"
+              },
+              {
+                "is": "knight",
+                "of": "kai"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lin",
+          "label": "Lin",
+          "picture": "girl",
+          "text": "Kai is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "kai"
+          }
+        },
+        {
+          "id": "nia",
+          "label": "Nia",
+          "picture": "girl",
+          "text": "Exactly 3 of us are liars.",
+          "says": {
+            "liars": 3
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of the five is a knight or a liar."
+      },
+      "marks": true,
+      "sets": [
+        {
+          "id": "kai-nia",
+          "of": ["kai", "nia"],
+          "words": "Kai and Nia"
+        },
+        {
+          "id": "max-kai-oz",
+          "of": ["max", "kai", "oz"],
+          "words": "Max, Kai and Oz"
+        },
+        {
+          "id": "max-lin-nia",
+          "of": ["max", "lin", "nia"],
+          "words": "Max, Lin and Nia"
+        },
+        {
+          "id": "oz-nia",
+          "of": ["oz", "nia"],
+          "words": "Oz and Nia"
+        },
+        {
+          "id": "lin-nia",
+          "of": ["lin", "nia"],
+          "words": "Lin and Nia"
+        }
+      ]
+    },
+    "box": ["kai-nia", "max-kai-oz", "max-lin-nia", "oz-nia", "lin-nia"],
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "max-kai-oz"
+        },
+        "state": {
+          "chosen": "max-kai-oz"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "oz-nia"
+        },
+        "state": {
+          "chosen": "oz-nia"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "lin-nia"
+        },
+        "state": {
+          "chosen": "lin-nia"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-lin-nia"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-max",
+          "truths": {
+            "max": true,
+            "kai": true,
+            "oz": true,
+            "lin": false,
+            "nia": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-max",
+          "truths": {
+            "max": false,
+            "kai": null,
+            "oz": true,
+            "lin": null,
+            "nia": false
+          },
+          "breaks": "says:nia"
+        }
+      ]
+    }
+  }
+}

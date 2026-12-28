@@ -1,0 +1,168 @@
+{
+  "description": "The same five with a square by each for the learner's tick or cross, the Key's steps 3 to 5, which suppose that 2 lie and that 3 do; the lesson lays the scene once for each number, its tellers under IDs of their own.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "abi",
+          "label": "Abi",
+          "picture": "girl",
+          "text": "Exactly 1 of us lies.",
+          "says": {
+            "liars": 1
+          }
+        },
+        {
+          "id": "bo",
+          "label": "Bo",
+          "picture": "boy",
+          "text": "Exactly 2 of us lie.",
+          "says": {
+            "liars": 2
+          }
+        },
+        {
+          "id": "cy",
+          "label": "Cy",
+          "picture": "boy",
+          "text": "Exactly 3 of us lie.",
+          "says": {
+            "liars": 3
+          }
+        },
+        {
+          "id": "di",
+          "label": "Di",
+          "picture": "girl",
+          "text": "Exactly 3 of us lie.",
+          "says": {
+            "liars": 3
+          }
+        },
+        {
+          "id": "ed",
+          "label": "Ed",
+          "picture": "boy",
+          "text": "Exactly 5 of us lie.",
+          "says": {
+            "liars": 5
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of the five tells the truth or lies."
+      },
+      "counts": true,
+      "marks": true
+    },
+    "box": ["1", "2", "3", "4", "5"],
+    "goal": {
+      "how-many": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "lie-0",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-1",
+          "truths": {
+            "abi": true,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-2",
+          "truths": {
+            "abi": false,
+            "bo": true,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-3",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": true,
+            "di": true,
+            "ed": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "lie-4",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": false
+          },
+          "breaks": "count"
+        },
+        {
+          "case": "lie-5",
+          "truths": {
+            "abi": false,
+            "bo": false,
+            "cy": false,
+            "di": false,
+            "ed": true
+          },
+          "breaks": "count"
+        }
+      ]
+    }
+  }
+}
