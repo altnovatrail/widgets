@@ -1,0 +1,91 @@
+{
+  "description": "The key's fourth step of grade 5's lesson on signs: 20 robots stand in the middle, each of the others lacks one thing, and with 20 there no way but the one is left, so the 11 who cannot cycle stand in the part of the first two circles. The lesson rings that part by a mark, so no tap chooses it here.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "swim",
+          "total": 39
+        },
+        {
+          "label": "skate",
+          "total": 37
+        },
+        {
+          "label": "cycle",
+          "total": 34
+        }
+      ],
+      "outside": {
+        "label": "45 robots",
+        "total": 45
+      },
+      "regions": {
+        "in-1-2-3": 20
+      },
+      "miss": {
+        "label": "cannot"
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "miss": "circle-1"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-2"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "miss": "circle-3"
+        },
+        "state": {
+          "chosen": [],
+          "missed": ["circle-1", "circle-2", "circle-3"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 0,
+        "in-1-2": 11,
+        "in-2": 0,
+        "in-1-3": 8,
+        "in-1-2-3": 20,
+        "in-2-3": 6,
+        "in-3": 0,
+        "out": 0
+      }
+    }
+  }
+}

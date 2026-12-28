@@ -505,17 +505,21 @@ describe("how many are outside a circle", () => {
   };
 
   test("stands under each circle's name, a finger's target clear of the circles, in the sheet's height", () => {
-    const files = ["attributes-5-key.json", "attributes-5-box.json"] as const;
+    const files = [
+      "circles-three-miss-fill.json",
+      "attributes-5-key-example.json",
+      "attributes-5-box.json",
+    ] as const;
     for (const [width, most] of [
-      [298, { "attributes-5-key.json": 440, "attributes-5-box.json": 340 }],
-      [640, { "attributes-5-key.json": 540, "attributes-5-box.json": 420 }],
+      [298, [440, 370, 340]],
+      [640, [540, 430, 420]],
     ] as const) {
-      for (const file of files) {
+      for (const [i, file] of files.entries()) {
         for (const scene of [named(file), russian(file)]) {
           const l = layout(scene, width);
           const c = l.circles;
           if (c === null) throw new Error("no circles");
-          expect(l.height, `${file} ${width}`).toBeLessThanOrEqual(most[file]);
+          expect(l.height, `${file} ${width}`).toBeLessThanOrEqual(most[i] as number);
           for (const { miss, total, label } of c.circles) {
             if (miss === null || total === null) throw new Error("no count");
             expect(miss.box.height).toBeGreaterThanOrEqual(TARGET);
