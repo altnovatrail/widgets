@@ -1,0 +1,273 @@
+{
+  "description": "The third task of grade 5's lesson of divisibility, the twin of divisibility-robot-guards-a-cave: the largest number of four of the cards 4, 0, 8, 5 and 2 that 75 shares, so 25 and 3 both, 8250. By way of 8450, which 25 shares and 3 does not; and 8025, shared and smaller.",
+  "scene": {
+    "number": {
+      "places": 4,
+      "by": [25, 3]
+    },
+    "box": [4, 0, 8, 5, 2],
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 5,
+            "place-1": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-2": 5,
+            "place-1": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 2,
+            "place-2": 5,
+            "place-1": 0
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 4,
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 4,
+            "place-2": 5,
+            "place-1": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 2,
+            "place-2": 5,
+            "place-1": 0
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 0,
+            "place-2": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 0,
+            "place-2": 2,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8250,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-4",
+          "lost": [],
+          "left": [8]
+        },
+        {
+          "place": "place-3",
+          "lost": [8, 5, 4],
+          "left": [2]
+        },
+        {
+          "place": "place-2",
+          "lost": [8],
+          "left": [5]
+        },
+        {
+          "place": "place-1",
+          "lost": [8, 5, 4, 2],
+          "left": [0]
+        }
+      ]
+    }
+  }
+}

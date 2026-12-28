@@ -1,0 +1,264 @@
+{
+  "description": "The first task of grade 5's lesson of divisibility, the twin of divisibility-three-cards-win-a-point: the largest number of three of the cards 5, 2, 9 and 8 that 4 shares, 952. 985, 982 and 958 are larger and leave some over; 892 is shared and smaller.",
+  "scene": {
+    "number": {
+      "places": 3,
+      "by": [4]
+    },
+    "box": [5, 2, 9, 8],
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 5,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 8,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 8,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 5,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 5,
+            "place-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 9,
+            "place-2": 5,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 9,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 952,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-3",
+          "lost": [],
+          "left": [9]
+        },
+        {
+          "place": "place-2",
+          "lost": [9, 8],
+          "left": [5]
+        },
+        {
+          "place": "place-1",
+          "lost": [9, 8, 5],
+          "left": [2]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "description": "The second task of grade 5's lesson of divisibility, the twin of divisibility-broken-boat-counter: the hidden digit of 82?1, shared by 11, 6: 8 and 6 make 14, and 2 and 1 make 3, 11 apart. The digits of its traps, 0, 3, 5 and 7, laid on the way.",
+  "scene": {
+    "number": {
+      "places": [8, 2, "?", 1],
+      "by": [11]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "place-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "at": "place-2",
+      "steps": [
+        {
+          "place": "alternating",
+          "lost": [
+            -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1,
+            2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18
+          ],
+          "left": [11],
+          "by": ["test-11", "alternating"]
+        },
+        {
+          "place": "place-2",
+          "lost": [0, 1, 2, 3, 4, 5, 7, 8, 9],
+          "left": [6],
+          "by": ["alternating"]
+        }
+      ]
+    }
+  }
+}
