@@ -1,0 +1,122 @@
+{
+  "description": "The riddle of grade 5's lesson of cutting: three friends say how many stickers of two squares fit on a lid of 3 by 3, and a tap chooses the one who is right, Maya: 4. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "guess",
+        "values": [
+          {
+            "id": "three",
+            "label": "3 stickers"
+          },
+          {
+            "id": "four",
+            "label": "4 stickers"
+          },
+          {
+            "id": "five",
+            "label": "5 stickers"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "friends",
+        "cards": [
+          {
+            "id": "omar",
+            "text": "Omar: “3. One sticker in each row.”",
+            "signs": {
+              "says": "three"
+            }
+          },
+          {
+            "id": "maya",
+            "text": "Maya: “4. One square stays bare.”",
+            "signs": {
+              "says": "four"
+            }
+          },
+          {
+            "id": "leo",
+            "text": "Leo: “5. There are 9 squares, that is nearly 10.”",
+            "signs": {
+              "says": "five"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "four"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "omar"
+        },
+        "state": {
+          "chosen": ["omar"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "leo"
+        },
+        "state": {
+          "chosen": ["leo"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "maya"
+        },
+        "state": {
+          "chosen": ["maya"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["maya"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "four"
+      },
+      "rows": [
+        {
+          "card": "omar",
+          "fits": [false]
+        },
+        {
+          "card": "maya",
+          "fits": [true]
+        },
+        {
+          "card": "leo",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

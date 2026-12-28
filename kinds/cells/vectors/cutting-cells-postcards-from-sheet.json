@@ -1,0 +1,260 @@
+{
+  "description": "A task of grade 5's lesson of cutting solved alone, the twin of the task postcards-from-sheet: the most postcards of 2 by 3 out of a sheet of 5 by 7 is 5. Six may be laid, one more than fit, so the panel does not tell the answer. The first sequence lays all along the rows, 4 and no more; the second mixes the two ways, 5, and finds no room for the sixth.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 7
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2", "A3", "B1", "B2", "B3"]],
+        "turn": true,
+        "flip": false,
+        "pieces": 6
+      }
+    },
+    "goal": {
+      "polyomino_most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "B1", "B2", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "B1", "B2", "B3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "A5", "A6", "B4", "B5", "B6"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "B1", "B2", "B3"], ["A4", "A5", "A6", "B4", "B5", "B6"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "C3", "D1", "D2", "D3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "B1", "B2", "B3"],
+            ["A4", "A5", "A6", "B4", "B5", "B6"],
+            ["C1", "C2", "C3", "D1", "D2", "D3"]
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C4", "C5", "C6", "D4", "D5", "D6"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "B1", "B2", "B3"],
+            ["A4", "A5", "A6", "B4", "B5", "B6"],
+            ["C1", "C2", "C3", "D1", "D2", "D3"],
+            ["C4", "C5", "C6", "D4", "D5", "D6"]
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["D5", "D6", "D7", "E5", "E6", "E7"]
+            }
+          }
+        },
+        "refused": "overlap"
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "B1", "B2", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "B1", "B2", "B3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "A5", "A6", "B4", "B5", "B6"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "B1", "B2", "B3"], ["A4", "A5", "A6", "B4", "B5", "B6"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "D1", "D2", "E1", "E2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "B1", "B2", "B3"],
+            ["A4", "A5", "A6", "B4", "B5", "B6"],
+            ["C1", "C2", "D1", "D2", "E1", "E2"]
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C3", "C4", "D3", "D4", "E3", "E4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "B1", "B2", "B3"],
+            ["A4", "A5", "A6", "B4", "B5", "B6"],
+            ["C1", "C2", "D1", "D2", "E1", "E2"],
+            ["C3", "C4", "D3", "D4", "E3", "E4"]
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C5", "C6", "D5", "D6", "E5", "E6"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "B1", "B2", "B3"],
+            ["A4", "A5", "A6", "B4", "B5", "B6"],
+            ["C1", "C2", "D1", "D2", "E1", "E2"],
+            ["C3", "C4", "D3", "D4", "E3", "E4"],
+            ["C5", "C6", "D5", "D6", "E5", "E6"]
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A6", "A7", "B6", "B7", "C6", "C7"]
+            }
+          }
+        },
+        "refused": "overlap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "B1", "B2", "B3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "A5", "A6", "B4", "B5", "B6"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "C3", "D1", "D2", "D3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["C4", "C5", "D4", "D5", "E4", "E5"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["C6", "C7", "D6", "D7", "E6", "E7"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [
+          ["A1", "A2", "A3", "B1", "B2", "B3"],
+          ["A4", "A5", "A6", "B4", "B5", "B6"],
+          ["C1", "C2", "C3", "D1", "D2", "D3"],
+          ["C4", "C5", "D4", "D5", "E4", "E5"],
+          ["C6", "C7", "D6", "D7", "E6", "E7"]
+        ]
+      }
+    ]
+  }
+}

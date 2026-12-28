@@ -1,0 +1,141 @@
+{
+  "description": "The box of grade 5's lesson of cutting, the lid of its riddle: the most stickers of two squares on 3 by 3 is 4. Three lie one in each row, and the fourth goes upright in the column left; the square still bare takes no other.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]],
+        "turn": true,
+        "flip": true,
+        "pieces": 4
+      }
+    },
+    "goal": {
+      "polyomino_most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"], ["B1", "B2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"], ["B1", "B2"], ["C1", "C2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"], ["A3", "B3"], ["B1", "B2"], ["C1", "C2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "C3"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2"], ["A3", "B3"], ["B1", "B2"], ["C1", "C2"]]
+      }
+    ]
+  }
+}

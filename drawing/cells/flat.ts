@@ -50,7 +50,6 @@ import { countedAt, countFigures } from "./flatCount.js";
 import {
   type CopiesLaid,
   type CutsTold,
-  copiesBeside,
   copiesFigures,
   copiesLayout,
   copiesParts,
@@ -61,6 +60,7 @@ import {
   optionRing,
   partLaidLook,
   partOverFigures,
+  sheetBeside,
   sidesParts,
   slitFigures,
 } from "./flatCuts.js";
@@ -555,26 +555,28 @@ export function flatLayout(
   // Pieces with no board lie at the panel's top, where the sheet would.
   const board = boardLaid(scene, set);
   const [rows, cols] = board ? [scene.sheet.rows, scene.sheet.cols] : [0, 0];
-  const { cell: side, square } = sidesOf(scene, width, set);
-  const thing = thingSide(side);
+  const { cell, square } = sidesOf(scene, width, set);
   const card = cardOf(scene);
   const cleared = overlayOf(scene);
   const heaped = pileOf(scene);
-  // The copies of an option's cut lie under the sheet, or beside it where that stands too tall,
+  // The copies of an option's cut lie under the sheet, or beside it where that stands too tall, the
+  // sheet smaller for them where nothing else makes it low enough,
   // where the options set cuts, not strips; a scene that plays more than a cut keeps them under it.
   const cut = optionCuts(scene);
   const beside =
     cut === undefined || !scene.operations.every(({ op }) => op.name === "cut")
       ? undefined
-      : copiesBeside(
+      : sheetBeside(
           cut,
           scene.sheet,
-          { side, top: s.top, under: s.top + rows * side + s.gap },
+          { side: cell, top: s.top, gap: s.gap },
           width,
           width - 2 * s.edge,
           s.bottom,
           on,
         );
+  const side = beside?.side ?? cell;
+  const thing = thingSide(side);
   // The clear cards in one line with the sheet, where the panel holds them so.
   const lined =
     cleared !== undefined && lineCell(cleared, scene.sheet, width - 2 * s.edge, on) !== undefined;

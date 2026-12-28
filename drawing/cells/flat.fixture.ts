@@ -64,7 +64,10 @@ export function laidByTaps(
   for (const figure of figures) {
     const taps = layTaps(scene, figure);
     if (taps === undefined) throw new Error(`no piece lies on ${figure}`);
-    for (let tap = 0; tap <= taps.way; tap += 1) {
+    // The first tap chooses the piece, which lies as the figure before left it; each after turns it.
+    const ways = laid.slots[taps.piece]?.piece.ways.length ?? 1;
+    const turns = (taps.way - (held.ways[taps.piece] ?? 0) + ways) % ways;
+    for (let tap = 0; tap <= turns; tap += 1) {
       held = pieceTapped({ scene, state, laid, held }, taps.piece).held;
     }
     const on = readCell(scene.sheet, taps.cell, "", []) as number;
