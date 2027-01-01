@@ -95,13 +95,13 @@ ci-drawings-2: (_engine "chromium") _install
 # tests leaves to checks of their own.
 shares := "drawing/*/vectors-*.engines.test.ts"
 
-# The walks of the lessons, a file or more each, whatever the grade, and spec's conformance tests,
-# no lesson though the glob takes their file: more of an engine's time than its other tests but for
-# the shares, and more with each grade, so each engine's check of the other tests leaves them to
-# four checks of their own, a quarter of the files each by Vitest's --shard=<part>/4. It deals the
-# files by a digest of their paths, in counts one apart at most, so a new lesson enters a part by
-# itself; the parts take near the same time, but for the one with the conformance tests, a minute
-# or two more. scripts/checks.test.ts proves on the files as they stand that the parts of an engine
+# The walks of the lessons, a file or more each, whatever the grade: more of an engine's time than its
+# other tests but for the shares, and more with each grade, so each engine's check of the other tests
+# leaves them to four checks of their own, a quarter of the files each by Vitest's --shard=<part>/4.
+# It deals the files by a digest of their paths, in counts one apart at most, so a new lesson enters a
+# part by itself, and the parts take near the same time. spec's conformance tests are no lesson and
+# lie in template/conformance/, out of the glob's reach: as much as two walks a file, they end with the
+# other tests. scripts/checks.test.ts proves on the files as they stand that the parts of an engine
 # leave out none and hold none twice. The recipes give Vitest the glob unquoted, so the shell lays
 # out the files.
 lessons_all := "template/*.engines.test.ts"

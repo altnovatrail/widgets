@@ -1,7 +1,7 @@
 // The test host in the engines: each kind's bundle opened as the platform's host opens it, and the
 // seed and a kind's failure on the test kind. Every message a kind's widget sends in every test is
 // held to the protocol's schemas and versions. spec's conformance tests of both sides are in
-// cases.engines.test.ts, the handles and a lesson on each kind of the release with handles of its
+// conformance/, the handles and a lesson on each kind of the release with handles of its
 // own in <kind>.engines.test.ts.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { type Bundle, bundle, kinds } from "../scripts/bundle.ts";

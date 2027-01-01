@@ -692,6 +692,29 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The coverage. The report of the tests in Node alone lacks 70 of the 51,562 lines that the one with the tests of the drawings, the test host and the scripts in Chromium holds as run, all of them in `template/harness.ts`, `scripts/constraints.ts`, `scripts/games.ts` and `scripts/graphs.ts`; the tests of the test host and of the scripts in Chromium, which stay in `ci-test`, run 69 of them, and the one left is the body of `settled` of `template/harness.ts`, a wait only a drawing's test calls.
 - The tests of the shares by their names, listed by Vitest before and after, are the same 5,046 in Chromium, each once, and the 1,049 of WebKit's job.
 - Here, in the container of the stage `toolchain` of 20 processors, 2026-12-28, each recipe once with `VITEST_MAX_WORKERS=3`, three recipes at a time beside other sessions' work, the load average 10 to 75, by Vitest's `Duration`: the eight checks of Chromium's shares 361 to 483 s, `ci-drawings` and its `-2` 392 and 353, WebKit's shares 434 and 426, Firefox's 444 and 394, `ci-firefox` 391 — a file longer here than on the runner, by a fifth to a half, and each still under half of the limit.
+### 5.9. A fifth grade's checks, and spec's conformance tests out of the lessons' parts
+
+**The measurement.** On `main` after epic E63, which brought grade 5 — 36 files of walks more —, the run of the workflow CI 52309241966, 2026-12-28, with the thirty-two checks of measurements 5.8: each job from its `startedAt` to its `completedAt`, and each file's time from the jobs' logs, read 2027-01-01. The checks cut anew and a grade more are worked out from those times as in measurements 5.8: three files at once, the largest file first, which comes out within 4% of each `Duration` of eight checks as they ran; the lessons' files dealt as the pinned Vitest's `--shard` deals them; to each, what the jobs of its engine add to Vitest's time, 85 s in Chromium, 77 in WebKit, 69 in Firefox, and to `ci-test` 44 s more, as its coverage is reckoned after its files. A grade more is forty files of walks with the times of grade 5's, 33 s a file in Chromium, 37 in WebKit and 34 in Firefox, under 600 draws of names, which settle their parts: the longest part's median, and the ninth of ten in brackets. To the other checks it is as many seconds more as grade 5 brought them. The limit is 1,200 s, its half 600.
+
+| The longest job, s | It ran | Cut anew, now | Cut anew, with a grade more | As it was cut, with a grade more |
+|---|---|---|---|---|
+| "TypeScript / lessons", the four parts | 555 | 480 | 590 (606) | 645 (662) |
+| "TypeScript / webkit-lessons", the four parts | 596 | 532 | 649 (671) | 714 (736) |
+| "TypeScript / firefox-lessons", the four parts | 601 | 510 | 621 (641) | 702 (721) |
+| "TypeScript / test" | 367 | 416 | 443 | 394 |
+| "TypeScript / engines" | 459 | 517 | 540 | 483 |
+| "TypeScript / firefox" | 505 | 572 | 609 | 542 |
+| "TypeScript / vectors", the eight | 513 | the same | 583 | the same |
+| "TypeScript / webkit-vectors", the two | 516 | the same | 586 | the same |
+| "TypeScript / firefox-vectors", the two | 517 | the same | 611 | the same |
+| "TypeScript / drawings", the two | 442 | the same | 499 | the same |
+
+- Spec's conformance tests, one file, took 207 s in Chromium, 227 in WebKit and 273 in Firefox, and the part of the lessons they fell into was the longest check of its engine. In four files beside the test host's other tests they end with the rest; in three, five, six or eight the job comes out the same within 30 s.
+- Every check of WebKit, were all its files dealt evenly among its seven jobs, would take about 570 s with a grade more, and Firefox's the same: no cut within these names keeps every one under half with room for a slower runner. One part more of the lessons in each engine would take its longest to about 540 s in WebKit and 520 in Firefox, an estimate by the files' time over five.
+- Two cuts more were worked out for WebKit by the same model: its lessons in twenty-nine parts, seven to each of their four checks and one to `ci-engines`, 628 s the longest; and all its files but the shares in five parts, 644 s.
+- Here, in the container of the stage `toolchain` of 20 processors, 2027-01-01, the fifteen checks cut anew, each once with three workers, three at a time, every test passed. While other sessions held the load average above 40, `ci-test`, `ci-engines` and `ci-firefox` took 953, 841 and 1,035 s by `Duration` and the first two parts of the lessons 521 to 784, which tell nothing of the runner; as the load fell, the third parts took 354 to 394 s and the fourth 392, 429 and 401 in Chromium, WebKit and Firefox.
+- The time is waits. In three files played here in WebKit — two walks and a share of `sums`, 2027-01-01, a count in `template/harness.ts` not kept — `quiet` was called 188 times and took 80 of the files' 85 s: 425 ms a call, 300 of them its three pauses of 100 ms and the rest the widget's two frames before each.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`
