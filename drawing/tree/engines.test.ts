@@ -34,6 +34,7 @@ import {
   frameWidth,
   laysHostMoves,
   laysSettings,
+  oneHintTag,
   openSegment,
   playedIn,
   pressing,
@@ -262,6 +263,7 @@ bundleInEngines("tree", (on) => {
       });
       await f.locator(".mark.highlight").first().waitFor();
       expect(await f.locator("rect.mark.highlight").count()).toBe(1);
+      await oneHintTag(tab);
     },
   );
 

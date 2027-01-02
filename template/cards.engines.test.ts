@@ -30,13 +30,13 @@ const start = { chosen: [] };
 describe.each(engines())("the handles and the lesson of cards in %s", (engine) => {
   const { tab, open, reply, states, undo, view, mode } = scenarios("cards", engine, "keys");
 
-  /** The marks of the parts highlighted, and the tags «Hint» among them. */
+  /** The marks of the parts highlighted, and the tags «Hint» by them. */
   const highlights = async () => {
     await quiet(tab());
     const frame = await widgetFrame(tab());
     return {
       parts: await frame.locator("rect.mark.highlight").count(),
-      tags: await frame.locator("g.tag.hint text").allTextContents(),
+      tags: await frame.locator(".hint-tag").allTextContents(),
     };
   };
   /** A hint of the lesson's data: one call of highlight on a part, a batch of its own, at the version now. */
@@ -70,14 +70,13 @@ describe.each(engines())("the handles and the lesson of cards in %s", (engine) =
       });
       expect(ready.result).toMatchObject({ kind: "cards", version: 0 });
 
-      // The riddle: the hint shows the group of Bips, with no tag, and the learner taps a creature.
+      // The riddle: the hint shows the group of Bips, and the learner taps a creature.
       expect(await hint("bips", 0, 1)).toEqual({ outcome: "done", version: 0 });
-      expect(await highlights()).toEqual({ parts: 1, tags: [] });
+      expect(await highlights()).toEqual({ parts: 1, tags: ["Hint"] });
       await tapOn("C");
 
-      // The key: its first three steps with the table hidden, the fourth with it, each hint of the
-      // first three a card the tutor shows with its tag; a step's view takes away what the hint
-      // before it showed.
+      // The key: its first three steps with the table hidden, the fourth with it, each hint a part
+      // the tutor shows with its tag; a step's view takes away what the hint before it showed.
       await view({ step: 1 });
       expect(await highlights()).toEqual({ parts: 0, tags: [] });
       await view({ step: 2 });
@@ -119,7 +118,7 @@ describe.each(engines())("the handles and the lesson of cards in %s", (engine) =
         ]),
       );
       expect(await hint("row:A", 2, 5)).toEqual({ outcome: "done", version: 2 });
-      expect(await highlights()).toEqual({ parts: 1, tags: [] });
+      expect(await highlights()).toEqual({ parts: 1, tags: ["Hint"] });
 
       // The fork, the tasks to recognise, where the learner taps one, and the box.
       await view({ step: 5 });
@@ -129,7 +128,7 @@ describe.each(engines())("the handles and the lesson of cards in %s", (engine) =
       await tapOn("th1");
       await view({ step: 7 });
       expect(await hint("bips", 6, 7)).toEqual({ outcome: "done", version: 6 });
-      expect(await highlights()).toEqual({ parts: 1, tags: [] });
+      expect(await highlights()).toEqual({ parts: 1, tags: ["Hint"] });
 
       // A stage opened again from the stages starts afresh.
       await view({ step: 0 });

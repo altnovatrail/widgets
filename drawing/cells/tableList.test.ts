@@ -26,7 +26,7 @@ import {
   type Vec2,
   type Vec3,
 } from "./table.ts";
-import { type Item, type Pen, replay, shade } from "./tableItems.ts";
+import { type Item, type Pen, replay, shade, wordBoxes } from "./tableItems.ts";
 import {
   LIGHTING,
   labelAway,
@@ -647,4 +647,29 @@ describe("the list the canvas draws", () => {
       );
     expect(items[0]).toMatchObject({ kind: "fill", tone: { token: "table-shadow" } });
   });
+});
+
+test("the words painted have a box each, where their matrix lays them, and the shapes none", () => {
+  const word = (text: string, matrix: readonly [number, number, number, number, number, number]) =>
+    ({ kind: "text", text, matrix, size: 50, weight: "600", tone: { token: "ink" } }) as const;
+  const line = {
+    kind: "stroke",
+    points: [[0, 0]],
+    closed: false,
+    tone: { token: "ink" },
+    width: 1,
+  } as const;
+  const [level, turned, ...more] = wordBoxes([
+    word("12", [0.5, 0, 0, 0.5, 100, 80]),
+    line,
+    word("12", [0, 1, -1, 0, 100, 80]),
+  ]);
+  expect(more).toEqual([]);
+  expect(level?.x).toBeCloseTo(84.5);
+  expect(level?.y).toBeCloseTo(70);
+  expect(level?.width).toBeCloseTo(31);
+  expect(level?.height).toBeCloseTo(20);
+  // A word turned upright is as tall as it was wide.
+  expect(turned?.width).toBeCloseTo(40);
+  expect(turned?.height).toBeCloseTo(62);
 });

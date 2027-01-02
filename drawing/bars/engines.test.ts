@@ -33,6 +33,8 @@ import {
   laysSettings,
   leavesButtons,
   type Message,
+  noHintTag,
+  oneHintTag,
   openPaused,
   POLL,
   playedIn,
@@ -317,6 +319,9 @@ bundleInEngines("bars", (on) => {
       const f = await frame();
       await f.locator("rect.mark.highlight").first().waitFor();
       expect(await f.locator("rect.mark.highlight").count()).toBe(5);
+      await oneHintTag(tab);
+      expect(await call("clear", {}, 0, 2)).toMatchObject({ result: { outcome: "done" } });
+      await noHintTag(tab);
     },
   );
 

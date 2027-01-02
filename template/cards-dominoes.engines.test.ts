@@ -61,15 +61,15 @@ describe.each(engines())("the lesson on dominoes on cards in %s", (engine) => {
       // Загадка: the learner guesses B, which fits only turned round.
       await tapOn("B");
 
-      // Ключ: one snake for the four steps, each hint a part of it with the dashed mark alone — a
-      // tile takes no tag «Hint» —; a step's view takes away the hint before it.
+      // Ключ: one snake for the four steps, each hint a part of it with the dashed mark and
+      // the tag «Hint»; a step's view takes away the hint before it.
       await view({ step: 1 });
       expect(await hint(["gap"], 2, 1)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
       await view({ step: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(0);
       expect(await hint(["A"], 2, 2)).toEqual({ outcome: "done", version: 2 });
-      expect(await drawn("g.tag.hint")).toBe(0);
+      expect(await drawn(".hint-tag")).toBe(1);
       await view({ step: 3 });
       expect(await hint(["B"], 2, 3)).toEqual({ outcome: "done", version: 2 });
       // Step 4: the learner taps the gap, then C, which lies in it as 2|5, then the gap again,

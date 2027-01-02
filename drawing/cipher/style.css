@@ -12,6 +12,7 @@
    document shows before its first frame. The light theme and the dark one are chosen by data-theme
    on the root, which init and settings set. No font is fetched: the system's own faces serve. */
 @import "../things.css";
+@import "../hint.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

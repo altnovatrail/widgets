@@ -9,15 +9,13 @@ import type { Move, Scene, State } from "../../kinds/cards/kind.ts";
 import { parts } from "../../kinds/cards/parts.ts";
 import type { Answers, Lesson } from "../../shell/widget.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
-import { layout, ROOM } from "./layout.ts";
+import { layout } from "./layout.ts";
 import {
   answerBadge,
   answerShown,
   cellMark,
   chosenOf,
   chosenTag,
-  hintTag,
-  hintTagged,
   markBox,
   panelLines,
   panelMarks,
@@ -186,27 +184,8 @@ describe("the marks", () => {
     expect(right.box.x + right.box.width).toBeCloseTo(390);
   });
 
-  test("«Hint» tags each card the tutor highlights, but the one chosen and every other part", () => {
-    const l = layout(withOption, PAGE_WIDTH);
-    // b1 is a small card of the band of examples, which a tag would cover.
-    expect(hintTagged(withOption, l, ["bips", "B", "C", "unsure", "b1"], new Set(["C"]))).toEqual([
-      "B",
-    ]);
-    expect(hintTagged(withOption, l, [], new Set())).toEqual([]);
-    expect(hintTagged(key, layout(key, PAGE_WIDTH), ["A", "row:A"], new Set())).toEqual(["A"]);
-  });
-
-  test("«Hint» rises above its card no more than the room kept above every line", () => {
+  test("the tag is centred on a panel narrower than itself", () => {
     const card = { x: 100, y: 50, width: 104, height: 116 };
-    for (const [on, panel] of [
-      ["ipad", 640],
-      ["phone", 390],
-    ] as const) {
-      const tag = hintTag(card, "Hint", on, panel);
-      expect(card.y - tag.box.y).toBeCloseTo(ROOM[on].line);
-      expect(tag.text.y).toBeCloseTo(tag.box.y + tag.box.height / 2);
-    }
-    // On a panel narrower than the tag, the tag is centred on it.
     const narrow = chosenTag(card, "Подсказка", "phone", 60);
     expect(narrow.box.x + narrow.box.width / 2).toBe(30);
   });
@@ -399,8 +378,6 @@ describe("the words", () => {
     expect(language("de")).toBe("en");
     expect(text("ru").chosenTag).toBe("мой выбор");
     expect(text("en").chosenTag).toBe("my choice");
-    expect(text("ru").hint).toBe("Подсказка");
-    expect(text("en").hint).toBe("Hint");
     expect(Object.keys(text("ru")).sort()).toEqual(Object.keys(text("en")).sort());
     expect(refusal("not-choosable", "en")).toBe("This card is not one to choose.");
     expect(refusal("no-part", "ru")).toBe("Такой карточки нет.");

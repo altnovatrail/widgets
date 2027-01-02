@@ -4,6 +4,7 @@
    prototype's display face where the system has it. The things in the cells of the flat panel are
    painted by the shared look of a thing. */
 @import "../things.css";
+@import "../hint.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

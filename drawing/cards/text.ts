@@ -47,7 +47,6 @@ const reasons: Record<Language, Record<string, string>> = {
 // them alike in every language.
 interface Phrases {
   readonly chosenTag: string;
-  readonly hint: string;
   readonly chosen: string;
   /** Leads a thing's number, as a count or the taps lay it. */
   readonly numbered: string;
@@ -143,7 +142,6 @@ function wordsOf(said: Phrases) {
 const words = {
   en: wordsOf({
     chosenTag: "my choice",
-    hint: "Hint",
     chosen: "chosen",
     numbered: "number",
     faded: "faded",
@@ -199,7 +197,6 @@ const words = {
   }),
   ru: wordsOf({
     chosenTag: "мой выбор",
-    hint: "Подсказка",
     chosen: "выбрано",
     numbered: "номер",
     faded: "бледная",

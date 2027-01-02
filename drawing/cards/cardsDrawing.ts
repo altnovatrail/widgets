@@ -6,7 +6,7 @@
 // break, the options as pills, the table of signs and the
 // hairlines between the sections; the card chosen ringed in blue with its tag; the gap or the slot
 // chosen; the learner's taps and keys as moves; and
-// the marks of a lesson's step, the tutor's highlights with the tag «Hint» on a card, the
+// the marks of a lesson's step, the tutor's highlights, the
 // answer the tutor shows with the table's ticks and crosses, and the keys' cursor. What lies where
 // and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
@@ -40,8 +40,6 @@ import {
   cellMark,
   chosenOf,
   chosenTag,
-  hintTag,
-  hintTagged,
   markBox,
   missesOf,
   numberBadge,
@@ -198,7 +196,6 @@ export class CardsDrawing
     this.#solver.hidden = lines.length === 0;
     const chosen = chosenOf(scene, view.state);
     const misses = missIds(scene.circles).length > 0;
-    const shown = new Set(hintTagged(scene, l, this.highlights, chosen));
     return {
       label: said.panel,
       keys:
@@ -209,18 +206,17 @@ export class CardsDrawing
             : misses
               ? `${said.keys} ${said.keysMiss}`
               : said.keys,
-      figures: this.#panel(scene, view.state, chosen, shown, l, marks),
+      figures: this.#panel(scene, view.state, chosen, l, marks),
     };
   }
 
   // What the panel draws, back to front: the hairlines, the holders' backdrops, the headings, the
   // cards, each thing with its number, the options, the table with the answer's ticks and crosses,
-  // the marks, and the tags of the cards chosen and shown over all.
+  // the marks, and the tags of the cards chosen over all.
   #panel(
     scene: Scene,
     state: State,
     chosen: ReadonlySet<string>,
-    shown: ReadonlySet<string>,
     l: Layout,
     marks: readonly Mark[],
   ): SVGElement[] {
@@ -315,8 +311,6 @@ export class CardsDrawing
         const ring = markBox(b, "ring");
         g.append(this.rect("ring", ring, ring.r));
         tags.push(this.#tag("tag", chosenTag(b, said.chosenTag, l.device, l.width)));
-      } else if (shown.has(laid.id)) {
-        tags.push(this.#tag("tag hint", hintTag(laid.box, said.hint, l.device, l.width)));
       }
       out.push(g);
     }

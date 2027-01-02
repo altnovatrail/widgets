@@ -8,6 +8,7 @@
    highlights and the keys' cursor —; and the line under it that says why a place took no card, in
    the light theme and the dark one, which init and settings
    choose by data-theme on the root. No font is fetched: the system's own faces serve. */
+@import "../hint.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

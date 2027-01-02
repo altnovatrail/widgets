@@ -29,6 +29,7 @@ import type {
   Surface,
   View,
 } from "../../shell/widget.js";
+import { HintTag } from "../hintTagDrawing.js";
 import { hiddenOf, partsOnScreen } from "../panel.js";
 import { KeysCursor, squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
@@ -154,6 +155,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   /** The button of leaving a queue that changes, under the jumps' row. */
   #leave?: HTMLButtonElement;
   #highlights: readonly string[] = [];
+  /** The tag by the parts a hint shows. */
+  readonly #tag: HintTag;
   /** The parts the lesson's step of the view laid hides, by their IDs. */
   #hidden: readonly string[] = [];
   /** What the tutor showed of the solver, at the version it showed it for. */
@@ -202,6 +205,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   constructor(doc: Document, surface: Surface<Move>) {
     this.#doc = doc;
     this.#surface = surface;
+    this.#tag = new HintTag(doc);
   }
 
   start(view: View<Scene, State, Move>, settings: Settings): void {
@@ -725,6 +729,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.replaceChildren(...this.#stage(shown, l, marks));
     squeeze(svg);
     this.#placeJumper();
+    // By a jumper on its way the tag would run after it.
+    const named = this.#hop === undefined ? this.#highlights : [];
+    this.#tag.lay(named, this.#root, named.length > 0 ? this.parts() : undefined, this.#lang);
     if (this.#hop !== undefined) this.#nextFrame();
     else if (this.#owed) {
       this.#owed = false;

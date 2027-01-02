@@ -28,6 +28,8 @@ import {
   leavesOptions,
   type Message,
   mainPress,
+  noHintTag,
+  oneHintTag,
   POLL,
   playedIn,
   stateAt as stateAtOn,
@@ -278,6 +280,9 @@ bundleInEngines("line", (on) => {
       expect(await frame.locator(".counter.marked").getAttribute("data-counter")).toBe("posts");
       expect(await frame.locator("button.jump.marked").count()).toBe(1);
       expect(await frame.locator("svg circle.mark").count()).toBe(2);
+      await oneHintTag(tab);
+      expect(await call("clear", {}, 0, 2)).toMatchObject({ result: { outcome: "done" } });
+      await noHintTag(tab);
     },
   );
 

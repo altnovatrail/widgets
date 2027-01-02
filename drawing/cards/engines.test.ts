@@ -23,6 +23,8 @@ import {
   choosing,
   click,
   laysSettings,
+  noHintTag,
+  oneHintTag,
   openSegment,
   playedIn,
   type Tab,
@@ -222,7 +224,7 @@ bundleInEngines("cards", (on) => {
   });
 
   test(
-    "marks the parts the tutor highlights, a card with «Hint»: a group, a card, an option and a cell",
+    "marks the parts the tutor highlights, with one tag «Hint»: a group, a card, an option and a cell",
     slow,
     async () => {
       await open(withOption);
@@ -232,7 +234,7 @@ bundleInEngines("cards", (on) => {
       const frame = await widgetFrame(tab);
       await frame.locator("rect.mark.highlight").first().waitFor();
       expect(await frame.locator("rect.mark.highlight").count()).toBe(3);
-      expect(await frame.locator("g.tag.hint text").allTextContents()).toEqual(["Hint"]);
+      await oneHintTag(tab);
       await open(named("key.json").scene);
       expect(await call("highlight", { parts: ["cell:A:horns", "row:B"] }, 0, 1)).toMatchObject({
         result: { outcome: "done" },
@@ -240,6 +242,9 @@ bundleInEngines("cards", (on) => {
       const again = await widgetFrame(tab);
       await again.locator("rect.mark.highlight").first().waitFor();
       expect(await again.locator("rect.mark.highlight").count()).toBe(2);
+      await oneHintTag(tab);
+      expect(await call("clear", {}, 0, 2)).toMatchObject({ result: { outcome: "done" } });
+      await noHintTag(tab);
     },
   );
 

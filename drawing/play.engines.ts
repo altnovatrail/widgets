@@ -189,6 +189,29 @@ export async function undoKeys(tab: Tab): Promise<void> {
     .dispatchEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true });
 }
 
+/**
+ * The tag by the parts a hint shows: one, in the text language, beside every word the panel has
+ * written, and a touch at its middle the panel's.
+ */
+export async function oneHintTag(tab: Tab, says = "Hint"): Promise<void> {
+  const tag = (await widgetFrame(tab)).locator(".hint-tag");
+  await tag.first().waitFor();
+  expect(await tag.allTextContents()).toEqual([says]);
+  expect(await tag.getAttribute("data-over")).toBeNull();
+  expect(
+    await tag.evaluate((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return el.ownerDocument.elementFromPoint(left + width / 2, top + height / 2) === el;
+    }),
+  ).toBe(false);
+}
+
+/** No tag is left by a part, as once the hint is cleared. */
+export async function noHintTag(tab: Tab): Promise<void> {
+  await quiet(tab);
+  expect(await (await widgetFrame(tab)).locator(".hint-tag").count()).toBe(0);
+}
+
 /** Lays the widget's iframe at a width of CSS, as a narrower panel has it, and gives the one it had. */
 export const frameWidth = (tab: Tab, to: string): Promise<string> =>
   tab.locator("#widget iframe").evaluate((el: { style: { width: string } }, to: string) => {

@@ -51,15 +51,7 @@ import type { Answers, Lesson } from "../../shell/widget.js";
 import type { Box, Point } from "../frame.js";
 import { allMarks, barLines, type Mark } from "../solver.js";
 import { targets } from "./gesture.js";
-import {
-  examples,
-  type Layout,
-  partBoxes,
-  partOutlines,
-  ROOM,
-  type Text,
-  tableCards,
-} from "./layout.js";
+import { type Layout, partBoxes, partOutlines, type Text, tableCards } from "./layout.js";
 import { type Device, describe, reckon } from "./picture.js";
 import { type Language, text, type Words } from "./text.js";
 import { THING_SIZES } from "./things.js";
@@ -661,62 +653,22 @@ export function cellMark(box: Box, fit: boolean): { readonly look: string; reado
 }
 
 /**
- * The cards that take the tag «Hint»: each the tutor highlights, but one chosen, which keeps
- * its own tag, the small cards of a band of examples, the things in a holder and the tiles, which a
- * tag would cover with their neighbours and their heading. A group, an option and the table's parts
- * take the dashed mark alone, as the lesson's mockup draws them.
- */
-export function hintTagged(
-  scene: Scene,
-  l: Layout,
-  highlights: readonly string[],
-  chosen: ReadonlySet<string>,
-): readonly string[] {
-  const band = examples(scene);
-  return l.cards
-    .filter(
-      (card) =>
-        highlights.includes(card.id) &&
-        !chosen.has(card.id) &&
-        !band.has(card.group) &&
-        !card.thing &&
-        card.tile === null,
-    )
-    .map((card) => card.id);
-}
-
-/**
- * The tag «Hint» of a card: the chosen card's, lowered so that it rises above the card no more
- * than the room every line of cards keeps above it, where a heading may stand.
- */
-export function hintTag(
-  card: Box,
-  words: string,
-  on: Device,
-  panel: number,
-): { readonly box: Box; readonly text: Text } {
-  return chosenTag(card, words, on, panel, ROOM[on].line);
-}
-
-/**
- * The tag of a card, chosen or shown: a pill centred on the card's top edge, its words in it, moved
- * in from an edge of the panel where it would pass it, as a tag wider than a phone's card may, and
- * centred on a panel narrower than itself; lowered where it would rise above the card more than
- * the room given.
+ * The tag of a card chosen: a pill centred on the card's top edge, its words in it, moved in from an
+ * edge of the panel where it would pass it, as a tag wider than a phone's card may, and centred on a
+ * panel narrower than itself.
  */
 export function chosenTag(
   card: Box,
   words: string,
   on: Device,
   panel: number,
-  rise = Number.POSITIVE_INFINITY,
 ): { readonly box: Box; readonly text: Text } {
   const size = on === "phone" ? 10 : 11.5;
   const height = on === "phone" ? 18 : 20;
   const width = reckon(words) * size + 16;
   const middle = card.x + card.width / 2;
   const x = width >= panel ? panel / 2 : Math.min(Math.max(middle, width / 2), panel - width / 2);
-  const y = card.y + Math.max(0, height / 2 - rise);
+  const y = card.y;
   return {
     box: { x: x - width / 2, y: y - height / 2, width, height },
     text: { look: "tag", text: words, x, y, size, anchor: "middle" },

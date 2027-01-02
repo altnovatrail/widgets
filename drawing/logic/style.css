@@ -15,6 +15,7 @@
    No font is fetched: the system's own faces serve. */
 @import "../things.css";
 @import "../creatures.css";
+@import "../hint.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

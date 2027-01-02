@@ -1,0 +1,21 @@
+/* The look of the tag «Hint» by the parts a hint shows, shared by every kind, `HintTag` of
+   `drawing/hintTagDrawing.ts`: a pill in the host's blue with white on it in both themes, its type
+   growing with the panel from a phone's to an iPad's. Where the panel has no place clear of its words
+   the tag lets them show through. A kind's look imports it from `../hint.css` on a line of its own. */
+.hint-tag {
+  position: absolute;
+  z-index: 2;
+  padding: 0 0.7em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #0071e3;
+  color: #ffffff;
+  font-size: clamp(10px, 8.7px + 0.44vw, 11.5px);
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hint-tag[data-over] {
+  opacity: 0.55;
+}

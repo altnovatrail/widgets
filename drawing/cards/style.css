@@ -8,6 +8,7 @@
 @import "../things.css";
 @import "../creatures.css";
 @import "../holders.css";
+@import "../hint.css";
 :root {
   --stage: #f8f7f1;
   --card: #f2f2f5;

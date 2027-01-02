@@ -26,6 +26,7 @@ import {
   whole,
 } from "./frame.js";
 import type { SceneShowings } from "./handles.js";
+import { HintTag } from "./hintTagDrawing.js";
 import { keyLetter } from "./keys.js";
 import { attributes, type Drawn } from "./line/shapes.js";
 import { type Language, language, text } from "./line/text.js";
@@ -193,12 +194,15 @@ export abstract class PanelDrawing<
   /** Whether the learner makes moves on the widget: the undo's chord is the page's while not. */
   #learnerMoves = true;
   #resized?: ResizeObserver;
+  /** The tag by the parts a hint shows. */
+  readonly #tag: HintTag;
 
   /** A drawing in a document, its panel's element of the class the kind's look names. */
   constructor(doc: Document, surface: Surface<Move>, name: string) {
     this.doc = doc;
     this.surface = surface;
     this.#name = name;
+    this.#tag = new HintTag(doc);
   }
 
   /**
@@ -387,6 +391,7 @@ export abstract class PanelDrawing<
     this.#left.abort();
     this.#resized?.disconnect();
     this.#cancelFrame();
+    this.#tag.remove();
   }
 
   /** Gives the panel the keys' focus, as a kind does for the drawing it lays in another's place. */
@@ -635,6 +640,9 @@ export abstract class PanelDrawing<
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     svg.replaceChildren(...laid.figures);
     squeeze(svg);
+    // By parts in motion the tag would run after them.
+    const shown = this.#motion === undefined ? this.highlights : [];
+    this.#tag.lay(shown, this.#root, shown.length > 0 ? this.parts() : undefined, this.lang);
     if (this.owed) {
       this.owed = false;
       this.surface.settled();

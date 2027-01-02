@@ -16,6 +16,8 @@ import type {
   Surface,
   View,
 } from "../../shell/widget.js";
+import type { Box } from "../frame.js";
+import { HintTag } from "../hintTagDrawing.js";
 import { keyLetter } from "../keys.js";
 import { KeysCursor } from "../panelDrawing.js";
 import { type Bar, bar } from "./bar.js";
@@ -45,7 +47,7 @@ import {
   type Tutor,
 } from "./showing.js";
 import { RATIO } from "./tableEye.js";
-import { type Pen, replay } from "./tableItems.js";
+import { type Item, type Pen, replay, wordBoxes } from "./tableItems.js";
 import { lightingOf } from "./tableList.js";
 import { TablePlay, type Touch } from "./tablePlay.js";
 import {
@@ -81,6 +83,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
   #tabs?: HTMLElement;
   #tones = new Map<string, string>();
   #highlights: readonly string[] = [];
+  /** The tag by the parts a hint shows. */
+  readonly #tag: HintTag;
   #tutor?: Tutor & { readonly version: number; readonly shows: Set<Shown> };
   #names = false;
   #focus = 0;
@@ -105,6 +109,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     this.#doc = doc;
     this.#screen = screen;
     this.#surface = surface;
+    this.#tag = new HintTag(doc);
   }
 
   start(view: View<Scene, State, Move>, settings: Settings): void {
@@ -195,6 +200,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     this.#cancelFrame();
     this.#left.abort();
     this.#resized?.disconnect();
+    this.#tag.remove();
   }
 
   /** Gives the canvas the keys' focus, as the kind does for the drawing it lays in another's place. */
@@ -403,6 +409,19 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     }
   }
 
+  /** The boxes of the words painted on the canvas, on the document as the parts' boxes are. */
+  #written(canvas: HTMLCanvasElement, items: readonly Item[]): readonly Box[] {
+    const r = canvas.getBoundingClientRect();
+    const scroller = this.#doc.scrollingElement;
+    const scale = r.width / canvas.width;
+    return wordBoxes(items).map((box) => ({
+      x: r.left + (scroller?.scrollLeft ?? 0) + box.x * scale,
+      y: r.top + (scroller?.scrollTop ?? 0) + box.y * scale,
+      width: box.width * scale,
+      height: box.height * scale,
+    }));
+  }
+
   #laySolver(): void {
     const view = this.#view;
     if (view === undefined) return;
@@ -455,9 +474,13 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
         canvas.height,
       );
     }
-    if (!frame.moving) {
+    if (frame.moving) this.#tag.remove();
+    else {
       const parts = this.parts();
       if (parts !== undefined) this.#placeTabs(parts);
+      const written = this.#highlights.length === 0 ? [] : this.#written(canvas, frame.items);
+      const root = canvas.parentElement ?? undefined;
+      this.#tag.lay(this.#highlights, root, parts, this.#lang, written);
       if (this.#owed) {
         this.#owed = false;
         this.#surface.settled();

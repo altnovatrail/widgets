@@ -85,8 +85,8 @@ describe.each(engines())("the lesson of counting in a picture on cards in %s", (
       // Загадка: the learner guesses basket B by a tap on its option.
       await tapOn("b");
 
-      // Ключ: one picture for the four steps, each hint a part of it with the dashed mark alone —
-      // a thing takes no tag «Hint» —; a step's view takes away the hint before it.
+      // Ключ: one picture for the four steps, each hint a part of it with the dashed mark and
+      // the tag «Hint»; a step's view takes away the hint before it.
       await view({ step: 1 });
       expect(await hint(["A"], 2, 1)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
@@ -94,7 +94,7 @@ describe.each(engines())("the lesson of counting in a picture on cards in %s", (
       expect(await drawn("rect.mark.highlight")).toBe(0);
       expect(await hint(["A-carrot-1"], 2, 2)).toEqual({ outcome: "done", version: 2 });
       expect(await drawn("rect.mark.highlight")).toBe(1);
-      expect(await drawn("g.tag.hint")).toBe(0);
+      expect(await drawn(".hint-tag")).toBe(1);
       await view({ step: 3 });
       expect(await hint(["B"], 2, 3)).toEqual({ outcome: "done", version: 2 });
       // Step 4: the learner taps each fruit once, basket B first, and a carrot, which a second tap

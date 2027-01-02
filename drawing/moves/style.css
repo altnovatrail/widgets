@@ -18,6 +18,7 @@
 @import "../things.css";
 @import "../undo.css";
 @import "../bar.css";
+@import "../hint.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

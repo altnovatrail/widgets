@@ -2,6 +2,7 @@
 // tabs' discs —, each with its points already on the canvas and its colour a token of the look with
 // a shade; what a part of the list lays them with; and their replay on a canvas's context, which is
 // all the canvas does with the list.
+import { type Box, boxAround } from "../frame.js";
 import { LEAST_TEXT } from "./geometry.js";
 import { add, type Camera, clamp, project, type Vec2, type Vec3 } from "./table.js";
 
@@ -60,6 +61,31 @@ export type Item = Fill | Stroke | Text | Disc;
 
 /** A word's own space onto the canvas, as a word's matrix carries it. */
 export type Matrix = Text["matrix"];
+
+/** A word's room along its line, a letter in its size — the widest digit of the bold faces —, and across. */
+const LETTER = 0.62;
+const TALL = 0.8;
+
+/**
+ * The boxes of the words of a list on the canvas, each by its letters' reckoned width: what is
+ * painted is no element, so nothing measures it.
+ */
+export const wordBoxes = (items: readonly Item[]): readonly Box[] =>
+  items.flatMap((item) => {
+    if (item.kind !== "text") return [];
+    const [a, b, c, d, e, f] = item.matrix;
+    const [x, y] = [(item.text.length * item.size * LETTER) / 2, (item.size * TALL) / 2];
+    const corners = [
+      [-x, -y],
+      [x, -y],
+      [x, y],
+      [-x, y],
+    ] as const;
+    return boxAround(
+      corners.map(([u, v]) => ({ x: a * u + c * v + e, y: b * u + d * v + f })),
+      0,
+    );
+  });
 
 /**
  * The word's space at a point of the plane, carried by xf where it lies on a flap: a hundredth of

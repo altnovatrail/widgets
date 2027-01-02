@@ -19,6 +19,7 @@
    A figure drawn small in the box has thinner edges. No font is fetched: the system's own
    faces serve. */
 @import "../things.css";
+@import "../hint.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;

@@ -30,6 +30,8 @@ import {
   laysSettings,
   type Message,
   mainPress,
+  noHintTag,
+  oneHintTag,
   POLL,
   stateAt as stateAtOn,
   stood as stoodOn,
@@ -534,8 +536,10 @@ bundleInEngines("cells", (on) => {
     const frame = await widgetFrame(tab);
     expect(await frame.locator(".solver").textContent()).toBe("Moves to the goal: 4");
     expect(await pixels()).not.toBe(blank);
+    await oneHintTag(tab);
     expect(await call("clear")).toMatchObject({ result: { outcome: "done" } });
     await quiet();
+    await noHintTag(tab);
     expect(await frame.locator(".solver").isHidden()).toBe(true);
     expect(await pixels()).toBe(blank);
   });
