@@ -1,0 +1,252 @@
+{
+  "description": "Two parallel lines and one across them, which is led on past both at a tap: an angle of 65 degrees carried across the point and then over to the other line, and the angle beside it written, 115. An angle on a stretch not drawn yet takes nothing.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 517],
+        "B": [875, 517],
+        "C": [0, 183],
+        "D": [875, 183],
+        "P": [417, 517],
+        "Q": [572, 183],
+        "M": [331, 700],
+        "N": [658, 0]
+      },
+      "lines": ["APB", "CQD", "MPQN"],
+      "ahead": ["MP", "QN"],
+      "corners": [
+        {
+          "at": "BPQ",
+          "degrees": 65
+        },
+        {
+          "at": "APM"
+        },
+        {
+          "at": "CQP"
+        },
+        {
+          "at": "DQN"
+        },
+        {
+          "at": "APQ"
+        }
+      ],
+      "parallel": [["AB", "CD"]]
+    },
+    "box": [65, 115, 125],
+    "operations": {
+      "prolong": {},
+      "carry": {},
+      "fill": {}
+    },
+    "goal": {
+      "angle": "APQ"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "led": [],
+      "carried": [],
+      "filled": [null, null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "carry": {
+            "from": "BPQ",
+            "to": "APM"
+          }
+        },
+        "refused": "not-led"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "DQN",
+            "degrees": 65
+          }
+        },
+        "refused": "not-led"
+      },
+      {
+        "move": {
+          "prolong": "PQ"
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": [],
+          "filled": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "APM",
+            "to": "BPQ"
+          }
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": [
+            {
+              "from": "BPQ",
+              "to": "APM"
+            }
+          ],
+          "filled": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "BPQ",
+            "to": "NQD"
+          }
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": [
+            {
+              "from": "BPQ",
+              "to": "APM"
+            },
+            {
+              "from": "BPQ",
+              "to": "DQN"
+            }
+          ],
+          "filled": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "APM",
+            "degrees": 65
+          }
+        },
+        "refused": "known"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "CQP",
+            "degrees": 125
+          }
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": [
+            {
+              "from": "BPQ",
+              "to": "APM"
+            },
+            {
+              "from": "BPQ",
+              "to": "DQN"
+            }
+          ],
+          "filled": [null, null, 125, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "QPB",
+            "to": "PQC"
+          }
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": [
+            {
+              "from": "BPQ",
+              "to": "APM"
+            },
+            {
+              "from": "BPQ",
+              "to": "CQP"
+            },
+            {
+              "from": "BPQ",
+              "to": "DQN"
+            }
+          ],
+          "filled": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "QPA",
+            "degrees": 115
+          }
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": [
+            {
+              "from": "BPQ",
+              "to": "APM"
+            },
+            {
+              "from": "BPQ",
+              "to": "CQP"
+            },
+            {
+              "from": "BPQ",
+              "to": "DQN"
+            }
+          ],
+          "filled": [null, null, null, null, 115]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "carry": {
+            "from": "BPQ",
+            "to": "APQ"
+          }
+        },
+        "refused": "not-equal"
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "APQ",
+            "to": "CQP"
+          }
+        },
+        "refused": "no-angle"
+      },
+      {
+        "move": {
+          "prolong": "AB"
+        },
+        "refused": "nothing-ahead"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 115,
+    "asks": "value",
+    "witness": {
+      "told": [65],
+      "times": ["-1"],
+      "rest": "180"
+    }
+  }
+}

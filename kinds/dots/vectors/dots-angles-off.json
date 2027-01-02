@@ -1,0 +1,45 @@
+{
+  "description": "An angle told of 70 degrees that the points draw of 50 is refused: the drawing is true to its angles.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 573],
+        "B": [209, 0],
+        "C": [690, 573],
+        "D": [1000, 573]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 50
+        },
+        {
+          "at": "ABC",
+          "degrees": 60
+        },
+        {
+          "at": "BCD"
+        }
+      ]
+    },
+    "box": [110, 120, 130, 50],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BCD"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/angles/corners/0",
+        "message": "points that draw BAC of 50 degrees: they draw 70"
+      }
+    ]
+  }
+}

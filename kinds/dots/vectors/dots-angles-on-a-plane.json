@@ -1,0 +1,20 @@
+{
+  "description": "A side is ticked on a picture of angles alone.",
+  "scene": {
+    "degrees": [2, 2, 2],
+    "operations": {
+      "tick": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/tick",
+        "message": "a picture of angles, on whose sides and angles it is played"
+      }
+    ]
+  }
+}

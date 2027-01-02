@@ -34,10 +34,21 @@
 // whose goal asks what its picture tells already or never does, or whose colours are fewer or more
 // than its parts, a top of a triangle off its side, its height drawn already where a tap draws it, a
 // rectangle too tall or too long, an area that is no whole number, a ring of points whose numbers no
-// lines give where a goal counts the lines — may still match it.
+// lines give where a goal counts the lines, a picture of angles drawn otherwise than it says, whose
+// angles and sides do not hold together, or that does not settle the one a goal asks — may still match
+// it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
+import { angleGoals, angleOperations } from "./anglesPlay.js";
+import {
+  anglesGoals,
+  anglesMember,
+  anglesMoves,
+  anglesOperations,
+  anglesState,
+  anglesSupposed,
+} from "./anglesSchema.js";
 import { areaOf, maxInside } from "./areas.js";
 import {
   bandColors,
@@ -108,7 +119,7 @@ import { maxSupposed } from "./suppose.js";
 import { maxSlide, maxTops, maxTriangle, triangleParts } from "./triangle.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.14";
+export const version = "1.15";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -144,7 +155,8 @@ const operations: Readonly<Record<(typeof operationNames)[number], string>> = {
   join: "A tap on a half of a square and then on another joins the two into a square, and they stay joined; the scene has a figure on squared paper of halves in an even count, few enough to keep in mind; no parameters.",
   draw: "A tap on a point sets the pencil down there, and a tap on a point a line leads to from it draws the line; a line is drawn once and stays; the scene has points and lines, a figure to draw in one stroke, and plays no suppose; no parameters.",
   suppose:
-    "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; no parameters.",
+    "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; no parameters.",
+  ...anglesOperations,
   apart:
     "A tap, or a move, draws the parts of a sheet cut apart away from one another, each cut then two sides, and the same again brings them back; the scene has a sheet; no parameters.",
   height:
@@ -820,7 +832,7 @@ const unitMember: Schema = {
   pattern: sheetUnit,
 };
 
-/** The sheet cut apart, the triangle in its rectangle and the ring of points. */
+/** The sheet cut apart, the triangle in its rectangle, the ring of points and the angles. */
 const figuredMembers: Schema = {
   sheet: {
     description:
@@ -909,11 +921,12 @@ const figuredMembers: Schema = {
     minItems: minRing,
     maxItems: maxRing,
   },
+  angles: anglesMember,
 };
 
-/** What a sheet cut apart, a triangle and a ring of points need of a scene. */
+/** What a sheet cut apart, a triangle, a ring of points and a picture of angles need of a scene. */
 const figuredAdditions: readonly Schema[] = [
-  ...(["sheet", "triangle", "degrees"] as const).flatMap((member) => [
+  ...(["sheet", "triangle", "degrees", "angles"] as const).flatMap((member) => [
     never("The picture has no pieces of a drawing.", `The operation pick beside ${member}.`, {
       ...named("member", member),
       ...playing("pick"),
@@ -929,6 +942,7 @@ const figuredAdditions: readonly Schema[] = [
       ["height", "triangle"],
       ["slide", "triangle"],
       ["link", "degrees"],
+      ...angleOperations.map((operation) => [operation, "angles"] as const),
     ] as const
   ).map(([operation, member]) =>
     needs(operation, `The operation ${operation} needs the member ${member}.`, {
@@ -943,6 +957,7 @@ const figuredAdditions: readonly Schema[] = [
       ["lines", "degrees"],
       ["possible", "degrees"],
       ["wanted", "degrees"],
+      ...angleGoals.map((goal) => [goal, "angles"] as const),
     ] as const
   ).map(([goal, member]) =>
     never(
@@ -967,6 +982,35 @@ const figuredAdditions: readonly Schema[] = [
     "The goal possible on a scene that plays no link.",
     asking("possible"),
     { allOf: [playsNo("link")] },
+  ),
+  ...(
+    [
+      ["equal-sides", "tick"],
+      ["prolong", "prolong"],
+      ["carry", "carry"],
+    ] as const
+  ).map(([goal, operation]) =>
+    never(
+      `The goal ${goal} is met by the operation ${operation}.`,
+      `The goal ${goal} on a scene that plays no ${operation}.`,
+      asking(goal),
+      { allOf: [playsNo(operation)] },
+    ),
+  ),
+  needs("fill", "The operation fill needs the box, whose numbers it writes.", {
+    scene: lacks("member", "box"),
+  }),
+  ...(
+    [
+      ["fill", "choose", "A tap on the box writes a number on the angle tapped."],
+      ["prolong", "tick", "A tap on a side leads it on, or ticks it."],
+    ] as const
+  ).map(([operation, other, why]) =>
+    never(
+      why,
+      `The operation ${operation} beside ${other}.`,
+      playing(operation, { required: [operation, other] }),
+    ),
   ),
 ];
 
@@ -1148,7 +1192,7 @@ const additions: readonly Schema[] = [
   ),
   needs(
     "suppose",
-    "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle or a ring of points.",
+    "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points or a picture of angles.",
     {
       scene: {
         allOf: [
@@ -1159,6 +1203,7 @@ const additions: readonly Schema[] = [
           { description: "No sheet cut apart.", ...lacks("member", "sheet") },
           { description: "No triangle.", ...lacks("member", "triangle") },
           { description: "No ring.", ...lacks("member", "degrees") },
+          { description: "No picture of angles.", ...lacks("member", "angles") },
         ],
       },
     },
@@ -1412,6 +1457,7 @@ export function dotsSchema(): Schema {
             required: ["lines"],
             unevaluatedProperties: false,
           },
+          ...anglesGoals,
           count: {
             description: "What to count.",
             type: "object",
@@ -1674,6 +1720,11 @@ export function dotsSchema(): Schema {
         description: "A ring of points.",
         properties: named("member", "degrees"),
         required: ["degrees"],
+      },
+      {
+        description: "A picture of angles.",
+        properties: named("member", "angles"),
+        required: ["angles"],
       },
     ],
     allOf: [
@@ -2074,9 +2125,10 @@ export function dotsSchema(): Schema {
       },
       supposed: {
         description:
-          "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring.",
+          "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal.",
         type: "object",
         properties: {
+          ...anglesSupposed,
           links: {
             description: "The lines drawn, each by its two points, once, in the ring's order.",
             type: "array",
@@ -2150,7 +2202,7 @@ export function dotsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; the pencil set down at a point or led to one; a sheet's parts drawn apart; a triangle's height drawn, or its top slid; two points of a ring joined; or a reading of the picture supposed.",
+          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; the pencil set down at a point or led to one; a sheet's parts drawn apart; a triangle's height drawn, or its top slid; two points of a ring joined; a side of a picture of angles led on or ticked, an angle carried to one equal to it, or a number written on one; or a reading of the picture supposed.",
         oneOf: [
           ...(
             [
@@ -2193,6 +2245,7 @@ export function dotsSchema(): Schema {
             },
             required: ["link"],
           },
+          ...anglesMoves,
           {
             description: "A tap on a piece: it is shaded, and a shaded one let go.",
             type: "object",
@@ -2526,6 +2579,7 @@ export function dotsSchema(): Schema {
             maxItems: maxLinks,
             uniqueItems: true,
           },
+          ...anglesState,
           supposed: {
             description:
               "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",
@@ -2545,7 +2599,7 @@ export function dotsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points; where it asks two equal sides, their parts.",
         oneOf: [
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
           {
@@ -2567,6 +2621,18 @@ export function dotsSchema(): Schema {
               description: 'A point, "point:<name>".',
               type: "string",
               pattern: "^point:[A-Z][0-9]{0,2}$",
+            },
+            minItems: 2,
+            maxItems: 2,
+            uniqueItems: true,
+          },
+          {
+            description: "The two equal sides of a triangle, by their parts.",
+            type: "array",
+            items: {
+              description: 'A stretch of a line, "seg:<from>-<to>".',
+              type: "string",
+              pattern: "^seg:[A-Z]-[A-Z]$",
             },
             minItems: 2,
             maxItems: 2,

@@ -1,0 +1,187 @@
+{
+  "description": "The fork of the lesson on angles: 115 degrees outside and a far corner of 48, and the other far corner asked. Each option is laid beside the 48 in the angle outside: 65 leaves a gap, 163 goes past, and 67 fills it.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 488],
+        "B": [439, 0],
+        "C": [667, 488],
+        "D": [1000, 488]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 48
+        },
+        {
+          "at": "BCD",
+          "degrees": 115
+        },
+        {
+          "at": "ABC"
+        }
+      ]
+    },
+    "box": [65, 67, 163],
+    "operations": {
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "angle": "ABC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [48, 65]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [48, 65]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [48, 163]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [48, 163]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "DCB",
+              "degrees": [48, 67]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [48, 67]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [48, 67]
+            }
+          }
+        },
+        "state": {
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 67
+        },
+        "state": {
+          "supposed": null,
+          "chosen": 67
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "BCA",
+              "degrees": [48]
+            }
+          }
+        },
+        "refused": "no-corner"
+      },
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "BCD",
+              "degrees": []
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [48, 0]
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "laid": {
+              "in": "BCD",
+              "degrees": [170, 170, 170]
+            }
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 67,
+    "asks": "value",
+    "witness": {
+      "told": [48, 115],
+      "times": ["-1", "1"],
+      "rest": "0"
+    }
+  }
+}

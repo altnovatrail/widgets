@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.14/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.15/dots.schema.json",
   "title": "A scene of the widget kind dots",
   "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides, or a figure on squared paper, or a sheet cut apart, or a triangle in its rectangle, or a ring of points to join; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -663,6 +663,211 @@
       "minItems": 3,
       "maxItems": 12
     },
+    "angles": {
+      "description": "Points and the straight lines between them, with angles marked at the points, in place of every other way to draw. A point is the part \"point:<name>\"; each two points of a line are its side \"seg:<from>-<to>\", the two in the line's order; and each angle marked \"angle:<at>\", as the scene spells it. The points draw what the scene says: an angle as wide as its degrees, sides said equal of one length, lengths to one scale. Nothing is read off the drawing: what an angle or a side comes to is worked out from what is told, by the sums of a triangle's angles and of those along a line and at parallel lines, by two equal sides of a triangle and the angles across from them, and by the sides of a path that comes back to where it began; an angle or a side worked out is drawn near to what it comes to too. What is told holds together, or the scene is refused.",
+      "type": "object",
+      "properties": {
+        "points": {
+          "description": "The points by their names, a capital letter each, [x, y] in units of the scene's own, from the left and from the top; the picture is laid as large as the panel holds. Two stand at least 80 apart.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A point's name.",
+            "type": "string",
+            "pattern": "^[A-Z]$"
+          },
+          "additionalProperties": {
+            "description": "Where the point stands.",
+            "type": "array",
+            "items": {
+              "description": "How far it is from the left, or from the top.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minProperties": 3,
+          "maxProperties": 9
+        },
+        "lines": {
+          "description": "The lines, each by its points in order, as \"AEC\"; every point is on one, and two share one point at the most.",
+          "type": "array",
+          "items": {
+            "description": "A line.",
+            "type": "string",
+            "pattern": "^[A-Z]{2,9}$"
+          },
+          "minItems": 2,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "ahead": {
+          "description": "The stretches not drawn yet, each the first or the last of a line, with the point at its far end: a tap on the line leads it on along them. The scene plays prolong.",
+          "type": "array",
+          "items": {
+            "description": "A stretch.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "corners": {
+          "description": "The angles marked with an arc, each between two lines. An angle with no number and no letter is marked and left open, and the one a goal asks wears a question mark.",
+          "type": "array",
+          "items": {
+            "description": "An angle by its three points, its corner in the middle, with its degrees or a letter.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The angle.",
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "degrees": {
+                "description": "How many degrees it is.",
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 170
+              },
+              "letter": {
+                "description": "The letter it is called by.",
+                "type": "string",
+                "pattern": "^[a-z]$"
+              },
+              "times": {
+                "description": "How many times the letter it is; once where left out.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 9
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "dependentRequired": {
+              "times": [
+                "letter"
+              ]
+            },
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "alike": {
+          "description": "Angles marked that are equal, group by group, drawn with as many arcs.",
+          "type": "array",
+          "items": {
+            "description": "Equal angles.",
+            "type": "array",
+            "items": {
+              "description": "An angle marked.",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "minItems": 2,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "equal": {
+          "description": "Sides that are equal, group by group, drawn with as many ticks.",
+          "type": "array",
+          "items": {
+            "description": "Equal sides.",
+            "type": "array",
+            "items": {
+              "description": "A side, by two points of one line.",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "minItems": 2,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "parallel": {
+          "description": "Lines that are parallel, group by group, drawn with as many arrowheads.",
+          "type": "array",
+          "items": {
+            "description": "Parallel lines.",
+            "type": "array",
+            "items": {
+              "description": "A line, by two points of it.",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "minItems": 2,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "lengths": {
+          "description": "The lengths written beside the sides.",
+          "type": "array",
+          "items": {
+            "description": "A side and its length.",
+            "type": "object",
+            "properties": {
+              "side": {
+                "description": "The side, by two points of one line.",
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "length": {
+                "description": "Its length.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "side",
+              "length"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "unit": {
+          "description": "The unit written after each length, one to four letters; none where left out.",
+          "type": "string",
+          "pattern": "^[^\\s0-9?]{1,4}$"
+        },
+        "regular": {
+          "description": "Regular figures, each tinted: all its sides are equal and all its angles too, as a square's or those of a triangle of equal sides.",
+          "type": "array",
+          "items": {
+            "description": "A figure by its points all round, 3, 4, 5, 6 or 8 of them.",
+            "type": "string",
+            "pattern": "^[A-Z]{3,8}$"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "points",
+        "lines"
+      ],
+      "unevaluatedProperties": false
+    },
     "text": {
       "description": "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across, and its upright too where a stick goes across the text; an equals's upper and lower.",
       "$ref": "#/$defs/text"
@@ -807,8 +1012,28 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "prolong": {
+          "description": "A tap on a side leads its line on along the stretches ahead of it, which are then drawn, with their points and the angles there, and stay; the scene has a picture of angles with a stretch ahead, and plays no tick; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "carry": {
+          "description": "A tap on an angle that is known and then on one that is not, or the other way round, writes the first on the second, where the two are equal whatever the number is: across a point, at two parallel lines, across from two equal sides, or as the scene marks them; the same two again takes it away; the scene has a picture of angles with two such; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "tick": {
+          "description": "A tap on a stretch of a line ticks it as equal to the others ticked, and on one ticked takes the tick away; the scene has a picture of angles; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "fill": {
+          "description": "A tap on an angle whose degrees are not told and then on a number of the box writes it there, in place of the one written, and the very number written there again lets it go; the scene has a picture of angles and a box, and plays no choose; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "suppose": {
-          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; no parameters.",
+          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -908,6 +1133,31 @@
             "lines"
           ],
           "unevaluatedProperties": false
+        },
+        "angle": {
+          "description": "An angle marked whose degrees are not told, by its three points: how many degrees it is, a whole number that what the scene tells settles. A state meets it where the number chosen is it, or the one written on the angle by fill.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "side": {
+          "description": "A side whose length is not told, by two points of one line: how long it is, a whole number that what the scene tells settles. A state meets it where the number chosen is it.",
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "equal-sides": {
+          "description": "Which two sides of a triangle are equal, the triangle by its three points, as its angles tell: just two are, each of one stretch. The key is the two, by their parts, and a state meets it where those two are ticked and no other side. The scene plays tick.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "prolong": {
+          "description": "A side to lead on, by two points of its line: a state meets it once every stretch ahead of it is drawn. The key is one move. The scene plays prolong.",
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "carry": {
+          "description": "An angle marked with no number and no letter that is equal to one told whatever the number is: a state meets it once that one is carried to it. The key is the fewest moves. The scene plays carry.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
         },
         "count": {
           "description": "What to count.",
@@ -1268,6 +1518,17 @@
       "required": [
         "degrees"
       ]
+    },
+    {
+      "description": "A picture of angles.",
+      "properties": {
+        "angles": {
+          "description": "The member angles."
+        }
+      },
+      "required": [
+        "angles"
+      ]
     }
   ],
   "allOf": [
@@ -1463,6 +1724,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -1534,6 +1807,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -1620,6 +1905,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -1691,6 +1988,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -1774,6 +2083,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -1855,6 +2176,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -1938,6 +2271,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2009,6 +2354,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2142,6 +2499,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2226,6 +2595,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2309,6 +2690,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2414,6 +2807,18 @@
                     "link": {
                       "description": "The operation link."
                     },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -2510,6 +2915,18 @@
                     "link": {
                       "description": "The operation link."
                     },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -2596,6 +3013,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2680,6 +3109,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2754,6 +3195,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2853,6 +3306,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3225,6 +3690,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3306,6 +3783,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3389,6 +3878,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3461,6 +3962,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3532,6 +4045,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3622,6 +4147,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3702,6 +4239,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3784,6 +4333,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4272,6 +4833,18 @@
                     "link": {
                       "description": "The operation link."
                     },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -4406,6 +4979,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4500,6 +5085,18 @@
                     "link": {
                       "description": "The operation link."
                     },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -4522,7 +5119,7 @@
       }
     },
     {
-      "description": "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle or a ring of points.",
+      "description": "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points or a picture of angles.",
       "not": {
         "description": "The operation suppose without it.",
         "properties": {
@@ -4573,6 +5170,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4688,6 +5297,20 @@
                 "degrees"
               ]
             }
+          },
+          {
+            "description": "No picture of angles.",
+            "not": {
+              "description": "The member angles.",
+              "properties": {
+                "angles": {
+                  "description": "The member angles."
+                }
+              },
+              "required": [
+                "angles"
+              ]
+            }
           }
         ]
       }
@@ -4744,6 +5367,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4985,6 +5620,18 @@
                     "link": {
                       "description": "The operation link."
                     },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -5058,6 +5705,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -5148,6 +5807,18 @@
                   "link": {
                     "description": "The operation link."
                   },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -5215,6 +5886,18 @@
                   },
                   "link": {
                     "description": "The operation link."
+                  },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -5386,6 +6069,18 @@
                   "link": {
                     "description": "The operation link."
                   },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -5453,6 +6148,18 @@
                   },
                   "link": {
                     "description": "The operation link."
+                  },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -5530,6 +6237,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -5599,6 +6318,18 @@
                   "link": {
                     "description": "The operation link."
                   },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -5666,6 +6397,18 @@
                   },
                   "link": {
                     "description": "The operation link."
+                  },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -5844,6 +6587,18 @@
                   "link": {
                     "description": "The operation link."
                   },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -5911,6 +6666,18 @@
                   },
                   "link": {
                     "description": "The operation link."
+                  },
+                  "prolong": {
+                    "description": "The operation prolong."
+                  },
+                  "carry": {
+                    "description": "The operation carry."
+                  },
+                  "tick": {
+                    "description": "The operation tick."
+                  },
+                  "fill": {
+                    "description": "The operation fill."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -6068,6 +6835,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -6169,6 +6948,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -6272,6 +7063,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -6314,6 +7117,120 @@
         },
         "required": [
           "degrees",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no pieces of a drawing.",
+      "not": {
+        "description": "The operation pick beside angles.",
+        "properties": {
+          "angles": {
+            "description": "The member angles."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "angles",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no figures to count.",
+      "not": {
+        "description": "A count beside angles.",
+        "properties": {
+          "angles": {
+            "description": "The member angles."
+          },
+          "goal": {
+            "description": "The goal, count.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "angles",
           "goal"
         ]
       }
@@ -6370,6 +7287,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -6453,6 +7382,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -6534,6 +7475,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -6617,6 +7570,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -6642,6 +7607,382 @@
           },
           "required": [
             "degrees"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation prolong needs the member angles.",
+      "not": {
+        "description": "The operation prolong without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, prolong among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "prolong"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation carry needs the member angles.",
+      "not": {
+        "description": "The operation carry without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, carry among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "carry"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation tick needs the member angles.",
+      "not": {
+        "description": "The operation tick without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, tick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "tick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation fill needs the member angles.",
+      "not": {
+        "description": "The operation fill without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, fill among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "fill"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
           ]
         }
       }
@@ -6851,6 +8192,176 @@
       }
     },
     {
+      "description": "The goal angle is of the member angles.",
+      "not": {
+        "description": "The goal angle without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, angle.",
+            "properties": {
+              "angle": {
+                "description": "The member angle."
+              }
+            },
+            "required": [
+              "angle"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal side is of the member angles.",
+      "not": {
+        "description": "The goal side without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, side.",
+            "properties": {
+              "side": {
+                "description": "The member side."
+              }
+            },
+            "required": [
+              "side"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal equal-sides is of the member angles.",
+      "not": {
+        "description": "The goal equal-sides without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, equal-sides.",
+            "properties": {
+              "equal-sides": {
+                "description": "The member equal-sides."
+              }
+            },
+            "required": [
+              "equal-sides"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal prolong is of the member angles.",
+      "not": {
+        "description": "The goal prolong without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, prolong.",
+            "properties": {
+              "prolong": {
+                "description": "The member prolong."
+              }
+            },
+            "required": [
+              "prolong"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal carry is of the member angles.",
+      "not": {
+        "description": "The goal carry without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, carry.",
+            "properties": {
+              "carry": {
+                "description": "The member carry."
+              }
+            },
+            "required": [
+              "carry"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member angles.",
+          "properties": {
+            "angles": {
+              "description": "The member angles."
+            }
+          },
+          "required": [
+            "angles"
+          ]
+        }
+      }
+    },
+    {
       "description": "The lines of a ring of at most 9 points are drawn.",
       "not": {
         "description": "The operation link on a ring of more.",
@@ -6902,6 +8413,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -6979,6 +8502,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7079,6 +8614,18 @@
                     "link": {
                       "description": "The operation link."
                     },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -7097,6 +8644,592 @@
               ]
             }
           }
+        ]
+      }
+    },
+    {
+      "description": "The goal equal-sides is met by the operation tick.",
+      "not": {
+        "description": "The goal equal-sides on a scene that plays no tick.",
+        "properties": {
+          "goal": {
+            "description": "The goal, equal-sides.",
+            "properties": {
+              "equal-sides": {
+                "description": "The member equal-sides."
+              }
+            },
+            "required": [
+              "equal-sides"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation tick.",
+            "not": {
+              "description": "The operation tick.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, tick among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "tick"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal prolong is met by the operation prolong.",
+      "not": {
+        "description": "The goal prolong on a scene that plays no prolong.",
+        "properties": {
+          "goal": {
+            "description": "The goal, prolong.",
+            "properties": {
+              "prolong": {
+                "description": "The member prolong."
+              }
+            },
+            "required": [
+              "prolong"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation prolong.",
+            "not": {
+              "description": "The operation prolong.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, prolong among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "prolong"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal carry is met by the operation carry.",
+      "not": {
+        "description": "The goal carry on a scene that plays no carry.",
+        "properties": {
+          "goal": {
+            "description": "The goal, carry.",
+            "properties": {
+              "carry": {
+                "description": "The member carry."
+              }
+            },
+            "required": [
+              "carry"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation carry.",
+            "not": {
+              "description": "The operation carry.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, carry among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "carry"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The operation fill needs the box, whose numbers it writes.",
+      "not": {
+        "description": "The operation fill without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, fill among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "fill"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A tap on the box writes a number on the angle tapped.",
+      "not": {
+        "description": "The operation fill beside choose.",
+        "properties": {
+          "operations": {
+            "description": "The operations, fill among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "fill",
+              "choose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A tap on a side leads it on, or ticks it.",
+      "not": {
+        "description": "The operation prolong beside tick.",
+        "properties": {
+          "operations": {
+            "description": "The operations, prolong among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "prolong",
+              "tick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
         ]
       }
     },
@@ -7155,6 +9288,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7282,6 +9427,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7353,6 +9510,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7434,6 +9603,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7552,6 +9733,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7845,6 +10038,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7930,6 +10135,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8001,6 +10218,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8103,6 +10332,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8184,6 +10425,18 @@
               },
               "link": {
                 "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8870,6 +11123,18 @@
                     "link": {
                       "description": "The operation link."
                     },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -8940,6 +11205,18 @@
                     },
                     "link": {
                       "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
                     },
                     "suppose": {
                       "description": "The operation suppose."
@@ -9299,6 +11576,18 @@
               "link": {
                 "description": "The operation link."
               },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -9489,9 +11778,49 @@
       ]
     },
     "supposed": {
-      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring.",
+      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal.",
       "type": "object",
       "properties": {
+        "laid": {
+          "description": "Angles laid one after another from the first side of an angle marked, to see whether they fill it, with what they add up to.",
+          "type": "object",
+          "properties": {
+            "in": {
+              "description": "The angle they are laid in.",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "degrees": {
+              "description": "The angles in order; they go no more than once round.",
+              "type": "array",
+              "items": {
+                "description": "How many degrees.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 179
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "in",
+            "degrees"
+          ],
+          "unevaluatedProperties": false
+        },
+        "equal": {
+          "description": "Two sides of a triangle taken for equal, ticked, with the two angles across from them, which the scene settles: they are equal only where the sides are. In a state in the order of their letters.",
+          "type": "array",
+          "items": {
+            "description": "A side.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
         "links": {
           "description": "The lines drawn, each by its two points, once, in the ring's order.",
           "type": "array",
@@ -9586,7 +11915,7 @@
       "maxProperties": 1
     },
     "move": {
-      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; the pencil set down at a point or led to one; a sheet's parts drawn apart; a triangle's height drawn, or its top slid; two points of a ring joined; or a reading of the picture supposed.",
+      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; the pencil set down at a point or led to one; a sheet's parts drawn apart; a triangle's height drawn, or its top slid; two points of a ring joined; a side of a picture of angles led on or ticked, an angle carried to one equal to it, or a number written on one; or a reading of the picture supposed.",
       "oneOf": [
         {
           "description": "The parts of a sheet drawn apart, or brought back.",
@@ -9649,6 +11978,95 @@
           },
           "required": [
             "link"
+          ]
+        },
+        {
+          "description": "A tap on a side: its line is led on.",
+          "type": "object",
+          "properties": {
+            "prolong": {
+              "description": "The side, by two points of its line.",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "prolong"
+          ]
+        },
+        {
+          "description": "A tap on an angle and then on one equal to it: the number of the one known is written on the other, or taken away.",
+          "type": "object",
+          "properties": {
+            "carry": {
+              "description": "The two angles.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "An angle marked.",
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "to": {
+                  "description": "The other.",
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "carry"
+          ]
+        },
+        {
+          "description": "A tap on a stretch of a line: it is ticked, or its tick taken away.",
+          "type": "object",
+          "properties": {
+            "tick": {
+              "description": "The stretch, by its two points.",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "tick"
+          ]
+        },
+        {
+          "description": "A tap on an angle and then on a number of the box: the number is written there, or let go.",
+          "type": "object",
+          "properties": {
+            "fill": {
+              "description": "The angle and the number.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The angle.",
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "degrees": {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "at",
+                "degrees"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "fill"
           ]
         },
         {
@@ -10113,6 +12531,78 @@
           "maxItems": 36,
           "uniqueItems": true
         },
+        "led": {
+          "description": "On a scene that plays prolong, the stretches led on, in the scene's order; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A stretch.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "carried": {
+          "description": "On a scene that plays carry, each angle an equal one was carried to, with that one, in the scene's order; empty where none was.",
+          "type": "array",
+          "items": {
+            "description": "An angle carried.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The angle carried, which is known.",
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "to": {
+                "description": "The one it was carried to.",
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "ticked": {
+          "description": "On a scene that plays tick, the stretches ticked, in the lines' order; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A stretch.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "minItems": 0,
+          "maxItems": 96,
+          "uniqueItems": true
+        },
+        "filled": {
+          "description": "On a scene that plays fill, the number written on each angle marked, in the scene's order, or null where none is.",
+          "type": "array",
+          "items": {
+            "description": "A number, or none.",
+            "anyOf": [
+              {
+                "description": "The number.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              {
+                "description": "None.",
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 12
+        },
         "supposed": {
           "description": "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",
           "anyOf": [
@@ -10147,7 +12637,7 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points; where it asks two equal sides, their parts.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -10177,6 +12667,18 @@
             "description": "A point, \"point:<name>\".",
             "type": "string",
             "pattern": "^point:[A-Z][0-9]{0,2}$"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        {
+          "description": "The two equal sides of a triangle, by their parts.",
+          "type": "array",
+          "items": {
+            "description": "A stretch of a line, \"seg:<from>-<to>\".",
+            "type": "string",
+            "pattern": "^seg:[A-Z]-[A-Z]$"
           },
           "minItems": 2,
           "maxItems": 2,

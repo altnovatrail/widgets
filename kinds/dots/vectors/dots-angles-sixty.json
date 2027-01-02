@@ -1,0 +1,57 @@
+{
+  "description": "A triangle of equal sides with a square on one of them, no number told: the angle at A is the two together, 60 and 90 degrees.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [512, 700],
+        "B": [0, 700],
+        "C": [256, 256],
+        "E": [700, 0],
+        "F": [956, 444]
+      },
+      "lines": ["AB", "BC", "AC", "CE", "EF", "AF"],
+      "regular": ["ABC", "ACEF"],
+      "corners": [
+        {
+          "at": "BAF"
+        }
+      ]
+    },
+    "box": [120, 150],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BAF"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 150
+        },
+        "state": {
+          "chosen": 150
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 150,
+    "asks": "value",
+    "witness": {
+      "told": [],
+      "times": [],
+      "rest": "150"
+    }
+  }
+}

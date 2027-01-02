@@ -5,7 +5,7 @@
 // of its number dashed, or a plane figure with its sides' lengths, ticks, the sides walked with the
 // ladybird and the steps pushed out, or a figure on squared paper with its halves joined, or a
 // figure to draw with its points, the lines drawn and the pencil's point, or a sheet cut apart, a
-// triangle in its rectangle or a ring of points to join, with the buttons that act on them; the row of options of
+// triangle in its rectangle, a ring of points to join or lines with angles marked, with the buttons that act on them; the row of options of
 // numbers or of sums; the line of copies; the line of figures the tutor shows under it, the squares
 // it shades under the sticks, the sticks it puts in green and their ghosts, and the answer framed
 // or ringed; the marks over them — the number chosen, a lesson's parts and its next tap, the
@@ -27,6 +27,7 @@ import type { Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
+import { anglesSaid } from "./anglesText.js";
 import { copiesLaid } from "./copies.js";
 import { crossed, holds, refusalWords, type Target, tapSaid, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
@@ -34,15 +35,16 @@ import { markFigures, panelMarks } from "./marks.js";
 import { heldOf, heldUnder, shownParts, sized, stateLaid } from "./showing.js";
 import { joined, type Showing, type ShownLaid, shownLaid } from "./shown.js";
 import { undoes } from "./symbols.js";
-import { refusal, said } from "./text.js";
+import { type Language, refusal, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
 /**
  * The panel's name for a screen reader: of a drawing, of sticks on a table, of digits, of a
- * figure's lengths, of one to draw, of a sheet cut apart, of a triangle or of a ring.
+ * figure's lengths, of one to draw, of a sheet cut apart, of a triangle, of a ring or of angles.
  */
-function panelName(l: Layout, w: ReturnType<typeof said>): string {
+function panelName(l: Layout, lang: Language): string {
+  const w = said(lang);
   if (l.text !== null) return w.digitsPanel;
   if (l.plane !== null) return w.planePanel;
   if (l.squares !== null) return w.squaresPanel;
@@ -50,6 +52,7 @@ function panelName(l: Layout, w: ReturnType<typeof said>): string {
   if (l.sheet !== null) return w.sheetPanel;
   if (l.triangles !== null) return w.trianglePanel;
   if (l.ring !== null) return w.ringPanel;
+  if (l.angles !== null) return anglesSaid(lang).panel;
   return l.sticks === null ? w.panel : w.sticksPanel;
 }
 
@@ -67,14 +70,16 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   protected override undoes(scene: Scene): boolean {
-    // Two halves joined stay joined for a tap, and a line drawn stays drawn, so the undo takes each
-    // back.
-    return undoes(scene) || scene.plays.has("join") || scene.plays.has("draw");
+    // Two halves joined stay joined for a tap, a line drawn stays drawn and a side led on stays so,
+    // and the undo takes each back.
+    return (
+      undoes(scene) || (["join", "draw", "prolong"] as const).some((one) => scene.plays.has(one))
+    );
   }
 
   // The copies refuse a tap, and so does a place a stick is laid on already, where a tap lays one,
   // and a side or a length of a plane figure whose sides take taps, a square whose halves do, a
-  // point of a figure to draw, and a sign of a text a stick goes across: a lattice or a figure too
+  // point of a figure to draw, a side led on or an angle, and a sign of a text a stick goes across: a lattice or a figure too
   // small for a finger keeps no line.
   protected override refuses(scene: Scene): boolean {
     return (
@@ -84,6 +89,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
       (this.layout?.squares?.joins ?? false) ||
       (this.layout?.stroke?.draws ?? false) ||
       (this.layout?.triangles?.places.length ?? 0) > 0 ||
+      (["prolong", "carry", "fill"] as const).some((one) => this.layout?.angles?.taps.has(one)) ||
       crossed(this.layout)
     );
   }
@@ -117,8 +123,8 @@ export class DotsDrawing extends ShowingPanelDrawing<
   #told(view: Seen, l: Layout, height: number): ShownLaid | undefined {
     const showing = this.showing(view);
     if (showing === undefined) return undefined;
-    const apart = heldOf(view.scene, view.state).apart;
-    return shownLaid(l, height, showing, { apart, lang: this.lang });
+    const { apart, marks } = heldOf(view.scene, view.state);
+    return shownLaid(l, height, showing, { apart, led: marks.led, lang: this.lang });
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -138,6 +144,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
       this.chosen,
       held.walked,
       held.joined,
+      held.marks.led,
     );
   }
 
@@ -181,9 +188,10 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   // A tap on a stick of a text lifts it, or puts it back where it is the one lifted, and one on a
-  // side or a point of a ring chooses it or lets it go: no move, the part's look changed, so the shell is owed word. A
-  // number tapped with no side chosen is refused as the rules refuse a move. Any other tap's move
-  // is played, a length written, or a number, lets its side go, and the panel says what it did, or
+  // side, a point of a ring or an angle chooses it or lets it go: no move, the part's look changed, so the shell is owed word. A
+  // number tapped with no side or angle chosen is refused as the rules refuse a move. Any other tap's
+  // move is played, a length written, or a number, lets its side go, an angle carried or written on is
+  // let go, and the panel says what it did, or
   // why, on the line under the panel too, where the rules refused it.
   protected entered(_view: Seen, _l: Layout, target: Target): void {
     let refused: string | undefined;
@@ -197,7 +205,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
       const taken = this.surface.play(target.move);
       refused = taken.ok ? undefined : taken.reason;
       if (refused !== undefined) this.refuse(refusal(refused, this.lang));
-      else if ("write" in target.move || "measure" in target.move) {
+      else if (["write", "measure", "carry", "fill"].some((one) => one in (target.move as Move))) {
         this.chosen = undefined;
         this.owed = true;
       }
@@ -220,11 +228,13 @@ export class DotsDrawing extends ShowingPanelDrawing<
       view.lesson,
       this.highlights,
       cursor,
-      l.plane?.taps.has("measure") === true || l.ring !== null ? undefined : laid.side,
+      l.plane?.taps.has("measure") === true || l.ring !== null || l.angles !== null
+        ? undefined
+        : laid.side,
     );
     const parts = shownParts(l, held, laid, this.lang, told);
     return {
-      label: panelName(l, w),
+      label: panelName(l, this.lang),
       keys: w.keys,
       figures: [
         ...[

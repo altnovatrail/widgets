@@ -1,0 +1,41 @@
+{
+  "description": "An angle asked that the scene does not settle: of a triangle one corner is told and no more.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 573],
+        "B": [209, 0],
+        "C": [690, 573],
+        "D": [1000, 573]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 70
+        },
+        {
+          "at": "BCD"
+        }
+      ]
+    },
+    "box": [110, 120, 130, 50],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BCD"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/angle",
+        "message": "an angle that what the scene tells settles"
+      }
+    ]
+  }
+}

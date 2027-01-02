@@ -123,6 +123,7 @@ describe("the key's drawing with its copies and a choice", () => {
       measured: [],
       joined: [],
       drawn: { lines: [], pencil: null },
+      marks: { led: [], carried: [], ticked: [], filled: [] },
       supposed: null,
       outer: null,
       apart: false,

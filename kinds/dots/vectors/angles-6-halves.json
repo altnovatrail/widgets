@@ -1,0 +1,81 @@
+{
+  "description": "A corner of 70 degrees and the other two cut in halves, each half marked with as many arcs as its other: the halves meet at 90 degrees and half of 70, though neither corner is told.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [404, 0],
+        "B": [0, 700],
+        "C": [992, 700],
+        "O": [443, 444]
+      },
+      "lines": ["AB", "AC", "BC", "BO", "CO"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 70
+        },
+        {
+          "at": "ABO"
+        },
+        {
+          "at": "OBC"
+        },
+        {
+          "at": "ACO"
+        },
+        {
+          "at": "OCB"
+        },
+        {
+          "at": "BOC"
+        }
+      ],
+      "alike": [["ABO", "OBC"], ["ACO", "OCB"]]
+    },
+    "box": [110, 125, 145, 55],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BOC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 110
+        },
+        "state": {
+          "chosen": 110
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 125
+        },
+        "state": {
+          "chosen": 125
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 125,
+    "asks": "value",
+    "witness": {
+      "told": [70],
+      "times": ["1/2"],
+      "rest": "90"
+    }
+  }
+}

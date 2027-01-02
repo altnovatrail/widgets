@@ -10,7 +10,8 @@
 // squares its halves are joined into, "joined"; a sheet cut apart, "sheet", its sides, "edge-top", each cut, "cut-1", and the two edges
 // it makes, "cut-1:2", its parts, "piece-2", and the button that draws them apart, "button-apart"; each
 // triangle in its rectangle, "triangle-1" and "rectangle-1", each place its top slides to, "top:4", the height, "height", and its button,
-// "button-height"; each point of a ring, "point:A"; the row of options, "box", and each of its things,
+// "button-height"; each point of a ring, "point:A"; each point of a picture of angles, "point:A", each
+// two points of a line of it, neighbours first, "seg:A-B", and each angle marked, "angle:BAC"; the row of options, "box", and each of its things,
 // "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its empty
 // copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID on an
 // iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's alone.
@@ -19,6 +20,7 @@
 // box comes on one scene from a later step with every other part where it stood; a box whose every
 // thing is hidden goes whole. No other part of dots hides.
 import { hiddenSection } from "../hidden.js";
+import { anglePart, sidesOf } from "./angles.js";
 import { insidePart, stripPart, strips } from "./areas.js";
 import { bandPart, sidePart } from "./bands.js";
 import { copiesPart, newCopyPart } from "./copies.js";
@@ -71,6 +73,7 @@ export type Part = {
     | "rectangle"
     | "top"
     | "height"
+    | "angle"
     | "button"
     | "box"
     | "item"
@@ -106,13 +109,14 @@ export const boxThings = (scene: Pick<Scene, "box" | "sums">): readonly (number 
 export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly string[]) =>
   hiddenSection(BOX_PART, boxThings(scene).map(boxPart), hidden);
 
-/** The parts of a sheet cut apart, of a triangle in its rectangle and of a ring of points. */
+/** The parts of a sheet cut apart, of a triangle in its rectangle, of a ring of points and of angles. */
 function figuredParts({
   sheet,
   triangle,
   ring,
+  angles,
   plays,
-}: Pick<Scene, "sheet" | "triangle" | "ring" | "plays">): Part[] {
+}: Pick<Scene, "sheet" | "triangle" | "ring" | "angles" | "plays">): Part[] {
   return [
     ...(sheet === null
       ? []
@@ -145,6 +149,18 @@ function figuredParts({
       : []),
     ...(plays.has("height") ? [{ id: HEIGHT_BUTTON, of: "button" } as Part] : []),
     ...(ring?.wants ?? []).map((_, i): Part => ({ id: ringPart(i), of: "point" })),
+    ...(angles === null
+      ? []
+      : [
+          ...angles.points.map(({ name }): Part => ({ id: pointPart(name), of: "point" })),
+          ...sidesOf(angles).map(
+            (side): Part => ({
+              id: stretchPart(...(side.split("") as [string, string])),
+              of: "stretch",
+            }),
+          ),
+          ...angles.corners.map(({ at }): Part => ({ id: anglePart(at), of: "angle" })),
+        ]),
   ];
 }
 
@@ -157,7 +173,7 @@ function figuredParts({
  * squared paper and then the cells of the sheet, row by row, and the squares its halves make, where
  * the scene joins them; a sheet cut apart, its sides, its cuts each with its two edges, its parts
  * and its button; each rectangle and its triangle, the places a top slides to, the height and its button, where the scene draws
- * one; the points of a ring; the row of options and its things in the box's order; and the line of
+ * one; the points of a ring; the points, the sides and the angles of a picture of angles; the row of options and its things in the box's order; and the line of
  * copies and its empty copy, where the scene keeps them. The box or a thing of it that the step's
  * hidden parts name is left out; any other name hides nothing, so a module's gate refuses a step
  * whose view names one.
@@ -174,6 +190,7 @@ export function parts(
     | "sheet"
     | "triangle"
     | "ring"
+    | "angles"
     | "box"
     | "sums"
     | "plays"

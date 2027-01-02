@@ -1,0 +1,83 @@
+{
+  "description": "What is left of the long side: BE is as long as BA, 6 cm, and 10 less 6 is 4.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [94, 0],
+        "B": [0, 535],
+        "C": [906, 535],
+        "D": [1000, 0],
+        "E": [543, 535]
+      },
+      "lines": ["AD", "AB", "BEC", "CD", "AE"],
+      "corners": [
+        {
+          "at": "BAE",
+          "degrees": 50
+        },
+        {
+          "at": "BEA",
+          "degrees": 50
+        }
+      ],
+      "parallel": [["AD", "BC"], ["AB", "CD"]],
+      "equal": [["AB", "BE"]],
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 6
+        },
+        {
+          "side": "BC",
+          "length": 10
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [3, 4, 5, 6],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "side": "EC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "told": [6, 10],
+      "times": ["-1", "1"],
+      "rest": "0"
+    }
+  }
+}

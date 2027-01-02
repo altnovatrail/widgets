@@ -1,0 +1,36 @@
+{
+  "description": "A triangle with all it tells, and nothing to play: sides in two groups of ticks, an angle called by a letter, and no goal.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 643],
+        "B": [1000, 643],
+        "C": [766, 0]
+      },
+      "lines": ["AB", "BC", "AC"],
+      "corners": [
+        {
+          "at": "BAC",
+          "letter": "a"
+        },
+        {
+          "at": "ABC"
+        },
+        {
+          "at": "ACB"
+        }
+      ],
+      "alike": [["ABC", "BCA"]],
+      "equal": [["AB", "AC"]]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

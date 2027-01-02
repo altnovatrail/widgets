@@ -1,0 +1,39 @@
+{
+  "description": "Three corners of a triangle that are each as drawn, within a degree, and do not make half a turn.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 573],
+        "B": [209, 0],
+        "C": [690, 573],
+        "D": [1000, 573]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 70
+        },
+        {
+          "at": "ABC",
+          "degrees": 61
+        },
+        {
+          "at": "ACB",
+          "degrees": 50
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/angles/corners/2/degrees",
+        "message": "angles and sides that hold together: with what stands before it, this cannot be"
+      }
+    ]
+  }
+}

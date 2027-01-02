@@ -7,10 +7,11 @@
 // joined and a length written on a side, by two taps. The panel has no motion, so each vector is
 // played once, at once.
 
+import { anglePart } from "../../kinds/dots/angles.ts";
 import { bandPart } from "../../kinds/dots/bands.ts";
 import { copyPart, newCopyPart } from "../../kinds/dots/copies.ts";
 import { dots } from "../../kinds/dots/index.ts";
-import { pointPart } from "../../kinds/dots/pieces.ts";
+import { pointPart, stretchPart } from "../../kinds/dots/pieces.ts";
 import { edgePart, PLANE_PART, stepsOf } from "../../kinds/dots/plane.ts";
 import { boxPart, piecePart } from "../../kinds/dots/scene.ts";
 import { APART_BUTTON } from "../../kinds/dots/sheet.ts";
@@ -44,6 +45,10 @@ type Move =
   | { height: Record<string, never> }
   | { slide: number }
   | { link: [string, string] }
+  | { prolong: string }
+  | { carry: { from: string; to: string } }
+  | { tick: string }
+  | { fill: { at: string; degrees: number } }
   | {
       suppose:
         | { sides: string[] }
@@ -53,7 +58,9 @@ type Move =
         | { stroke: string[] }
         | { cut: number }
         | { area: string }
-        | { links: [string, string][] };
+        | { links: [string, string][] }
+        | { laid: { in: string; degrees: number[] } }
+        | { equal: [string, string] };
     }
   | { choose: number | string };
 export type Vector = Played<unknown, Move>;
@@ -64,12 +71,21 @@ export const vectors = playable<Vector>(new URL("../../kinds/dots/vectors/", imp
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
 
+/** A side or an angle turned round, as a move may name it otherwise than its part: "seg:B-A", "angle:CAB". */
+const turnedRound = (id: string): string => {
+  const [kind, names = ""] = id.split(":");
+  return `${kind}:${[...names].reverse().join("")}`;
+};
+
+const sidePart = (side: string) => stretchPart(side[0] as string, side[1] as string);
+
 /**
  * The part a move is a tap on: a piece, the empty copy, a copy kept, a band, an empty place of
  * sticks by its name, a stick of a text lifted, a half of a square to join, a point of a figure to
  * draw, a side walked or a length is written on, or one said by the short ones, the figure whose
  * steps are pushed, the button that draws a sheet's parts apart or a height, a place a top slides to,
- * a point of a ring to join, a thing among the options.
+ * a point of a ring to join, a side of a picture of angles, an angle to carry or to write on, a thing
+ * among the options.
  */
 export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("pick" in move) return piecePart(move.pick);
@@ -87,6 +103,10 @@ export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("height" in move) return HEIGHT_BUTTON;
   if ("slide" in move) return topPart(move.slide);
   if ("link" in move) return pointPart(move.link[0]);
+  if ("prolong" in move) return sidePart(move.prolong);
+  if ("tick" in move) return sidePart(move.tick);
+  if ("carry" in move) return anglePart(move.carry.from);
+  if ("fill" in move) return anglePart(move.fill.at);
   return "drop" in move ? copyPart(move.drop) : boxPart(move.choose);
 }
 
@@ -108,7 +128,8 @@ function stepPushed(scene: unknown, way: "across" | "down"): string | undefined 
  * one; steps pushed, on a step of their way; a check of several bands, a stick laid on a text, an
  * option's reading and a push no tap makes, by its handle, and so the stick across of a sign, whose
  * square is one target that gives its upright stick alone; any other stick of a text moved by a tap
- * that lifts it and one on the empty place it goes to, two halves or two points joined by one on each, and a
+ * that lifts it and one on the empty place it goes to, two halves or two points joined by one on each, an angle
+ * carried to another by one on each or written on by a tap on it and one on its number, and a
  * length written, or a side said by the short ones, by a tap on its side and one on its number,
  * which no part moves between.
  */
@@ -125,9 +146,12 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
     if (step === undefined) return byHandle(page, "push", { steps: move.push });
     return click(page, parts.get(step));
   }
-  await click(page, parts.get(partOf(move)));
+  const part = (id: string) => parts.get(id) ?? parts.get(turnedRound(id));
+  await click(page, part(partOf(move)));
   if ("join" in move) await click(page, parts.get(move.join[1]));
   if ("link" in move) await click(page, parts.get(pointPart(move.link[1])));
+  if ("carry" in move) await click(page, part(anglePart(move.carry.to)));
+  if ("fill" in move) await click(page, parts.get(boxPart(move.fill.degrees)));
   if ("move" in move) await click(page, parts.get(move.move.to));
   if ("write" in move) await click(page, parts.get(boxPart(move.write.length)));
   if ("measure" in move) await click(page, parts.get(boxPart(move.measure.shorts)));

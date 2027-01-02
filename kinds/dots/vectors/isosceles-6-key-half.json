@@ -1,0 +1,74 @@
+{
+  "description": "A parallelogram of 100 degrees at A, cut in halves there by a line to E: each half is 50.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [94, 0],
+        "B": [0, 535],
+        "C": [906, 535],
+        "D": [1000, 0],
+        "E": [543, 535]
+      },
+      "lines": ["AD", "AB", "BEC", "CD", "AE"],
+      "corners": [
+        {
+          "at": "BAD",
+          "degrees": 100
+        },
+        {
+          "at": "BAE"
+        },
+        {
+          "at": "EAD"
+        }
+      ],
+      "alike": [["BAE", "EAD"]],
+      "parallel": [["AD", "BC"], ["AB", "CD"]]
+    },
+    "box": [40, 50, 80, 100],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BAE"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 100
+        },
+        "state": {
+          "chosen": 100
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "chosen": 50
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "told": [100],
+      "times": ["1/2"],
+      "rest": "0"
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "description": "The half at A carried across the two parallel lines to E, by a tap on each, in either order; the same two again takes it away. The other half is not equal to it by the lines, though its number is the same.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [94, 0],
+        "B": [0, 535],
+        "C": [906, 535],
+        "D": [1000, 0],
+        "E": [543, 535]
+      },
+      "lines": ["AD", "AB", "BEC", "CD", "AE"],
+      "corners": [
+        {
+          "at": "BAE",
+          "degrees": 50
+        },
+        {
+          "at": "EAD",
+          "degrees": 50
+        },
+        {
+          "at": "BEA"
+        }
+      ],
+      "parallel": [["AD", "BC"], ["AB", "CD"]]
+    },
+    "operations": {
+      "carry": {}
+    },
+    "goal": {
+      "carry": "BEA"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "carried": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "carry": {
+            "from": "BAE",
+            "to": "BEA"
+          }
+        },
+        "refused": "not-equal"
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "DAE",
+            "to": "AEB"
+          }
+        },
+        "state": {
+          "carried": [
+            {
+              "from": "EAD",
+              "to": "BEA"
+            }
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "BEA",
+            "to": "EAD"
+          }
+        },
+        "state": {
+          "carried": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "carry": {
+            "from": "EAD",
+            "to": "BAE"
+          }
+        },
+        "refused": "known"
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "EAD",
+            "to": "EAD"
+          }
+        },
+        "refused": "itself"
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "EAD",
+            "to": "AEC"
+          }
+        },
+        "refused": "no-corner"
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "EAD"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "carry": {
+            "from": "EAD",
+            "to": "BEA"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "carried": [
+          {
+            "from": "EAD",
+            "to": "BEA"
+          }
+        ]
+      }
+    ]
+  }
+}

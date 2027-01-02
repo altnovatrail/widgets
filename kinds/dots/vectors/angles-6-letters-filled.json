@@ -1,0 +1,141 @@
+{
+  "description": "The same triangle with its angles' numbers to write: 24 on the x and 72 on the 3x, each in place of the one before, and the same number again let go. An angle whose degrees are told takes none, and neither does one the scene does not mark.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 304],
+        "B": [682, 0],
+        "C": [714, 304],
+        "D": [1000, 304]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "letter": "x"
+        },
+        {
+          "at": "ABC",
+          "letter": "x",
+          "times": 3
+        },
+        {
+          "at": "BCD",
+          "degrees": 96
+        }
+      ]
+    },
+    "box": [21, 24, 72, 84],
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "angle": "BAC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": [null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "CAB",
+            "degrees": 21
+          }
+        },
+        "state": {
+          "filled": [21, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "BAC",
+            "degrees": 24
+          }
+        },
+        "state": {
+          "filled": [24, null, null]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ABC",
+            "degrees": 72
+          }
+        },
+        "state": {
+          "filled": [24, 72, null]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "BAC",
+            "degrees": 24
+          }
+        },
+        "state": {
+          "filled": [null, 72, null]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "BCD",
+            "degrees": 84
+          }
+        },
+        "refused": "known"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "BCA",
+            "degrees": 84
+          }
+        },
+        "refused": "no-corner"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "BAC",
+            "degrees": 25
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "BAC"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "told": [96],
+      "times": ["1/4"],
+      "rest": "0"
+    }
+  }
+}

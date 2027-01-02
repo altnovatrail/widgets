@@ -19,6 +19,7 @@ import type { Strip } from "../../kinds/dots/areas.js";
 import type { BandColor as Color, FigureColor, Laid, Look, Side } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
 import { colourName, gearColour, type Language } from "../line/text.js";
+import { angleRefusal } from "./anglesText.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -289,7 +290,8 @@ const words = {
  * a half joined already; the last stick of a symbol and a stick of an equals; the pencil led where
  * it stands, where no line leads, along a line drawn and once all are; the top
  * of a triangle slid to where it stands; a point joined to itself; a number that answers said of a
- * side, and one of a side chosen for the answer; any other in general words.
+ * side, and one of a side chosen for the answer; those of a picture of angles, anglesText.ts's; any
+ * other in general words.
  */
 export function refusal(reason: string, lang: Language): string {
   const w = words[lang];
@@ -316,7 +318,8 @@ export function refusal(reason: string, lang: Language): string {
   if (reason === "itself") return w.itself;
   if (reason === "an-answer") return w.anAnswer;
   if (reason === "a-side") return w.aSide;
-  return reason === "kept" ? w.keptAlready : w.refused;
+  if (reason === "kept") return w.keptAlready;
+  return angleRefusal(reason, lang) ?? w.refused;
 }
 
 /** The panel's words that are no part's label, in a language. */

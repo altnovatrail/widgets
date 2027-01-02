@@ -3,7 +3,8 @@
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
 // lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure
 // plane.ts's, a figure on squared paper squares.ts's, a sheet cut apart sheet.ts's, a triangle in
-// its rectangle triangle.ts's, a ring of points ring.ts's, and over a figure to draw in one stroke its
+// its rectangle triangle.ts's, a ring of points ring.ts's, lines with angles
+// marked angles.ts's, and over a figure to draw in one stroke its
 // points stroke.ts's; past a hairline, the row of options of numbers, laid as line's box is, or of
 // sums, each in a cell as wide as its words; and under it the room of the line of copies, where the
 // scene keeps them. A lesson's step may hide the box or its things: a thing hidden leaves its cell
@@ -38,6 +39,8 @@ import {
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import { wordsWidth } from "../line/words.js";
+import { layAngles } from "./angles.js";
+import type { LaidAngles } from "./anglesForm.js";
 import { band, innerSquare, pathOf, withinCorners } from "./geometry.js";
 import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
 import { type LaidPlane, layPlane } from "./plane.js";
@@ -235,6 +238,8 @@ export interface Layout {
   readonly sheet: LaidSheet | null;
   readonly triangles: LaidTriangles | null;
   readonly ring: LaidRing | null;
+  /** The points and lines of a picture of angles, its arcs and its words; null on any other scene. */
+  readonly angles: LaidAngles | null;
   /**
    * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
@@ -421,7 +426,8 @@ export function layout(
   const triangles = layTriangles(scene, on, EDGE, width, s.top, hosted);
   const ring = layRing(scene, on, EDGE, width, s.top);
   // A scene has one picture: the drawing of its lines, or one of the others.
-  const picture = [lattice, sticks, text, plane, squares, sheet, triangles, ring].find(
+  const angles = layAngles(scene, on, EDGE, width, s.top);
+  const picture = [lattice, sticks, text, plane, squares, sheet, triangles, ring, angles].find(
     (one) => one !== null,
   );
   let bottom = picture?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
@@ -517,6 +523,7 @@ export function layout(
     sheet,
     triangles,
     ring,
+    angles,
     box,
     items,
     sums,
@@ -589,8 +596,8 @@ const withinParts = (within: LaidWithin, lang: Language): PanelPart[] => [
  * sides with its length, the part of it the scene names, the rectangles inside it and the strips of
  * the path; each figure on squared paper with its shape, each cell of its sheet, one the figure
  * takes half of with that half as its outline, and the tray of the squares made; the row of options
- * and its things. The line of copies and its places are copies.ts's; the parts of a sheet, a triangle
- * and a ring, which move or say more with the state, come between the picture's and the row's, by
+ * and its things. The line of copies and its places are copies.ts's; the parts of a sheet, a triangle,
+ * a ring and a picture of angles, which move or say more with the state, come between the picture's and the row's, by
  * showing.ts.
  */
 export const panelParts = (l: Layout, lang: Language): PanelPart[] => [

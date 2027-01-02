@@ -7,6 +7,7 @@
 // lesson's step hides is refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
+import { type Angles, sidesOf } from "../../kinds/dots/angles.ts";
 import file from "../../kinds/dots/dots.handles.json" with { type: "json" };
 import schema from "../../kinds/dots/dots.schema.json" with { type: "json" };
 import { dots } from "../../kinds/dots/index.ts";
@@ -73,6 +74,10 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("measure" in move) return { name: "measure", args: move.measure as unknown as Json };
   if ("suppose" in move) return { name: "suppose", args: move.suppose as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { thing: move.choose } };
+  if ("prolong" in move) return { name: "prolong", args: { side: move.prolong } };
+  if ("carry" in move) return { name: "carry", args: move.carry as unknown as Json };
+  if ("tick" in move) return { name: "tick", args: { side: move.tick } };
+  if ("fill" in move) return { name: "fill", args: move.fill as unknown as Json };
   if ("apart" in move) return { name: "apart", args: move.apart as Json };
   if ("height" in move) return { name: "height", args: move.height as Json };
   return { name: "", args: {} };
@@ -164,6 +169,20 @@ describe("the arguments of the handles of dots", () => {
         expect(handles.fits("move", { from: at, to: at }), name).toBe(true);
       }
     }
+    for (const { file: name, scene: s } of allVectors.filter((v) => v.scene.angles !== null)) {
+      for (const { at } of s.angles?.corners ?? []) {
+        for (const other of [at, [...at].reverse().join("")]) {
+          expect(handles.fits("carry", { from: other, to: at }), name).toBe(true);
+          for (const degrees of s.box) {
+            expect(handles.fits("fill", { at: other, degrees }), name).toBe(true);
+          }
+        }
+      }
+      for (const side of sidesOf(s.angles as Angles)) {
+        expect(handles.fits("prolong", { side }), name).toBe(true);
+        expect(handles.fits("tick", { side }), name).toBe(true);
+      }
+    }
     const past: [string, unknown][] = [
       ["pick", { piece: 0 }],
       ["pick", { piece: 25 }],
@@ -203,6 +222,19 @@ describe("the arguments of the handles of dots", () => {
       ["suppose", { outer: [9] }],
       ["suppose", { outer: [9, 0] }],
       ["suppose", { outer: [9, 6], count: 26 }],
+      ["suppose", { laid: { in: "BAC", degrees: [] } }],
+      ["suppose", { laid: { in: "BA", degrees: [48] } }],
+      ["suppose", { equal: ["AB"] }],
+      ["suppose", { equal: ["AB", "ABC"] }],
+      ["prolong", { side: "ABC" }],
+      ["prolong", {}],
+      ["carry", { from: "BAC" }],
+      ["carry", { from: "BAC", to: "bac" }],
+      ["tick", { side: "AB", ticks: 2 }],
+      ["tick", { side: 1 }],
+      ["fill", { at: "BAC" }],
+      ["fill", { at: "BAC", degrees: 0.5 }],
+      ["fill", { at: "AB", degrees: 30 }],
       ["push", { steps: "up" }],
       ["push", {}],
       ["choose", { thing: 10_001 }],
@@ -223,7 +255,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are eighteen moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are twenty-two moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -241,6 +273,10 @@ describe("the arguments of the handles of dots", () => {
       ["height", "solve"],
       ["slide", "solve"],
       ["link", "solve"],
+      ["prolong", "solve"],
+      ["carry", "solve"],
+      ["tick", "solve"],
+      ["fill", "solve"],
       ["suppose", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
@@ -486,6 +522,10 @@ describe("the handles of dots through the shell", () => {
       draw: { point: "B" },
       slide: { top: 4 },
       link: { points: ["A", "B"] },
+      prolong: { side: "AB" },
+      carry: { from: "BAC", to: "ABC" },
+      tick: { side: "AB" },
+      fill: { at: "BAC", degrees: 30 },
       suppose: { halves: "in-twos" },
       choose: { thing: 3 },
       show_figures: { size: 1 },

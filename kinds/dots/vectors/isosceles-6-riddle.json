@@ -1,0 +1,75 @@
+{
+  "description": "The riddle of the lesson on equal sides: 40 degrees at A and 70 at B leave 70 at C, so the sides across from B and C are equal, and AC is 9 cm as AB is.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 643],
+        "B": [1000, 643],
+        "C": [766, 0]
+      },
+      "lines": ["AB", "BC", "AC"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 40
+        },
+        {
+          "at": "ABC",
+          "degrees": 70
+        }
+      ],
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 9
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [7, 9, 11],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "side": "AC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "told": [9],
+      "times": ["1"],
+      "rest": "0"
+    }
+  }
+}

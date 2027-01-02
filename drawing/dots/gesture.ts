@@ -21,8 +21,10 @@
 // it again lets it go, and a tap on another half plays join of the two, where one joined, or a
 // square that is no half, says so; a thing among the options plays choose, where the scene plays
 // it; the empty copy plays keep, and a copy kept plays drop, which lets it go; a point of a figure
-// to draw, by a square about it, plays draw, where the squares of all of them hold a finger. A
-// point of any other drawing, a stretch
+// to draw, by a square about it, plays draw, where the squares of all of them hold a finger; on a picture of
+// angles a stretch of a line plays prolong or tick, and an angle is chosen, by its arc or its number,
+// for the angle it is carried to or the number that is written on it, which says that an angle comes
+// first. A point of any other drawing, a stretch
 // of a line, a band's side, a stick the scene gives, a cell, the row of options and the line of
 // copies take no tap: they are the pen's, and so are a sign's sticks and a text's empty places but
 // those of the number of the stick lifted. The arrows move a cursor along the targets in the
@@ -30,11 +32,12 @@
 // sides, the box, the copies —, and Enter or Space taps there. What the panel says after a tap is
 // the part it acted on as it stands, or, where the rules refuse the move, why.
 
+import { anglePart } from "../../kinds/dots/angles.js";
 import { bandPart } from "../../kinds/dots/bands.js";
 import { copiesPart, copyPart, newCopyPart } from "../../kinds/dots/copies.js";
 import type { Layout as Lying } from "../../kinds/dots/digits.js";
 import { type Move, type Scene, walkFirst } from "../../kinds/dots/kind.js";
-import { inside, pointPart } from "../../kinds/dots/pieces.js";
+import { inside, pointPart, stretchPart } from "../../kinds/dots/pieces.js";
 import { edgePart, innerPart, PLANE_PART } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { APART_BUTTON, cutPart, SHEET_PART } from "../../kinds/dots/sheet.js";
@@ -43,6 +46,7 @@ import type { Supposed } from "../../kinds/dots/suppose.js";
 import { HEIGHT_BUTTON, HEIGHT_PART, rectanglePart, topPart } from "../../kinds/dots/triangle.js";
 import type { Box, Point } from "../frame.js";
 import { cursorSaid, inBox, type StagePart, tappedOn } from "../panel.js";
+import { anglesTargets } from "./anglesShown.js";
 import type { CopiesLaid } from "./copies.js";
 import type { Layout } from "./layout.js";
 import { isSpare, type LaidEdge, type LaidPlane } from "./plane.js";
@@ -77,11 +81,12 @@ export interface Target {
  * them; the sides of a plane figure, as sideTargets says; the squares of a figure on squared paper,
  * as squareTargets says; the points of a figure to draw, where it lets a finger tap them; the
  * button that draws a sheet's parts apart; the places a triangle's top slides to and the button that
- * draws its height; the points of a ring, as pointTargets says; the
- * things among the options, where the scene plays choose or, by those sides, write or measure; and
+ * draws its height; the points of a ring, as pointTargets says; the angles and the sides of a
+ * picture of angles, as anglesTargets says; the
+ * things among the options, where the scene plays choose or, by those sides and angles, write, measure or fill; and
  * the places of the line of copies, the empty copy first. A text's targets read where its sticks
- * lie at the state; a figure's, the sides walked or the halves joined, and the things' write, the
- * side chosen.
+ * lie at the state; a figure's, the sides walked, the halves joined or the stretches led on, and the
+ * things' write, the side chosen.
  */
 export function targets(
   scene: Scene,
@@ -91,6 +96,7 @@ export function targets(
   lifted?: string,
   walked: readonly number[] = [],
   joined: readonly string[] = [],
+  led: readonly string[] = [],
 ): readonly Target[] {
   return [
     ...(l.picks
@@ -133,6 +139,7 @@ export function targets(
       : []),
     ...buttonTargets(l),
     ...(l.ring?.links === true ? pointTargets(l.ring, lifted) : []),
+    ...(l.angles === null ? [] : anglesTargets(l.angles, led, lifted)),
     ...(scene.plays.has("choose")
       ? l.items
           .filter((item) => !ofSide(scene, item.thing))
@@ -150,6 +157,7 @@ export function targets(
           .filter((item) => scene.sideNumbers === null || ofSide(scene, item.thing))
           .map((item) => measureTarget(item, lifted))
       : []),
+    ...(l.angles?.taps.has("fill") === true ? l.items.map((item) => fillTarget(item, lifted)) : []),
     ...(copies?.places ?? []).map((place) => ({
       id: place.id,
       box: place.box,
@@ -295,6 +303,20 @@ function measureTarget(
     : { ...at, move: { measure: { side, shorts: item.thing as number } } };
 }
 
+/** A number among the options that is written on the angle chosen, or says that an angle comes first. */
+function fillTarget(
+  item: { readonly thing: number | string; readonly box: Box },
+  angle: string | undefined,
+): Target {
+  const at = { id: boxPart(item.thing), box: item.box };
+  return angle === undefined
+    ? { ...at, refused: "corner-first" }
+    : {
+        ...at,
+        move: { fill: { at: angle.slice("angle:".length), degrees: item.thing as number } },
+      };
+}
+
 /**
  * A number among the options that writes its length on the side chosen, or says what comes first:
  * the walk all round, where the scene waits for it, or a side.
@@ -329,6 +351,9 @@ export const hit = (list: readonly Target[], p: Point): Target | undefined =>
 export const tap = (list: readonly Target[], from: Point, to: Point): Target | undefined =>
   tappedOn(list, from, to, holds);
 
+/** The part of a side of a picture of angles, by its two points. */
+const sidePart = (side: string): string => stretchPart(side[0] as string, side[1] as string);
+
 /** The parts a move acts on, by their IDs: a lesson's next tap marks them. */
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
@@ -348,6 +373,10 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("height" in move) return [HEIGHT_BUTTON];
   if ("slide" in move) return [topPart(move.slide)];
   if ("link" in move) return move.link.map(pointPart);
+  if ("prolong" in move) return [sidePart(move.prolong)];
+  if ("tick" in move) return [sidePart(move.tick)];
+  if ("carry" in move) return [anglePart(move.carry.from), anglePart(move.carry.to)];
+  if ("fill" in move) return [anglePart(move.fill.at), boxPart(move.fill.degrees)];
   if ("suppose" in move) return supposedParts(move.suppose);
   return "drop" in move ? [copyPart(move.drop)] : [];
 }
@@ -355,7 +384,8 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
 /**
  * The parts an option's reading is of: the sides it counts, the figure whose outer rectangle or
  * halves it takes, each stick's places, the points the stroke passes or the lines join, the cut whose
- * length it says or the rectangle whose area.
+ * length it says or the rectangle whose area, the angle it lays others in or the sides it takes for
+ * equal.
  */
 function supposedParts(supposed: Supposed): readonly string[] {
   if ("sides" in supposed) return supposed.sides;
@@ -365,6 +395,8 @@ function supposedParts(supposed: Supposed): readonly string[] {
   if ("links" in supposed) return [...new Set(supposed.links.flat())].map(pointPart);
   if ("cut" in supposed) return [cutPart(1)];
   if ("area" in supposed) return [rectanglePart(1)];
+  if ("laid" in supposed) return [anglePart(supposed.laid.in)];
+  if ("equal" in supposed) return supposed.equal.map(sidePart);
   return supposed.sticks.flatMap((stick) =>
     "from" in stick ? [stick.from, stick.to] : [stick.to],
   );
@@ -395,7 +427,8 @@ const symbolOf = (place: string): string => place.slice(0, place.indexOf(":"));
  * The parts whose words follow a tap: the line of copies; the symbol a stick was moved to, and the
  * one it was lifted from where that is another digit of its number; the side a length was written
  * on, or a number; the figure whose steps were pushed; the tray of the squares made; the sheet whose
- * parts were drawn apart, the height drawn and the two points joined; or the part tapped.
+ * parts were drawn apart, the height drawn and the two points joined; the angle carried and the one it
+ * was carried to, or the one a number was written on; or the part tapped.
  */
 function saidOf(target: Target): string[] {
   const { move } = target;
@@ -408,6 +441,8 @@ function saidOf(target: Target): string[] {
   if ("apart" in move) return [SHEET_PART];
   if ("height" in move) return [HEIGHT_PART];
   if ("link" in move) return move.link.map(pointPart);
+  if ("carry" in move) return [anglePart(move.carry.from), anglePart(move.carry.to)];
+  if ("fill" in move) return [anglePart(move.fill.at)];
   if (!("move" in move)) return [target.id];
   const [to, from] = [symbolOf(move.move.to), symbolOf(move.move.from)];
   return from === to ? [to] : [to, from];
@@ -424,7 +459,10 @@ export const crossed = (l: Pick<Layout, "moves" | "text"> | undefined): boolean 
 export function refusalWords(
   scene: Scene,
   l:
-    | Pick<Layout, "lays" | "plane" | "moves" | "text" | "squares" | "stroke" | "triangles">
+    | Pick<
+        Layout,
+        "lays" | "plane" | "moves" | "text" | "squares" | "stroke" | "triangles" | "angles"
+      >
     | undefined,
   lang: Language,
 ): readonly string[] {
@@ -444,6 +482,9 @@ export function refusalWords(
     ...(l?.stroke?.draws === true ? ["here", "no-line", "drawn", "whole"] : []),
     ...(crossed(l) ? ["last-stick", "equals-stays"] : []),
     ...(l?.triangles?.places.length ? ["there"] : []),
+    ...(l?.angles?.taps.has("prolong") === true ? ["nothing-ahead", "led"] : []),
+    ...(l?.angles?.taps.has("carry") === true ? ["no-angle", "not-equal", "known"] : []),
+    ...(l?.angles?.taps.has("fill") === true ? ["corner-first", "known"] : []),
   ];
   return reasons.length === 0
     ? []

@@ -1,0 +1,103 @@
+{
+  "description": "A rectangle 12 by 7 whose two lower corners are cut in halves: each line comes to the upper side 7 from its own corner, and the two places are 2 apart.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 583],
+        "B": [1000, 583],
+        "C": [1000, 0],
+        "D": [0, 0],
+        "E": [583, 0],
+        "F": [417, 0]
+      },
+      "lines": ["AB", "BC", "DFEC", "AD", "AE", "BF"],
+      "corners": [
+        {
+          "at": "DAB",
+          "degrees": 90
+        },
+        {
+          "at": "ABC",
+          "degrees": 90
+        },
+        {
+          "at": "ADC",
+          "degrees": 90
+        },
+        {
+          "at": "BCD",
+          "degrees": 90
+        },
+        {
+          "at": "DAE"
+        },
+        {
+          "at": "EAB"
+        },
+        {
+          "at": "ABF"
+        },
+        {
+          "at": "FBC"
+        }
+      ],
+      "alike": [["DAE", "EAB"], ["ABF", "FBC"]],
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 12
+        },
+        {
+          "side": "BC",
+          "length": 7
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [1, 2, 3, 5],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "side": "FE"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "chosen": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "told": [12, 7],
+      "times": ["-1", "2"],
+      "rest": "0"
+    }
+  }
+}

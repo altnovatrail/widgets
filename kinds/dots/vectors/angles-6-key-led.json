@@ -1,0 +1,105 @@
+{
+  "description": "A bent arrow of four points: the side BD led on across to AC, where its point E comes into sight with the stretch to it. A tap on any stretch of the line leads it on, and once led it stays; a side with nothing ahead is none to lead.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 689],
+        "B": [579, 0],
+        "C": [1000, 689],
+        "D": [444, 369],
+        "E": [328, 689]
+      },
+      "lines": ["AB", "AEC", "BDE", "DC"],
+      "ahead": ["DE"],
+      "corners": [
+        {
+          "at": "BAE",
+          "degrees": 50
+        },
+        {
+          "at": "ABD",
+          "degrees": 20
+        },
+        {
+          "at": "DCE",
+          "degrees": 30
+        },
+        {
+          "at": "BDC"
+        }
+      ]
+    },
+    "operations": {
+      "prolong": {}
+    },
+    "goal": {
+      "prolong": "BD"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "led": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "prolong": "AC"
+        },
+        "refused": "nothing-ahead"
+      },
+      {
+        "move": {
+          "prolong": "BD"
+        },
+        "state": {
+          "led": ["DE"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "prolong": "BD"
+        },
+        "refused": "led"
+      }
+    ],
+    [
+      {
+        "move": {
+          "prolong": "DB"
+        },
+        "state": {
+          "led": ["DE"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "prolong": "AD"
+        },
+        "refused": "no-side"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "prolong": "BD"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "led": ["DE"]
+      }
+    ]
+  }
+}

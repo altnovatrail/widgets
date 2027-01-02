@@ -6,6 +6,7 @@
 // change.
 import { isObject } from "../../cores/json.js";
 import { dots } from "../../kinds/dots/index.js";
+import type { Scene } from "../../kinds/dots/kind.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -16,6 +17,9 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/dots/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "angles-6-fork.json",
+  "angles-6-key-led.json",
+  "angles-6-letters-filled.json",
   "area-3-corners.json",
   "area-3-fork.json",
   "area-3-key-pairs.json",
@@ -32,6 +36,12 @@ export const SAMPLE: readonly string[] = [
   "dots-plane-key.json",
   "dots-rectangles-window.json",
   "figure-counting-dot-paper-triangles.json",
+  "isosceles-6-fork.json",
+  "isosceles-6-key-carry.json",
+  "isosceles-6-key-sides.json",
+  "isosceles-6-rectangle.json",
+  "isosceles-6-tip.json",
+  "isosceles-6-zigzag.json",
   "lengths-2-box-rectangle.json",
   "lengths-2-key-round.json",
   "lengths-3-fork.json",
@@ -78,7 +88,7 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * its ticks and a side it asks, a side inside it, sides said to be equal and a length of several,
  * one drawn to scale, a part of it, the way round that, a rectangle inside it, a path and its
  * squares, a figure to draw in one stroke, figures on squared paper, their letters and a side of another slope, a sheet cut apart and its length left blank, a triangle
- * in its rectangle, one or two, a figure's colour and a height drawn from the start, a ring of points and a number of it asked, the numbers said of sides
+ * in its rectangle, one or two, a figure's colour and a height drawn from the start, a ring of points and a number of it asked, points with angles marked and what is told of them, the numbers said of sides
  * beside those that answer; the goal by
  * its shape or its length; and each move it plays to a state — a piece shaded and one let go, a
  * copy kept and one let go, a band checked by a tap, one let go and several checked at once, a
@@ -86,7 +96,8 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * another, two halves of squares joined, the pencil set down and a line drawn, an option's reading
  * laid by its form and one let go, a side walked, a length written and one let go, steps pushed out
  * and brought back, a sheet's parts drawn apart and put together, a height drawn and taken away, a top slid, two points
- * joined and parted, a choice, a choice in place of another and one let go. A vector the kind does
+ * joined and parted, a side led on, an angle carried and taken back, a side ticked and its tick let go, a
+ * number written on an angle and one let go, a choice, a choice in place of another and one let go. A vector the kind does
  * not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -105,6 +116,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   else if (scene.sheet !== null) found.add("a sheet cut apart");
   else if (scene.triangle !== null) found.add("a triangle in its rectangle");
   else if (scene.ring !== null) found.add("a ring of points");
+  else if (scene.angles !== null) found.add("a picture of angles");
   else found.add(given.paper === undefined ? "a drawing of lines" : "a sheet of squared paper");
   if ((scene.sticks?.empty.length ?? 0) > 0) found.add("empty places");
   if (scene.tally) found.add("the tally");
@@ -130,6 +142,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.triangle?.dashed) found.add("a height drawn from the start");
   if ((scene.triangle?.tops.length ?? 0) > 1) found.add("two triangles");
   if (scene.ring?.wants.includes(null)) found.add("a point's number asked");
+  for (const thing of anglesDrawn(scene)) found.add(thing);
   if (scene.sideNumbers !== null) found.add("numbers of sides beside answers");
   const bounding = new Set(scene.drawing.pieces.flatMap((piece) => piece.outline));
   if (!scene.stroke && scene.drawing.points.some((point) => !bounding.has(point.name))) {
@@ -158,6 +171,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
     found.add(typeof scene.goal.ring === "string" ? `goal ${scene.goal.ring}` : "goal wanted");
   }
   if (scene.goal !== null && "moveTwo" in scene.goal) found.add("goal move-two");
+  if (scene.goal !== null && "angles" in scene.goal) {
+    const [name] = Object.keys(scene.goal.angles);
+    found.add(`goal ${name} of angles`);
+  }
   for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(vector.start) ? vector.start : {};
     for (const step of sequence) {
@@ -183,6 +200,18 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("link" in move) {
         const count = (links: unknown) => (Array.isArray(links) ? links.length : 0);
         found.add(count(state.links) < count(before.links) ? "a line parted" : "link");
+      }
+      const gone = (name: string) => {
+        const [now, was] = [state[name], before[name]];
+        return Array.isArray(now) && Array.isArray(was) && now.length < was.length;
+      };
+      if ("prolong" in move) found.add("a side led on");
+      if ("carry" in move) found.add(gone("carried") ? "an angle taken back" : "an angle carried");
+      if ("tick" in move) found.add(gone("ticked") ? "a tick let go" : "a side ticked");
+      if (isObject(move.fill)) {
+        const filled = Array.isArray(state.filled) ? state.filled : [];
+        const written = filled.includes(move.fill.degrees);
+        found.add(written ? "a number on an angle" : "an angle's number let go");
       }
       if (isObject(move.write)) {
         const written = Array.isArray(state.written) ? state.written : [];
@@ -213,4 +242,20 @@ export function things(vector: Sampled): ReadonlySet<string> {
     }
   }
   return found;
+}
+
+/** What the picture of angles draws beyond its points, its lines and the arcs of its angles. */
+function anglesDrawn({ angles }: Scene): string[] {
+  if (angles === null) return [];
+  const drawn: [string, boolean][] = [
+    ["a stretch ahead", angles.ahead.length > 0],
+    ["a square corner", angles.corners.some((one) => one.degrees === 90)],
+    ["a letter on an angle", angles.corners.some((one) => one.letter !== null)],
+    ["angles alike", angles.alike.length > 0],
+    ["equal sides ticked", angles.equal.length > 0],
+    ["parallel lines", angles.parallel.length > 0],
+    ["a regular figure", angles.regular.length > 0],
+    ["a length beside a side", angles.lengths.length > 0],
+  ];
+  return drawn.flatMap(([thing, has]) => (has ? [thing] : []));
 }

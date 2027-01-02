@@ -39,9 +39,25 @@
 // line there, never twice. The goal asks the figure drawn whole in one stroke, its key how many
 // lines the stroke draws, or that none does; or the two points it begins and ends at, how many
 // points an odd number of lines meets at, or the fewest strokes, all three read off how many lines
-// meet at each point, as stroke.ts tells them.
+// meet at each point, as stroke.ts tells them. On a picture of angles a tap on a side leads
+// it on, prolong, or ticks it as equal, tick; a tap on an angle and then on one equal to it carries
+// it there, carry, or then on a number of the box writes it, fill, as anglesPlay.ts has them.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import type { Angles } from "./angles.js";
+import {
+  type AnglesMove,
+  angleOperations,
+  anglesAnswer,
+  type Marks,
+  type MarksState,
+  mark,
+  marksOf,
+  marksState,
+  meetsMark,
+  nextMark,
+  unmarked,
+} from "./anglesPlay.js";
 import { type AreaOf, areaAsked, misfit, sideByArea } from "./areas.js";
 import { bandIs, type Laid, laidOf } from "./bands.js";
 import { byPieces, type Copy, holds, isCopy } from "./copies.js";
@@ -156,8 +172,9 @@ export interface Made {
  * bands that are the shape asked, by their IDs in the scene's order, or the count of a scene of
  * sticks or of digits with its witness, or the thing one stick moved makes, or two, and the one sum
  * two of them make, or the fewest strokes that draw a figure or how many of its points an odd number
- * of lines meets at, both `strokes`, or the two ends of the one stroke that draws it, or what a goal
- * asks of a sheet cut apart, of a triangle or of a ring of points, `figured`; each null with no goal and where the goal asks another.
+ * of lines meets at, both `strokes`, or the two ends of the one stroke that draws it or the two equal
+ * sides of a triangle, both `ends`, or what a goal asks of a sheet cut apart, of a triangle, of a
+ * ring of points or of angles, `figured`; each null with no goal and where the goal asks another.
  */
 export type Scene = SceneRead & {
   readonly figures: readonly Figure[] | null;
@@ -172,7 +189,7 @@ export type Scene = SceneRead & {
   readonly figured: StickCount | null;
 };
 
-/** The points a figure's one stroke begins and ends at, by their parts, and the witness. */
+/** The points a figure's one stroke begins and ends at, or two equal sides, by their parts, and the witness. */
 export interface Ends {
   readonly parts: readonly string[];
   readonly witness: { readonly [member: string]: Json };
@@ -203,11 +220,12 @@ export interface Measured {
  * the lines drawn, by their parts in the scene's order, and the point the pencil stands at, or
  * null, where it plays draw; whether a sheet's parts are drawn apart, whether a triangle's height is
  * drawn, and where its top stands, where it plays apart, height and slide; the lines between the
- * points of a ring, by their parts in the ring's order, where it plays link; the supposition laid over the picture, or null, where it plays
+ * points of a ring, by their parts in the ring's order, where it plays link; the marks on a picture of angles, as anglesPlay.ts has
+ * them, where it plays their operations; the supposition laid over the picture, or null, where it plays
  * suppose; and the thing of the box chosen, a number or a sum by its ID, or null, where it plays
  * choose.
  */
-export type State = {
+export type State = MarksState & {
   readonly picked?: readonly number[];
   readonly kept?: readonly Copy[];
   readonly checked?: readonly string[];
@@ -236,7 +254,8 @@ export type State = {
  * number, a length written on one, one said by the short ones, a staircase's steps of a way pushed
  * out; two halves of squares joined, by their cells' parts; the point of a figure the pencil is set
  * down at or led to; a sheet's parts drawn apart or back, a triangle's height drawn or taken away,
- * its top slid to a place of its side, two points of a ring joined or parted; how an option reads the picture; a tap on a thing of the box.
+ * its top slid to a place of its side, two points of a ring joined or parted; a side led on or ticked,
+ * an angle carried to another or its number written; how an option reads the picture; a tap on a thing of the box.
  */
 export type Move =
   | { readonly pick: number }
@@ -255,6 +274,7 @@ export type Move =
   | { readonly height: { readonly [member: string]: never } }
   | { readonly slide: number }
   | { readonly link: readonly [string, string] }
+  | AnglesMove
   | { readonly suppose: Supposed }
   | { readonly choose: number | string };
 
@@ -482,6 +502,10 @@ export const linksOf = (scene: Scene, state: State): string[] =>
     ? linksIn(scene.ring, state.links)
     : [];
 
+/** What a state holds marked on a picture of angles; nothing on any other scene. */
+export const marksAt = (scene: Scene, state: State): Marks =>
+  marksOf(scene.angles, scene.plays, scene.box, state);
+
 /** The supposition a state holds laid over the picture; from outside what is none counts as none. */
 export function supposedOf(scene: Scene, state: State): Supposed | null {
   const value: unknown = isObject(state) ? state.supposed : undefined;
@@ -533,6 +557,7 @@ interface Held {
   readonly height: boolean;
   readonly top: number;
   readonly links: readonly string[];
+  readonly marks: Marks;
   readonly supposed: Supposed | null;
   readonly chosen: number | string | null;
 }
@@ -554,6 +579,7 @@ const heldOf = (scene: Scene, state: State): Held => ({
   height: heightOf(scene, state),
   top: topsOf(scene, state)[0] ?? 0,
   links: linksOf(scene, state),
+  marks: marksAt(scene, state),
   supposed: supposedOf(scene, state),
   chosen: chosenOf(scene, state),
 });
@@ -577,6 +603,7 @@ function stateOf(scene: Scene, held: Held): State {
     ...(scene.plays.has("height") ? { height: held.height } : {}),
     ...(scene.plays.has("slide") ? { top: held.top } : {}),
     ...(scene.plays.has("link") ? { links: held.links } : {}),
+    ...marksState(scene.plays, held.marks),
     ...(scene.plays.has("suppose") ? { supposed: held.supposed } : {}),
     ...(scene.plays.has("choose") ? { chosen: held.chosen } : {}),
   };
@@ -823,6 +850,12 @@ function nextLinks(scene: Scene, state: State): Move[] {
   return line === undefined ? [] : [{ link: endsOf(line) }];
 }
 
+/** The one mark on a picture of angles that leads to its goal, where one does. */
+const nextMarks = (scene: Scene, state: State): Move[] =>
+  scene.angles !== null && scene.goal !== null && "angles" in scene.goal
+    ? nextMark(scene.angles, scene.plays, marksAt(scene, state), scene.goal.angles)
+    : [];
+
 /** The next side in order said by the short ones it is, the one measure the solver tries. */
 function nextMeasured(scene: Scene, state: State): Move[] {
   // Beside an answer to choose, the sides said bring a state no nearer to another goal than theirs.
@@ -879,6 +912,21 @@ function linkPoints(scene: Scene, held: Held, value: unknown): Played<State> {
     ? refuse(links)
     : // The learner's lines would lie unseen under an option's, which goes.
       { ok: true, state: stateOf(scene, { ...held, links, supposed: null }) };
+}
+
+/** A mark made on a picture of angles by one of its operations, or taken back. */
+function markAngles(
+  scene: Scene,
+  held: Held,
+  name: (typeof angleOperations)[number],
+  value: unknown,
+): Played<State> {
+  // A scene plays these on a picture of angles alone, as it is read.
+  const marks = mark(scene.angles as Angles, held.marks, scene.box, name, value);
+  return typeof marks === "string"
+    ? refuse(marks)
+    : // The learner's marks would be taken for an option's, which goes.
+      { ok: true, state: stateOf(scene, { ...held, marks, supposed: null }) };
 }
 
 /** How an option reads the picture laid over it, in place of any before; the very same let go. */
@@ -969,6 +1017,8 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   if ("height" in m) return toggle(scene, held, "height", m.height);
   if ("slide" in m) return slide(scene, held, m.slide);
   if ("link" in m) return linkPoints(scene, held, m.link);
+  const marks = angleOperations.find((name) => name === operation);
+  if (marks !== undefined) return markAngles(scene, held, marks, m[marks]);
   if ("suppose" in m) return suppose(scene, held, m.suppose);
   if ("pick" in m) {
     if (!isPiece(scene, m.pick)) return refuse("no-piece");
@@ -1392,6 +1442,22 @@ function mendedOf(
   return { mended, made: thing === undefined ? null : { thing: thing.id, witness } };
 }
 
+/**
+ * What a goal asks of a picture of angles: an angle or a side, its number; two equal sides, which
+ * they are; and a move made, nothing beside it.
+ */
+function anglesOf(
+  scene: SceneRead,
+  goal: Extract<SceneRead["goal"], { angles: unknown }>,
+  errors: SceneError[],
+): Counted | undefined {
+  // The goal is read on a picture of angles alone.
+  const answer = anglesAnswer(scene.angles as Angles, goal.angles, errors);
+  if (answer === undefined) return undefined;
+  if (answer === null) return nothing;
+  return "parts" in answer ? { ...nothing, ends: answer } : { ...nothing, figured: answer };
+}
+
 /** What a goal asks of a sheet cut apart, of a triangle or of a ring of points, each told by its own. */
 function figuredOf(
   scene: SceneRead,
@@ -1419,6 +1485,7 @@ function countedOf(
   const { goal } = scene;
   if (goal === null || "reach" in goal || "round" in goal || "rectangle" in goal) return nothing;
   if ("pairs" in goal) return nothing;
+  if ("angles" in goal) return anglesOf(scene, goal, errors);
   if ("sheet" in goal || "triangle" in goal || "ring" in goal) {
     const figured = figuredOf(scene, goal, errors);
     return figured === undefined ? undefined : { ...nothing, figured };
@@ -1531,7 +1598,11 @@ function stickMoves(scene: Scene, state: State): readonly Move[] {
  * no-point, to the one it stands at, here, where no line leads from there, no-line, or along a line
  * drawn, drawn, or to any once the figure is whole, whole; a top slid off its side, no-place, or to
  * where it stands, there; a point of a ring joined to none, no-point, or to itself, itself; a number
- * that answers said of a side, an-answer, and one of the sides chosen, a-side; a supposition of another form than the
+ * that answers said of a side, an-answer, and one of the sides chosen, a-side; on a picture of angles,
+ * a side led on that has nothing ahead, nothing-ahead, or is led on already, led, an angle the scene
+ * does not mark, no-corner, one named twice, itself, or along a stretch not drawn yet, not-led, an
+ * angle carried from one not known, no-angle, to one that is, or a number written on that, known,
+ * and one carried to another not equal to it, not-equal; a supposition of another form than the
  * picture takes, not-a-move, or of a side the figure lacks, no-side, of an outer rectangle no path
  * makes, no-outer, or of a stick or a stroke that cannot go so, by the code of its move; and a
  * choice of a thing the box lacks, not-in-box. A piece picked again is let go, and so are the thing
@@ -1597,6 +1668,7 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         height: false,
         top: scene.triangle?.tops[0] ?? 0,
         links: [],
+        marks: unmarked(scene.angles),
         supposed: null,
         chosen: null,
       }),
@@ -1610,7 +1682,8 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // leads on from the ladybird; the length of the next side to write in order, or the short sides
     // of the next one to say; the steps not pushed yet, where the goal is their rectangle; each two
     // halves not joined yet, where the goal is every one joined; the next point of a stroke that
-    // draws the rest of the figure, where the goal is one; the next line of one way to join a ring;
+    // draws the rest of the figure, where the goal is one; the next line of one way to join a ring; the
+    // next mark on a picture of angles that leads to its goal;
     // then each thing of the box in its
     // order. No copy is let go, no band is checked, no reading supposed, no sheet drawn apart, no
     // height drawn, no top slid and under any other goal no
@@ -1636,6 +1709,7 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         ...nextJoins(scene, state),
         ...nextDraws(scene, state),
         ...nextLinks(scene, state),
+        ...nextMarks(scene, state),
         ...(scene.plays.has("choose")
           ? [...answersOf(scene), ...scene.sums.map((sum) => sum.id)].map(
               (thing): Move => ({ choose: thing }),
@@ -1654,6 +1728,9 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         return pushedOf(scene, state).length === ways.length;
       }
       if (scene.ring !== null && goal !== null && linked(scene, state)) return true;
+      if (goal !== null && "angles" in goal && scene.angles !== null) {
+        if (meetsMark(scene.angles, scene.plays, marksAt(scene, state), goal.angles)) return true;
+      }
       if (asksDrawing(goal)) return false;
       if (drawsWhole(scene)) return isWhole(scene.drawing, drawnOf(scene, state));
       if (goal !== null && "pairs" in goal) {

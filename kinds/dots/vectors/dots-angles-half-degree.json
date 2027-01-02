@@ -1,0 +1,41 @@
+{
+  "description": "An angle asked of no whole number of degrees: a corner of 75 cut in halves.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 700],
+        "B": [725, 700],
+        "C": [188, 0],
+        "D": [517, 303]
+      },
+      "lines": ["AB", "AC", "AD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 75
+        },
+        {
+          "at": "BAD"
+        },
+        {
+          "at": "DAC"
+        }
+      ],
+      "alike": [["BAD", "DAC"]]
+    },
+    "goal": {
+      "angle": "BAD"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/angle",
+        "message": "an angle of a whole number: it comes to 75/2"
+      }
+    ]
+  }
+}

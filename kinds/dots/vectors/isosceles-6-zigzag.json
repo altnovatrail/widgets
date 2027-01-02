@@ -1,0 +1,73 @@
+{
+  "description": "Sticks of one length laid to and fro between two rails at 14 degrees: each step adds 14 to the angle, 14, 28 and 42, and the third is asked.",
+  "scene": {
+    "angles": {
+      "points": {
+        "O": [0, 249],
+        "A": [301, 249],
+        "B": [566, 108],
+        "C": [832, 249],
+        "D": [1000, 0]
+      },
+      "lines": ["OAC", "OBD", "AB", "BC", "CD"],
+      "corners": [
+        {
+          "at": "AOB",
+          "degrees": 14
+        },
+        {
+          "at": "BAC"
+        },
+        {
+          "at": "CBD"
+        }
+      ],
+      "equal": [["OA", "AB", "BC", "CD"]]
+    },
+    "box": [28, 42, 56, 70],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "CBD"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 56
+        },
+        "state": {
+          "chosen": 56
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 42
+        },
+        "state": {
+          "chosen": 42
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 42,
+    "asks": "value",
+    "witness": {
+      "told": [14],
+      "times": ["3"],
+      "rest": "0"
+    }
+  }
+}

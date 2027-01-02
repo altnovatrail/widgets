@@ -25,6 +25,15 @@
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
+import type { Angles, AnglesGoal } from "./angles.js";
+import {
+  type AngleGoalName,
+  angleGoals,
+  angleOperations,
+  checkAngles,
+  readAnglesGoal,
+} from "./anglesPlay.js";
+import { readAngles } from "./anglesRead.js";
 import { type AreaOf, areaOf } from "./areas.js";
 import { type Band, type Lattice, readBands } from "./bands.js";
 import { maxKeptPieces } from "./copies.js";
@@ -93,6 +102,7 @@ export const operationNames = [
   "height",
   "slide",
   "link",
+  ...angleOperations,
   "suppose",
   "choose",
 ] as const;
@@ -124,6 +134,7 @@ export const goalNames = [
   "lines",
   "possible",
   "wanted",
+  ...angleGoals,
 ] as const;
 
 /** The goals of a figure drawn in one stroke. */
@@ -182,7 +193,9 @@ export interface SideLength {
  * such a stroke begins and ends at, how many points an odd number of its lines meets at, or the
  * fewest strokes that draw it; or the ways round the parts of a sheet cut apart, the length of a cut,
  * or the sheet itself from the sum of those ways; or the area of a triangle in a rectangle, or of what its height makes; or how many lines give
- * the points of a ring their numbers, whether any do, or the number of one of them.
+ * the points of a ring their numbers, whether any do, or the number of one of them; or an angle
+ * marked or a side of a picture of angles, the two equal sides of a triangle there, a side led on,
+ * or an angle carried to one equal to it.
  */
 export type Goal =
   | Count
@@ -200,7 +213,8 @@ export type Goal =
   | { readonly of?: undefined; readonly stroke: StrokeGoal }
   | { readonly of?: undefined; readonly sheet: SheetGoal }
   | { readonly of?: undefined; readonly triangle: TrianglePart | "triangle" }
-  | { readonly of?: undefined; readonly ring: RingGoal };
+  | { readonly of?: undefined; readonly ring: RingGoal }
+  | { readonly of?: undefined; readonly angles: AnglesGoal };
 
 /** A sum of the row of options: a thing by its ID, and its text. */
 export interface Sum {
@@ -231,6 +245,8 @@ export interface Scene {
   readonly triangle: Triangle | null;
   /** The points of a ring by how many lines each wants, and null on any other scene. */
   readonly ring: Ring | null;
+  /** The points and lines with angles marked at them, and null on any other scene. */
+  readonly angles: Angles | null;
   /** The row of options, its numbers in the order it shows them; empty where the scene has none, or sums. */
   readonly box: readonly number[];
   /** The row of options of sums, in the order it shows them; empty where the scene has none, or numbers. */
@@ -407,7 +423,7 @@ function readOperations(value: unknown, errors: SceneError[]): Operations | unde
  * What a scene draws on: a lattice with bands, a lattice with sticks, a lattice that says neither,
  * which is refused as such and told nothing that holds of one of the two alone, a text of digits
  * and signs, a plane figure, a figure on squared paper, a sheet cut apart, a triangle in its
- * rectangle, a ring of points to join, a figure to draw in one stroke, or a drawing of pieces.
+ * rectangle, a ring of points to join, points and lines with angles marked, a figure to draw in one stroke, or a drawing of pieces.
  */
 type Ground =
   | "bands"
@@ -419,6 +435,7 @@ type Ground =
   | "sheet"
   | "triangle"
   | "degrees"
+  | "angles"
   | "stroke"
   | "drawing";
 
@@ -433,6 +450,7 @@ const noPieces = {
   sheet: "a sheet cut apart",
   triangle: "a triangle in its rectangle",
   degrees: "a ring of points",
+  angles: "a picture of angles",
   stroke: "a figure to draw in one stroke",
 } as const;
 
@@ -443,6 +461,7 @@ const uncounted: Partial<Record<Ground, string>> = {
   sheet: "the ways round the parts or a cut's length: a sheet cut apart has no figures to count",
   triangle: "the area: a triangle in its rectangle has no pieces to count",
   degrees: "a goal of the lines: a ring of points has no pieces to count",
+  angles: "an angle or a side: a picture of angles has no pieces to count",
 };
 
 /**
@@ -572,6 +591,7 @@ function readGoal(
   ground: Ground,
   paper: boolean,
   digits: Digits | null | undefined,
+  angles: Angles | null | undefined,
   errors: SceneError[],
 ): Goal | undefined {
   const goal = object(value, "/goal", errors, [], goalNames);
@@ -590,7 +610,7 @@ function readGoal(
   }
   if (name === "area" && ground === "plane") return readPlaneArea(goal.area, errors);
   const path = pointer("/goal", name);
-  const figured = readFigured(name, goal[name], ground, errors);
+  const figured = readFigured(name, goal[name], ground, angles, errors);
   if (figured !== null) return figured;
   const stroke = strokeGoals.find((one) => one === name);
   if (stroke !== undefined) {
@@ -642,7 +662,7 @@ function readGoal(
   return reach === undefined ? undefined : { reach };
 }
 
-/** The goals of a sheet cut apart and of a ring of points, each with the ground it is of. */
+/** The goals of a sheet cut apart, of a ring of points and of angles, each with the ground it is of. */
 const figuredGoals: Partial<Record<(typeof goalNames)[number], Ground>> = {
   perimeters: "sheet",
   cut: "sheet",
@@ -650,17 +670,26 @@ const figuredGoals: Partial<Record<(typeof goalNames)[number], Ground>> = {
   lines: "degrees",
   possible: "degrees",
   wanted: "degrees",
+  ...Object.fromEntries(angleGoals.map((name) => [name, "angles"])),
+};
+
+/** A picture a goal is of, as the goal is told of another's. */
+const goalOf: Partial<Record<Ground, string>> = {
+  sheet: "a sheet cut apart",
+  degrees: "a ring of points by their numbers",
+  angles: "a picture of angles, one of which or of whose sides it asks",
 };
 
 /**
- * A goal of a sheet cut apart, of a triangle in its rectangle or of a ring of points; undefined with
- * its error added where it is ill formed or the scene has no such picture, and null where the goal
- * is of none of the three.
+ * A goal of a sheet cut apart, of a triangle in its rectangle, of a ring of points or of angles;
+ * undefined with its error added where it is ill formed or the scene has no such picture, and null
+ * where the goal is of none of the four.
  */
 function readFigured(
   name: (typeof goalNames)[number],
   value: unknown,
   ground: Ground,
+  angles: Angles | null | undefined,
   errors: SceneError[],
 ): Goal | null | undefined {
   if (name === "area" && ground === "triangle") {
@@ -670,9 +699,12 @@ function readFigured(
   const of = figuredGoals[name];
   if (of === undefined) return null;
   if (of !== ground) {
-    const what = of === "sheet" ? "a sheet cut apart" : "a ring of points by their numbers";
-    errors.push({ path: pointer("/goal", name), message: what });
+    errors.push({ path: pointer("/goal", name), message: goalOf[of] as string });
     return undefined;
+  }
+  if (of === "angles") {
+    const asked = readAnglesGoal(name as AngleGoalName, value, angles, errors);
+    return asked && { angles: asked };
   }
   if (name === "perimeters" || name === "cut" || name === "whole") {
     const sheet = readSheetGoal(name, value, errors);
@@ -859,7 +891,7 @@ function checkPart(plane: Plane | null, goal: Goal | null | undefined, errors: S
 const drawn = ["points", "lines"] as const;
 
 /** The members that each draw a scene by themselves, but the plane figure and the squared paper. */
-const figured = ["sheet", "triangle", "degrees"] as const;
+const figured = ["sheet", "triangle", "degrees", "angles"] as const;
 
 /** The members of a scene of bands, which stand in place of every other way to draw. */
 const banded = ["lattice", "bands"] as const;
@@ -912,6 +944,7 @@ type Drawn = Pick<
   | "sheet"
   | "triangle"
   | "ring"
+  | "angles"
 >;
 
 /** What a scene of no drawing, no bands, no sticks, no text and no figure holds of each. */
@@ -927,6 +960,7 @@ const undrawn: Drawn = {
   sheet: null,
   triangle: null,
   ring: null,
+  angles: null,
 };
 
 /** Whether the scene has every member of a group, each one it lacks named missing at the scene. */
@@ -998,7 +1032,7 @@ function readDrawn(
     const squares = readSquares(root.squares, errors);
     return squares === undefined ? undefined : { ...undrawn, squares };
   }
-  if (ground === "sheet" || ground === "triangle" || ground === "degrees") {
+  if (ground === "sheet" || ground === "triangle" || ground === "degrees" || ground === "angles") {
     const others = [...drawn, "paper", "text", ...figured.filter((name) => name !== ground)];
     alone(root, others, `no member beside ${noPieces[ground]}`, errors);
     return readFiguredGround(root, ground, errors);
@@ -1025,7 +1059,7 @@ function readDrawn(
   return drawing === undefined ? undefined : { ...undrawn, drawing };
 }
 
-/** The sheet, the triangle or the ring of a scene of one. */
+/** The sheet, the triangle, the ring or the angles of a scene of one. */
 function readFiguredGround(
   root: Readonly<Record<string, unknown>>,
   ground: (typeof figured)[number],
@@ -1038,6 +1072,10 @@ function readFiguredGround(
   if (ground === "triangle") {
     const triangle = readTriangle(root.triangle, errors);
     return triangle && { ...undrawn, triangle };
+  }
+  if (ground === "angles") {
+    const angles = readAngles(root.angles, errors);
+    return angles && { ...undrawn, angles };
   }
   const ring = readRing(root.degrees, errors);
   return ring && { ...undrawn, ring };
@@ -1210,10 +1248,11 @@ function checkReadings(
   }
   const across = acrossAt(root);
   if (plays.has("suppose")) {
-    if (!["plane", "squares", "text", "stroke", "sheet", "triangle", "degrees"].includes(ground)) {
+    const readings: readonly Ground[] = ["plane", "squares", "text", "stroke", ...figured];
+    if (!readings.includes(ground)) {
       refuse(
         "suppose",
-        "a plane figure, a figure on squared paper, a text, a figure to draw, a sheet cut apart, a triangle in its rectangle or a ring of points, which it reads",
+        "a plane figure, a figure on squared paper, a text, a figure to draw, a sheet cut apart, a triangle in its rectangle, a ring of points or a picture of angles, which it reads",
       );
     } else if (ground === "stroke" && plays.has("draw")) {
       refuse("suppose", "no draw beside it: it lays its stroke where the learner's would lie");
@@ -1302,6 +1341,14 @@ function checkOperations(
   );
   checkReadings(root, ground, plays, read, refuse, errors);
   checkFigured(ground, plays, read, goal, refuse, errors);
+  if (ground === "angles") {
+    const asked = goal && "angles" in goal ? goal.angles : null;
+    checkAngles(read?.angles, plays, root.box !== undefined, asked, refuse, errors);
+  } else {
+    for (const name of angleOperations.filter((one) => plays.has(one))) {
+      refuse(name, "a picture of angles, on whose sides and angles it is played");
+    }
+  }
   if (plays.has("draw") && ground !== "stroke") {
     refuse("draw", "the points and the lines of a figure, which it draws in one stroke");
   }
@@ -1512,7 +1559,7 @@ export function readScene(input: unknown): Read<Scene> {
   const goal =
     root.goal === undefined
       ? null
-      : readGoal(root.goal, groundOf(root), paper, read?.digits, errors);
+      : readGoal(root.goal, groundOf(root), paper, read?.digits, read?.angles, errors);
   if (operations !== undefined) checkOperations(root, operations, read, goal, errors);
   if (read?.plane && goal && "sideLength" in goal && read.plane.asked === null) {
     errors.push({ path: "/goal/side-length", message: 'a figure with a side whose length is "?"' });

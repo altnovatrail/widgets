@@ -1,0 +1,74 @@
+{
+  "description": "An angle outside of 96 degrees, and its two far corners by one letter, x and 3x: four such make 96, so x is 24.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 304],
+        "B": [682, 0],
+        "C": [714, 304],
+        "D": [1000, 304]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "letter": "x"
+        },
+        {
+          "at": "ABC",
+          "letter": "x",
+          "times": 3
+        },
+        {
+          "at": "BCD",
+          "degrees": 96
+        }
+      ]
+    },
+    "box": [21, 24, 32, 84],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BAC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 32
+        },
+        "state": {
+          "chosen": 32
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "chosen": 24
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "told": [96],
+      "times": ["1/4"],
+      "rest": "0"
+    }
+  }
+}

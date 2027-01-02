@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R320.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R321.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7376,3 +7376,28 @@
 - the tag gone at the first touch — the showing holds while its part does not change, and a tag clear of the words hides nothing from a hand.
 
 — *Consequence:* `drawing/hintTag.ts`; `drawing/hintTag.test.ts`; `drawing/hintTagDrawing.ts`; `drawing/hint.css`; `drawing/panelDrawing.ts`; `drawing/line/lineDrawing.ts`; `drawing/cells/tableDrawing.ts`; `drawing/*/style.css`; `drawing/*/engines.test.ts`; `.claude/rules/panel.md`; `docs/architecture.md`.
+
+## Lines with angles marked, of `dots`
+
+**R320. Points and lines with angles marked are a picture of `dots` of its own, the member `angles`, and what its angles and sides come to is solved from what the scene tells, by equations in the directions of the lines and the lengths of their stretches, never measured on the drawing. An angle is carried only to one that equals it whatever the numbers are. The schema is 1.15.**
+- **The points draw what is told**, within 1° and 4 %, or the scene is refused: the coordinates are the author's, the numbers the scene's.
+- **An angle that is settled is settled once.** What contradicts the rest is refused at its place; a goal nothing settles is refused, and so is one that comes to no whole number.
+- **A rule is an equation, not a name.** The sum of a triangle, the angle outside it, angles across a point and at parallel lines follow from the directions alone; the two sides and the two angles of an isosceles triangle, and the way round a closed path, are the only two rules beside.
+- **A stretch `ahead`** is in the scene from the first, with its room and its point, and is drawn once a side is led on, so the step after moves nothing.
+- **`fill` writes any number of the box**, and the panel does not judge it; the goal does.
+- **One finger takes all the picture's targets or none**: some angles that answer a tap beside some that do not would read as a fault.
+
+— *Why:* the lessons of grade 6 ask for what a child can prove: that the angle outside a triangle is the two far ones together, that equal angles make equal sides. A drawing measured would give a number with no reason, and a key off by the rounding; the equations give the number and which numbers told it is made of, which the tutor shows as a sum. Two angles of 50° told apart are no proof that they are equal because the lines are parallel, so carrying asks the equality and not the number.
+
+— *Rejected:*
+- the angles as more members of `plane` — its corners are square but where a figure is drawn to scale, its sides are numbered, and a line there runs through no vertex;
+- a rule of geometry by its name, each with its search for where it holds — a dozen rules, an order to try them in and states to search, for what one elimination gives;
+- an angle measured off the points and rounded — a drawing 1° off would give a wrong key silently;
+- an angle dragged onto another — every place on the way would be a state, and a phone's finger covers the corner it aims at;
+- carrying refused by the number alone — an angle of the same size by chance would be carried, and the step teaches the reason;
+- `choose` beside `fill` — one tap on a number would mean two things;
+- the sides' ticks told by the scene in place of the learner's — which two are equal is what the step asks;
+- a letter solved on the panel by a balance of its own — the steps of `letters` are numbers to choose, and `balance` has equations already;
+- a walker round a figure who adds its turns — one task of On your own asks it, and it is a picture with motion.
+
+— *Consequence:* `kinds/dots/` — `angles.ts`, `anglesRead.ts`, `anglesSolver.ts`, `anglesPlay.ts`, `anglesSchema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `suppose.ts`, `schema.ts`, `dots.schema.json`, `dots.handles.json`, the vectors `angles-6-*`, `isosceles-6-*` and `dots-angles-*`; `drawing/dots/` — `angles.ts`, `anglesForm.ts`, `anglesWords.ts`, `anglesTaps.ts`, `anglesShown.ts`, `anglesText.ts`, `clear.ts`, `layout.ts`, `showing.ts`, `shown.ts`, `stickShown.ts`, `gesture.ts`, `handles.ts`, `dotsDrawing.ts`, `text.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/dots-angles-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

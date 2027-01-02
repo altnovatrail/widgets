@@ -3,8 +3,8 @@
    check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
    marks' violet disc; a plane figure, its ticks, its lengths and the steps pushed out; a figure on
    squared paper, its halves joined and its squares counted; a figure to draw, its points as discs,
-   the lines of a stroke and their numbers; a sheet cut apart, a triangle in its rectangle and a ring
-   of points; the hairlines of the row of options, and its sums; the
+   the lines of a stroke and their numbers; a sheet cut apart, a triangle in its rectangle, a ring
+   of points and lines with angles marked; the hairlines of the row of options, and its sums; the
    line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
@@ -468,6 +468,58 @@ body {
 [data-host-moves] .button,
 [data-host-moves] .button-face {
   visibility: hidden;
+}
+/* Lines with angles marked: a line led on, a tick and a number in violet, as a learner's hand; an arc
+   thin in the ink; the angle chosen on a tint of blue; an option's angles laid in a fan, and the arcs
+   across from its two equal sides, in violet; and the tutor's in the solver's green. */
+.line.led {
+  stroke: var(--violet);
+}
+.line.shown {
+  stroke: var(--green);
+  stroke-width: 3px;
+}
+.angle-arc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.angle-arc.supposed {
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+}
+.angle-arc.shown {
+  stroke: var(--green);
+  stroke-width: 3px;
+}
+.angle-sector.chosen {
+  fill: var(--shade);
+}
+.angle-sector.supposed {
+  fill: var(--violet-tint);
+  stroke: var(--violet);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.tick.own {
+  stroke: var(--violet);
+  stroke-width: 3px;
+}
+.tick.shown {
+  stroke: var(--green);
+  stroke-width: 3px;
+}
+.side-dot {
+  fill: var(--ink);
+}
+.point-name {
+  fill: var(--ink);
+  font-weight: 700;
+  stroke: var(--stage);
+  stroke-width: 3px;
+  paint-order: stroke;
 }
 /* A lattice: pegs a board holds, or the dots of dot paper; each band a closed line of its colour,
    a thing's colour of the shared look, 3 CSS px wide. */

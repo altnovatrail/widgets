@@ -1,0 +1,151 @@
+{
+  "description": "The fork of the lesson on equal sides: 30 degrees at A and 120 at B. An option takes AC for the side as long as AB, and the angles across from the two, 120 and 30, are not equal; across from BC and AB both are 30.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 577],
+        "B": [667, 577],
+        "C": [1000, 0]
+      },
+      "lines": ["AB", "BC", "AC"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 30
+        },
+        {
+          "at": "ABC",
+          "degrees": 120
+        }
+      ],
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 7
+        }
+      ],
+      "unit": "cm"
+    },
+    "operations": {
+      "suppose": {},
+      "tick": {}
+    },
+    "goal": {
+      "equal-sides": "ABC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ticked": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "equal": ["AC", "BA"]
+          }
+        },
+        "state": {
+          "ticked": [],
+          "supposed": {
+            "equal": ["AB", "AC"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "equal": ["AB", "BC"]
+          }
+        },
+        "state": {
+          "ticked": [],
+          "supposed": {
+            "equal": ["AB", "BC"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "equal": ["BC", "AB"]
+          }
+        },
+        "state": {
+          "ticked": [],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tick": "AB"
+        },
+        "state": {
+          "ticked": ["AB"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tick": "BC"
+        },
+        "state": {
+          "ticked": ["AB", "BC"],
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "equal": ["AB", "AB"]
+          }
+        },
+        "refused": "no-triangle"
+      },
+      {
+        "move": {
+          "suppose": {
+            "equal": ["AB", "AD"]
+          }
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "suppose": {
+            "equal": ["AB"]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["AB"]
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["seg:A-B", "seg:B-C"],
+    "asks": "parts",
+    "witness": {
+      "sides": ["AB", "BC"],
+      "across": [30, 30]
+    }
+  }
+}

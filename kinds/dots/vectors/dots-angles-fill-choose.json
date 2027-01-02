@@ -1,0 +1,48 @@
+{
+  "description": "A number of the box is written on an angle or chosen, and a tap cannot be both.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 304],
+        "B": [682, 0],
+        "C": [714, 304],
+        "D": [1000, 304]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "letter": "x"
+        },
+        {
+          "at": "ABC",
+          "letter": "x",
+          "times": 3
+        },
+        {
+          "at": "BCD",
+          "degrees": 96
+        }
+      ]
+    },
+    "box": [21, 24, 32, 84],
+    "operations": {
+      "fill": {},
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BAC"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fill",
+        "message": "no choose beside it: a tap on the box writes a number on the angle tapped"
+      }
+    ]
+  }
+}

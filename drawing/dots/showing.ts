@@ -11,10 +11,12 @@
 // how an option of a fork reads the picture, the sides it counts, the squares it numbers, the
 // sticks it moves or the stroke it draws; on a figure to draw, the lines drawn and the point the
 // pencil stands at; a sheet's parts together or apart, a triangle by where its top stands with its
-// height, and the lines of a ring of points; and, while the tutor shows the solver's work, what that showing tells of it:
+// height, and the lines of a ring of points; the lines a picture of angles leads on, its arcs, its
+// ticks and its words; and, while the tutor shows the solver's work, what that showing tells of it:
 // the figures shown, the answer framed or ringed, the sticks shared, the squares shaded and the
 // places a move puts a stick on or takes it from.
 
+import type { Marks } from "../../kinds/dots/anglesPlay.js";
 import { bandPart, type Laid, sidePart } from "../../kinds/dots/bands.js";
 import { type Copy, copiesPart } from "../../kinds/dots/copies.js";
 import { linesOf as linesBetween, linksThrough } from "../../kinds/dots/degrees.js";
@@ -29,6 +31,7 @@ import {
   keptOf,
   laidPlaces,
   linksOf,
+  marksAt,
   measuredOf,
   pickedOf,
   pushedOf,
@@ -52,6 +55,7 @@ import { type Supposed, supposedSticks } from "../../kinds/dots/suppose.js";
 import { rectanglePart, trianglePart } from "../../kinds/dots/triangle.js";
 import { type Drawn, path } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
+import { type AnglesHeld, anglesFigures, anglesParts, anglesTold } from "./anglesShown.js";
 import { type ChecksLaid, checksLaid } from "./checked.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { boxParts, type Layout, type PanelPart, pathOf, pictureParts, SIZES } from "./layout.js";
@@ -123,6 +127,8 @@ export interface Held {
   readonly tops: readonly number[];
   /** The lines between the points of a ring, by their parts. */
   readonly links: readonly string[];
+  /** What the learner marked on a picture of angles. */
+  readonly marks: Marks;
   /** How an option reads the picture; null where none is supposed. */
   readonly supposed: Supposed | null;
 }
@@ -171,6 +177,7 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   height: heightOf(scene, state),
   tops: topsOf(scene, state),
   links: linksOf(scene, state),
+  marks: marksAt(scene, state),
   supposed: supposedOf(scene, state),
 });
 
@@ -211,7 +218,14 @@ function ringHeld(l: Layout, { links, supposed }: Held, chosen: string | undefin
   return { links, supposed: typeof lines === "string" ? null : lines, chosen };
 }
 
-/** What a state lays of a sheet cut apart, of a triangle or of a ring; undefined on any other scene. */
+/** What it holds of a picture of angles, with an option's reading of it and the angle chosen. */
+const anglesHeld = ({ marks, supposed }: Held, chosen: string | undefined): AnglesHeld => ({
+  marks,
+  supposed: supposed !== null && ("laid" in supposed || "equal" in supposed) ? supposed : null,
+  chosen,
+});
+
+/** What a state lays of a sheet cut apart, of a triangle, of a ring or of angles; undefined on any other scene. */
 function figuredLaid(
   l: Layout,
   held: Held,
@@ -220,10 +234,11 @@ function figuredLaid(
 ): Drawn[] | undefined {
   if (l.sheet !== null) return sheetFigures(l.sheet, sheetHeld(held), lang);
   if (l.triangles !== null) return triangleFigures(l.triangles, trianglesHeld(held), lang);
+  if (l.angles !== null) return anglesFigures(l.angles, anglesHeld(held, chosen));
   return l.ring === null ? undefined : ringFigures(l.ring, ringHeld(l, held, chosen), lang);
 }
 
-/** The parts of a sheet, of a triangle or of a ring at a state, in the kind's order. */
+/** The parts of a sheet, of a triangle, of a ring or of angles at a state, in the kind's order. */
 const figuredParts = (
   l: Layout,
   held: Held,
@@ -233,6 +248,7 @@ const figuredParts = (
   ...(l.sheet === null ? [] : sheetStageParts(l.sheet, sheetHeld(held), lang)),
   ...(l.triangles === null ? [] : triangleStageParts(l.triangles, trianglesHeld(held), lang)),
   ...(l.ring === null ? [] : ringStageParts(l.ring, ringHeld(l, held, chosen), lang)),
+  ...(l.angles === null ? [] : anglesParts(l.angles, anglesHeld(held, chosen), lang)),
 ];
 
 export interface StateLaid {
@@ -252,13 +268,14 @@ export interface StateLaid {
    * Over a plane figure, the lengths written on its sides, the places for them and the "?" still
    * asked, the steps pushed out and the ladybird; over a figure on squared paper, the halves joined,
    * the squares made and an option's count; over a figure to draw, the lines drawn, its points and
-   * the numbers of an option's stroke; or a sheet cut apart, a triangle in its rectangle or a ring of
-   * points, whole.
+   * the numbers of an option's stroke; or a sheet cut apart, a triangle in its rectangle, a ring of
+   * points or lines with angles marked, whole.
    */
   readonly lengths: readonly Drawn[];
   /**
    * The side of a plane figure the learner chose to write a length on next, or a number, or the
-   * half of a square or the point of a ring chosen to be joined; none while undefined.
+   * half of a square or the point of a ring chosen to be joined, or the angle chosen to be carried or
+   * written on; none while undefined.
    */
   readonly side: string | undefined;
   /** The line of copies; null where the scene keeps none. */
@@ -305,7 +322,8 @@ export function stateLaid(
   const copies = copiesLaid(l, held.kept);
   const lifted = l.moves ? chosen : undefined;
   const says = l.plane?.taps.has("measure") === true;
-  const joins = l.squares?.joins === true || l.ring?.links === true;
+  const angled = l.angles?.taps.has("carry") === true || l.angles?.taps.has("fill") === true;
+  const joins = l.squares?.joins === true || l.ring?.links === true || angled;
   const side = says || l.plane?.taps.has("write") === true || joins ? chosen : undefined;
   const { supposed } = held;
   const counted = supposed !== null && "sides" in supposed ? supposed.sides : [];
@@ -362,7 +380,13 @@ export function sized(l: Layout, scene: Scene, state: State, showing?: Showing):
  */
 function toldLooks(
   told: ShownLaid | undefined,
-  { plane, stroke, sheet, ring }: Pick<Layout, "plane" | "stroke" | "sheet" | "ring">,
+  {
+    plane,
+    stroke,
+    sheet,
+    ring,
+    angles,
+  }: Pick<Layout, "plane" | "stroke" | "sheet" | "ring" | "angles">,
   lang: Language,
 ): Map<string, string> {
   const w = said(lang);
@@ -398,6 +422,7 @@ function toldLooks(
     const words = [
       ...(sheet === null ? [] : sheetTold(sheet, lang)),
       ...(ring === null ? [] : ringTold(ring, lang)),
+      ...(angles === null ? [] : anglesTold(angles, lang)),
     ];
     for (const [id, look] of words) says.set(id, look);
   }

@@ -1,0 +1,101 @@
+{
+  "description": "The triangle ABE with 50 degrees at A and at E: the sides across from them are equal, BA and BE, which the learner ticks. A third side ticked beside them is no answer.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [94, 0],
+        "B": [0, 535],
+        "C": [906, 535],
+        "D": [1000, 0],
+        "E": [543, 535]
+      },
+      "lines": ["AD", "AB", "BEC", "CD", "AE"],
+      "corners": [
+        {
+          "at": "BAE",
+          "degrees": 50
+        },
+        {
+          "at": "BEA",
+          "degrees": 50
+        }
+      ],
+      "parallel": [["AD", "BC"], ["AB", "CD"]]
+    },
+    "operations": {
+      "tick": {}
+    },
+    "goal": {
+      "equal-sides": "ABE"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ticked": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tick": "BA"
+        },
+        "state": {
+          "ticked": ["AB"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tick": "AE"
+        },
+        "state": {
+          "ticked": ["AB", "AE"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tick": "BE"
+        },
+        "state": {
+          "ticked": ["AB", "BE", "AE"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tick": "AE"
+        },
+        "state": {
+          "ticked": ["AB", "BE"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "tick": "BC"
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "tick": "AC"
+        },
+        "refused": "no-side"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["seg:A-B", "seg:B-E"],
+    "asks": "parts",
+    "witness": {
+      "sides": ["AB", "BE"],
+      "across": [50, 50]
+    }
+  }
+}

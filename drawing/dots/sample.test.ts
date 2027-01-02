@@ -229,6 +229,48 @@ describe("what a vector draws", () => {
     expect(drawn(key, move("s1:lower-left"))).toContain("move");
   });
 
+  test("reads a picture of angles by what it tells, and the marks made and let go", () => {
+    const plays = (move: unknown, name: string, held: unknown[]) => ({
+      move,
+      state: { [name]: held },
+    });
+    const ticks = [
+      [
+        plays({ tick: "AB" }, "ticked", ["AB"]),
+        plays({ tick: "AB" }, "ticked", []),
+        { move: { tick: "AC" } },
+      ],
+    ];
+    expect(drawn(jsonOf("isosceles-6-key-sides"), ticks, { ticked: [] })).toEqual([
+      "a picture of angles",
+      "parallel lines",
+      "goal equalSides of angles",
+      "a side ticked",
+      "a tick let go",
+    ]);
+    const carries = [
+      [
+        plays({ carry: { from: "EAD", to: "BEA" } }, "carried", ["BEA"]),
+        plays({ carry: { from: "EAD", to: "BEA" } }, "carried", []),
+      ],
+    ];
+    expect(drawn(jsonOf("isosceles-6-key-carry"), carries, { carried: [] })).toEqual(
+      expect.arrayContaining(["an angle carried", "an angle taken back"]),
+    );
+    const fills = [
+      [
+        plays({ fill: { at: "BAC", degrees: 24 } }, "filled", [24, null, null]),
+        plays({ fill: { at: "BAC", degrees: 24 } }, "filled", [null, null, null]),
+      ],
+    ];
+    expect(drawn(jsonOf("angles-6-letters-filled"), fills)).toEqual(
+      expect.arrayContaining(["a number on an angle", "an angle's number let go"]),
+    );
+    expect(drawn(jsonOf("isosceles-6-rectangle"))).toEqual(
+      expect.arrayContaining(["a square corner", "angles alike", "a length beside a side"]),
+    );
+  });
+
   test("is nothing for a vector the kind does not take, or with no start", () => {
     const key = jsonOf("dots-lesson-key");
     expect(things({ scene: key, sequences: [] }).size).toBe(0);
@@ -254,6 +296,10 @@ describe("the handles of the moves", () => {
       "write",
       "push",
       "join",
+      "prolong",
+      "carry",
+      "tick",
+      "fill",
       "suppose",
       "choose",
     ]) {

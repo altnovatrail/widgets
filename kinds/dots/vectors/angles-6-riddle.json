@@ -1,0 +1,92 @@
+{
+  "description": "The riddle of the lesson on angles: two corners of a triangle, 70 and 60 degrees, and the third side led on past its end. The angle outside is the two far corners together, 130, and not the 50 inside.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 573],
+        "B": [209, 0],
+        "C": [690, 573],
+        "D": [1000, 573]
+      },
+      "lines": ["AB", "BC", "ACD"],
+      "corners": [
+        {
+          "at": "BAC",
+          "degrees": 70
+        },
+        {
+          "at": "ABC",
+          "degrees": 60
+        },
+        {
+          "at": "BCD"
+        }
+      ]
+    },
+    "box": [110, 120, 130, 50],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BCD"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "chosen": 50
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 130
+        },
+        "state": {
+          "chosen": 130
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 130
+        },
+        "state": {
+          "chosen": 130
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 130
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 130,
+    "asks": "value",
+    "witness": {
+      "told": [70, 60],
+      "times": ["1", "1"],
+      "rest": "0"
+    }
+  }
+}

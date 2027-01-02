@@ -1,0 +1,40 @@
+{
+  "description": "Two equal sides asked with nothing to tick them by.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [94, 0],
+        "B": [0, 535],
+        "C": [906, 535],
+        "D": [1000, 0],
+        "E": [543, 535]
+      },
+      "lines": ["AD", "AB", "BEC", "CD", "AE"],
+      "corners": [
+        {
+          "at": "BAE",
+          "degrees": 50
+        },
+        {
+          "at": "BEA",
+          "degrees": 50
+        }
+      ],
+      "parallel": [["AD", "BC"], ["AB", "CD"]]
+    },
+    "goal": {
+      "equal-sides": "ABE"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/equal-sides",
+        "message": "the operation tick, which marks the sides"
+      }
+    ]
+  }
+}

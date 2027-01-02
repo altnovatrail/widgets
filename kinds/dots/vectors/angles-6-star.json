@@ -1,0 +1,81 @@
+{
+  "description": "A star of five tips, 30, 40, 35 and 45 degrees told: the five make half a turn, which leaves 30. Its lines cross where no point is named.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [401, 0],
+        "B": [864, 303],
+        "C": [616, 661],
+        "D": [253, 700],
+        "E": [0, 197]
+      },
+      "lines": ["AC", "CE", "EB", "BD", "DA"],
+      "corners": [
+        {
+          "at": "CAD",
+          "degrees": 30
+        },
+        {
+          "at": "DBE",
+          "degrees": 40
+        },
+        {
+          "at": "ACE",
+          "degrees": 35
+        },
+        {
+          "at": "ADB",
+          "degrees": 45
+        },
+        {
+          "at": "BEC"
+        }
+      ]
+    },
+    "box": [20, 30, 40, 150],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "angle": "BEC"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 150
+        },
+        "state": {
+          "chosen": 150
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "told": [30, 40, 35, 45],
+      "times": ["-1", "-1", "-1", "-1"],
+      "rest": "180"
+    }
+  }
+}

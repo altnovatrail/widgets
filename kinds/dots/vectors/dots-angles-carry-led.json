@@ -1,0 +1,103 @@
+{
+  "description": "An angle to carry to one on a stretch not drawn yet: the line is led on first, and two moves are the fewest.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 517],
+        "B": [875, 517],
+        "C": [0, 183],
+        "D": [875, 183],
+        "P": [417, 517],
+        "Q": [572, 183],
+        "M": [331, 700],
+        "N": [658, 0]
+      },
+      "lines": ["APB", "CQD", "MPQN"],
+      "ahead": ["MP", "QN"],
+      "corners": [
+        {
+          "at": "BPQ",
+          "letter": "a"
+        },
+        {
+          "at": "DQN"
+        }
+      ],
+      "parallel": [["AB", "CD"]]
+    },
+    "operations": {
+      "prolong": {},
+      "carry": {}
+    },
+    "goal": {
+      "carry": "NQD"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "led": [],
+      "carried": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "prolong": "MN"
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "carry": {
+            "from": "DQN",
+            "to": "BPQ"
+          }
+        },
+        "state": {
+          "led": ["MP", "QN"],
+          "carried": [
+            {
+              "from": "BPQ",
+              "to": "DQN"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "prolong": "PQ"
+        },
+        {
+          "carry": {
+            "from": "BPQ",
+            "to": "DQN"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "led": ["MP", "QN"],
+        "carried": [
+          {
+            "from": "BPQ",
+            "to": "DQN"
+          }
+        ]
+      }
+    ]
+  }
+}

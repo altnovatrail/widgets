@@ -1,0 +1,50 @@
+{
+  "description": "A stretch not drawn yet that goes to the end of another line: the line would end at a point not there.",
+  "scene": {
+    "angles": {
+      "points": {
+        "A": [0, 689],
+        "B": [579, 0],
+        "C": [1000, 689],
+        "D": [444, 369],
+        "E": [328, 689]
+      },
+      "lines": ["AB", "AEC", "BDE", "DC"],
+      "ahead": ["EC"],
+      "corners": [
+        {
+          "at": "BAE",
+          "degrees": 50
+        },
+        {
+          "at": "ABD",
+          "degrees": 20
+        },
+        {
+          "at": "DCE",
+          "degrees": 30
+        },
+        {
+          "at": "BDC"
+        }
+      ]
+    },
+    "operations": {
+      "prolong": {}
+    },
+    "goal": {
+      "prolong": "AE"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/angles/ahead/0",
+        "message": "a stretch to a point no other line ends at: one ends at C"
+      }
+    ]
+  }
+}

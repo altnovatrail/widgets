@@ -20,6 +20,7 @@ import { type Box, boxAround } from "../frame.js";
 import { BOX_EDGE, BOX_GAP } from "../line/box.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
+import { anglesShown } from "./anglesShown.js";
 import { bySize, placesLaid } from "./copies.js";
 import { copiesRoom, type Layout, SIZES } from "./layout.js";
 import { planeShown } from "./plane.js";
@@ -79,7 +80,7 @@ export interface Showing {
   readonly drawn: true | null;
   /** The area of a triangle's picture tinted; null where none is. */
   readonly area: AreaShown | null;
-  /** Whether the answer of a sheet, a triangle or a ring is worked out under it. */
+  /** Whether the answer of a sheet, a triangle, a ring or a picture of angles is worked out on it. */
   readonly worked: true | null;
 }
 
@@ -252,9 +253,13 @@ function sticksShown(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn
   };
 }
 
-/** What of the panel a showing is laid over: whether a sheet's parts stand apart, and the language. */
+/**
+ * What of the panel a showing is laid over: whether a sheet's parts stand apart, the stretches of a
+ * picture of angles led on, and the language.
+ */
 export interface Seen {
   readonly apart: boolean;
+  readonly led?: readonly string[];
   readonly lang: Language;
 }
 
@@ -265,7 +270,7 @@ const WHOLE: Seen = { apart: false, lang: "en" };
 function withinDrawing(
   l: Layout,
   showing: Showing,
-  { apart, lang }: Seen,
+  { apart, led, lang }: Seen,
 ): { under: Drawn[]; over: Drawn[] } {
   const worked = showing.worked !== null;
   if (l.sheet !== null) return { under: [], over: worked ? sheetShown(l.sheet, apart) : [] };
@@ -273,6 +278,7 @@ function withinDrawing(
     const { area } = showing;
     return { under: [], over: area === null ? [] : triangleShown(l.triangles, area) };
   }
+  if (l.angles !== null) return { under: [], over: worked ? anglesShown(l.angles, led ?? []) : [] };
   if (l.ring !== null) {
     return {
       under: linksShown(l.ring, showing.links),
