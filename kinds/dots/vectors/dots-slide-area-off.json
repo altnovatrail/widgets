@@ -1,0 +1,62 @@
+{
+  "description": "An area told that the places do not give it.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [6, 0],
+        "B": [12, 0],
+        "C": [10, 8],
+        "D": [0, 8],
+        "O": {
+          "cross": ["AC", "BD"]
+        }
+      },
+      "figures": ["ABCD"],
+      "lines": ["AC", "BD"],
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 6
+        },
+        {
+          "side": "CD",
+          "length": 10
+        }
+      ],
+      "told": [
+        {
+          "figure": "COD",
+          "area": 24
+        }
+      ],
+      "unit": "cm",
+      "heights": [
+        {
+          "from": "B",
+          "to": "CD"
+        }
+      ]
+    },
+    "box": [40, 15, 25],
+    "operations": {
+      "choose": {},
+      "suppose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "AOD"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/slide/told/0/area",
+        "message": "the area the rest of the scene gives it, 25"
+      }
+    ]
+  }
+}

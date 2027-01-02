@@ -1,0 +1,87 @@
+{
+  "description": "Two triangles on one base between parallel sides, compared: one is as large as the other, 0 more.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [6, 0],
+        "B": [12, 0],
+        "C": [10, 8],
+        "D": [0, 8],
+        "O": {
+          "cross": ["AC", "BD"]
+        }
+      },
+      "figures": ["ABCD"],
+      "lines": ["AC", "BD"],
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 6
+        },
+        {
+          "side": "CD",
+          "length": 10
+        }
+      ],
+      "told": [
+        {
+          "figure": "COD",
+          "area": 25
+        }
+      ],
+      "unit": "cm",
+      "heights": [
+        {
+          "from": "B",
+          "to": "CD"
+        }
+      ]
+    },
+    "box": [0, 5, 10],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "difference": ["AOD", "BOC"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "chosen": 0
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ADO": "15",
+        "BCO": "15"
+      }
+    }
+  }
+}

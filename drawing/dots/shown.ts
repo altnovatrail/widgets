@@ -14,6 +14,7 @@ import { bandPart } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
 import type { Scene } from "../../kinds/dots/kind.js";
 import type { Way } from "../../kinds/dots/plane.js";
+import type { Worked } from "../../kinds/dots/regionsPlay.js";
 import { boxPart } from "../../kinds/dots/scene.js";
 import type { Square } from "../../kinds/dots/sticks.js";
 import { type Box, boxAround } from "../frame.js";
@@ -24,6 +25,7 @@ import { anglesShown } from "./anglesShown.js";
 import { bySize, placesLaid } from "./copies.js";
 import { copiesRoom, type Layout, SIZES } from "./layout.js";
 import { planeShown } from "./plane.js";
+import { regionsShown } from "./regionsShown.js";
 import { linksShown, ringSum } from "./ring.js";
 import { sheetShown } from "./sheet.js";
 import { answerFigures, countFigures } from "./squares.js";
@@ -80,8 +82,11 @@ export interface Showing {
   readonly drawn: true | null;
   /** The area of a triangle's picture tinted; null where none is. */
   readonly area: AreaShown | null;
-  /** Whether the answer of a sheet, a triangle, a ring or a picture of angles is worked out on it. */
-  readonly worked: true | null;
+  /**
+   * Whether the answer of a sheet, a triangle, a ring or a picture of angles or of areas is worked out
+   * on it, or, of areas passed on one by one, the next of them alone.
+   */
+  readonly worked: true | "next" | null;
 }
 
 /** A showing that lays nothing, which each showing fills in. */
@@ -255,11 +260,12 @@ function sticksShown(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn
 
 /**
  * What of the panel a showing is laid over: whether a sheet's parts stand apart, the stretches of a
- * picture of angles led on, and the language.
+ * picture of angles led on, what a learner did on a picture of areas, and the language.
  */
 export interface Seen {
   readonly apart: boolean;
   readonly led?: readonly string[];
+  readonly areas?: Worked;
   readonly lang: Language;
 }
 
@@ -270,7 +276,7 @@ const WHOLE: Seen = { apart: false, lang: "en" };
 function withinDrawing(
   l: Layout,
   showing: Showing,
-  { apart, led, lang }: Seen,
+  { apart, led, areas: held, lang }: Seen,
 ): { under: Drawn[]; over: Drawn[] } {
   const worked = showing.worked !== null;
   if (l.sheet !== null) return { under: [], over: worked ? sheetShown(l.sheet, apart) : [] };
@@ -279,6 +285,10 @@ function withinDrawing(
     return { under: [], over: area === null ? [] : triangleShown(l.triangles, area) };
   }
   if (l.angles !== null) return { under: [], over: worked ? anglesShown(l.angles, led ?? []) : [] };
+  if (l.regions !== null) {
+    const over = worked && held ? regionsShown(l.regions, held, showing.worked === "next") : [];
+    return { under: [], over };
+  }
   if (l.ring !== null) {
     return {
       under: linksShown(l.ring, showing.links),

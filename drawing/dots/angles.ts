@@ -46,6 +46,7 @@ import {
   wordsOf,
 } from "./anglesWords.js";
 import { boxAt, Clear, TIGHT } from "./clear.js";
+import { fitted, moved } from "./fit.js";
 import { band } from "./geometry.js";
 import { laySum, sumRoom } from "./under.js";
 
@@ -70,6 +71,8 @@ const PAST = 34;
 /** How much further out than its arc an option's angles lie in an angle, and every other of them. */
 const FAN = 1.9;
 export const FAN_STEP = 4;
+/** The air between an option's angles and the line of their sum. */
+const UNDER = 6;
 /** An angle so narrow has its arc further out, where the arc is long enough to see. */
 const NARROW = 35;
 
@@ -407,19 +410,6 @@ function pictured(scene: Scene, angles: Angles, s: Sizes, scale: number): Pictur
   };
 }
 
-/** A thing of the picture moved with it: every point and box in it, whatever holds them. */
-function moved<Thing>(thing: Thing, by: Point): Thing {
-  if (typeof thing !== "object" || thing === null) return thing;
-  if (Array.isArray(thing)) return thing.map((one) => moved(one, by)) as Thing;
-  const entries = Object.entries(thing).map(([name, value]) => [
-    name,
-    typeof value === "number" && (name === "x" || name === "y")
-      ? value + by[name]
-      : moved(value, by),
-  ]);
-  return Object.fromEntries(entries) as Thing;
-}
-
 /** How far from its corner an option's angles reach that are laid in an angle, at the most. */
 export const fanned = ({ radius }: Pick<LaidCorner, "radius">): number => radius * FAN + FAN_STEP;
 
@@ -438,17 +428,9 @@ export function layAngles(
     width: Math.min(s.room.width, width - 2 * edge),
     height: scene.box.length > 0 ? s.over : s.room.height,
   };
-  const drawn = boxAround(angles.points, 0);
-  // The words round the points take a room of their own that no scale tells, so the scale is found
-  // by laying the picture, a little smaller each time until it fits.
-  let scale = Math.min(room.width / drawn.width, room.height / Math.max(drawn.height, 1));
-  let laid = pictured(scene, angles, s, scale);
-  for (let tries = 0; tries < 40; tries++) {
-    if (laid.box.width <= room.width && laid.box.height <= room.height) break;
-    const over = Math.max(laid.box.width / room.width, laid.box.height / room.height);
-    scale /= Math.max(1.01, 1 + (over - 1) * 0.9);
-    laid = pictured(scene, angles, s, scale);
-  }
+  const laid = fitted(boxAround(angles.points, 0), room, (scale) =>
+    pictured(scene, angles, s, scale),
+  );
   const { box, ...picture } = laid;
   const by = { x: (width - box.width) / 2 - box.x, y: top - box.y };
   const answer = answerOf(scene, angles);
@@ -458,7 +440,7 @@ export function layAngles(
   const asksAngle = scene.goal !== null && "angles" in scene.goal && "angle" in scene.goal.angles;
   const fans =
     scene.plays.has("suppose") && asksAngle ? set.corners.filter((one) => one.marked) : [];
-  const foot = Math.max(top + box.height, ...fans.map((one) => one.vertex.y + fanned(one) + 2));
+  const foot = Math.max(top + box.height, ...fans.map((one) => one.vertex.y + fanned(one) + UNDER));
   // One finger taps all of them or none: a picture too dense for it is solved with the pen.
   const played = (["prolong", "carry", "tick", "fill"] as const).filter((n) => scene.plays.has(n));
   const reached = [

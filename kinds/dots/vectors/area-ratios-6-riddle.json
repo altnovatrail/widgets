@@ -1,0 +1,72 @@
+{
+  "description": "The riddle of the lesson on areas by shares: a line from the tip to the middle of the base, 10 on the left, and as much on the right.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [520, 0],
+        "B": [0, 560],
+        "C": [900, 560],
+        "D": {
+          "on": "BC",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC"],
+      "lines": ["AD"],
+      "told": [
+        {
+          "figure": "ABD",
+          "area": 10
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [5, 10, 20],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ACD"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ACD": "10"
+      }
+    }
+  }
+}

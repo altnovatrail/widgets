@@ -1,0 +1,20 @@
+{
+  "description": "An area is passed on a picture of areas alone.",
+  "scene": {
+    "degrees": [2, 2, 2],
+    "operations": {
+      "pass": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pass",
+        "message": "a picture of areas by shares, whose pieces it passes an area between"
+      }
+    ]
+  }
+}

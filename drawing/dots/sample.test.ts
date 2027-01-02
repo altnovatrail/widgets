@@ -271,6 +271,34 @@ describe("what a vector draws", () => {
     );
   });
 
+  test("reads a picture of areas by what it draws, and a tip slid, a line drawn and an area passed on", () => {
+    const plays = (move: unknown, state: unknown) => ({ move, state });
+    expect(drawn(jsonOf("area-6-riddle"), [[plays({ slide: 5 }, { top: 5 })]])).toEqual([
+      "a picture of areas by lengths",
+      "a triangle with its tip",
+      "a height of areas",
+      "a length of areas",
+      "Options",
+      "goal area of areas",
+      "a tip slid",
+    ]);
+    const lines = [
+      [
+        plays({ link: ["C", "E"] }, { links: ["seg:C-E"] }),
+        plays({ link: ["E", "C"] }, { links: [] }),
+      ],
+    ];
+    expect(drawn(jsonOf("area-ratios-6-key-line"), lines, { links: [] })).toEqual([
+      "a picture of areas by shares",
+      "equal parts of a line",
+      "goal line of areas",
+      "link on a picture of areas",
+      "a line parted on a picture of areas",
+    ]);
+    const passes = [[plays({ pass: { from: "ABE", to: "ACD" } }, { passed: ["ACD"] })]];
+    expect(drawn(jsonOf("area-ratios-6-key-pass"), passes)).toContain("an area passed on");
+  });
+
   test("is nothing for a vector the kind does not take, or with no start", () => {
     const key = jsonOf("dots-lesson-key");
     expect(things({ scene: key, sequences: [] }).size).toBe(0);
@@ -300,6 +328,9 @@ describe("the handles of the moves", () => {
       "carry",
       "tick",
       "fill",
+      "slide",
+      "link",
+      "pass",
       "suppose",
       "choose",
     ]) {

@@ -18,13 +18,13 @@ import {
   unled,
   unledPoints,
 } from "../../kinds/dots/anglesPlay.js";
-import { pointPart, stretchPart } from "../../kinds/dots/pieces.js";
+import { pointPart, stretchPart, inside as within } from "../../kinds/dots/pieces.js";
 import { boxAround, type Point } from "../frame.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { wordsWidth } from "../line/words.js";
 import type { StagePart } from "../panel.js";
 import { cornerLaid, FAN_STEP, fanned } from "./angles.js";
-import { arcPoints, type LaidAngles, type LaidCorner, off, towards } from "./anglesForm.js";
+import { arcPoints, type LaidAngles, type LaidCorner, off, towards, wayTo } from "./anglesForm.js";
 import { angleLabel, anglesSaid } from "./anglesText.js";
 import { DEGREE, toldWords } from "./anglesWords.js";
 import { boxAt, Clear } from "./clear.js";
@@ -108,11 +108,19 @@ export function supposedSum(laid: LaidAngles, held: AnglesHeld): string | null {
   return `${a}${DEGREE} ${a === b ? "=" : "≠"} ${b}${DEGREE}`;
 }
 
+/** An option's angles laid, with the places of the points' names that stepped aside from them. */
+interface Fan {
+  readonly sectors: readonly Drawn[];
+  readonly numbers: readonly Drawn[];
+  readonly names: ReadonlyMap<string, Point>;
+}
+
 /**
  * An option's angles one after another from the first side of the angle they are laid in, each a
- * tinted sector, every other one a little wider, with its number where it is clear of the lines.
+ * tinted sector, every other one a little wider, with its number where it is clear of the lines. The
+ * name of a point that a sector covers steps aside, by the least turn round its point.
  */
-function fanFigures(laid: LaidAngles, one: LaidCorner, degrees: readonly number[]): Drawn[] {
+function layFan(laid: LaidAngles, one: LaidCorner, degrees: readonly number[]): Fan {
   const { vertex, from, turn } = one;
   const { panel, name: size, type } = laid;
   const inside = ({ x, y }: Point) =>
@@ -130,9 +138,27 @@ function fanFigures(laid: LaidAngles, one: LaidCorner, degrees: readonly number[
   const clear = new Clear();
   for (const { from: a, to: b, stretch } of laid.sides) if (stretch) clear.line([a, b]);
   for (const { arc } of sectors) clear.line([vertex, ...arc, vertex]);
-  for (const { label, name } of laid.points) {
-    clear.box(boxAt(label, { width: wordsWidth(name, size), height: size * 0.86 }));
+  const roomOf = (name: string) => ({ width: wordsWidth(name, size), height: size * 0.86 });
+  const covers = (at: Point) => sectors.some(({ arc }) => within(at, [vertex, ...arc]));
+  const fan = new Clear();
+  for (const { arc } of sectors) fan.line([vertex, ...arc, vertex]);
+  const isCovered = ({ label, name }: LaidAngles["points"][number]) =>
+    covers(label) || fan.over(boxAt(label, roomOf(name))) > 0;
+  for (const point of laid.points) {
+    if (!isCovered(point)) clear.box(boxAt(point.label, roomOf(point.name)));
   }
+  const farthest = Math.max(...sectors.map(({ out }) => out));
+  const names = new Map(
+    laid.points.filter(isCovered).map(({ name, at, label }) => {
+      const way = wayTo(at, label);
+      const turns = Array.from({ length: 24 }, (_, i) => (i % 2 === 0 ? i : -i - 1) * 7.5);
+      const places = [0.8, 0.95, 1.15, 1.4, farthest / size + 0.7, farthest / size + 1].flatMap(
+        (by) => turns.map((turned) => off(at, way + turned, size * by)),
+      );
+      const held = places.filter((place) => !covers(place) && inside(place));
+      return [name, clear.take(held, roomOf(name)) ?? label] as const;
+    }),
+  );
   const numbers = sectors.map(({ each, begun, swept, out }) => {
     const text = `${each}${DEGREE}`;
     const room = { width: wordsWidth(text, type), height: type * 0.86 };
@@ -151,10 +177,13 @@ function fanFigures(laid: LaidAngles, one: LaidCorner, degrees: readonly number[
     const at = clear.take(held, room) ?? off(vertex, begun + swept / 2, out * 0.66);
     return words("sum-supposed", at.x, at.y, type, text);
   });
-  return [
-    ...sectors.map(({ arc }) => path("angle-sector supposed", pathOf([vertex, ...arc], true))),
-    ...numbers,
-  ];
+  return {
+    sectors: sectors.map(({ arc }) =>
+      path("angle-sector supposed", pathOf([vertex, ...arc], true)),
+    ),
+    numbers,
+    names,
+  };
 }
 
 /** The picture at a state: what is drawn of it, and its words. */
@@ -166,6 +195,7 @@ export function anglesFigures(laid: LaidAngles, held: AnglesHeld): Drawn[] {
   const fan = fanOf(held);
   const pair = pairOf(laid, held);
   const fanned = fan === null ? undefined : cornerLaid(laid, fan.in);
+  const laidIn = fanned === undefined || fan === null ? null : layFan(laid, fanned, fan.degrees);
   const across = new Map(
     (pair?.at ?? []).map((at, i) => [cornerLaid(laid, at)?.at, pair?.degrees[i]] as const),
   );
@@ -187,7 +217,7 @@ export function anglesFigures(laid: LaidAngles, held: AnglesHeld): Drawn[] {
     ...laid.corners
       .filter((one) => one.id === chosen)
       .map((one) => path("angle-sector chosen", pathOf(one.shape, true))),
-    ...(fanned === undefined || fan === null ? [] : fanFigures(laid, fanned, fan.degrees)),
+    ...(laidIn === null ? [] : [...laidIn.sectors, ...laidIn.numbers]),
     ...laid.sides
       .filter(({ side, stretch }) => stretch && !hidden.includes(side))
       .map(({ side, from, to }) =>
@@ -219,10 +249,10 @@ export function anglesFigures(laid: LaidAngles, held: AnglesHeld): Drawn[] {
     ),
     ...laid.points
       .filter(({ name }) => !unseen.has(name))
-      .flatMap(({ name, at, label }) => [
-        circle("side-dot", at.x, at.y, 2.5),
-        words("point-name", label.x, label.y, laid.name, name),
-      ]),
+      .flatMap(({ name, at, label }) => {
+        const { x, y } = laidIn?.names.get(name) ?? label;
+        return [circle("side-dot", at.x, at.y, 2.5), words("point-name", x, y, laid.name, name)];
+      }),
     ...laid.corners.filter(seen).flatMap((one) => {
       const supposed = across.get(one.at);
       const { text, own } = readsAt(laid, held, one);

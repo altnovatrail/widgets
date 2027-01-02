@@ -1,0 +1,78 @@
+{
+  "description": "The right square made 9: the area is 18 still.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 3],
+        "B": [6, 3],
+        "C": [6, 9],
+        "D": [0, 9],
+        "E": [15, 9],
+        "F": [15, 0],
+        "G": [6, 0]
+      },
+      "figures": ["ABCD", "CEFG"],
+      "lengths": [
+        {
+          "side": "DC",
+          "length": 6
+        }
+      ],
+      "unit": "cm",
+      "lines": ["CF"],
+      "triangle": {
+        "base": "BD",
+        "from": [15, 0],
+        "to": [6, 9],
+        "tips": [0]
+      }
+    },
+    "box": [14, 18, 22],
+    "operations": {
+      "slide": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "top": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 22
+        },
+        "state": {
+          "top": 0,
+          "chosen": 22
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "top": 0,
+          "chosen": 18
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "area": 18
+    }
+  }
+}

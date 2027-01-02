@@ -4,7 +4,7 @@
 // length written on one, or how many short sides it is, a staircase's steps pushed out, two halves
 // of squares joined, the pencil led to a point of a figure, a sheet's parts drawn apart, a
 // triangle's height drawn and its top slid, two points of a ring joined, a side of a picture of angles led
-// on or ticked, an angle carried to another or a number written on it, a number among the options chosen — as
+// on or ticked, an angle carried to another or a number written on it, an area passed on to a piece, a number among the options chosen — as
 // the learner makes them; the bands checked, a stick laid on a text and a reading of the picture
 // supposed, which a lesson's fork plays by its option and no tap makes; and the solver's showings:
 // the figures of the count, of a size or all; the sticks shared and the squares counted; the move
@@ -86,6 +86,9 @@ export const dotsHandles: readonly DotsHandle[] = [
   moveHandle(spec("tick"), (args) => ({ tick: args.side as string })),
   moveHandle(spec("fill"), (args) => ({
     fill: { at: args.at as string, degrees: args.degrees as number },
+  })),
+  moveHandle(spec("pass"), (args) => ({
+    pass: { from: args.from as string, to: args.to as string },
   })),
   moveHandle(spec("suppose"), (args) => ({ suppose: args as unknown as Supposed })),
   choose,

@@ -286,7 +286,7 @@ describe("the reading", () => {
       {
         path: "/goal",
         message:
-          'one member: "count", "move-one", "move-two", "reach", "perimeter", "side-length", "shorts", "round", "rectangle", "area", "pairs", "one-stroke", "ends", "odd", "strokes", "perimeters", "cut", "whole", "lines", "possible", "wanted", "angle", "side", "equal-sides", "prolong", "carry"',
+          'one member: "count", "move-one", "move-two", "reach", "perimeter", "side-length", "shorts", "round", "rectangle", "area", "pairs", "one-stroke", "ends", "odd", "strokes", "perimeters", "cut", "whole", "lines", "possible", "wanted", "angle", "side", "equal-sides", "prolong", "carry", "difference", "times", "parallel", "tip", "drawn-line"',
       },
     ]);
     expect(errorsOf({ ...key, goal: { count: {} } })).toEqual([

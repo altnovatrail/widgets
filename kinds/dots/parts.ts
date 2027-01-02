@@ -11,8 +11,10 @@
 // it makes, "cut-1:2", its parts, "piece-2", and the button that draws them apart, "button-apart"; each
 // triangle in its rectangle, "triangle-1" and "rectangle-1", each place its top slides to, "top:4", the height, "height", and its button,
 // "button-height"; each point of a ring, "point:A"; each point of a picture of angles, "point:A", each
-// two points of a line of it, neighbours first, "seg:A-B", and each angle marked, "angle:BAC"; the row of options, "box", and each of its things,
-// "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its empty
+// two points of a line of it, neighbours first, "seg:A-B", and each angle marked, "angle:BAC"; of a
+// picture of areas its points and lines in the same way, each figure, "area:ABD", and its triangle,
+// "triangle-1", the places of the tip, "top:4", and its heights, "height-1"; the row of options, "box", and each of
+// its things, "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its empty
 // copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID on an
 // iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's alone.
 //
@@ -28,6 +30,7 @@ import { ringPart } from "./degrees.js";
 import { placePart } from "./digits.js";
 import { pointPart, stretchPart } from "./pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart } from "./plane.js";
+import { regionParts } from "./regionsParts.js";
 import { PART_PART } from "./scaled.js";
 import { boxPart, piecePart, type Scene } from "./scene.js";
 import {
@@ -74,6 +77,7 @@ export type Part = {
     | "top"
     | "height"
     | "angle"
+    | "area"
     | "button"
     | "box"
     | "item"
@@ -109,14 +113,16 @@ export const boxThings = (scene: Pick<Scene, "box" | "sums">): readonly (number 
 export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly string[]) =>
   hiddenSection(BOX_PART, boxThings(scene).map(boxPart), hidden);
 
-/** The parts of a sheet cut apart, of a triangle in its rectangle, of a ring of points and of angles. */
+/** The parts of a sheet cut apart, of a triangle in its rectangle, of a ring of points, of angles and of areas. */
 function figuredParts({
   sheet,
   triangle,
   ring,
   angles,
+  regions,
+  goal,
   plays,
-}: Pick<Scene, "sheet" | "triangle" | "ring" | "angles" | "plays">): Part[] {
+}: Pick<Scene, "sheet" | "triangle" | "ring" | "angles" | "regions" | "goal" | "plays">): Part[] {
   return [
     ...(sheet === null
       ? []
@@ -135,9 +141,9 @@ function figuredParts({
       { id: rectanglePart(i + 1), of: "rectangle" },
       { id: trianglePart(i + 1), of: "triangle" },
     ]),
-    ...(plays.has("slide")
+    ...(plays.has("slide") && triangle !== null
       ? Array.from(
-          { length: (triangle?.base ?? -1) + 1 },
+          { length: triangle.base + 1 },
           (_, at): Part => ({
             id: topPart(at),
             of: "top",
@@ -161,6 +167,13 @@ function figuredParts({
           ),
           ...angles.corners.map(({ at }): Part => ({ id: anglePart(at), of: "angle" })),
         ]),
+    ...(regions === null
+      ? []
+      : regionParts(
+          regions,
+          goal !== null && "regions" in goal ? goal.regions : null,
+          plays.has("slide"),
+        )),
   ];
 }
 
@@ -173,7 +186,9 @@ function figuredParts({
  * squared paper and then the cells of the sheet, row by row, and the squares its halves make, where
  * the scene joins them; a sheet cut apart, its sides, its cuts each with its two edges, its parts
  * and its button; each rectangle and its triangle, the places a top slides to, the height and its button, where the scene draws
- * one; the points of a ring; the points, the sides and the angles of a picture of angles; the row of options and its things in the box's order; and the line of
+ * one; the points of a ring; the points, the sides and the angles of a picture of angles, or the points,
+ * the sides, the figures, the triangles, the places of the tip and the heights of a picture of areas; the
+ * row of options and its things in the box's order; and the line of
  * copies and its empty copy, where the scene keeps them. The box or a thing of it that the step's
  * hidden parts name is left out; any other name hides nothing, so a module's gate refuses a step
  * whose view names one.
@@ -191,6 +206,8 @@ export function parts(
     | "triangle"
     | "ring"
     | "angles"
+    | "regions"
+    | "goal"
     | "box"
     | "sums"
     | "plays"

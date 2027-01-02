@@ -6,8 +6,8 @@
 // moves away shows both, or a stick it adds, which no move brings; and on a figure to draw in one
 // stroke the stroke it draws, as far as it goes; on a sheet cut apart the length it takes a cut for;
 // on a triangle the rectangle whose area it takes; on a ring of points the lines it draws, as
-// where one point is left short; and on angles marked those it lays into one of them, or the two
-// sides it takes for equal. No tap makes one: a handle does, or an option of a
+// where one point is left short; on angles marked those it lays into one of them, or the two
+// sides it takes for equal; and on a picture of areas those it adds and takes away. No tap makes one: a handle does, or an option of a
 // lesson's fork.
 import { isObject } from "../../cores/json.js";
 import type { Json } from "../../cores/kind.js";
@@ -18,6 +18,8 @@ import { endsOf, linksThrough, maxLinks, type Ring } from "./degrees.js";
 import { type Digits, given, type Layout, layStick, moveStick } from "./digits.js";
 import type { Drawing } from "./pieces.js";
 import { isLength, type Plane, sideParts, told } from "./plane.js";
+import type { Regions } from "./regions.js";
+import { type RegionsSupposed, supposedRegions } from "./regionsPlay.js";
 import { cutSupposed, type Sheet } from "./sheet.js";
 import { type HalvesAs, halvesAs, type Squares } from "./squares.js";
 import { maxStrokeLines, strokeThrough } from "./stroke.js";
@@ -41,7 +43,8 @@ export type Supposed =
   | { readonly cut: number }
   | { readonly area: "rectangle" }
   | { readonly links: readonly (readonly [string, string])[] }
-  | AnglesSupposed;
+  | AnglesSupposed
+  | RegionsSupposed;
 
 type Ground = {
   readonly plane: Plane | null;
@@ -54,6 +57,7 @@ type Ground = {
   readonly triangle: Triangle | null;
   readonly ring: Ring | null;
   readonly angles: Angles | null;
+  readonly regions: Regions | null;
 };
 
 /** The two places of a stick moved, where a value names them and nothing else. */
@@ -105,11 +109,14 @@ export function outerEnds(
  * side the figure lacks, no-side, an outer rectangle the path makes at no end, at one or at both,
  * no-outer, a stick that cannot be moved so, the code of the move, and a stroke that cannot go so,
  * the code of its first tap refused; on angles marked, an angle the scene does not mark, no-corner,
- * and two sides of no triangle whose angles are settled, no-triangle.
+ * and two sides of no triangle whose angles are settled, no-triangle; on a picture of areas, points
+ * that bound no figure, no-figure, and areas of no whole number, or that take more away than they add,
+ * no-whole.
  */
 export function supposition(ground: Ground, value: unknown): Supposed | string {
   if (!isObject(value) || Object.keys(value).length !== 1) return "not-a-move";
   if (ground.angles !== null) return supposedAngles(ground.angles, value);
+  if (ground.regions !== null) return supposedRegions(ground.regions, value);
   const { sides, outer, halves, sticks, stroke, cut, area, links } = value;
   if (ground.sheet !== null && cutSupposed(ground.sheet, cut)) return { cut };
   if (ground.triangle !== null && area === "rectangle") return { area };

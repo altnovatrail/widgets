@@ -1,0 +1,92 @@
+{
+  "description": "The same triangle with the extra line to draw, either of two: from D to C or from B to E. Both at once cross where no point is.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [0, 260],
+        "B": [330, 60],
+        "C": [300, 330],
+        "D": {
+          "past": "AB",
+          "parts": [1, 1]
+        },
+        "E": {
+          "past": "AC",
+          "parts": [1, 2]
+        }
+      },
+      "figures": ["ABC", "ADE"],
+      "told": [
+        {
+          "figure": "ABC",
+          "area": 6
+        }
+      ]
+    },
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "drawn-line": ["BE", "CD"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["C", "D"]
+        },
+        "state": {
+          "links": ["seg:C-D"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "link": ["B", "E"]
+        },
+        "refused": "crosses"
+      },
+      {
+        "move": {
+          "link": ["D", "C"]
+        },
+        "state": {
+          "links": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "E"]
+        },
+        "state": {
+          "links": ["seg:B-E"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "link": ["B", "E"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "links": ["seg:B-E"]
+      }
+    ]
+  }
+}

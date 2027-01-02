@@ -1,0 +1,98 @@
+{
+  "description": "The same with numbers to choose from: the goal is met by the number written on the piece, or by the one chosen.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [360, 0],
+        "B": [0, 620],
+        "C": [1000, 620],
+        "D": {
+          "on": "BC",
+          "parts": [1, 2]
+        },
+        "E": {
+          "on": "AD",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC"],
+      "lines": ["AD", "BE"],
+      "unit": "cm",
+      "told": [
+        {
+          "figure": "BDE",
+          "area": 4
+        }
+      ]
+    },
+    "box": [8, 12, 16],
+    "operations": {
+      "pass": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ACD"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "passed": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "passed": [],
+          "chosen": 16
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pass": {
+            "from": "BDE",
+            "to": "ABE"
+          }
+        },
+        "state": {
+          "passed": ["ABE"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "BDE",
+            "to": "ACD"
+          }
+        },
+        "state": {
+          "passed": ["ACD", "ABE"],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ACD": "16"
+      }
+    }
+  }
+}

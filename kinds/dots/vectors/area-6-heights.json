@@ -1,0 +1,81 @@
+{
+  "description": "A point 6 and 9 away from two sides of a square of 20: the two triangles there together have 150.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 0],
+        "B": [20, 0],
+        "C": [20, 20],
+        "D": [0, 20],
+        "P": [9, 6]
+      },
+      "figures": ["ABCD"],
+      "lines": ["AP", "BP", "DP"],
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 20
+        }
+      ],
+      "heights": [
+        {
+          "from": "P",
+          "to": "AD"
+        },
+        {
+          "from": "P",
+          "to": "AB"
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [300, 150, 54],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": ["ABP", "ADP"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 300
+        },
+        "state": {
+          "chosen": 300
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 150
+        },
+        "state": {
+          "chosen": 150
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 150,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ABP": "60",
+        "ADP": "90"
+      }
+    }
+  }
+}

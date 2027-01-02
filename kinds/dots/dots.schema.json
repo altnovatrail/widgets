@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.15/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.16/dots.schema.json",
   "title": "A scene of the widget kind dots",
   "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides, or a figure on squared paper, or a sheet cut apart, or a triangle in its rectangle, or a ring of points to join; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -868,6 +868,507 @@
       ],
       "unevaluatedProperties": false
     },
+    "slide": {
+      "description": "Points at places of the statement's own units, with figures and lines between them, in place of every other way to draw; and, where it has one, a triangle whose tip slides along a line beside its base, so that its area stays. A point is the part \"point:<name>\", each two points of a line drawn its side \"seg:<from>-<to>\", and a figure \"area:<points>\", spelled from the first letter of the alphabet towards the nearer of its two neighbours. The triangle is the part \"triangle-1\", each tip that stays after it \"triangle-2\" and on, a place of the tip \"top:<n>\", and a height \"height-<n>\", in the order given. Each length and each area told is what the places give it, or the scene is refused.",
+      "type": "object",
+      "properties": {
+        "points": {
+          "description": "The points by their names, a capital letter each, in units from the left and from the top.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A point's name.",
+            "type": "string",
+            "pattern": "^[A-Z]$"
+          },
+          "additionalProperties": {
+            "description": "Where a point is.",
+            "anyOf": [
+              {
+                "description": "Its place, [x, y].",
+                "type": "array",
+                "items": {
+                  "description": "How far it is from the left, or from the top.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "description": "A point of the line from one point to another, by the two parts it makes of it.",
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "description": "The line, by its two ends, the first part from the first.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "parts": {
+                    "description": "The two parts, in order, in units of their own.",
+                    "type": "array",
+                    "items": {
+                      "description": "A part.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "untold": {
+                    "description": "Only true: the picture marks no parts of the line, as where the statement does not tell them. The line wears equal parts where left out.",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "on",
+                  "parts"
+                ]
+              },
+              {
+                "description": "A point past the second end of a line, by the line's own part and the one it is led on by.",
+                "type": "object",
+                "properties": {
+                  "past": {
+                    "description": "The line, by its two ends, led on past the second.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "parts": {
+                    "description": "The two parts, in order, in units of their own.",
+                    "type": "array",
+                    "items": {
+                      "description": "A part.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "untold": {
+                    "description": "Only true: the picture marks no parts of the line, as where the statement does not tell them. The line wears equal parts where left out.",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "past",
+                  "parts"
+                ]
+              },
+              {
+                "description": "The point where two lines cross, led on where they must be.",
+                "type": "object",
+                "properties": {
+                  "cross": {
+                    "description": "The two lines.",
+                    "type": "array",
+                    "items": {
+                      "description": "A line, by two points.",
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "cross"
+                ]
+              }
+            ],
+            "unevaluatedProperties": false
+          },
+          "minProperties": 2,
+          "maxProperties": 9
+        },
+        "figures": {
+          "description": "Figures whose sides are drawn, each by its points all round, as \"ABCD\".",
+          "type": "array",
+          "items": {
+            "description": "A figure.",
+            "type": "string",
+            "pattern": "^[A-Z]{3,8}$"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "lines": {
+          "description": "Lines drawn beside them.",
+          "type": "array",
+          "items": {
+            "description": "A line, by two points.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "unit": {
+          "description": "The unit after each length, and with a small 2 after each area, one to four letters; none where left out.",
+          "type": "string",
+          "pattern": "^[^\\s0-9?]{1,4}$"
+        },
+        "lengths": {
+          "description": "The lengths written.",
+          "type": "array",
+          "items": {
+            "description": "A side and its length.",
+            "type": "object",
+            "properties": {
+              "side": {
+                "description": "The side, by two points.",
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "length": {
+                "description": "Its length.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "side",
+              "length"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "told": {
+          "description": "The areas written on their figures, whose every side the scene draws.",
+          "type": "array",
+          "items": {
+            "description": "A figure and its area.",
+            "type": "object",
+            "properties": {
+              "figure": {
+                "description": "The figure, by its points all round.",
+                "type": "string",
+                "pattern": "^[A-Z]{3,8}$"
+              },
+              "area": {
+                "description": "Its area.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "figure",
+              "area"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "squares": {
+          "description": "How many squares of the places one unit of area takes, as where a statement tells areas alone; the scene then writes no length. One where left out.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 50
+        },
+        "triangle": {
+          "description": "A triangle whose tip stands on a line that runs as its base does.",
+          "type": "object",
+          "properties": {
+            "base": {
+              "description": "The base, by two points.",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "from": {
+              "description": "The first place of the tip, [x, y].",
+              "type": "array",
+              "items": {
+                "description": "How far it is from the left, or from the top.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "to": {
+              "description": "The last place of the tip.",
+              "type": "array",
+              "items": {
+                "description": "How far it is from the left, or from the top.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "steps": {
+              "description": "How many steps the tip's line has, each from one whole place to another; as many as it can where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            "tips": {
+              "description": "Where tips stand from the start, by the steps from the first place. The first is the one that slides; each other one keeps its triangle there, as for the same base drawn again.",
+              "type": "array",
+              "items": {
+                "description": "A place of the tip.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true
+            },
+            "name": {
+              "description": "The letter of the tip that slides; none where left out.",
+              "type": "string",
+              "pattern": "^[A-Z]$"
+            }
+          },
+          "required": [
+            "base",
+            "from",
+            "to",
+            "tips"
+          ],
+          "unevaluatedProperties": false
+        },
+        "heights": {
+          "description": "Heights drawn dashed, each with its length: a whole number of units. None where left out.",
+          "type": "array",
+          "items": {
+            "description": "A height.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "Where it starts: a point, or a place of the tip by its number.",
+                "anyOf": [
+                  {
+                    "description": "A point.",
+                    "type": "string",
+                    "pattern": "^[A-Z]$"
+                  },
+                  {
+                    "description": "A place of the tip.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 24
+                  }
+                ]
+              },
+              "to": {
+                "description": "The side whose line it meets, which runs straight across or down.",
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "unevaluatedProperties": false
+    },
+    "shares": {
+      "description": "A triangle's corners and points that divide its lines in parts, with the lines between them, in place of every other way to draw: three points have a place, which says only how the picture is drawn, and every other is told by the parts of a line or a crossing. A point is the part \"point:<name>\", each two points of a line drawn its side \"seg:<from>-<to>\", and a figure \"area:<points>\", spelled from the first letter of the alphabet towards the nearer of its two neighbours. The areas told give every other by the parts of the lines, and hold together, or the scene is refused. Lines cross at points of the scene alone.",
+      "type": "object",
+      "properties": {
+        "points": {
+          "description": "The points by their names, a capital letter each; three of them by a place, in units of the scene's own from the left and from the top.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A point's name.",
+            "type": "string",
+            "pattern": "^[A-Z]$"
+          },
+          "additionalProperties": {
+            "description": "Where a point is.",
+            "anyOf": [
+              {
+                "description": "Its place, [x, y].",
+                "type": "array",
+                "items": {
+                  "description": "How far it is from the left, or from the top.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "description": "A point of the line from one point to another, by the two parts it makes of it.",
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "description": "The line, by its two ends, the first part from the first.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "parts": {
+                    "description": "The two parts, in order, in units of their own.",
+                    "type": "array",
+                    "items": {
+                      "description": "A part.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "untold": {
+                    "description": "Only true: the picture marks no parts of the line, as where the statement does not tell them. The line wears equal parts where left out.",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "on",
+                  "parts"
+                ]
+              },
+              {
+                "description": "A point past the second end of a line, by the line's own part and the one it is led on by.",
+                "type": "object",
+                "properties": {
+                  "past": {
+                    "description": "The line, by its two ends, led on past the second.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "parts": {
+                    "description": "The two parts, in order, in units of their own.",
+                    "type": "array",
+                    "items": {
+                      "description": "A part.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "untold": {
+                    "description": "Only true: the picture marks no parts of the line, as where the statement does not tell them. The line wears equal parts where left out.",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "past",
+                  "parts"
+                ]
+              },
+              {
+                "description": "The point where two lines cross, led on where they must be.",
+                "type": "object",
+                "properties": {
+                  "cross": {
+                    "description": "The two lines.",
+                    "type": "array",
+                    "items": {
+                      "description": "A line, by two points.",
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "cross"
+                ]
+              }
+            ],
+            "unevaluatedProperties": false
+          },
+          "minProperties": 2,
+          "maxProperties": 9
+        },
+        "figures": {
+          "description": "Figures whose sides are drawn, each by its points all round, as \"ABCD\".",
+          "type": "array",
+          "items": {
+            "description": "A figure.",
+            "type": "string",
+            "pattern": "^[A-Z]{3,8}$"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "lines": {
+          "description": "Lines drawn beside them.",
+          "type": "array",
+          "items": {
+            "description": "A line, by two points.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "unit": {
+          "description": "The unit after each length, and with a small 2 after each area, one to four letters; none where left out.",
+          "type": "string",
+          "pattern": "^[^\\s0-9?]{1,4}$"
+        },
+        "told": {
+          "description": "The areas told, one or more, each written on its figure, whose every side the scene draws.",
+          "type": "array",
+          "items": {
+            "description": "A figure and its area.",
+            "type": "object",
+            "properties": {
+              "figure": {
+                "description": "The figure, by its points all round.",
+                "type": "string",
+                "pattern": "^[A-Z]{3,8}$"
+              },
+              "area": {
+                "description": "Its area.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "figure",
+              "area"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "points",
+        "told"
+      ],
+      "unevaluatedProperties": false
+    },
     "text": {
       "description": "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across, and its upright too where a stick goes across the text; an equals's upper and lower.",
       "$ref": "#/$defs/text"
@@ -1003,12 +1504,12 @@
           "unevaluatedProperties": false
         },
         "slide": {
-          "description": "A tap on a place of the side across, or a move, slides the triangle's top there; of two, the first one's; the scene has a triangle, its base at most 24; no parameters.",
+          "description": "A tap on a place of the side across, or a move, slides the triangle's top there; of two, the first one's; the scene has a triangle, its base at most 24. Or a tap on a place of the line beside the base of a picture of areas by lengths, whose triangle's tip slides there, beside no link; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
         "link": {
-          "description": "A tap on a point of a ring and then on another joins the two by a line, and the same two again takes it off; no point is joined to itself, and none twice to another; the scene has a ring of points, each with its number; no parameters.",
+          "description": "A tap on a point of a ring and then on another joins the two by a line, and the same two again takes it off; no point is joined to itself, and none twice to another; the scene has a ring of points, each with its number. Or on two points of a picture of areas with no line between them: by lengths, one line lies at a time, another in its place; by shares, a line crosses others at points of the scene alone; beside no slide and no pass; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -1032,8 +1533,13 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "pass": {
+          "description": "A tap on a piece whose area is known and then on one beside it, of the same tip and with its base on the same line, writes there the area that the parts of the line give it, and it stays; the area passed on is that of the smallest triangle of known pieces the first is of. The scene has areas by shares, of at most 8 pieces, each a whole number, and plays no link; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "suppose": {
-          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; no parameters.",
+          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -1158,6 +1664,53 @@
           "description": "An angle marked with no number and no letter that is equal to one told whatever the number is: a state meets it once that one is carried to it. The key is the fewest moves. The scene plays carry.",
           "type": "string",
           "pattern": "^[A-Z]{3}$"
+        },
+        "difference": {
+          "description": "How much larger the area of the first figure is than that of the second, 0 where they are equal: a whole number. A state meets it where the number chosen is it.",
+          "type": "array",
+          "items": {
+            "description": "A figure, by its points all round.",
+            "type": "string",
+            "pattern": "^[A-Z]{3,8}$"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "times": {
+          "description": "How many times the area of the first figure is that of the second: a whole number. A state meets it where the number chosen is it.",
+          "type": "array",
+          "items": {
+            "description": "A figure, by its points all round.",
+            "type": "string",
+            "pattern": "^[A-Z]{3,8}$"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "parallel": {
+          "description": "A line drawn between two points that runs as this side does, beside it: a state meets it once any such line lies. The scene has areas by lengths and plays link.",
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "tip": {
+          "description": "The place of the tip a triangle's tip is slid to, by the steps from its first place, another than it begins at. The scene plays slide.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "drawn-line": {
+          "description": "The lines any one of which is the line asked: a state meets it once one of them lies and no other. The scene has areas by shares and plays link.",
+          "type": "array",
+          "items": {
+            "description": "A line, by two points.",
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
         },
         "count": {
           "description": "What to count.",
@@ -1293,11 +1846,11 @@
           "unevaluatedProperties": false
         },
         "area": {
-          "description": "How many squares a figure on squared paper takes: its whole squares, and its halves two by two; of a slanting side of another slope, what its corners tell. With no member, of the one figure; with of, of one of two; with more and than, how many more the one takes than the other. Or the area of a plane figure in the squares of its unit, by the lengths that tell every side of it: with no member of the whole of it, or, with of, of the rectangles inside it, or of what lies between them and its edge. Or the area of a triangle in its rectangle, half of it, or, with of, of the rectangle, or, of one triangle whose top stays, of the rectangle to the left or the right of its height, or of the half the triangle takes of it. It is a whole number from 1. A state meets it where the number chosen is it.",
+          "description": "How many squares a figure on squared paper takes: its whole squares, and its halves two by two; of a slanting side of another slope, what its corners tell. With no member, of the one figure; with of, of one of two; with more and than, how many more the one takes than the other. Or the area of a plane figure in the squares of its unit, by the lengths that tell every side of it: with no member of the whole of it, or, with of, of the rectangles inside it, or of what lies between them and its edge. Or the area of a triangle in its rectangle, half of it, or, with of, of the rectangle, or, of one triangle whose top stays, of the rectangle to the left or the right of its height, or of the half the triangle takes of it. Or the area of a picture of areas: with of, of a figure by its points or of some figures together, and with no member, of the triangle whose tip slides; under the operation pass, one piece's is met too once it is written there. It is a whole number from 1. A state meets it where the number chosen is it.",
           "type": "object",
           "properties": {
             "of": {
-              "description": "The figure on squared paper whose area is asked, by its number; or, on a plane figure, what lies inside it or between; or, on a triangle, the rectangle, or what its height makes of it.",
+              "description": "The figure on squared paper whose area is asked, by its number; or, on a plane figure, what lies inside it or between; or, on a triangle, the rectangle, or what its height makes of it; or, on a picture of areas, a figure or a list of them.",
               "anyOf": [
                 {
                   "description": "A figure.",
@@ -1321,6 +1874,23 @@
                     "left-half",
                     "right-half"
                   ]
+                },
+                {
+                  "description": "A figure of a picture of areas, by its points all round.",
+                  "type": "string",
+                  "pattern": "^[A-Z]{3,8}$"
+                },
+                {
+                  "description": "Figures of a picture of areas, whose areas are added.",
+                  "type": "array",
+                  "items": {
+                    "description": "A figure, by its points all round.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{3,8}$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "uniqueItems": true
                 }
               ]
             },
@@ -1529,6 +2099,28 @@
       "required": [
         "angles"
       ]
+    },
+    {
+      "description": "Areas by lengths.",
+      "properties": {
+        "slide": {
+          "description": "The member slide."
+        }
+      },
+      "required": [
+        "slide"
+      ]
+    },
+    {
+      "description": "Areas by shares.",
+      "properties": {
+        "shares": {
+          "description": "The member shares."
+        }
+      },
+      "required": [
+        "shares"
+      ]
     }
   ],
   "allOf": [
@@ -1736,6 +2328,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -1819,6 +2414,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -1917,6 +2515,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2000,6 +2601,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2095,6 +2699,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2188,6 +2795,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2283,6 +2893,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2366,6 +2979,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2511,6 +3127,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2607,6 +3226,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2702,6 +3324,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2819,6 +3444,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -2927,6 +3555,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -3025,6 +3656,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3121,6 +3755,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3207,6 +3844,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3319,6 +3959,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3383,7 +4026,7 @@
       }
     },
     {
-      "description": "An area is of a figure on squared paper, of a plane figure or of a triangle.",
+      "description": "An area is of a figure on squared paper, of a plane figure, of a triangle or of a picture of areas.",
       "not": {
         "description": "An area on a scene with none of them.",
         "properties": {
@@ -3443,6 +4086,34 @@
               },
               "required": [
                 "triangle"
+              ]
+            }
+          },
+          {
+            "description": "No areas by lengths.",
+            "not": {
+              "description": "The member slide.",
+              "properties": {
+                "slide": {
+                  "description": "The member slide."
+                }
+              },
+              "required": [
+                "slide"
+              ]
+            }
+          },
+          {
+            "description": "No areas by shares.",
+            "not": {
+              "description": "The member shares.",
+              "properties": {
+                "shares": {
+                  "description": "The member shares."
+                }
+              },
+              "required": [
+                "shares"
               ]
             }
           }
@@ -3702,6 +4373,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3795,6 +4469,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3890,6 +4567,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3974,6 +4654,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4057,6 +4740,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4159,6 +4845,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4251,6 +4940,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4345,6 +5037,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4845,6 +5540,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -4991,6 +5689,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -5097,6 +5798,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -5119,7 +5823,7 @@
       }
     },
     {
-      "description": "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points or a picture of angles.",
+      "description": "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points, or a picture of angles or of areas.",
       "not": {
         "description": "The operation suppose without it.",
         "properties": {
@@ -5182,6 +5886,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -5311,6 +6018,34 @@
                 "angles"
               ]
             }
+          },
+          {
+            "description": "No areas by lengths.",
+            "not": {
+              "description": "The member slide.",
+              "properties": {
+                "slide": {
+                  "description": "The member slide."
+                }
+              },
+              "required": [
+                "slide"
+              ]
+            }
+          },
+          {
+            "description": "No areas by shares.",
+            "not": {
+              "description": "The member shares.",
+              "properties": {
+                "shares": {
+                  "description": "The member shares."
+                }
+              },
+              "required": [
+                "shares"
+              ]
+            }
           }
         ]
       }
@@ -5379,6 +6114,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -5632,6 +6370,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -5717,6 +6458,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -5819,6 +6563,9 @@
                   "fill": {
                     "description": "The operation fill."
                   },
+                  "pass": {
+                    "description": "The operation pass."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -5898,6 +6645,9 @@
                   },
                   "fill": {
                     "description": "The operation fill."
+                  },
+                  "pass": {
+                    "description": "The operation pass."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -6081,6 +6831,9 @@
                   "fill": {
                     "description": "The operation fill."
                   },
+                  "pass": {
+                    "description": "The operation pass."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -6160,6 +6913,9 @@
                   },
                   "fill": {
                     "description": "The operation fill."
+                  },
+                  "pass": {
+                    "description": "The operation pass."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -6249,6 +7005,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -6330,6 +7089,9 @@
                   "fill": {
                     "description": "The operation fill."
                   },
+                  "pass": {
+                    "description": "The operation pass."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -6409,6 +7171,9 @@
                   },
                   "fill": {
                     "description": "The operation fill."
+                  },
+                  "pass": {
+                    "description": "The operation pass."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -6599,6 +7364,9 @@
                   "fill": {
                     "description": "The operation fill."
                   },
+                  "pass": {
+                    "description": "The operation pass."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -6678,6 +7446,9 @@
                   },
                   "fill": {
                     "description": "The operation fill."
+                  },
+                  "pass": {
+                    "description": "The operation pass."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -6847,6 +7618,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -6960,6 +7734,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7075,6 +7852,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7189,6 +7969,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7231,6 +8014,240 @@
         },
         "required": [
           "angles",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no pieces of a drawing.",
+      "not": {
+        "description": "The operation pick beside slide.",
+        "properties": {
+          "slide": {
+            "description": "The member slide."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "slide",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no figures to count.",
+      "not": {
+        "description": "A count beside slide.",
+        "properties": {
+          "slide": {
+            "description": "The member slide."
+          },
+          "goal": {
+            "description": "The goal, count.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "slide",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no pieces of a drawing.",
+      "not": {
+        "description": "The operation pick beside shares.",
+        "properties": {
+          "shares": {
+            "description": "The member shares."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "shares",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no figures to count.",
+      "not": {
+        "description": "A count beside shares.",
+        "properties": {
+          "shares": {
+            "description": "The member shares."
+          },
+          "goal": {
+            "description": "The goal, count.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "shares",
           "goal"
         ]
       }
@@ -7299,6 +8316,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7394,6 +8414,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7419,194 +8442,6 @@
           },
           "required": [
             "triangle"
-          ]
-        }
-      }
-    },
-    {
-      "description": "The operation slide needs the member triangle.",
-      "not": {
-        "description": "The operation slide without it.",
-        "properties": {
-          "operations": {
-            "description": "The operations, slide among them.",
-            "properties": {
-              "pick": {
-                "description": "The operation pick."
-              },
-              "keep": {
-                "description": "The operation keep."
-              },
-              "check": {
-                "description": "The operation check."
-              },
-              "lay": {
-                "description": "The operation lay."
-              },
-              "move": {
-                "description": "The operation move."
-              },
-              "walk": {
-                "description": "The operation walk."
-              },
-              "write": {
-                "description": "The operation write."
-              },
-              "measure": {
-                "description": "The operation measure."
-              },
-              "push": {
-                "description": "The operation push."
-              },
-              "join": {
-                "description": "The operation join."
-              },
-              "draw": {
-                "description": "The operation draw."
-              },
-              "apart": {
-                "description": "The operation apart."
-              },
-              "height": {
-                "description": "The operation height."
-              },
-              "slide": {
-                "description": "The operation slide."
-              },
-              "link": {
-                "description": "The operation link."
-              },
-              "prolong": {
-                "description": "The operation prolong."
-              },
-              "carry": {
-                "description": "The operation carry."
-              },
-              "tick": {
-                "description": "The operation tick."
-              },
-              "fill": {
-                "description": "The operation fill."
-              },
-              "suppose": {
-                "description": "The operation suppose."
-              },
-              "choose": {
-                "description": "The operation choose."
-              }
-            },
-            "required": [
-              "slide"
-            ],
-            "unevaluatedProperties": false
-          }
-        },
-        "required": [
-          "operations"
-        ],
-        "not": {
-          "description": "The member triangle.",
-          "properties": {
-            "triangle": {
-              "description": "The member triangle."
-            }
-          },
-          "required": [
-            "triangle"
-          ]
-        }
-      }
-    },
-    {
-      "description": "The operation link needs the member degrees.",
-      "not": {
-        "description": "The operation link without it.",
-        "properties": {
-          "operations": {
-            "description": "The operations, link among them.",
-            "properties": {
-              "pick": {
-                "description": "The operation pick."
-              },
-              "keep": {
-                "description": "The operation keep."
-              },
-              "check": {
-                "description": "The operation check."
-              },
-              "lay": {
-                "description": "The operation lay."
-              },
-              "move": {
-                "description": "The operation move."
-              },
-              "walk": {
-                "description": "The operation walk."
-              },
-              "write": {
-                "description": "The operation write."
-              },
-              "measure": {
-                "description": "The operation measure."
-              },
-              "push": {
-                "description": "The operation push."
-              },
-              "join": {
-                "description": "The operation join."
-              },
-              "draw": {
-                "description": "The operation draw."
-              },
-              "apart": {
-                "description": "The operation apart."
-              },
-              "height": {
-                "description": "The operation height."
-              },
-              "slide": {
-                "description": "The operation slide."
-              },
-              "link": {
-                "description": "The operation link."
-              },
-              "prolong": {
-                "description": "The operation prolong."
-              },
-              "carry": {
-                "description": "The operation carry."
-              },
-              "tick": {
-                "description": "The operation tick."
-              },
-              "fill": {
-                "description": "The operation fill."
-              },
-              "suppose": {
-                "description": "The operation suppose."
-              },
-              "choose": {
-                "description": "The operation choose."
-              }
-            },
-            "required": [
-              "link"
-            ],
-            "unevaluatedProperties": false
-          }
-        },
-        "required": [
-          "operations"
-        ],
-        "not": {
-          "description": "The member degrees.",
-          "properties": {
-            "degrees": {
-              "description": "The member degrees."
-            }
-          },
-          "required": [
-            "degrees"
           ]
         }
       }
@@ -7675,6 +8510,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7770,6 +8608,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7863,6 +8704,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7958,6 +8802,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7985,6 +8832,629 @@
             "angles"
           ]
         }
+      }
+    },
+    {
+      "description": "The operation pass needs the member shares.",
+      "not": {
+        "description": "The operation pass without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, pass among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pass"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member shares.",
+          "properties": {
+            "shares": {
+              "description": "The member shares."
+            }
+          },
+          "required": [
+            "shares"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation slide needs one of the members triangle, slide.",
+      "not": {
+        "description": "The operation slide without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, slide among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "slide"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "allOf": [
+          {
+            "description": "No triangle.",
+            "not": {
+              "description": "The member triangle.",
+              "properties": {
+                "triangle": {
+                  "description": "The member triangle."
+                }
+              },
+              "required": [
+                "triangle"
+              ]
+            }
+          },
+          {
+            "description": "No slide.",
+            "not": {
+              "description": "The member slide.",
+              "properties": {
+                "slide": {
+                  "description": "The member slide."
+                }
+              },
+              "required": [
+                "slide"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The operation link needs one of the members degrees, slide, shares.",
+      "not": {
+        "description": "The operation link without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, link among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "link"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "allOf": [
+          {
+            "description": "No degrees.",
+            "not": {
+              "description": "The member degrees.",
+              "properties": {
+                "degrees": {
+                  "description": "The member degrees."
+                }
+              },
+              "required": [
+                "degrees"
+              ]
+            }
+          },
+          {
+            "description": "No slide.",
+            "not": {
+              "description": "The member slide.",
+              "properties": {
+                "slide": {
+                  "description": "The member slide."
+                }
+              },
+              "required": [
+                "slide"
+              ]
+            }
+          },
+          {
+            "description": "No shares.",
+            "not": {
+              "description": "The member shares.",
+              "properties": {
+                "shares": {
+                  "description": "The member shares."
+                }
+              },
+              "required": [
+                "shares"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "A tap on a point, and a line drawn there, is of the operation link alone.",
+      "not": {
+        "description": "The operation link beside slide.",
+        "properties": {
+          "operations": {
+            "description": "The operations, link among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "link",
+              "slide"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A tap on a point, and a line drawn there, is of the operation link alone.",
+      "not": {
+        "description": "The operation link beside pass.",
+        "properties": {
+          "operations": {
+            "description": "The operations, link among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "link",
+              "pass"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The goal difference is of a picture of areas.",
+      "not": {
+        "description": "The goal difference without one.",
+        "properties": {
+          "goal": {
+            "description": "The goal, difference.",
+            "properties": {
+              "difference": {
+                "description": "The member difference."
+              }
+            },
+            "required": [
+              "difference"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No slide.",
+            "not": {
+              "description": "The member slide.",
+              "properties": {
+                "slide": {
+                  "description": "The member slide."
+                }
+              },
+              "required": [
+                "slide"
+              ]
+            }
+          },
+          {
+            "description": "No shares.",
+            "not": {
+              "description": "The member shares.",
+              "properties": {
+                "shares": {
+                  "description": "The member shares."
+                }
+              },
+              "required": [
+                "shares"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal times is of a picture of areas.",
+      "not": {
+        "description": "The goal times without one.",
+        "properties": {
+          "goal": {
+            "description": "The goal, times.",
+            "properties": {
+              "times": {
+                "description": "The member times."
+              }
+            },
+            "required": [
+              "times"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No slide.",
+            "not": {
+              "description": "The member slide.",
+              "properties": {
+                "slide": {
+                  "description": "The member slide."
+                }
+              },
+              "required": [
+                "slide"
+              ]
+            }
+          },
+          {
+            "description": "No shares.",
+            "not": {
+              "description": "The member shares.",
+              "properties": {
+                "shares": {
+                  "description": "The member shares."
+                }
+              },
+              "required": [
+                "shares"
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -8362,6 +9832,108 @@
       }
     },
     {
+      "description": "The goal parallel is of the member slide.",
+      "not": {
+        "description": "The goal parallel without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, parallel.",
+            "properties": {
+              "parallel": {
+                "description": "The member parallel."
+              }
+            },
+            "required": [
+              "parallel"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member slide.",
+          "properties": {
+            "slide": {
+              "description": "The member slide."
+            }
+          },
+          "required": [
+            "slide"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal tip is of the member slide.",
+      "not": {
+        "description": "The goal tip without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, tip.",
+            "properties": {
+              "tip": {
+                "description": "The member tip."
+              }
+            },
+            "required": [
+              "tip"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member slide.",
+          "properties": {
+            "slide": {
+              "description": "The member slide."
+            }
+          },
+          "required": [
+            "slide"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal drawn-line is of the member shares.",
+      "not": {
+        "description": "The goal drawn-line without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, drawn-line.",
+            "properties": {
+              "drawn-line": {
+                "description": "The member drawn-line."
+              }
+            },
+            "required": [
+              "drawn-line"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member shares.",
+          "properties": {
+            "shares": {
+              "description": "The member shares."
+            }
+          },
+          "required": [
+            "shares"
+          ]
+        }
+      }
+    },
+    {
       "description": "The lines of a ring of at most 9 points are drawn.",
       "not": {
         "description": "The operation link on a ring of more.",
@@ -8425,6 +9997,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8514,6 +10089,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8626,6 +10204,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -8733,6 +10314,9 @@
                     },
                     "fill": {
                       "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
                     },
                     "suppose": {
                       "description": "The operation suppose."
@@ -8842,6 +10426,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -8950,6 +10537,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -8959,6 +10549,339 @@
                   },
                   "required": [
                     "carry"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal parallel is met by the operation link.",
+      "not": {
+        "description": "The goal parallel on a scene that plays no link.",
+        "properties": {
+          "goal": {
+            "description": "The goal, parallel.",
+            "properties": {
+              "parallel": {
+                "description": "The member parallel."
+              }
+            },
+            "required": [
+              "parallel"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation link.",
+            "not": {
+              "description": "The operation link.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, link among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "link"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal tip is met by the operation slide.",
+      "not": {
+        "description": "The goal tip on a scene that plays no slide.",
+        "properties": {
+          "goal": {
+            "description": "The goal, tip.",
+            "properties": {
+              "tip": {
+                "description": "The member tip."
+              }
+            },
+            "required": [
+              "tip"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation slide.",
+            "not": {
+              "description": "The operation slide.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, slide among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "slide"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal drawn-line is met by the operation link.",
+      "not": {
+        "description": "The goal drawn-line on a scene that plays no link.",
+        "properties": {
+          "goal": {
+            "description": "The goal, drawn-line.",
+            "properties": {
+              "drawn-line": {
+                "description": "The member drawn-line."
+              }
+            },
+            "required": [
+              "drawn-line"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation link.",
+            "not": {
+              "description": "The operation link.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, link among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "link"
                   ],
                   "unevaluatedProperties": false
                 }
@@ -9035,6 +10958,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9130,6 +11056,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -9213,6 +11142,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9300,6 +11232,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9439,6 +11374,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -9522,6 +11460,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9615,6 +11556,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9745,6 +11689,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -10050,6 +11997,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -10147,6 +12097,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -10230,6 +12183,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -10344,6 +12300,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -10437,6 +12396,9 @@
               },
               "fill": {
                 "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -11135,6 +13097,9 @@
                     "fill": {
                       "description": "The operation fill."
                     },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -11217,6 +13182,9 @@
                     },
                     "fill": {
                       "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
                     },
                     "suppose": {
                       "description": "The operation suppose."
@@ -11588,6 +13556,9 @@
               "fill": {
                 "description": "The operation fill."
               },
+              "pass": {
+                "description": "The operation pass."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -11778,7 +13749,7 @@
       ]
     },
     "supposed": {
-      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal.",
+      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away.",
       "type": "object",
       "properties": {
         "laid": {
@@ -11820,6 +13791,40 @@
           "minItems": 2,
           "maxItems": 2,
           "uniqueItems": true
+        },
+        "areas": {
+          "description": "The areas added, and those taken away, as an option reads a picture of areas, at most 6 in all: each is tinted, and their sum written.",
+          "type": "object",
+          "properties": {
+            "add": {
+              "description": "The figures added.",
+              "type": "array",
+              "items": {
+                "description": "A figure, by its points all round.",
+                "type": "string",
+                "pattern": "^[A-Z]{3,8}$"
+              },
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true
+            },
+            "less": {
+              "description": "The figures taken away.",
+              "type": "array",
+              "items": {
+                "description": "A figure.",
+                "type": "string",
+                "pattern": "^[A-Z]{3,8}$"
+              },
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "add"
+          ],
+          "unevaluatedProperties": false
         },
         "links": {
           "description": "The lines drawn, each by its two points, once, in the ring's order.",
@@ -11915,7 +13920,7 @@
       "maxProperties": 1
     },
     "move": {
-      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; the pencil set down at a point or led to one; a sheet's parts drawn apart; a triangle's height drawn, or its top slid; two points of a ring joined; a side of a picture of angles led on or ticked, an angle carried to one equal to it, or a number written on one; or a reading of the picture supposed.",
+      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; the pencil set down at a point or led to one; a sheet's parts drawn apart; a triangle's height drawn, or its top slid; two points of a ring or of a picture of areas joined; a side of a picture of angles led on or ticked, an angle carried to one equal to it, or a number written on one; an area passed on to a piece beside; or a reading of the picture supposed.",
       "oneOf": [
         {
           "description": "The parts of a sheet drawn apart, or brought back.",
@@ -11946,11 +13951,11 @@
           ]
         },
         {
-          "description": "A tap on a place of the side across: the triangle's top slides there.",
+          "description": "A tap on a place of the side across, or of a tip's line: the triangle's top slides there.",
           "type": "object",
           "properties": {
             "slide": {
-              "description": "The place, from the left.",
+              "description": "The place, from the left, or from the first place of the tip's line.",
               "type": "integer",
               "minimum": 0,
               "maximum": 24
@@ -11961,7 +13966,7 @@
           ]
         },
         {
-          "description": "A tap on a point of a ring and then on another: a line joins them, or the one there is taken off.",
+          "description": "A tap on a point of a ring, or of a picture of areas, and then on another: a line joins them, or the one there is taken off.",
           "type": "object",
           "properties": {
             "link": {
@@ -12067,6 +14072,36 @@
           },
           "required": [
             "fill"
+          ]
+        },
+        {
+          "description": "A tap on a piece whose area is known and then on one beside it: its area is written there.",
+          "type": "object",
+          "properties": {
+            "pass": {
+              "description": "The two pieces, whichever first.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "The piece known, by its points all round.",
+                  "type": "string",
+                  "pattern": "^[A-Z]{3,8}$"
+                },
+                "to": {
+                  "description": "The other.",
+                  "type": "string",
+                  "pattern": "^[A-Z]{3,8}$"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "pass"
           ]
         },
         {
@@ -12515,18 +14550,18 @@
           "type": "boolean"
         },
         "top": {
-          "description": "On a scene that plays slide, where the triangle's top stands, from the left.",
+          "description": "On a scene that plays slide, where the triangle's top stands, from the left, or from the first place of its line.",
           "type": "integer",
           "minimum": 0,
           "maximum": 24
         },
         "links": {
-          "description": "On a scene that plays link, the lines drawn, each by its part, in the ring's order; empty where none is.",
+          "description": "On a scene that plays link, the lines drawn, each by its part, in the ring's order, or in the alphabet's on a picture of areas; empty where none is.",
           "type": "array",
           "items": {
             "description": "A line, \"seg:<point>-<point>\".",
             "type": "string",
-            "pattern": "^seg:[A-I]-[A-I]$"
+            "pattern": "^seg:[A-Z]-[A-Z]$"
           },
           "maxItems": 36,
           "uniqueItems": true
@@ -12602,6 +14637,18 @@
             ]
           },
           "maxItems": 12
+        },
+        "passed": {
+          "description": "On a scene that plays pass, the pieces an area was passed on to, in the picture's order; empty where none was.",
+          "type": "array",
+          "items": {
+            "description": "A piece.",
+            "type": "string",
+            "pattern": "^[A-Z]{3,8}$"
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true
         },
         "supposed": {
           "description": "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",

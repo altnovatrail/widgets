@@ -1,0 +1,53 @@
+{
+  "description": "Two areas told that the parts of the line do not make: a half as large as another that is twice it.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [360, 0],
+        "B": [0, 620],
+        "C": [1000, 620],
+        "D": {
+          "on": "BC",
+          "parts": [1, 2]
+        },
+        "E": {
+          "on": "AD",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC"],
+      "lines": ["AD", "BE"],
+      "told": [
+        {
+          "figure": "BDE",
+          "area": 4
+        },
+        {
+          "figure": "ABE",
+          "area": 5
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [4, 8, 16],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ABD"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/shares/told/1/area",
+        "message": "the area the rest of the scene gives it, 4"
+      }
+    ]
+  }
+}

@@ -24,7 +24,8 @@
 // to draw, by a square about it, plays draw, where the squares of all of them hold a finger; on a picture of
 // angles a stretch of a line plays prolong or tick, and an angle is chosen, by its arc or its number,
 // for the angle it is carried to or the number that is written on it, which says that an angle comes
-// first. A point of any other drawing, a stretch
+// first; on a picture of areas a place of a tip's line plays slide, and a point, or a piece, is chosen for
+// the one it is joined to by a line, or its area passed on to. A point of any other drawing, a stretch
 // of a line, a band's side, a stick the scene gives, a cell, the row of options and the line of
 // copies take no tap: they are the pen's, and so are a sign's sticks and a text's empty places but
 // those of the number of the stick lifted. The arrows move a cursor along the targets in the
@@ -39,6 +40,7 @@ import type { Layout as Lying } from "../../kinds/dots/digits.js";
 import { type Move, type Scene, walkFirst } from "../../kinds/dots/kind.js";
 import { inside, pointPart, stretchPart } from "../../kinds/dots/pieces.js";
 import { edgePart, innerPart, PLANE_PART } from "../../kinds/dots/plane.js";
+import { areaPart } from "../../kinds/dots/regions.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { APART_BUTTON, cutPart, SHEET_PART } from "../../kinds/dots/sheet.js";
 import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
@@ -50,6 +52,7 @@ import { anglesTargets } from "./anglesShown.js";
 import type { CopiesLaid } from "./copies.js";
 import type { Layout } from "./layout.js";
 import { isSpare, type LaidEdge, type LaidPlane } from "./plane.js";
+import { regionsTargets } from "./regionsShown.js";
 import type { LaidRing } from "./ring.js";
 import type { LaidSquares } from "./squares.js";
 import { textTargets } from "./symbols.js";
@@ -82,7 +85,7 @@ export interface Target {
  * as squareTargets says; the points of a figure to draw, where it lets a finger tap them; the
  * button that draws a sheet's parts apart; the places a triangle's top slides to and the button that
  * draws its height; the points of a ring, as pointTargets says; the angles and the sides of a
- * picture of angles, as anglesTargets says; the
+ * picture of angles, as anglesTargets says; what regionsTargets says of a picture of areas; the
  * things among the options, where the scene plays choose or, by those sides and angles, write, measure or fill; and
  * the places of the line of copies, the empty copy first. A text's targets read where its sticks
  * lie at the state; a figure's, the sides walked, the halves joined or the stretches led on, and the
@@ -140,6 +143,7 @@ export function targets(
     ...buttonTargets(l),
     ...(l.ring?.links === true ? pointTargets(l.ring, lifted) : []),
     ...(l.angles === null ? [] : anglesTargets(l.angles, led, lifted)),
+    ...(l.regions === null ? [] : regionsTargets(l.regions, lifted)),
     ...(scene.plays.has("choose")
       ? l.items
           .filter((item) => !ofSide(scene, item.thing))
@@ -377,6 +381,7 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("tick" in move) return [sidePart(move.tick)];
   if ("carry" in move) return [anglePart(move.carry.from), anglePart(move.carry.to)];
   if ("fill" in move) return [anglePart(move.fill.at), boxPart(move.fill.degrees)];
+  if ("pass" in move) return [areaPart(move.pass.from), areaPart(move.pass.to)];
   if ("suppose" in move) return supposedParts(move.suppose);
   return "drop" in move ? [copyPart(move.drop)] : [];
 }
@@ -385,7 +390,7 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
  * The parts an option's reading is of: the sides it counts, the figure whose outer rectangle or
  * halves it takes, each stick's places, the points the stroke passes or the lines join, the cut whose
  * length it says or the rectangle whose area, the angle it lays others in or the sides it takes for
- * equal.
+ * equal, or the figures whose areas it adds and takes away.
  */
 function supposedParts(supposed: Supposed): readonly string[] {
   if ("sides" in supposed) return supposed.sides;
@@ -397,6 +402,9 @@ function supposedParts(supposed: Supposed): readonly string[] {
   if ("area" in supposed) return [rectanglePart(1)];
   if ("laid" in supposed) return [anglePart(supposed.laid.in)];
   if ("equal" in supposed) return supposed.equal.map(sidePart);
+  if ("areas" in supposed) {
+    return [...supposed.areas.add, ...(supposed.areas.less ?? [])].map(areaPart);
+  }
   return supposed.sticks.flatMap((stick) =>
     "from" in stick ? [stick.from, stick.to] : [stick.to],
   );
@@ -428,7 +436,7 @@ const symbolOf = (place: string): string => place.slice(0, place.indexOf(":"));
  * one it was lifted from where that is another digit of its number; the side a length was written
  * on, or a number; the figure whose steps were pushed; the tray of the squares made; the sheet whose
  * parts were drawn apart, the height drawn and the two points joined; the angle carried and the one it
- * was carried to, or the one a number was written on; or the part tapped.
+ * was carried to, or the one a number was written on; the two pieces an area was passed between; or the part tapped.
  */
 function saidOf(target: Target): string[] {
   const { move } = target;
@@ -443,6 +451,7 @@ function saidOf(target: Target): string[] {
   if ("link" in move) return move.link.map(pointPart);
   if ("carry" in move) return [anglePart(move.carry.from), anglePart(move.carry.to)];
   if ("fill" in move) return [anglePart(move.fill.at)];
+  if ("pass" in move) return [areaPart(move.pass.from), areaPart(move.pass.to)];
   if (!("move" in move)) return [target.id];
   const [to, from] = [symbolOf(move.move.to), symbolOf(move.move.from)];
   return from === to ? [to] : [to, from];
@@ -461,7 +470,15 @@ export function refusalWords(
   l:
     | Pick<
         Layout,
-        "lays" | "plane" | "moves" | "text" | "squares" | "stroke" | "triangles" | "angles"
+        | "lays"
+        | "plane"
+        | "moves"
+        | "text"
+        | "squares"
+        | "stroke"
+        | "triangles"
+        | "angles"
+        | "regions"
       >
     | undefined,
   lang: Language,
@@ -485,6 +502,10 @@ export function refusalWords(
     ...(l?.angles?.taps.has("prolong") === true ? ["nothing-ahead", "led"] : []),
     ...(l?.angles?.taps.has("carry") === true ? ["no-angle", "not-equal", "known"] : []),
     ...(l?.angles?.taps.has("fill") === true ? ["corner-first", "known"] : []),
+    ...(l?.regions?.taps.has("slide") === true ? ["there"] : []),
+    ...(l?.regions?.taps.has("link") === true ? ["line-there"] : []),
+    ...(l?.regions?.taps.has("link") === true && scene.regions?.shares ? ["crosses"] : []),
+    ...(l?.regions?.taps.has("pass") === true ? ["no-base", "no-area", "has-area"] : []),
   ];
   return reasons.length === 0
     ? []

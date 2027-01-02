@@ -1,0 +1,184 @@
+{
+  "description": "The tip at the shared corner: the triangle is half of the square of 6, 18. An option reads the whole square, 36.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 3],
+        "B": [6, 3],
+        "C": [6, 9],
+        "D": [0, 9],
+        "E": [13, 9],
+        "F": [13, 2],
+        "G": [6, 2]
+      },
+      "figures": ["ABCD", "CEFG"],
+      "lengths": [
+        {
+          "side": "DC",
+          "length": 6
+        }
+      ],
+      "unit": "cm",
+      "lines": ["CF"],
+      "triangle": {
+        "base": "BD",
+        "from": [13, 2],
+        "to": [6, 9],
+        "tips": [7]
+      }
+    },
+    "box": [36, 18, 12],
+    "operations": {
+      "choose": {},
+      "suppose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["ABCD"]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ABCD"]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["DCBA"]
+            }
+          }
+        },
+        "state": {
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["ABCD"]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ABCD"]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 36
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ABCD"]
+            }
+          },
+          "chosen": 36
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ABCD"]
+            }
+          },
+          "chosen": 18
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["ACB", "AX"]
+            }
+          }
+        },
+        "refused": "no-figure"
+      },
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["ABDC"]
+            }
+          }
+        },
+        "refused": "no-figure"
+      },
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": []
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "areas": {}
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["AB"]
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "area": 18
+    }
+  }
+}

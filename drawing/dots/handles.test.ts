@@ -12,6 +12,7 @@ import file from "../../kinds/dots/dots.handles.json" with { type: "json" };
 import schema from "../../kinds/dots/dots.schema.json" with { type: "json" };
 import { dots } from "../../kinds/dots/index.ts";
 import type { Move, Scene, State } from "../../kinds/dots/kind.ts";
+import type { Regions } from "../../kinds/dots/regions.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
 import {
@@ -78,6 +79,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("carry" in move) return { name: "carry", args: move.carry as unknown as Json };
   if ("tick" in move) return { name: "tick", args: { side: move.tick } };
   if ("fill" in move) return { name: "fill", args: move.fill as unknown as Json };
+  if ("pass" in move) return { name: "pass", args: move.pass as unknown as Json };
   if ("apart" in move) return { name: "apart", args: move.apart as Json };
   if ("height" in move) return { name: "height", args: move.height as Json };
   return { name: "", args: {} };
@@ -183,6 +185,22 @@ describe("the arguments of the handles of dots", () => {
         expect(handles.fits("tick", { side }), name).toBe(true);
       }
     }
+    for (const { file: name, scene: s } of allVectors.filter((v) => v.scene.regions !== null)) {
+      const { points, shares, slide } = s.regions as Regions;
+      const [first] = points as [Regions["points"][number]];
+      for (const { name: to } of points.slice(1)) {
+        expect(handles.fits("link", { points: [first.name, to] }), name).toBe(true);
+      }
+      for (const piece of shares?.pieces ?? []) {
+        expect(handles.fits("pass", { from: piece, to: piece }), name).toBe(true);
+        expect(handles.fits("suppose", { areas: { add: [piece], less: [piece] } }), name).toBe(
+          true,
+        );
+      }
+      for (const top of (slide?.triangle?.places ?? []).keys()) {
+        expect(handles.fits("slide", { top }), name).toBe(true);
+      }
+    }
     const past: [string, unknown][] = [
       ["pick", { piece: 0 }],
       ["pick", { piece: 25 }],
@@ -235,6 +253,14 @@ describe("the arguments of the handles of dots", () => {
       ["fill", { at: "BAC" }],
       ["fill", { at: "BAC", degrees: 0.5 }],
       ["fill", { at: "AB", degrees: 30 }],
+      ["pass", { from: "ABE" }],
+      ["pass", { from: "ABE", to: "AC" }],
+      ["pass", { from: "ABE", to: "acd" }],
+      ["link", { points: ["A", "A"] }],
+      ["link", { points: ["A"] }],
+      ["slide", { top: 25 }],
+      ["suppose", { areas: { add: [] } }],
+      ["suppose", { areas: { less: ["ABC"] } }],
       ["push", { steps: "up" }],
       ["push", {}],
       ["choose", { thing: 10_001 }],
@@ -255,7 +281,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are twenty-two moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are twenty-three moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -277,6 +303,7 @@ describe("the arguments of the handles of dots", () => {
       ["carry", "solve"],
       ["tick", "solve"],
       ["fill", "solve"],
+      ["pass", "solve"],
       ["suppose", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
@@ -526,6 +553,7 @@ describe("the handles of dots through the shell", () => {
       carry: { from: "BAC", to: "ABC" },
       tick: { side: "AB" },
       fill: { at: "BAC", degrees: 30 },
+      pass: { from: "ABE", to: "ACD" },
       suppose: { halves: "in-twos" },
       choose: { thing: 3 },
       show_figures: { size: 1 },

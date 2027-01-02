@@ -74,6 +74,23 @@ export class Clear {
     return this.#boxes.some((box) => within(a, b, box) > 0);
   }
 
+  /** Whether a line runs across the way between two points. */
+  cut(a: Point, b: Point): boolean {
+    const side = (p: Point, q: Point, r: Point) =>
+      Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+    return this.#lines.some(
+      ([p, q]) => side(p, q, a) !== side(p, q, b) && side(a, b, p) !== side(a, b, q),
+    );
+  }
+
+  /** The same room, to try words in that may be laid otherwise. */
+  copy(): Clear {
+    const room = new Clear();
+    room.#lines.push(...this.#lines);
+    room.#boxes.push(...this.#boxes);
+    return room;
+  }
+
   /** The first place clear of all, which the words take; undefined where none is. */
   find(places: Iterable<Point>, size: Pick<Box, "width" | "height">, air = AIR): Point | undefined {
     for (const at of places) {

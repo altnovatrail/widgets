@@ -6,16 +6,25 @@
 // options; and the answer of a plane figure, the lengths its picture does not give on their sides,
 // or a staircase's steps pushed; and the answer of a figure on squared paper, its squares counted, the
 // halves two by two; and the next line of a ring of points, and the answers of a ring, of a sheet cut
-// apart, of a triangle and of a picture of angles, with the move it asks. A showing that would lay nothing is refused with its reason, never
+// apart, of a triangle and of a picture of angles or of areas, with the move it asks. A showing that would lay nothing is refused with its reason, never
 // laid empty: a reach past the limit of work has no graph, and the solver says so.
 
 import { nextMark } from "../../kinds/dots/anglesPlay.js";
 import { completion, wantsOf } from "../../kinds/dots/degrees.js";
 import { type Digits, type Layout, placePart } from "../../kinds/dots/digits.js";
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
-import { answersOf, layoutAt, linksOf, lyingAt, marksAt, topsOf } from "../../kinds/dots/kind.js";
+import {
+  answersOf,
+  layoutAt,
+  linksOf,
+  lyingAt,
+  marksAt,
+  topsOf,
+  workedAt,
+} from "../../kinds/dots/kind.js";
 import { roundShorts } from "../../kinds/dots/measured.js";
 import { pushes, ways } from "../../kinds/dots/plane.js";
+import { nextWorked } from "../../kinds/dots/regionsPlay.js";
 import {
   grownRow,
   inOrder,
@@ -115,7 +124,18 @@ function angleMove(scene: Scene, state: State): Showing | string {
 }
 
 /**
- * The answer of a sheet cut apart, of a triangle, of a ring of points or of a picture of angles: the sum that gives it, under
+ * The move a goal asks on a picture of areas: the tip slid to its place, the line drawn, or the next
+ * area passed on. Refused as angleMove is.
+ */
+function regionMove(scene: Scene, state: State): Showing | string {
+  const { regions, goal, plays } = scene;
+  if (regions === null || goal === null || !("regions" in goal)) return "no-move";
+  const next = nextWorked(regions, plays, workedAt(scene, state), goal.regions);
+  return next === undefined ? "no-move" : { ...NOTHING, worked: "next" };
+}
+
+/**
+ * The answer of a sheet cut apart, of a triangle, of a ring of points or of a picture of angles or of areas: the sum that gives it, under
  * the picture, with the cuts' lengths or the area tinted on it, and the number framed where the row
  * of options holds it and a tap on it answers, no number being written by it; of a ring to be drawn, its lines: the learner's finished, or, where they
  * cannot be, a whole way in their place; and none where no lines give the numbers, the sum said to
@@ -186,6 +206,7 @@ export function moveShown(scene: Scene, state: State, solver: Solver): Showing |
   if (scene.stroke) return strokeMove(scene, state);
   if (scene.ring !== null) return linkMove(scene, state);
   if (scene.angles !== null) return angleMove(scene, state);
+  if (scene.regions !== null) return regionMove(scene, state);
   if (scene.digits === null) return "no-text";
   if (mended !== null) {
     const lying = layoutAt(scene, state);
@@ -306,16 +327,16 @@ function squaresAnswer(scene: Scene): Showing | string {
 
 /**
  * The answer of any scene: of sticks or digits their own, of a figure to draw its own, of lengths
- * theirs, of squared paper its count, of a sheet, a triangle, a ring or angles its sum, else of a drawing or of bands.
+ * theirs, of squared paper its count, of a sheet, a triangle, a ring, angles or areas its sum, else of a drawing or of bands.
  */
 export function answerOf(scene: Scene, state: State, solver: Solver): Showing | string {
   if (scene.sticks !== null || scene.digits !== null) return sticksAnswer(scene, state, solver);
   if (scene.stroke) return strokeAnswer(scene, state);
   const { goal, plane, lengths } = scene;
   if (goal !== null && scene.squares !== null) return squaresAnswer(scene);
-  if (goal !== null && (scene.sheet ?? scene.triangle ?? scene.ring ?? scene.angles) !== null) {
-    return figuredAnswer(scene, state);
-  }
+  const figured =
+    scene.sheet ?? scene.triangle ?? scene.ring ?? scene.angles ?? scene.regions ?? null;
+  if (goal !== null && figured !== null) return figuredAnswer(scene, state);
   return goal !== null && (plane !== null || lengths !== null)
     ? lengthsAnswer(scene)
     : answerShown(scene);

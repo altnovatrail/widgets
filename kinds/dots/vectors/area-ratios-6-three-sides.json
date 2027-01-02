@@ -1,0 +1,79 @@
+{
+  "description": "Each side of a triangle of 4 led on by its own length, and the ends joined: three more pieces of 8 each, 28 in all.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [330, 330],
+        "B": [620, 400],
+        "C": [420, 560],
+        "D": {
+          "past": "AB",
+          "parts": [1, 1]
+        },
+        "E": {
+          "past": "BC",
+          "parts": [1, 1]
+        },
+        "F": {
+          "past": "CA",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC", "DEF"],
+      "lines": ["AD", "BE", "CF"],
+      "told": [
+        {
+          "figure": "ABC",
+          "area": 4
+        }
+      ]
+    },
+    "box": [16, 24, 28],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "DEF"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "chosen": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 28
+        },
+        "state": {
+          "chosen": 28
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "DEF": "28"
+      }
+    }
+  }
+}

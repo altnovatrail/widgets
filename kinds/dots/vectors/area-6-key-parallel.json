@@ -1,0 +1,139 @@
+{
+  "description": "Two squares side by side and a triangle on the diagonal of the left one, its tip at the far corner of the right one. The diagonal of the right square runs as the left one's does, and the learner draws it; a line drawn first and no parallel gives way to it.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 3],
+        "B": [6, 3],
+        "C": [6, 9],
+        "D": [0, 9],
+        "E": [13, 9],
+        "F": [13, 2],
+        "G": [6, 2]
+      },
+      "figures": ["ABCD", "CEFG"],
+      "lengths": [
+        {
+          "side": "DC",
+          "length": 6
+        }
+      ],
+      "unit": "cm",
+      "triangle": {
+        "base": "BD",
+        "from": [13, 2],
+        "to": [6, 9],
+        "tips": [0]
+      }
+    },
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "parallel": "BD"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["A", "C"]
+        },
+        "state": {
+          "links": ["seg:A-C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["F", "C"]
+        },
+        "state": {
+          "links": ["seg:C-F"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "link": ["C", "F"]
+        },
+        "state": {
+          "links": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "F"]
+        },
+        "state": {
+          "links": ["seg:C-F"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "link": ["B", "D"]
+        },
+        "state": {
+          "links": ["seg:B-D"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "refused": "line-there"
+      },
+      {
+        "move": {
+          "link": ["C", "C"]
+        },
+        "refused": "itself"
+      },
+      {
+        "move": {
+          "link": ["C", "X"]
+        },
+        "refused": "no-point"
+      },
+      {
+        "move": {
+          "link": "CF"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "link": ["D", "E"]
+        },
+        "refused": "line-there"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "link": ["C", "F"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "links": ["seg:C-F"]
+      }
+    ]
+  }
+}

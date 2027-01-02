@@ -1,0 +1,76 @@
+{
+  "description": "D cuts BC in parts of 1 and 2, E is the middle of AD, and the triangle BDE has 4: ABE has the same tip and as long a base, 4.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [360, 0],
+        "B": [0, 620],
+        "C": [1000, 620],
+        "D": {
+          "on": "BC",
+          "parts": [1, 2]
+        },
+        "E": {
+          "on": "AD",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC"],
+      "lines": ["AD", "BE"],
+      "told": [
+        {
+          "figure": "BDE",
+          "area": 4
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [2, 4, 8],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ABE"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ABE": "4"
+      }
+    }
+  }
+}

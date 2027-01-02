@@ -1,0 +1,45 @@
+{
+  "description": "A tip asked at a place with nothing to slide it by.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 3],
+        "B": [6, 3],
+        "C": [6, 9],
+        "D": [0, 9],
+        "E": [13, 9],
+        "F": [13, 2],
+        "G": [6, 2]
+      },
+      "figures": ["ABCD", "CEFG"],
+      "lengths": [
+        {
+          "side": "DC",
+          "length": 6
+        }
+      ],
+      "unit": "cm",
+      "lines": ["CF"],
+      "triangle": {
+        "base": "BD",
+        "from": [13, 2],
+        "to": [6, 9],
+        "tips": [0]
+      }
+    },
+    "goal": {
+      "tip": 7
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/tip",
+        "message": "the operation slide, which slides the tip there"
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "description": "An area passed on from one piece to three more, the fewest way in two passes: first to the piece beside, and the two together to the next. A pass from a piece with no number, or to one with no base on its line, is refused.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [360, 0],
+        "B": [0, 620],
+        "C": [1000, 620],
+        "D": {
+          "on": "BC",
+          "parts": [1, 2]
+        },
+        "E": {
+          "on": "AD",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC"],
+      "lines": ["AD", "BE"],
+      "unit": "cm",
+      "told": [
+        {
+          "figure": "BDE",
+          "area": 4
+        }
+      ]
+    },
+    "operations": {
+      "pass": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ACD"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "passed": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pass": {
+            "from": "BDE",
+            "to": "ACD"
+          }
+        },
+        "refused": "no-base"
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ACD",
+            "to": "ABE"
+          }
+        },
+        "refused": "no-area"
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ABE",
+            "to": "BDE"
+          }
+        },
+        "state": {
+          "passed": ["ABE"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ACD",
+            "to": "BDE"
+          }
+        },
+        "state": {
+          "passed": ["ACD", "ABE"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ACD": "16"
+      }
+    }
+  }
+}

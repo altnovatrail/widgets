@@ -1,0 +1,49 @@
+{
+  "description": "A tip's line that does not run as the base does is refused: the area would not stay.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 4],
+        "B": [6, 4]
+      },
+      "lengths": [
+        {
+          "side": "AB",
+          "length": 6
+        }
+      ],
+      "unit": "cm",
+      "triangle": {
+        "base": "AB",
+        "from": [0, 0],
+        "to": [20, 1],
+        "tips": [3]
+      },
+      "heights": [
+        {
+          "from": 20,
+          "to": "AB"
+        }
+      ]
+    },
+    "box": [12, 24, 40],
+    "operations": {
+      "slide": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/slide/triangle/to",
+        "message": "a line beside the base that runs its way"
+      }
+    ]
+  }
+}

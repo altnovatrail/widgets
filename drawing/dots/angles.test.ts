@@ -9,6 +9,7 @@ import { stretchesOf } from "../../kinds/dots/angles.ts";
 import { dots } from "../../kinds/dots/index.ts";
 import type { Move, Scene, State } from "../../kinds/dots/kind.ts";
 import { parts as kindParts } from "../../kinds/dots/parts.ts";
+import { inside } from "../../kinds/dots/pieces.ts";
 import type { Box, Point } from "../frame.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { wordsWidth } from "../line/words.ts";
@@ -358,6 +359,42 @@ describe("an option's reading", () => {
       for (const one of textsOf(figuresAt(scene, state, width))) {
         if (!/^\d+°$/.test(one.text) || one.look !== "sum-supposed") continue;
         expect(within(roomOf(one), panel), `${one.text} at ${width}`).toBe(true);
+      }
+    }
+  });
+
+  test("keeps every letter and the sum clear of its angles, whatever they come to", () => {
+    const scene = named("angles-6-fork");
+    for (const width of ALL) {
+      const { points } = pictureOf(scene, width);
+      for (const degrees of [[48, 67], [48, 163], [90, 90, 90, 90], [170]]) {
+        const state = reached(scene, { suppose: { laid: { in: "BCD", degrees } } });
+        const figures = figuresAt(scene, state, width);
+        const fan = new Clear();
+        const sectors = figures.flatMap((one) => {
+          if (one.el !== "path" || one.look !== "angle-sector supposed") return [];
+          const numbers = [...one.d.matchAll(/-?[\d.]+/g)].map(Number);
+          const corners = numbers.flatMap((x, i) => (i % 2 ? [] : [{ x, y: numbers[i + 1] ?? 0 }]));
+          fan.line([...corners, corners[0] as Point]);
+          return [corners];
+        });
+        expect(sectors).toHaveLength(degrees.length);
+        for (const one of textsOf(figures)) {
+          const isSum = one.text.includes("+") && one.look === "sum-supposed";
+          if (one.look !== "point-name" && !isSum) continue;
+          const at = `${one.text} beside ${degrees} at ${width}`;
+          expect(fan.over(roomOf(one), isSum ? 4 : 1), at).toBe(0);
+          expect(
+            sectors.some((corners) => inside(one, corners)),
+            at,
+          ).toBe(false);
+        }
+        // Only a letter that an angle covers steps aside.
+        const far = points.filter(({ name }) => name !== "C");
+        for (const { name, label } of far) {
+          const text = textsOf(figures).find((one) => one.text === name);
+          expect(text, name).toMatchObject({ x: label.x, y: label.y });
+        }
       }
     }
   });

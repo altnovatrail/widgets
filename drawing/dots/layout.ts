@@ -4,7 +4,7 @@
 // lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure
 // plane.ts's, a figure on squared paper squares.ts's, a sheet cut apart sheet.ts's, a triangle in
 // its rectangle triangle.ts's, a ring of points ring.ts's, lines with angles
-// marked angles.ts's, and over a figure to draw in one stroke its
+// marked angles.ts's, a picture of areas regionsLay.ts's, and over a figure to draw in one stroke its
 // points stroke.ts's; past a hairline, the row of options of numbers, laid as line's box is, or of
 // sums, each in a cell as wide as its words; and under it the room of the line of copies, where the
 // scene keeps them. A lesson's step may hide the box or its things: a thing hidden leaves its cell
@@ -44,6 +44,8 @@ import type { LaidAngles } from "./anglesForm.js";
 import { band, innerSquare, pathOf, withinCorners } from "./geometry.js";
 import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
 import { type LaidPlane, layPlane } from "./plane.js";
+import type { LaidRegions } from "./regionsForm.js";
+import { layRegions } from "./regionsLay.js";
 import { type LaidRing, layRing } from "./ring.js";
 import { type LaidSheet, laySheet } from "./sheet.js";
 import { type LaidSquares, laySquares } from "./squares.js";
@@ -240,6 +242,8 @@ export interface Layout {
   readonly ring: LaidRing | null;
   /** The points and lines of a picture of angles, its arcs and its words; null on any other scene. */
   readonly angles: LaidAngles | null;
+  /** The points, the lines and the areas of a picture of areas; null on any other scene. */
+  readonly regions: LaidRegions | null;
   /**
    * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
@@ -427,9 +431,9 @@ export function layout(
   const ring = layRing(scene, on, EDGE, width, s.top);
   // A scene has one picture: the drawing of its lines, or one of the others.
   const angles = layAngles(scene, on, EDGE, width, s.top);
-  const picture = [lattice, sticks, text, plane, squares, sheet, triangles, ring, angles].find(
-    (one) => one !== null,
-  );
+  const regions = layRegions(scene, on, EDGE, width, s.top);
+  const figured = [sheet, triangles, ring, angles, regions];
+  const picture = [lattice, sticks, text, plane, squares, ...figured].find((one) => one !== null);
   let bottom = picture?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
   // keeps its own.
@@ -524,6 +528,7 @@ export function layout(
     triangles,
     ring,
     angles,
+    regions,
     box,
     items,
     sums,
@@ -597,7 +602,7 @@ const withinParts = (within: LaidWithin, lang: Language): PanelPart[] => [
  * the path; each figure on squared paper with its shape, each cell of its sheet, one the figure
  * takes half of with that half as its outline, and the tray of the squares made; the row of options
  * and its things. The line of copies and its places are copies.ts's; the parts of a sheet, a triangle,
- * a ring and a picture of angles, which move or say more with the state, come between the picture's and the row's, by
+ * a ring and a picture of angles or of areas, which move or say more with the state, come between the picture's and the row's, by
  * showing.ts.
  */
 export const panelParts = (l: Layout, lang: Language): PanelPart[] => [

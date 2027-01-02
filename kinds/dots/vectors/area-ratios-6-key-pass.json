@@ -1,0 +1,142 @@
+{
+  "description": "The area of ABD passed on to ADC by a tap on a piece of it and one on the piece across AD: its base is two of BD, so it has 16. A number written stays.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [360, 0],
+        "B": [0, 620],
+        "C": [1000, 620],
+        "D": {
+          "on": "BC",
+          "parts": [1, 2]
+        },
+        "E": {
+          "on": "AD",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC"],
+      "lines": ["AD", "BE"],
+      "told": [
+        {
+          "figure": "BDE",
+          "area": 4
+        },
+        {
+          "figure": "ABE",
+          "area": 4
+        }
+      ],
+      "unit": "cm"
+    },
+    "operations": {
+      "pass": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ADC"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "passed": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pass": {
+            "from": "ABE",
+            "to": "ACD"
+          }
+        },
+        "state": {
+          "passed": ["ACD"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ABE",
+            "to": "ACD"
+          }
+        },
+        "refused": "has-area"
+      }
+    ],
+    [
+      {
+        "move": {
+          "pass": {
+            "from": "CAD",
+            "to": "DEB"
+          }
+        },
+        "state": {
+          "passed": ["ACD"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pass": {
+            "from": "ABE",
+            "to": "BDE"
+          }
+        },
+        "refused": "has-area"
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ABE",
+            "to": "ABE"
+          }
+        },
+        "refused": "itself"
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ABD",
+            "to": "ACD"
+          }
+        },
+        "refused": "no-piece"
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ABE"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pass": {
+            "from": "ABE",
+            "to": 3
+          }
+        },
+        "refused": "no-piece"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ACD": "16"
+      }
+    }
+  }
+}

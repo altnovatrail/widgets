@@ -4,7 +4,7 @@
    marks' violet disc; a plane figure, its ticks, its lengths and the steps pushed out; a figure on
    squared paper, its halves joined and its squares counted; a figure to draw, its points as discs,
    the lines of a stroke and their numbers; a sheet cut apart, a triangle in its rectangle, a ring
-   of points and lines with angles marked; the hairlines of the row of options, and its sums; the
+   of points, lines with angles marked and a picture of areas; the hairlines of the row of options, and its sums; the
    line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
@@ -520,6 +520,56 @@ body {
   stroke: var(--stage);
   stroke-width: 3px;
   paint-order: stroke;
+}
+/* A picture of areas: a pattern over the colour of an area, areas alike in one of each; the two lines a
+   tip slides between, pale; the point chosen ringed; an area an option takes away, left bare in a dashed
+   line; and, in the solver's green, the lines an answer needs, the triangle an area is passed on from
+   and the place a tip goes to. */
+.hatch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.28;
+  stroke-width: 1.25px;
+}
+.rail {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5px;
+}
+.over-area {
+  stroke: var(--stage);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.point-chosen {
+  fill: var(--shade);
+  stroke: var(--blue);
+  stroke-width: 2px;
+}
+.area-less {
+  fill: var(--stage);
+  stroke: var(--violet);
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+}
+.line.needed {
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 7 5;
+}
+.area-from {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 5;
+  stroke-linejoin: round;
+}
+.tip-shown {
+  fill: var(--green);
+  stroke: var(--surface);
+  stroke-width: 1.5px;
 }
 /* A lattice: pegs a board holds, or the dots of dot paper; each band a closed line of its colour,
    a thing's colour of the shared look, 3 CSS px wide. */

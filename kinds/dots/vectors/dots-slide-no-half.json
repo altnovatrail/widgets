@@ -1,0 +1,46 @@
+{
+  "description": "An area asked that is no whole number.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [6, 0],
+        "B": [12, 0],
+        "C": [9, 8],
+        "D": [0, 8],
+        "O": {
+          "cross": ["AC", "BD"]
+        }
+      },
+      "figures": ["ABCD"],
+      "lines": ["AC", "BD"],
+      "unit": "cm",
+      "heights": [
+        {
+          "from": "B",
+          "to": "CD"
+        }
+      ]
+    },
+    "box": [9, 12],
+    "operations": {
+      "choose": {},
+      "suppose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "AOB"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "a whole number: it comes to 48/5"
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "description": "A ribbon cut in a zigzag into five triangles, 10 and 14 on one edge, 7 and 9 on the other: both edges hold the same, which leaves 8.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 0],
+        "B": [10, 0],
+        "C": [24, 0],
+        "D": [0, 8],
+        "E": [7, 8],
+        "F": [16, 8],
+        "G": [24, 8]
+      },
+      "figures": ["ACGD"],
+      "lines": ["AE", "BE", "BF", "CF"],
+      "squares": 4,
+      "told": [
+        {
+          "figure": "ABE",
+          "area": 10
+        },
+        {
+          "figure": "BCF",
+          "area": 14
+        },
+        {
+          "figure": "ADE",
+          "area": 7
+        },
+        {
+          "figure": "BEF",
+          "area": 9
+        }
+      ]
+    },
+    "box": [8, 10, 40],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "CFG"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "chosen": 40
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "chosen": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "CFG": "8"
+      }
+    }
+  }
+}

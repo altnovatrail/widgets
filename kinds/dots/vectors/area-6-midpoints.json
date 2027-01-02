@@ -1,0 +1,94 @@
+{
+  "description": "The middles of four sides joined to a point inside: 13 and 20 across from one another make as much as 17 and the bed asked, 16.",
+  "scene": {
+    "slide": {
+      "points": {
+        "A": [0, 0],
+        "B": [12, 1],
+        "C": [12, 11],
+        "D": [0, 12],
+        "O": [4, 5],
+        "K": {
+          "on": "AB",
+          "parts": [1, 1]
+        },
+        "L": {
+          "on": "BC",
+          "parts": [1, 1]
+        },
+        "M": {
+          "on": "CD",
+          "parts": [1, 1]
+        },
+        "N": {
+          "on": "AD",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABCD"],
+      "lines": ["KO", "LO", "MO", "NO"],
+      "squares": 2,
+      "told": [
+        {
+          "figure": "AKON",
+          "area": 13
+        },
+        {
+          "figure": "BKOL",
+          "area": 17
+        },
+        {
+          "figure": "CLOM",
+          "area": 20
+        }
+      ]
+    },
+    "box": [16, 10, 24],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "DMON"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "chosen": 16
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "DMON": "16"
+      }
+    }
+  }
+}

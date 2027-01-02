@@ -12,7 +12,7 @@
 // sticks it moves or the stroke it draws; on a figure to draw, the lines drawn and the point the
 // pencil stands at; a sheet's parts together or apart, a triangle by where its top stands with its
 // height, and the lines of a ring of points; the lines a picture of angles leads on, its arcs, its
-// ticks and its words; and, while the tutor shows the solver's work, what that showing tells of it:
+// ticks and its words; the areas a picture of areas tells, its lines and the place of its tip; and, while the tutor shows the solver's work, what that showing tells of it:
 // the figures shown, the answer framed or ringed, the sticks shared, the squares shaded and the
 // places a move puts a stick on or takes it from.
 
@@ -42,10 +42,12 @@ import {
   tallyAt,
   topsOf,
   walkedOf,
+  workedAt,
   writtenOf,
 } from "../../kinds/dots/kind.js";
 import { pointPart } from "../../kinds/dots/pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart, type Way } from "../../kinds/dots/plane.js";
+import type { Worked } from "../../kinds/dots/regionsPlay.js";
 import { PART_PART } from "../../kinds/dots/scaled.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
@@ -60,6 +62,7 @@ import { type ChecksLaid, checksLaid } from "./checked.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { boxParts, type Layout, type PanelPart, pathOf, pictureParts, SIZES } from "./layout.js";
 import { type LaidPlane, lengthWords, type Outer, outerSupposed, planeLaid } from "./plane.js";
+import { type RegionsHeld, regionsFigures, regionsParts, regionsTold } from "./regionsShown.js";
 import { type RingHeld, ringFigures, ringStageParts, ringTold } from "./ring.js";
 import { type SheetHeld, sheetFigures, sheetStageParts, sheetTold } from "./sheet.js";
 import { SHOWN_PART, type Showing, type ShownLaid, shownLaid } from "./shown.js";
@@ -129,6 +132,8 @@ export interface Held {
   readonly links: readonly string[];
   /** What the learner marked on a picture of angles. */
   readonly marks: Marks;
+  /** What the learner did on a picture of areas: the tip's place, the lines, the areas passed on. */
+  readonly worked: Worked;
   /** How an option reads the picture; null where none is supposed. */
   readonly supposed: Supposed | null;
 }
@@ -178,6 +183,7 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   tops: topsOf(scene, state),
   links: linksOf(scene, state),
   marks: marksAt(scene, state),
+  worked: workedAt(scene, state),
   supposed: supposedOf(scene, state),
 });
 
@@ -225,7 +231,14 @@ const anglesHeld = ({ marks, supposed }: Held, chosen: string | undefined): Angl
   chosen,
 });
 
-/** What a state lays of a sheet cut apart, of a triangle, of a ring or of angles; undefined on any other scene. */
+/** What it holds of a picture of areas, with an option's reading of it and the thing chosen. */
+const regionsHeld = ({ worked, supposed }: Held, chosen: string | undefined): RegionsHeld => ({
+  worked,
+  supposed: supposed !== null && "areas" in supposed ? supposed : null,
+  chosen,
+});
+
+/** What a state lays of a sheet cut apart, of a triangle, of a ring, of angles or of areas; undefined on any other scene. */
 function figuredLaid(
   l: Layout,
   held: Held,
@@ -235,10 +248,11 @@ function figuredLaid(
   if (l.sheet !== null) return sheetFigures(l.sheet, sheetHeld(held), lang);
   if (l.triangles !== null) return triangleFigures(l.triangles, trianglesHeld(held), lang);
   if (l.angles !== null) return anglesFigures(l.angles, anglesHeld(held, chosen));
+  if (l.regions !== null) return regionsFigures(l.regions, regionsHeld(held, chosen));
   return l.ring === null ? undefined : ringFigures(l.ring, ringHeld(l, held, chosen), lang);
 }
 
-/** The parts of a sheet, of a triangle, of a ring or of angles at a state, in the kind's order. */
+/** The parts of a sheet, of a triangle, of a ring, of angles or of areas at a state, in the kind's order. */
 const figuredParts = (
   l: Layout,
   held: Held,
@@ -249,6 +263,7 @@ const figuredParts = (
   ...(l.triangles === null ? [] : triangleStageParts(l.triangles, trianglesHeld(held), lang)),
   ...(l.ring === null ? [] : ringStageParts(l.ring, ringHeld(l, held, chosen), lang)),
   ...(l.angles === null ? [] : anglesParts(l.angles, anglesHeld(held, chosen), lang)),
+  ...(l.regions === null ? [] : regionsParts(l.regions, regionsHeld(held, chosen), lang)),
 ];
 
 export interface StateLaid {
@@ -269,13 +284,13 @@ export interface StateLaid {
    * asked, the steps pushed out and the ladybird; over a figure on squared paper, the halves joined,
    * the squares made and an option's count; over a figure to draw, the lines drawn, its points and
    * the numbers of an option's stroke; or a sheet cut apart, a triangle in its rectangle, a ring of
-   * points or lines with angles marked, whole.
+   * points, lines with angles marked or a picture of areas, whole.
    */
   readonly lengths: readonly Drawn[];
   /**
    * The side of a plane figure the learner chose to write a length on next, or a number, or the
    * half of a square or the point of a ring chosen to be joined, or the angle chosen to be carried or
-   * written on; none while undefined.
+   * written on, or the piece whose area is passed on; none while undefined.
    */
   readonly side: string | undefined;
   /** The line of copies; null where the scene keeps none. */
@@ -323,7 +338,8 @@ export function stateLaid(
   const lifted = l.moves ? chosen : undefined;
   const says = l.plane?.taps.has("measure") === true;
   const angled = l.angles?.taps.has("carry") === true || l.angles?.taps.has("fill") === true;
-  const joins = l.squares?.joins === true || l.ring?.links === true || angled;
+  const passes = l.regions?.taps.has("link") === true || l.regions?.taps.has("pass") === true;
+  const joins = l.squares?.joins === true || l.ring?.links === true || angled || passes;
   const side = says || l.plane?.taps.has("write") === true || joins ? chosen : undefined;
   const { supposed } = held;
   const counted = supposed !== null && "sides" in supposed ? supposed.sides : [];
@@ -386,7 +402,9 @@ function toldLooks(
     sheet,
     ring,
     angles,
-  }: Pick<Layout, "plane" | "stroke" | "sheet" | "ring" | "angles">,
+    regions,
+  }: Pick<Layout, "plane" | "stroke" | "sheet" | "ring" | "angles" | "regions">,
+  worked: Worked,
   lang: Language,
 ): Map<string, string> {
   const w = said(lang);
@@ -423,6 +441,9 @@ function toldLooks(
       ...(sheet === null ? [] : sheetTold(sheet, lang)),
       ...(ring === null ? [] : ringTold(ring, lang)),
       ...(angles === null ? [] : anglesTold(angles, lang)),
+      ...(regions === null
+        ? []
+        : regionsTold(regions, worked, told.showing.worked === "next", lang)),
     ];
     for (const [id, look] of words) says.set(id, look);
   }
@@ -624,7 +645,7 @@ export function shownParts(
   const more = [
     ...counted.map((id) => [id, w.counted] as const),
     ...withinLooks(l.plane, held, laid.side, lang).filter(([, look]) => look !== ""),
-    ...toldLooks(told, l, lang),
+    ...toldLooks(told, l, held.worked, lang),
   ];
   for (const [id, says] of more) {
     const look = looks.get(id);

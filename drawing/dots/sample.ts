@@ -29,12 +29,20 @@ export const SAMPLE: readonly string[] = [
   "area-5-key.json",
   "area-5-shark-fin.json",
   "area-5-yellow-scarf.json",
+  "area-6-key-parallel.json",
+  "area-6-key-slide.json",
+  "area-ratios-6-both-sides.json",
+  "area-ratios-6-fork-line.json",
+  "area-ratios-6-fork.json",
+  "area-ratios-6-key-pass.json",
   "dots-bands-cases.json",
   "dots-cases.json",
   "dots-loose-lines.json",
   "dots-paper-corners.json",
   "dots-plane-key.json",
   "dots-rectangles-window.json",
+  "dots-slide-difference.json",
+  "dots-slide-three.json",
   "figure-counting-dot-paper-triangles.json",
   "isosceles-6-fork.json",
   "isosceles-6-key-carry.json",
@@ -88,7 +96,7 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * its ticks and a side it asks, a side inside it, sides said to be equal and a length of several,
  * one drawn to scale, a part of it, the way round that, a rectangle inside it, a path and its
  * squares, a figure to draw in one stroke, figures on squared paper, their letters and a side of another slope, a sheet cut apart and its length left blank, a triangle
- * in its rectangle, one or two, a figure's colour and a height drawn from the start, a ring of points and a number of it asked, points with angles marked and what is told of them, the numbers said of sides
+ * in its rectangle, one or two, a figure's colour and a height drawn from the start, a ring of points and a number of it asked, points with angles marked and what is told of them, a picture of areas by lengths or by shares and what it draws beyond its lines, the numbers said of sides
  * beside those that answer; the goal by
  * its shape or its length; and each move it plays to a state — a piece shaded and one let go, a
  * copy kept and one let go, a band checked by a tap, one let go and several checked at once, a
@@ -97,7 +105,7 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * laid by its form and one let go, a side walked, a length written and one let go, steps pushed out
  * and brought back, a sheet's parts drawn apart and put together, a height drawn and taken away, a top slid, two points
  * joined and parted, a side led on, an angle carried and taken back, a side ticked and its tick let go, a
- * number written on an angle and one let go, a choice, a choice in place of another and one let go. A vector the kind does
+ * number written on an angle and one let go, an area passed on, a choice, a choice in place of another and one let go. A vector the kind does
  * not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -117,7 +125,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
   else if (scene.triangle !== null) found.add("a triangle in its rectangle");
   else if (scene.ring !== null) found.add("a ring of points");
   else if (scene.angles !== null) found.add("a picture of angles");
-  else found.add(given.paper === undefined ? "a drawing of lines" : "a sheet of squared paper");
+  else if (scene.regions !== null) {
+    found.add(`a picture of areas by ${scene.regions.shares === null ? "lengths" : "shares"}`);
+  } else found.add(given.paper === undefined ? "a drawing of lines" : "a sheet of squared paper");
   if ((scene.sticks?.empty.length ?? 0) > 0) found.add("empty places");
   if (scene.tally) found.add("the tally");
   if (scene.digits?.symbols.some((symbol) => symbol.number === null)) found.add("a sign");
@@ -142,7 +152,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.triangle?.dashed) found.add("a height drawn from the start");
   if ((scene.triangle?.tops.length ?? 0) > 1) found.add("two triangles");
   if (scene.ring?.wants.includes(null)) found.add("a point's number asked");
-  for (const thing of anglesDrawn(scene)) found.add(thing);
+  for (const thing of [...anglesDrawn(scene), ...regionsDrawn(scene)]) found.add(thing);
   if (scene.sideNumbers !== null) found.add("numbers of sides beside answers");
   const bounding = new Set(scene.drawing.pieces.flatMap((piece) => piece.outline));
   if (!scene.stroke && scene.drawing.points.some((point) => !bounding.has(point.name))) {
@@ -175,6 +185,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
     const [name] = Object.keys(scene.goal.angles);
     found.add(`goal ${name} of angles`);
   }
+  if (scene.goal !== null && "regions" in scene.goal) {
+    const [name] = Object.keys(scene.goal.regions);
+    found.add(`goal ${name} of areas`);
+  }
   for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(vector.start) ? vector.start : {};
     for (const step of sequence) {
@@ -196,10 +210,12 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("walk" in move) found.add("walk");
       if ("apart" in move) found.add(state.apart === true ? "apart" : "put together");
       if ("height" in move) found.add(state.height === true ? "height" : "a height taken away");
-      if ("slide" in move) found.add("slide");
+      if ("slide" in move) found.add(scene.regions === null ? "slide" : "a tip slid");
+      if ("pass" in move) found.add("an area passed on");
       if ("link" in move) {
         const count = (links: unknown) => (Array.isArray(links) ? links.length : 0);
-        found.add(count(state.links) < count(before.links) ? "a line parted" : "link");
+        const on = scene.regions === null ? "" : " on a picture of areas";
+        found.add(`${count(state.links) < count(before.links) ? "a line parted" : "link"}${on}`);
       }
       const gone = (name: string) => {
         const [now, was] = [state[name], before[name]];
@@ -256,6 +272,21 @@ function anglesDrawn({ angles }: Scene): string[] {
     ["parallel lines", angles.parallel.length > 0],
     ["a regular figure", angles.regular.length > 0],
     ["a length beside a side", angles.lengths.length > 0],
+  ];
+  return drawn.flatMap(([thing, has]) => (has ? [thing] : []));
+}
+
+/** What the picture of areas draws beyond its points, its lines and the numbers of its areas. */
+function regionsDrawn({ regions }: Scene): string[] {
+  if (regions === null) return [];
+  const { slide, divided, lengths } = regions;
+  const drawn: [string, boolean][] = [
+    ["a triangle with its tip", (slide?.triangle ?? null) !== null],
+    ["a tip's letter", (slide?.triangle?.name ?? null) !== null],
+    ["several tips", (slide?.triangle?.tips.length ?? 0) > 1],
+    ["a height of areas", (slide?.heights.length ?? 0) > 0],
+    ["a length of areas", lengths.length > 0],
+    ["equal parts of a line", divided.length > 0],
   ];
   return drawn.flatMap(([thing, has]) => (has ? [thing] : []));
 }

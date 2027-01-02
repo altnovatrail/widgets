@@ -1,0 +1,80 @@
+{
+  "description": "The two fours together: ABD has 8.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [360, 0],
+        "B": [0, 620],
+        "C": [1000, 620],
+        "D": {
+          "on": "BC",
+          "parts": [1, 2]
+        },
+        "E": {
+          "on": "AD",
+          "parts": [1, 1]
+        }
+      },
+      "figures": ["ABC"],
+      "lines": ["AD", "BE"],
+      "told": [
+        {
+          "figure": "BDE",
+          "area": 4
+        },
+        {
+          "figure": "ABE",
+          "area": 4
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [4, 8, 16],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ABD"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "chosen": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ABD": "8"
+      }
+    }
+  }
+}

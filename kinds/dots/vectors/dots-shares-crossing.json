@@ -1,0 +1,49 @@
+{
+  "description": "Two lines that cross where the scene has no point.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [0, 260],
+        "B": [330, 60],
+        "C": [300, 330],
+        "D": {
+          "past": "AB",
+          "parts": [1, 1]
+        },
+        "E": {
+          "past": "AC",
+          "parts": [1, 2]
+        }
+      },
+      "figures": ["ABC", "ADE"],
+      "told": [
+        {
+          "figure": "ABC",
+          "area": 6
+        }
+      ],
+      "lines": ["BE", "CD"]
+    },
+    "box": [18, 30, 36],
+    "operations": {
+      "choose": {},
+      "suppose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ADE"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/shares/lines",
+        "message": "lines that cross at points of the scene alone: CD and BE cross at none"
+      }
+    ]
+  }
+}

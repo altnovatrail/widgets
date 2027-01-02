@@ -1,0 +1,81 @@
+{
+  "description": "Two small copies of 9 and 25 on the parallel sides of a figure, with 15 on each side between them: 64 in all.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [260, 0],
+        "B": [680, 0],
+        "C": [820, 480],
+        "O": {
+          "on": "AC",
+          "parts": [3, 5],
+          "untold": true
+        },
+        "D": {
+          "past": "BO",
+          "parts": [3, 5],
+          "untold": true
+        }
+      },
+      "figures": ["ABCD"],
+      "lines": ["AC", "BD"],
+      "told": [
+        {
+          "figure": "ABO",
+          "area": 9
+        },
+        {
+          "figure": "CDO",
+          "area": 25
+        }
+      ]
+    },
+    "box": [34, 64, 68],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ABCD"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 34
+        },
+        "state": {
+          "chosen": 34
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 64
+        },
+        "state": {
+          "chosen": 64
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 64,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ABCD": "64"
+      }
+    }
+  }
+}

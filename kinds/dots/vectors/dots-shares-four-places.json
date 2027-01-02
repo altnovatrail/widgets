@@ -1,0 +1,42 @@
+{
+  "description": "A fourth point with a place: its parts would be read off the drawing.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [520, 0],
+        "B": [0, 560],
+        "C": [900, 560],
+        "D": [450, 560]
+      },
+      "figures": ["ABC"],
+      "lines": ["AD"],
+      "told": [
+        {
+          "figure": "ABD",
+          "area": 10
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [5, 10, 20],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ACD"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/shares/points",
+        "message": "3 points by their places, and every other by the parts of a line or a crossing"
+      }
+    ]
+  }
+}

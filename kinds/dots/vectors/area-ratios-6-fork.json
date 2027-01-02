@@ -1,0 +1,135 @@
+{
+  "description": "The fork of the lesson on areas by shares: a triangle of 6, one side led on to twice its length and the other to three times. One option takes the one side's share, 18, one adds the two, 30; the whole is 36.",
+  "scene": {
+    "shares": {
+      "points": {
+        "A": [0, 260],
+        "B": [330, 60],
+        "C": [300, 330],
+        "D": {
+          "past": "AB",
+          "parts": [1, 1]
+        },
+        "E": {
+          "past": "AC",
+          "parts": [1, 2]
+        }
+      },
+      "figures": ["ABC", "ADE"],
+      "told": [
+        {
+          "figure": "ABC",
+          "area": 6
+        }
+      ]
+    },
+    "box": [18, 30, 36],
+    "operations": {
+      "choose": {},
+      "suppose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "ADE"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["ABE"]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ABE"]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["ACD", "ABE"]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ACD", "ABE"]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ACD", "ABE"]
+            }
+          },
+          "chosen": 30
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 36
+        },
+        "state": {
+          "supposed": {
+            "areas": {
+              "add": ["ACD", "ABE"]
+            }
+          },
+          "chosen": 36
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "areas": {
+              "add": ["ABC"],
+              "less": ["ABE"]
+            }
+          }
+        },
+        "refused": "no-whole"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "areas": {
+        "ADE": "36"
+      }
+    }
+  }
+}
