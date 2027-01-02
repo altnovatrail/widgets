@@ -1,0 +1,151 @@
+{
+  "description": "A box of 5 by 4 by 3, whose shortest way is no whole number: the pair of faces it goes over is asked, drawn.",
+  "scene": {
+    "cuboid": {
+      "size": [5, 4, 3],
+      "flat": true,
+      "unit": "cm"
+    },
+    "box": [
+      {
+        "number": 74
+      },
+      {
+        "number": 80
+      },
+      {
+        "number": 90
+      }
+    ],
+    "goal": {
+      "best": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "opened": [],
+      "shown": null,
+      "way": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "flat": "front-right"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-right"],
+          "shown": "front-right",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "way": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-right"],
+          "shown": "front-right",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "front-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top", "front-right"],
+          "shown": "front-top",
+          "way": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "90"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "90",
+          "eye": null,
+          "opened": ["front-top", "front-right"],
+          "shown": "front-top",
+          "way": true
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "flat": "left-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "way": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "way": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["flat-front-top"],
+    "asks": "parts",
+    "witness": {
+      "squares": {
+        "front-top": 74,
+        "front-right": 90,
+        "left-top": 80
+      }
+    }
+  }
+}

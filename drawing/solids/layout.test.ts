@@ -318,7 +318,7 @@ describe("on every scene vector", () => {
       }
     });
 
-    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall, what a layer lifts, a die that rolls and a stone`, {
+    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall, what a layer lifts, a die that rolls, a stone and two faces laid flat`, {
       timeout: 60_000,
     }, () => {
       for (const { file, scene } of vectors) {
@@ -333,6 +333,8 @@ describe("on every scene vector", () => {
             if (scene.track !== null && /^die(-|$)/.test(p.id)) continue;
             // The stone goes into the tank; the layer lifted out is no part before.
             if (scene.tank !== null && /^(stone|water-layer)$/.test(p.id)) continue;
+            // Two faces of a box lie flat where the words stood that ask for them.
+            if (scene.cuboid !== null && p.id === "flat") continue;
             if (p.id === "eye" || (state.eye ?? "front") !== "front") continue;
             expect(p.box, `${file} ${p.id}`).toEqual(before.get(p.id));
           }

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R335.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R336.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7760,3 +7760,31 @@
 - a red mark on a wrong box as it is made — the panel judges no tap, and the told number says it a moment later.
 
 — *Consequence:* `kinds/expr/` — `letter.ts`, `letterScene.ts`, `letterKind.ts`, `letterSchema.ts`, `kind.ts`, `parts.ts`, `scene.ts`, `schema.ts`, `expr.schema.json`, `expr.handles.json`, the vectors `name-the-unknown-6-*` and `letter-*`; `drawing/expr/` — `letterLayout.ts`, `letterShown.ts`, `letterShowings.ts`, `letterText.ts`, `answer.ts`, `exprDrawing.ts`, `handles.ts`, `layout.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/expr-name-the-unknown-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A closed box laid flat and the outside of a building, of `solids`
+
+**R335. The shortest way over a closed box is a fifth way to play of `solids`, by the member `cuboid`, schema 1.8. The learner lays two of its faces flat at a time, three pairs there are, and has the straight line between the two corners drawn over them; each pair writes its two short sides and the square of its way. The goals are the shortest way, a whole number alone, the square over one pair, a shortest way drawn and the pairs laid flat. A building takes two goals of its outside, `surface` and `outside`.**
+
+- **The learner lays the pair flat and draws the line by two taps**, not by a drag of a face: what is to be seen is that the line is straight on the sheet and turns on the box, and both stand side by side.
+- **The square is written and never its root.** The sixth year knows that 100 is 10 times 10; so `shortest` is refused where the least square is no whole number's, and `best` asks for the way drawn there.
+- **The numbers of a pair stay when another is laid flat.** The lesson compares three squares, and only one pair fits a phone at a size a child reads.
+- **A pair not yet laid flat shows "?"**, its place kept, so that a child sees three ways are there to try; the numbers a step asks for it hides by their own parts.
+- **The sides of a way are read along the sheet**, the foot first, so "6 and 8" are the two lengths a child sees at its edges; a face's colour tells which edge is which.
+- **A fork's ways that turn at a corner are drawn on the box**, on no sheet: along the edges, and over one face and up or along an edge. They are what a child thinks of first, and where the piece over the face is a whole number it stands beside it.
+- **A box that only stands is the same member without `flat`**: a riddle and a task ask the number and show no way to it.
+- **The outside of a building is counted, not searched**: its squares as its views taken twice and its hollows, its dots as all the dice have less what the glued faces hide.
+
+— *Why:* spec's map of the lessons of grade 6 builds the lesson of the cube's secrets on one thing to see: the surface lies flat, and the straight line there is the shortest way. `solids` draws boxes in depth, has cards, buttons, steps and suppositions, and lays nothing flat but a net of squares whose cube folds by a tap, which carries no length. The two tasks of On your own about towers and dice are buildings the kind draws already and only lacked the question.
+
+— *Rejected:*
+- a kind of its own for a surface laid flat — the box in depth, the row of options, the buttons and the panel would be written twice;
+- the whole net of six faces with the line over it — on a phone its faces are too small for their lengths, and the three ways lie on different nets;
+- a face dragged or folded by an angle — a second thing to do by hand, and between flat and folded there is no length to read;
+- all three pairs laid flat at once — a phone has room for one in the box's own scale;
+- a crossing point moved along the fold till the way is shortest — it teaches a trial of numbers in place of the straight line, and the lengths on the way are roots;
+- the root written beside the square, `√106` — the year has not met it;
+- any pair accepted for the goal `opened` while others lie flat — the first step asks one pair, and the next two its numbers alone;
+- the member named `box` — the row of options has that name in every scene;
+- a hole through a painted cube beside these — the map asks none, and it stays in the debt.
+
+— *Consequence:* `kinds/solids/cuboid.ts`; `kinds/solids/cuboidSchema.ts`; `kinds/solids/outside.ts`; `kinds/solids/scene.ts`; `kinds/solids/kind.ts`; `kinds/solids/parts.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/solids.handles.json`; `kinds/solids/*.test.ts`; `kinds/solids/vectors/*.json`; `drawing/solids/`; `template/solids-views-6.engines.test.ts`; `README.md`; `docs/architecture.md`; `run/DEBT.md`.

@@ -6,13 +6,14 @@
 // together, lays the layer of paint round the cubes without it or takes it off, rolls the die on
 // or back, lets a tank's stone down, lifts a layer of its water out, or lays a layer of bricks or
 // takes one off; on a place of the floor a learner builds on puts a cube there, or takes one off
-// while the button for it is pressed; on one of two blocks takes it apart, or puts it together; on a square of the plan's ground chooses it, and on the
-// square chosen lets it go; on a thing among the options, with a square of the plan chosen, writes
-// the card's number there, the move fill, where a tower may be that high, and else plays nothing
-// and says so; with none chosen, it chooses the thing, the move choose, but where the goal is the
-// plan, whose cards are written and never chosen, it says to tap a square first. A tower, a cube, a
-// view given or asked, a square off the ground, a die and a flat face take no tap: they are the
-// pen's to mark. A look and a supposition are no tap. The arrows move a cursor along the targets,
+// while the button for it is pressed; on one of two blocks takes it apart, or puts it together; on a
+// pair of a box's faces lays them flat, or back; on a square of the plan's ground chooses it, and on
+// the square chosen lets it go; on a thing among the options, with a square of the plan chosen,
+// writes the card's number there, the move fill, where a tower may be that high, and else plays
+// nothing and says so; with none chosen, it chooses the thing, the move choose, but where the goal
+// is the plan, whose cards are written and never chosen, it says to tap a square first. A tower, a
+// cube, a view given or asked, a square off the ground, a die and a flat face take no tap: they are
+// the pen's to mark. A look and a supposition are no tap. The arrows move a cursor along the targets,
 // in order, and Enter or Space taps there. Where the panel lays the plan, keeps its room or lays a
 // wall, why a tap wrote nothing stands on a line under it, and so does why a square does not fold
 // and why a place takes no cube or gives none.
@@ -25,6 +26,7 @@ import { inAimed, tappedOn } from "../panel.js";
 import { type BlockNow, layBlock } from "./block.js";
 import { laySite, standing } from "./build.js";
 import { buttonMove, type Pressed } from "./buttons.js";
+import { layCuboid } from "./cuboid.js";
 import { type Layout, PANEL } from "./layout.js";
 import { layPair } from "./pair.js";
 import type { Said } from "./text.js";
@@ -116,9 +118,12 @@ function blockTargets(l: Layout, now: BlockNow): Target[] {
   return own.map((t) => ({ ...t, beside: own.flatMap((o) => (o === t ? [] : o.faces)) }));
 }
 
-/** The places of the floor a learner builds on, and the two blocks where they come apart. */
+/**
+ * The places of the floor a learner builds on, the two blocks where they come apart, and the pairs
+ * of a box's faces a step does not hide.
+ */
 function modeTargets(scene: Scene, l: Layout): Target[] {
-  const { build, pair } = scene;
+  const { build, pair, cuboid } = scene;
   const s = l.sizes;
   // Neither moves with the state, so they are read off the scene as it starts, the words aside.
   if (build !== null && l.site !== null) {
@@ -129,6 +134,10 @@ function modeTargets(scene: Scene, l: Layout): Target[] {
     const { solids } = layPair(pair, {}, s, l.pair.width, l.pair.at, "en");
     return solids.map(({ id, box, name }) => ({ id, box, press: { apart: name } }));
   }
+  if (cuboid !== null && l.cuboid !== null) {
+    const { pairs } = layCuboid(cuboid, {}, s, l.cuboid.width, l.cuboid.at, "en", l.cuboid);
+    return pairs.map(({ id, box, laying }) => ({ id, box, press: { flat: laying } }));
+  }
   return [];
 }
 
@@ -136,8 +145,8 @@ function modeTargets(scene: Scene, l: Layout): Target[] {
  * What a tap may land on, in the keys' order: the squares of each grid to paint, in its view's
  * order; the squares of the plan's ground; the places of a wall; the cuts of a block and its layers
  * that lift, where the state shows them; the squares of a net a learner folds; the places of the
- * floor a learner builds on, or two blocks that come apart; the buttons that make a move now; the
- * things among the options shown.
+ * floor a learner builds on, two blocks that come apart, or the pairs of a box's faces; the buttons
+ * that make a move now; the things among the options shown.
  */
 export function targets(
   scene: Scene,

@@ -1,0 +1,72 @@
+{
+  "description": "A task of the topic: a beetle on a box of 6 by 4 by 4 goes 10 from corner to corner, not 14 along the edges.",
+  "scene": {
+    "cuboid": {
+      "size": [6, 4, 4],
+      "unit": "cm"
+    },
+    "box": [
+      {
+        "number": 10
+      },
+      {
+        "number": 11
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 14
+      }
+    ],
+    "goal": {
+      "shortest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "14",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "10",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "squares": {
+        "front-top": 100,
+        "front-right": 116,
+        "left-top": 116
+      }
+    }
+  }
+}

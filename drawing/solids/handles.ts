@@ -3,15 +3,17 @@
 // a square of the plan, a cube put on a tower of a wall, a cut taken out of a block, a layer
 // lifted, a square of a net folded, a painted block sawn apart, a die rolled, the layer of paint
 // laid round the cubes without it, a cube put on a place of the floor or taken off it, a tank's
-// stone let down and a layer of its water lifted out, one of two blocks taken apart and bricks laid
-// by layers — as the learner makes them; the eye put at a side and what a fork's option supposes — dots on a flat face, cubes by
-// their paint or along the edges, the die on the next square, another building, copies of a block —, which a lesson's fork plays by its options and no tap
-// makes; and the solver's showings read off the scene: the answer, what makes a view, the cubes
-// hidden and every cube counted. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part. A tap's handle that names a thing among the options a lesson's step
-// hides, writes the number of a card it hides or moves by a button it hides is refused, as no tap
-// reaches it.
+// stone let down and a layer of its water lifted out, one of two blocks taken apart, bricks laid
+// by layers, and a box's faces laid flat with the line over them — as the learner makes them; the
+// eye put at a side and what a fork's option supposes — dots on a flat face, cubes by their paint or
+// along the edges, the die on the next square, another building, copies of a block, a way over a box
+// —, which a lesson's fork plays by its options and no tap makes; and the solver's showings read off
+// the scene: the answer, what makes a view, the cubes hidden and every cube counted. The kind has no
+// handle of the class show of its own: the shell's highlight shows a part. A tap's handle that names
+// a thing among the options a lesson's step hides, writes the number of a card it hides or moves by
+// a button it hides is refused, as no tap reaches it.
 
+import { type Laying, layingPart, wayPart } from "../../kinds/solids/cuboid.js";
 import {
   type AnySupposed,
   type Move,
@@ -30,7 +32,7 @@ import { wrapPart } from "../../kinds/solids/wrap.js";
 import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, makersShown, type Showing, type Showings } from "./answer.js";
-import { buttonsOf } from "./buttons.js";
+import { pressesOf } from "./buttons.js";
 import { countShown, hiddenShown } from "./counting.js";
 
 /** A handle of solids, which acts with a panel that lays the solver's showings. */
@@ -63,8 +65,8 @@ function hiddenThing(hand: Hand<Scene, State, Move, Showings>, thing: string): b
 }
 
 /**
- * A move of the panel's taps on the row of options as its handle plays it, refused as `bad-arguments` where
- * it names a thing the lesson's step hides.
+ * A move of the panel's taps on the row of options as its handle plays it, refused as
+ * `bad-arguments` where it names a thing the lesson's step hides.
  */
 const tapHandle = (
   name: string,
@@ -80,8 +82,9 @@ const tapHandle = (
 });
 
 /**
- * A move of a button as its handle plays it, refused as `bad-arguments` where the lesson's step hides
- * the button, by the parts the panel laid; on a scene with no such button the rules judge the call.
+ * A move of a button, or of a pair of a box's faces, as its handle plays it, refused as
+ * `bad-arguments` where the lesson's step hides it, by the parts the panel laid; on a scene with no
+ * such button the rules judge the call.
  */
 const buttonHandle = (
   name: string,
@@ -90,7 +93,7 @@ const buttonHandle = (
   ...spec(name),
   run(args, hand) {
     const { button, move } = made(args, hand.state);
-    const there = buttonsOf(hand.scene).includes(button) && hand.parts.length > 0;
+    const there = pressesOf(hand.scene).includes(button) && hand.parts.length > 0;
     if (there && !hand.parts.includes(button)) return { ok: false, reason: "bad-arguments" };
     const taken = hand.play(move);
     return taken.ok ? { ok: true } : taken;
@@ -113,7 +116,7 @@ export const solidsHandles: readonly SolidsHandle[] = [
     move: { fill: { at: args.at as string, number: args.number as number } },
   })),
   moveHandle(spec("add"), (args) => ({ add: args.tower as string })),
-  // The schema holds the arguments to one of the six forms, so they are the supposition as given.
+  // The schema holds the arguments to one of the seven forms, so they are the supposition as given.
   moveHandle(spec("suppose"), (args) => ({ suppose: { ...args } as AnySupposed })),
   moveHandle(spec("take"), (args) => ({ take: args.cut as string })),
   moveHandle(spec("lift"), (args) => ({ lift: args.layer as number })),
@@ -137,6 +140,11 @@ export const solidsHandles: readonly SolidsHandle[] = [
     const layers = args.layers as number;
     return { button: layers < (state.laid ?? 0) ? layOffPart : layPart, move: { lay: layers } };
   }),
+  buttonHandle("flat", (args) => ({
+    button: layingPart(args.pair as Laying),
+    move: { flat: args.pair as string },
+  })),
+  buttonHandle("way", () => ({ button: wayPart, move: { way: true } })),
   showing("show_answer", answerShown),
   showing("show_makers", (scene, args) => makersShown(scene, args.from as From | undefined)),
   showing("show_hidden", (scene, _args, eye) => hiddenShown(scene, eye)),

@@ -5,17 +5,19 @@
 // the cuts taken out of a block and its layers lifted, a painted one sawn apart, the die where it
 // has rolled on its track, the squares of a net folded and the cube they make so far, the layer of
 // paint laid round the cubes without it, the building a learner builds with what it shows of each
-// view told, a tank with its stone and its layer, and two blocks whole, apart or filled, and over them
-// what a showing of the solver's lays; every part with its label, what it shows of the state and,
-// for a part drawn in depth, its faces in sight as its outline; and the marks on parts — the thing
-// chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —, each
-// round its part at a distance of its own. No part moves with the state but a tower of a wall,
-// which grows by the cubes put on it within the room of the whole wall, what a layer lifted takes
-// up with it, the cubes of a block sawn apart and a die that rolls.
+// view told, a tank with its stone and its layer, two blocks whole, apart or filled, and a closed box
+// with two of its faces laid flat and the way over them, and over them what a showing of the
+// solver's lays; every part with its label, what it shows of the state and, for a part drawn in
+// depth, its faces in sight as its outline; and the marks on parts — the thing chosen, a lesson's
+// parts and its next tap, the tutor's highlights and the keys' cursor —, each round its part at a
+// distance of its own. No part moves with the state but a tower of a wall, which grows by the cubes
+// put on it within the room of the whole wall, what a layer lifted takes up with it, the cubes of a
+// block sawn apart and a die that rolls.
 
 import { type Block, cutPart, layerPart } from "../../kinds/solids/block.js";
 import { offPart } from "../../kinds/solids/build.js";
 import { cubesOf } from "../../kinds/solids/count.js";
+import { type Laying, layingPart, wayPart } from "../../kinds/solids/cuboid.js";
 import { facePart } from "../../kinds/solids/dice.js";
 import { eyeView, type Move, type State, squareOf, supposition } from "../../kinds/solids/kind.js";
 import { netPart } from "../../kinds/solids/net.js";
@@ -37,6 +39,7 @@ import { laySite, layStood, standing } from "./build.js";
 import { type LaidBuilding, type LaidTower, layBuilding, polygon } from "./building.js";
 import { buttonFigures, layButtons } from "./buttons.js";
 import { countFigures } from "./counting.js";
+import { layCuboid } from "./cuboid.js";
 import { type LaidDie, type LaidFlat, layDice, layFlat, outset, ringOff } from "./die.js";
 import { captionUnder, layEye, layView, rings } from "./grid.js";
 import { type Layout, PANEL } from "./layout.js";
@@ -331,14 +334,33 @@ function shownPair(
   };
 }
 
+/** The closed box, its faces laid flat, the pairs of them and the button that draws the line. */
+function shownCuboid(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+  outlined: readonly string[],
+): Shown {
+  if (scene.cuboid === null || l.cuboid === null) return { figures: [], parts: [] };
+  const { at, width } = l.cuboid;
+  const laid = layCuboid(scene.cuboid, state, l.sizes, width, at, lang, l.cuboid);
+  const buttons = shownButtons(scene, state, l, lang, outlined);
+  return {
+    figures: [...laid.figures, ...framed(laid.parts, outlined, 8), ...buttons.figures],
+    parts: [...laid.parts, ...buttons.parts],
+  };
+}
+
 /** The frame round the box of each part a showing outlines. */
 const framed = (
   among: readonly { readonly id: string; readonly box: Box }[],
   outlined: readonly string[],
+  corner = 0,
 ): Drawn[] =>
   among
     .filter(({ id }) => outlined.includes(id))
-    .map(({ box }) => rect("maker", box.x, box.y, box.width, box.height));
+    .map(({ box }) => rect("maker", box.x, box.y, box.width, box.height, corner));
 
 /** A die's parts: itself and its faces in sight, those that break a supposition said. */
 function dieParts(die: LaidDie, label: string, breaks: readonly string[], lang: Language) {
@@ -524,7 +546,8 @@ const arrowPart = (
  * block's layers, cubes and cuts and the button that saws it, or a net, its squares and the cube
  * beside it, a tower of dice, or a track, its squares, its buttons and its die; or the building a
  * learner builds, the places of its floor and its button, a tank, its stone, the layer lifted out
- * and its buttons, or two blocks and their buttons; each view and its
+ * and its buttons, two blocks and their buttons, or a closed box, its faces laid flat and the pairs
+ * of them; each view and its
  * squares, the eye's view; the plan and its squares; each die and its faces in sight, the flat
  * faces; the row of options and its things. A showing of the solver's, where one is laid, fades the
  * towers a view does not show, outlines the towers that make it over the building, or their squares
@@ -552,6 +575,7 @@ export function shown(
     shownSite(scene, state, l, lang, square, showing),
     shownTank(scene, state, l, lang, showing?.makers ?? []),
     shownPair(scene, state, l, lang, showing?.makers ?? []),
+    shownCuboid(scene, state, l, lang, showing?.makers ?? []),
   ]) {
     figures.push(...own.figures);
     parts.push(...own.parts);
@@ -741,7 +765,8 @@ function answerSquares(grid: Box, squares: readonly string[], side: number): Dra
  * square of the plan it writes on and the card it writes, the tower a cube goes on, the cut it
  * takes, the layer it lifts, the square of a net it folds, the button that saws, wraps, rolls,
  * sinks or lifts, the place a cube is put on or, with its button, taken off, the block it takes
- * apart and the button that lays bricks. A look and a supposition are a fork's options, no tap's,
+ * apart, the button that lays bricks, and the pair of faces it lays flat or the button that draws
+ * the line over them. A look and a supposition are a fork's options, no tap's,
  * and mark no part. The die stands on a square, the first where none is given, from which a roll
  * goes on or back, and so many layers of bricks lie, none where none are given.
  */
@@ -762,6 +787,8 @@ export function tapped(stage: { readonly move: Move }, square = 1, laid = 0): re
   if (move.wrap === true) return [wrapPart];
   if (move.sink === true) return [sinkPart];
   if (move.layer === true) return [layerButton];
+  if (move.way === true) return [wayPart];
+  if (typeof move.flat === "string") return [layingPart(move.flat as Laying)];
   if (typeof move.remove === "string") return [offPart, move.remove];
   if (typeof move.apart === "string") return [pairPart(move.apart as PairName)];
   if (typeof move.lay === "number") return [move.lay > laid ? layPart : layOffPart];

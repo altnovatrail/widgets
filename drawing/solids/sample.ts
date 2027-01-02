@@ -7,6 +7,7 @@
 import { isObject } from "../../cores/json.js";
 import { isStandsSuppose } from "../../kinds/solids/build.js";
 import { hiddenOf } from "../../kinds/solids/count.js";
+import { isWaySuppose } from "../../kinds/solids/cuboid.js";
 import { solids } from "../../kinds/solids/index.js";
 import { type State, supposition } from "../../kinds/solids/kind.js";
 import { isEdgesSuppose, isPaintSuppose, plainPaint } from "../../kinds/solids/paint.js";
@@ -18,7 +19,9 @@ import { isDieSuppose } from "../../kinds/solids/track.js";
 const alike: Readonly<Record<string, readonly string[]>> = {
   "of a tank": ["water", "stone", "rises", "depth"],
   "of two blocks": ["cubes", "fits"],
-  "of a step": ["wrapped", "built", "sunk", "out", "apart", "laid"],
+  "of a step": ["wrapped", "built", "sunk", "out", "apart", "laid", "opened"],
+  "of the outside": ["surface", "outside"],
+  "of a way": ["shortest", "over"],
 };
 
 /**
@@ -43,6 +46,7 @@ const goalName = (goal: Goal, net: boolean): string => {
     "edge",
     "fewest",
     "layer",
+    "best",
     ...(net ? ["opposite"] : []),
   ];
   const name = [...own, ...more].find((k) => k in goal);
@@ -71,6 +75,7 @@ export const SAMPLE: readonly string[] = [
   "nets-4-tower-faces-that-touch.json",
   "solids-block-cases.json",
   "solids-cubes-key.json",
+  "solids-cuboid-best.json",
   "solids-cubes-plan.json",
   "solids-dice-cases.json",
   "solids-lesson-fork.json",
@@ -87,6 +92,10 @@ export const SAMPLE: readonly string[] = [
   "views-5-key-sawn.json",
   "views-5-key-whole.json",
   "views-5-key-wrapped.json",
+  "views-6-fork.json",
+  "views-6-key.json",
+  "views-6-own-dice.json",
+  "views-6-riddle.json",
   "views-building-from-two-sides.json",
   "views-felipe-draws-nells-towers.json",
   "views-front-and-above-cubes.json",
@@ -106,16 +115,19 @@ export const PLAYED_AT = 640;
  * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan, the plan given and the
  * room kept; each sort of view and each sort of thing of the row of options; a die in view or from
  * above and a flat face of "?" or of dots; a track, its prints and the row of dice under it; a
- * tower of dice; a block of cubes, its cuts, its glass box, its paint, blue or of a colour the scene names, and that it is to saw; a net
- * and the cube beside it; cubes without paint; a floor to build on; a tank, its stone, and two
- * blocks, the first a brick or not; the goal; and each tap it plays to a state — a square painted or emptied,
- * a choice, a choice in place of another and one let go, a number written and another in its place,
- * a cube put on, a cut taken or put back, a layer lifted or laid back, a square folded or unfolded,
- * a block sawn apart or put together, a die rolled on or back, a layer laid round or taken off, a
- * cube put on a place or taken off, a stone let down or taken out, a layer of water lifted out or
- * laid back, a block of two apart or together and bricks laid or taken off; and a look and a
- * supposition, of dots one that a face in sight breaks and one that none does, of cubes tinted, of
- * edges, of a die, of a building and of copies, which the tutor's handles play. A vector the kind does not take, or with no start, draws nothing.
+ * tower of dice; a block of cubes, its cuts, its glass box, its paint, blue or of a colour the scene
+ * names, and that it is to saw; a net and the cube beside it; cubes without paint; a floor to build
+ * on; a tank, its stone, two blocks, the first a brick or not, and a closed box, to lay flat or not;
+ * the goal; and each tap it plays to a state — a square painted or emptied, a choice, a choice in
+ * place of another and one let go, a number written and another in its place, a cube put on, a cut
+ * taken or put back, a layer lifted or laid back, a square folded or unfolded, a block sawn apart or
+ * put together, a die rolled on or back, a layer laid round or taken off, a cube put on a place or
+ * taken off, a stone let down or taken out, a layer of water lifted out or laid back, a block of two
+ * apart or together, bricks laid or taken off, each pair of a box's faces laid flat or back and the
+ * line over them drawn or taken away; and a look and a supposition, of dots one that a face in sight
+ * breaks and one that none does, of cubes tinted, of edges, of a die, of a building, of copies and
+ * of a way, which the tutor's handles play. A vector the kind does not take, or with no start, draws
+ * nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -181,6 +193,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
   add("a floor to build on", scene.build !== null);
   if (scene.tank !== null) found.add(scene.tank.after === null ? "a tank" : "a tank and a stone");
   if (scene.pair !== null) found.add(scene.pair.brick ? "a brick and a box" : "two blocks");
+  if (scene.cuboid !== null) {
+    found.add(scene.cuboid.flat ? "a box to lay flat" : "a box that stands");
+  }
   if (scene.track !== null) {
     found.add("a track");
     add("prints on a track", scene.track.prints);
@@ -235,7 +250,11 @@ export function things(vector: Sampled): ReadonlySet<string> {
         found.add(move.roll > square ? "a die rolled on" : "a die rolled back");
         square = move.roll;
       }
-      const { wrapped, sunk, out, apart } = step.state;
+      const { wrapped, sunk, out, apart, shown, way } = step.state;
+      if ("flat" in move) {
+        found.add(shown === move.flat ? `${move.flat} laid flat` : "faces laid back");
+      }
+      if ("way" in move) found.add(way === true ? "the line drawn" : "the line taken away");
       if ("wrap" in move) found.add(wrapped === true ? "a layer laid round" : "a layer taken off");
       if ("put" in move) found.add("a cube put on a place");
       if ("remove" in move) found.add("a cube taken off a place");
@@ -251,7 +270,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("look" in move) found.add("a look");
       if (isEdgesSuppose(move.suppose)) found.add("edges tinted by a supposition");
       else if (isCopiesSuppose(move.suppose)) found.add("copies supposed");
-      else if (isObject(move.suppose) && isStandsSuppose(move.suppose)) {
+      else if (isWaySuppose(move.suppose)) {
+        const { along } = move.suppose;
+        found.add(along.includes("-") ? "a pair supposed" : "a way supposed on the box");
+      } else if (isObject(move.suppose) && isStandsSuppose(move.suppose)) {
         found.add("a building supposed");
       } else if (isPaintSuppose(move.suppose)) found.add("cubes tinted by a supposition");
       else if (isDieSuppose(move.suppose)) found.add("a die supposed");

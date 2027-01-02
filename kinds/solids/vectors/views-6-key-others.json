@@ -1,0 +1,214 @@
+{
+  "description": "The key's fourth step: every pair of faces laid flat and the line drawn, whichever pair is in sight.",
+  "scene": {
+    "cuboid": {
+      "size": [6, 5, 3],
+      "flat": true,
+      "unit": "cm"
+    },
+    "box": [
+      {
+        "number": 9
+      },
+      {
+        "number": 10
+      },
+      {
+        "number": 11
+      },
+      {
+        "number": 14
+      }
+    ],
+    "goal": {
+      "opened": ["front-top", "front-right", "left-top"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "opened": [],
+      "shown": null,
+      "way": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "flat": "front-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top"],
+          "shown": "front-top",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "way": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top"],
+          "shown": "front-top",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "front-right"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top", "front-right"],
+          "shown": "front-right",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "left-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top", "front-right", "left-top"],
+          "shown": "left-top",
+          "way": true
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "flat": "left-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "front-right"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-right", "left-top"],
+          "shown": "front-right",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "way": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-right", "left-top"],
+          "shown": "front-right",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "front-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top", "front-right", "left-top"],
+          "shown": "front-top",
+          "way": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "flat": "left-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top", "front-right", "left-top"],
+          "shown": "left-top",
+          "way": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "flat": "front-right"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "opened": ["front-top", "front-right", "left-top"],
+          "shown": "front-right",
+          "way": true
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "flat": "front-top"
+        },
+        {
+          "flat": "front-right"
+        },
+        {
+          "flat": "left-top"
+        },
+        {
+          "way": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "opened": ["front-top", "front-right", "left-top"],
+        "shown": "left-top",
+        "way": true
+      }
+    ]
+  }
+}

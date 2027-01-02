@@ -1,0 +1,68 @@
+{
+  "description": "A building given by its plan, a hollow inside it, has 46 squares outside.",
+  "scene": {
+    "building": {
+      "rows": [[2, 2, 2], [2, 1, 2], [2, 2, 2]]
+    },
+    "plan": "given",
+    "box": [
+      {
+        "number": 42
+      },
+      {
+        "number": 46
+      },
+      {
+        "number": 48
+      }
+    ],
+    "goal": {
+      "surface": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "42"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "42",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "46"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "46",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 46,
+    "asks": "value",
+    "witness": {
+      "top": 9,
+      "front": 6,
+      "right": 6,
+      "hollows": 4
+    }
+  }
+}

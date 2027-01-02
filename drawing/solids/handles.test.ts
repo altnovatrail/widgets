@@ -63,6 +63,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("remove" in m) return { name: "remove", args: { at: m.remove as Json } };
   if ("apart" in m) return { name: "apart", args: { block: m.apart as Json } };
   if ("lay" in m) return { name: "lay", args: { layers: m.lay as Json } };
+  if ("flat" in m) return { name: "flat", args: { pair: m.flat as Json } };
+  if (m.way === true) return { name: "way", args: {} };
   return { name: "", args: {} };
 }
 
@@ -142,7 +144,8 @@ describe("the arguments of the handles of solids", () => {
     const roll = ofMove("roll") as Node;
     expect(props("roll").square).toMatchObject({ minimum: roll.minimum, maximum: roll.maximum });
     const more = Object.assign({}, ...(supposed?.oneOf ?? []).map((f) => f.properties));
-    const { stands, copies } = more as { stands: Node; copies: Node };
+    const { stands, copies, along } = more as { stands: Node; copies: Node; along: Node };
+    expect(props("suppose").along).toMatchObject({ enum: along.enum });
     expect(props("suppose").stands).toMatchObject({
       minItems: stands.minItems,
       maxItems: stands.maxItems,
@@ -160,6 +163,10 @@ describe("the arguments of the handles of solids", () => {
     expect(props("apart").block).toMatchObject({ enum: (ofMove("apart") as Node).enum });
     const lay = ofMove("lay") as Node;
     expect(props("lay").layers).toMatchObject({ minimum: lay.minimum, maximum: lay.maximum });
+  });
+
+  test("name a pair of a box's faces as the kind's move does", () => {
+    expect(props("flat").pair).toMatchObject({ enum: (ofMove("flat") as Node).enum });
   });
 
   test("name a cut, a layer and a square of a net as the kind's moves do", () => {
@@ -180,7 +187,7 @@ describe("the arguments of the handles of solids", () => {
     });
   });
 
-  test("are eighteen moves and four showings, all of the class solve", () => {
+  test("are twenty moves and four showings, all of the class solve", () => {
     expect(solidsHandles.map((h) => [h.name, h.class])).toEqual([
       ["paint", "solve"],
       ["choose", "solve"],
@@ -200,6 +207,8 @@ describe("the arguments of the handles of solids", () => {
       ["layer", "solve"],
       ["apart", "solve"],
       ["lay", "solve"],
+      ["flat", "solve"],
+      ["way", "solve"],
       ["show_answer", "solve"],
       ["show_makers", "solve"],
       ["show_hidden", "solve"],
@@ -234,6 +243,7 @@ describe("the handles of solids through the shell", () => {
       remove: { at: "place-1-1" },
       apart: { block: "first" },
       lay: { layers: 1 },
+      flat: { pair: "front-top" },
       show_makers: { from: "front" },
     };
     for (const handle of solidsHandles) {
@@ -432,6 +442,33 @@ describe("the handles of solids through the shell", () => {
     // On a scene with no such button the rules say why.
     const other = await opened(step("views-3-key", ["saw"]));
     expect(await other.call("saw", {}, 0)).toMatchObject({ reason: "op-not-in-scene" });
+  });
+
+  test("on a step that hides a pair of a box's faces, refuse laying it flat, and no other", async () => {
+    const step = (hidden: string[]) => ({
+      mode: "child",
+      segment: {
+        scenes: { key: scene("views-6-key") },
+        steps: [{ scene: "key", moves: [], hidden }],
+      },
+    });
+    const one = await opened(step(["flat-left-top"]));
+    expect(await one.call("flat", { pair: "left-top" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await one.call("way", {}, 0)).toMatchObject({ outcome: "refused", reason: "not-flat" });
+    expect(await one.call("flat", { pair: "front-top" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { shown: "front-top", way: false },
+    });
+    expect(await one.call("way", {}, 1)).toMatchObject({ outcome: "done", state: { way: true } });
+    const button = await opened(step(["way"]));
+    await button.call("flat", { pair: "front-top" }, 0);
+    expect(await button.call("way", {}, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
   });
 
   test("on a step of the plan that hides a card, refuse writing its number", async () => {

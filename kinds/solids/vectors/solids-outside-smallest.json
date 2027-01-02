@@ -1,0 +1,55 @@
+{
+  "description": "Five dice glued into a horseshoe show 64 dots outside at least.",
+  "scene": {
+    "building": {
+      "rows": [[1, 1, 1], [1, 0, 1]]
+    },
+    "ground": ["back-1", "back-2", "back-3", "front-1", "front-3"],
+    "box": [
+      {
+        "number": 64
+      },
+      {
+        "number": 76
+      },
+      {
+        "number": 105
+      }
+    ],
+    "goal": {
+      "outside": "smallest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "64"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "64",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 64,
+    "asks": "value",
+    "witness": {
+      "dots": 105,
+      "glued": 41
+    }
+  }
+}

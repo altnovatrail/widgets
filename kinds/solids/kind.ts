@@ -11,23 +11,24 @@
 // the one before; where only the cubes without paint are told, puts a layer of cubes round them;
 // where views are told and nothing stands, puts cubes on the squares and takes them off; where a
 // tank is laid, lets a solid down into the water and up again, and draws the water it moved as a
-// layer; and where two blocks are, takes one apart into cubes and lays copies of the first in the
-// second. A goal asks which picture shows the building from a side or from above, which
-// side a view is seen from, which building gives every view, how many cubes there are or how many
-// make the row a wall, how many are left of a block or missing to the full box, the most two views
-// allow, the dots across from a face, in sight or out of it, or a net's square across from another,
-// the shape that folds into a cube or the cube a net makes, how many cubes have so many painted
-// faces, what a rolling die shows on a square or leaves on them all, or a tower's lying faces, read
-// off the scene with no search, or the plan filled; a state meets it where the thing that answers
-// is chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall
-// where the cubes added make it, for the plan where each square holds its tower's height, and for
-// layers lifted or squares folded where those alone are, for a block sawn apart where it is and for
-// a square of a track where the die stands on it, whatever is chosen. The state graph is every way
-// of painting the grids, filling the plan, adding cubes, supposing dots, taking cuts, lifting
-// layers, sawing, folding squares and rolling, with the thing chosen and, where the scene names a
-// view to look at, the eye — five times the states, which is why a scene looks only where it names
-// one —, which the search core still lays and holds within the kind's limits, so that a hint leads
-// to the answer from wherever the learner is. A grid larger than the lesson's of nine squares,
+// layer; where two blocks are, takes one apart into cubes and lays copies of the first in the
+// second; and where a closed box is, lays two of its faces flat and has the straight line between
+// its two corners drawn over them. A goal asks which picture shows the building from a side or from
+// above, which side a view is seen from, which building gives every view, how many cubes there are
+// or how many make the row a wall, how many are left of a block or missing to the full box, the most
+// two views allow, the dots across from a face, in sight or out of it, or a net's square across from
+// another, the shape that folds into a cube or the cube a net makes, how many cubes have so many
+// painted faces, what a rolling die shows on a square or leaves on them all, or a tower's lying
+// faces, read off the scene with no search, or the plan filled; a state meets it where the thing
+// that answers is chosen, or, for a picture, where a grid of that side is painted as the view shows,
+// for a wall where the cubes added make it, for the plan where each square holds its tower's height,
+// and for layers lifted or squares folded where those alone are, for a block sawn apart where it is
+// and for a square of a track where the die stands on it, whatever is chosen. The state graph is
+// every way of painting the grids, filling the plan, adding cubes, supposing dots, taking cuts,
+// lifting layers, sawing, folding squares and rolling, with the thing chosen and, where the scene
+// names a view to look at, the eye — five times the states, which is why a scene looks only where it
+// names one —, which the search core still lays and holds within the kind's limits, so that a hint
+// leads to the answer from wherever the learner is. A grid larger than the lesson's of nine squares,
 // where every painting of the scene's grids beside the box passes the limit, is no grid of every
 // painting: the graph paints it toward the goal's view alone, a square at a time in the order of a
 // state's list, and the goal is met on the state as on any grid, so a grid of three columns by five
@@ -36,6 +37,17 @@ import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { building, isStands, isStandsSuppose, type StandsSupposed, standsMeets } from "./build.js";
 import { addsOf, floorOf, towersOf } from "./count.js";
+import {
+  detours,
+  isLaying,
+  isWaySuppose,
+  type Laying,
+  layingPart,
+  shortestOver,
+  squaresOver,
+  unfolding,
+  type WaySupposed,
+} from "./cuboid.js";
 import { breaksOf, facePart, maxDots } from "./dice.js";
 import { type Mode, refuse } from "./mode.js";
 import { foldedNext, foldRefusal, isFolded } from "./net.js";
@@ -94,6 +106,13 @@ export type State = {
   /** On two blocks, those taken apart into their layers; or how many layers of bricks are laid. */
   readonly apart?: readonly PairName[];
   readonly laid?: number;
+  /**
+   * On a box whose faces a learner lays flat: the pairs laid flat so far, the one in sight, and
+   * whether the straight line over them is drawn.
+   */
+  readonly opened?: readonly Laying[];
+  readonly shown?: Laying | null;
+  readonly way?: boolean;
 };
 
 /** Dots supposed on a flat face of "?", by the face's ID. */
@@ -105,11 +124,17 @@ export type Supposed = {
 /**
  * What a supposition lays, each on a scene of its own: dots on a flat face, a tint on the cubes of
  * a painted block with so many painted faces or along its edges, the die standing otherwise on the
- * next square, another building in place of the one a learner builds, or so many of the first of
- * two blocks in the second.
+ * next square, another building in place of the one a learner builds, so many of the first of
+ * two blocks in the second, or a way over a box.
  */
 export type AnySupposed =
-  Supposed | PaintSupposed | EdgesSupposed | DieSupposed | StandsSupposed | CopiesSupposed;
+  | Supposed
+  | PaintSupposed
+  | EdgesSupposed
+  | DieSupposed
+  | StandsSupposed
+  | CopiesSupposed
+  | WaySupposed;
 
 /** The square of the track the die stands on: the first at the start and with no track. */
 export const squareOf = (state: State): number => state.square ?? 1;
@@ -124,8 +149,9 @@ export const squareOf = (state: State): number => state.square ?? 1;
  * together again; the die rolled to a square next to its own on the track; the painted layer laid
  * round the cubes without paint, or taken off; a cube put on a place of the floor, or taken off it,
  * by the place's part; a tank's stone let down or taken out, and a layer of its water lifted out or
- * laid back; one of two blocks taken apart, or put together; or bricks laid up to so many layers,
- * one more or one less than lie there.
+ * laid back; one of two blocks taken apart, or put together; bricks laid up to so many layers,
+ * one more or one less than lie there; or two faces of a box laid flat, those in sight laid back,
+ * and the straight line over them drawn or taken away.
  */
 export type Move =
   | { readonly paint: string }
@@ -145,10 +171,12 @@ export type Move =
   | { readonly sink: true }
   | { readonly layer: true }
   | { readonly apart: string }
-  | { readonly lay: number };
+  | { readonly lay: number }
+  | { readonly flat: string }
+  | { readonly way: true };
 
 /** The ways of playing a scene that keep their own members of the state, and their moves by name. */
-const modes: readonly Mode[] = [wrapping, building, tanking, pairing];
+const modes: readonly Mode[] = [wrapping, building, tanking, pairing, unfolding];
 const acts = Object.assign({}, ...modes.map((mode) => mode.acts)) as Mode["acts"];
 
 /** The members of the state each way keeps on a scene, as it starts. */
@@ -456,6 +484,7 @@ const isAnySuppose = (value: unknown): value is AnySupposed =>
   isEdgesSuppose(value) ||
   isDieSuppose(value) ||
   isCopiesSuppose(value) ||
+  isWaySuppose(value) ||
   (isObject(value) && isStandsSuppose(value));
 
 /**
@@ -463,8 +492,8 @@ const isAnySuppose = (value: unknown): value is AnySupposed =>
  * one that cannot be. Each asks its own thing of the scene, op-not-in-scene; a tint names numbers of
  * painted faces, each once from the least, not-a-count, and the layer of paint laid round the cubes
  * without it, not-wrapped; the die needs a square after its own, no-next, and two faces a die has
- * side by side, not-a-die; a building the scene's floor, not-a-building; and the copies of a block
- * as many as fill the other at most, no-room.
+ * side by side, not-a-die; a building the scene's floor, not-a-building; the copies of a block
+ * as many as fill the other at most, no-room; and a way over a box one the kind knows, no-way.
  */
 function supposedOn(scene: Scene, state: State, supposed: AnySupposed): AnySupposed | string {
   const square = squareOf(state);
@@ -489,6 +518,11 @@ function supposedOn(scene: Scene, state: State, supposed: AnySupposed): AnySuppo
     return supposed.copies >= 1 && supposed.copies <= most
       ? { copies: supposed.copies }
       : "no-room";
+  }
+  if ("along" in supposed) {
+    if (scene.cuboid === null) return "op-not-in-scene";
+    const { along } = supposed;
+    return isLaying(along) || detours.includes(along) ? { along } : "no-way";
   }
   if (scene.track === null) return "op-not-in-scene";
   if (square >= scene.track.squares.length) return "no-next";
@@ -652,9 +686,9 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
     ],
 
     /**
-     * A supposition but of dots — a tint, a die on the next square, a building or copies of a block —
-     * is a showing made a move: no goal reads it and no move listed lays it, so the graph holds the
-     * state without one. Dots on a flat face are listed, six to a face.
+     * A supposition but of dots — a tint, a die on the next square, a building, copies of a block or
+     * a way over a box — is a showing made a move: no goal reads it and no move listed lays it, so
+     * the graph holds the state without one. Dots on a flat face are listed, six to a face.
      */
     graphState: (_scene: Scene, state: State): State =>
       state.supposed === undefined || state.supposed === null || "face" in state.supposed
@@ -692,7 +726,11 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
     },
 
     asks(scene: Scene): Ask<State> {
-      const { answer } = scene;
+      const { answer, cuboid, goal } = scene;
+      if (cuboid !== null && goal !== null && "best" in goal) {
+        const parts = shortestOver(cuboid).map(layingPart);
+        return { key: "parts", parts, witness: { squares: squaresOver(cuboid) } };
+      }
       if (answer === null) return { key: "fewest" };
       if (answer.value !== null) {
         return { key: "value", value: answer.value, witness: answer.witness };

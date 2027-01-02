@@ -1,8 +1,8 @@
 // The parts of a scene of solids as the kind gives them from the scene alone, which a module's gate
 // holds a step's names to, against those the panel reports at the scene's start on a phone's
 // sheet, the test host and an iPad: the same IDs in the same order on every scene vector; and in a
-// state with the layer laid round the cubes without paint, a block sawn apart or a layer of water
-// lifted out.
+// state with the layer laid round the cubes without paint, a block sawn apart, a layer of water
+// lifted out or two faces of a box laid flat.
 import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
 import type { Move } from "../../kinds/solids/kind.ts";
@@ -50,6 +50,10 @@ describe("the parts of the kind", () => {
     ["views-5-key-sawn", [{ wrap: true }, { wrap: true }]],
     ["views-5-block-of-64-sawn", [{ saw: true }]],
     ["volume-5-key-layer", [{ layer: true }]],
+    ["views-6-key", [{ flat: "front-top" }, { way: true }]],
+    ["views-6-key", [{ flat: "front-top" }, { flat: "front-top" }]],
+    ["views-6-fork", [{ suppose: { along: "left-top" } }]],
+    ["views-6-fork", [{ suppose: { along: "top" } }]],
   ] satisfies [string, Move[]][])("are those the panel reports of %s after %j", (file, moves) => {
     const { state, now } = panelAfter(file, moves);
     expect(parts(named(file), [], state).map((p) => p.id)).toEqual(now.parts.map((p) => p.id));
@@ -68,6 +72,29 @@ describe("the parts of the kind", () => {
       const ids = parts(r.scene, [], state).map((p) => p.id);
       expect(ids).toEqual(now.parts.map((p) => p.id));
       expect(ids.includes("arrow")).toBe(laid);
+    }
+  });
+
+  test.each([
+    [["sides-front-top"]],
+    [["squares-front-top", "squares-left-top"]],
+    [["flat-front-right"]],
+    [["flat-front-top", "flat-front-right", "flat-left-top", "way"]],
+  ])("are those the panel reports of a box with %j hidden, nothing else moved", (hidden) => {
+    const scene = named("views-6-key");
+    const { state } = panelAfter("views-6-key", [{ flat: "front-right" }, { way: true }]);
+    for (const width of [SHEET, PAGE_WIDTH]) {
+      const all = shown(scene, state, layout(scene, width, "ru"), "ru", null).parts;
+      const l = layout(scene, width, "ru", hidden);
+      const panel = shown(scene, state, l, "ru", null).parts;
+      expect(parts(scene, hidden, state).map((p) => p.id)).toEqual(panel.map((p) => p.id));
+      const still = new Map(all.map((p) => [p.id, p.box]));
+      for (const p of panel) expect(p.box, p.id).toEqual(still.get(p.id));
+      for (const id of hidden)
+        expect(
+          panel.some((p) => p.id === id),
+          id,
+        ).toBe(false);
     }
   });
 

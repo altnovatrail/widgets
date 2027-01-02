@@ -1,0 +1,48 @@
+{
+  "description": "A scene the kind refuses: a box too long beside a building, a unit too long, a goal of a block, and a supposition of a box that only stands.",
+  "scene": {
+    "cuboid": {
+      "size": [16, 5],
+      "unit": "inches"
+    },
+    "building": {
+      "rows": [[1]]
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 1
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/cuboid/size",
+        "message": "an array of exactly 3 items"
+      },
+      {
+        "path": "/cuboid/unit",
+        "message": "4 characters at most"
+      },
+      {
+        "path": "/building",
+        "message": "none: the scene lays a closed box alone"
+      },
+      {
+        "path": "/suppose",
+        "message": "none: the scene lays a closed box alone"
+      },
+      {
+        "path": "/goal",
+        "message": "a goal of a closed box: shortest, over, best, opened"
+      }
+    ]
+  }
+}

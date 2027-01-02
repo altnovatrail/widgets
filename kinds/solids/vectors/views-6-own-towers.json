@@ -1,0 +1,71 @@
+{
+  "description": "A task of the topic: towers of 3, 1, 1 and 1 on a floor of 2 by 2 have 24 squares outside, the bottom too.",
+  "scene": {
+    "building": {
+      "rows": [[3, 1], [1, 1]]
+    },
+    "ground": ["back-1", "back-2", "front-1", "front-2"],
+    "box": [
+      {
+        "number": 20
+      },
+      {
+        "number": 24
+      },
+      {
+        "number": 28
+      },
+      {
+        "number": 36
+      }
+    ],
+    "goal": {
+      "surface": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "20",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "top": 4,
+      "front": 4,
+      "right": 4,
+      "hollows": 0
+    }
+  }
+}

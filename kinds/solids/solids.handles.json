@@ -177,9 +177,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose what a wrong or a right thought gives, as a lesson's fork does by its option, by one of six forms, only where the scene names the supposition. The dots of a flat face of \"?\": laid faded, each face in sight that breaks them ringed with it — the one across where the two do not make 7, one that shows the same dots. The cubes of a painted block with so many painted faces, tinted; or those along its edges, a corner of it sawn apart marked 3, as three edges count it. The die standing otherwise on the next square of a track, faded, its faces the roll gives otherwise ringed. Another building in place of the learner's, laid over the views told. So many of the first of two blocks in the second. The same again leaves it, the next move clears it. Refused on a scene that takes no such form, on what it lacks — a face, a next square, a floor or a height, the room —, on numbers out of order, a die that cannot be, and cubes not wrapped in paint yet. The learner can undo it.",
+      "description": "Suppose what a wrong or a right thought gives, as a lesson's fork does by its option, by one of seven forms, only where the scene names the supposition. The dots of a flat face of \"?\": laid faded, each face in sight that breaks them ringed with it. The cubes of a painted block with so many painted faces, tinted; or those along its edges, a corner sawn apart marked 3, as three edges count it. The die standing otherwise on the next square of a track, faded, its faces the roll gives otherwise ringed. Another building in place of the learner's, laid over the views told. So many of the first of two blocks in the second. A way over a closed box, drawn on it: along its edges, or straight over one face and along an edge; or straight over two faces, laid flat with its numbers. The same again leaves it, the next move clears it. Refused on a scene that takes no such form, on what it lacks, on numbers out of order, a die that cannot be, and cubes not wrapped in paint yet. The learner can undo it.",
       "inputSchema": {
-        "description": "The flat face and its dots, the numbers of painted faces, the top and the front of the die, the edges, the building, or how many of the first block.",
+        "description": "The flat face and its dots, the numbers of painted faces, the top and the front of the die, the edges, the building, how many of the first block, or the way over the box.",
         "type": "object",
         "properties": {
           "face": {
@@ -250,6 +250,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 96
+          },
+          "along": {
+            "description": "The way: edges, along three edges; front, over the front and along an edge; top, up an edge and over the top; right, along an edge and over the right; or a pair of faces, straight over both.",
+            "enum": ["edges", "front", "top", "right", "front-top", "front-right", "left-top"]
           }
         },
         "oneOf": [
@@ -315,6 +319,15 @@
               }
             },
             "required": ["copies"]
+          },
+          {
+            "description": "A way over a closed box.",
+            "properties": {
+              "along": {
+                "description": "The argument along."
+              }
+            },
+            "required": ["along"]
           }
         ],
         "unevaluatedProperties": false
@@ -511,8 +524,36 @@
       "class": "solve"
     },
     {
+      "name": "flat",
+      "description": "Lay a pair of faces of the closed box flat beside it, their two short sides written and, while the straight line is drawn, the square of the way; or lay the pair in sight back, as the learner would by a tap on it. Another pair takes its place, and the numbers of the one before stay. Only where a learner lays the faces of the scene's box flat; refused elsewhere, and on a pair the lesson's step hides. The learner can undo it.",
+      "inputSchema": {
+        "description": "The pair.",
+        "type": "object",
+        "properties": {
+          "pair": {
+            "description": "The two faces, by their names: the pair's part is \"flat-<pair>\".",
+            "type": "string",
+            "enum": ["front-top", "front-right", "left-top"]
+          }
+        },
+        "required": ["pair"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "way",
+      "description": "Draw the straight line between the two corners over the faces laid flat, and the same way turning on the box, or take it away, as the learner would by the button. Each pair laid flat then writes the square of its way. Only where a learner lays the faces of the scene's box flat; refused elsewhere, and while no pair lies flat. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the thing among the options that answers ringed; and beside it, in the solver's colour, what the question asks: a view painted faded in each grid of that side; the dots across from a face on the flat face asked; two squares of a net across from each other, the cubes with so many painted faces, the square of a track, the stone, the layer, the tank or the block asked outlined; the heights of a building of the fewest or the most cubes on the places of the floor. Where no thing answers, that alone: each number of the plan or of a building that gives the views, over the learner's; the layers lifted, the squares folded, the square rolled to or the blocks taken apart outlined; or the button that makes the move asked. It chooses, paints, moves and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
+      "description": "Show the answer of the scene's question: the thing among the options that answers ringed; and beside it, in the solver's colour, what the question asks: a view painted faded in each grid of that side; the dots across from a face on the flat face asked; two squares of a net across from each other, the cubes with so many painted faces, the square of a track, the stone, the layer, the tank or the block asked, the faces a way over a box crosses outlined; the heights of a building of the fewest or the most cubes on the places of the floor. Where no thing answers, that alone: each number of the plan or of a building that gives the views, over the learner's; the layers lifted, the squares folded, the square rolled to, the blocks taken apart or the faces laid flat outlined; or the button that makes the move asked. It chooses, paints, moves and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

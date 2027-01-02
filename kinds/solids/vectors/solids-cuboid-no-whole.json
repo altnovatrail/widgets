@@ -1,0 +1,29 @@
+{
+  "description": "A box whose shortest way is no whole number, asked as one: its square is 74.",
+  "scene": {
+    "cuboid": {
+      "size": [5, 4, 3],
+      "flat": true,
+      "unit": "cm"
+    },
+    "box": [
+      {
+        "number": 9
+      }
+    ],
+    "goal": {
+      "shortest": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/cuboid/size",
+        "message": "a shortest way of a whole number, its square not 74: ask the goal best"
+      }
+    ]
+  }
+}

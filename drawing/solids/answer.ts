@@ -6,13 +6,15 @@
 // and so are the cubes of a painted block it counts, the button that saws it and the square of a
 // track it names, the height of each tower of a building of the fewest cubes, or of the most, on the
 // places of its floor, the stone, the layer or the water a tank is asked by, the block whose cubes
-// are asked, and the button that makes a step's move; and what makes a view, each column's tower outlined and the towers the view does
-// not show faded. What the showings of the count lay is counting.ts's. A showing is the scene's, so
-// it shows whatever the state; it lies over what the learner painted, wrote or chose, so the
-// drawing lets it go once it lays another version.
+// are asked, the pairs of a box's faces its way is shortest over or a step lays flat, and the button
+// that makes a step's move; and what makes a view, each column's tower outlined and the towers the
+// view does not show faded. What the showings of the count lay is counting.ts's. A showing is the
+// scene's, so it shows whatever the state; it lies over what the learner painted, wrote or chose, so
+// the drawing lets it go once it lays another version.
 import { blockCube, layerPart } from "../../kinds/solids/block.js";
 import { type Build, placePart } from "../../kinds/solids/build.js";
 import { towersOf } from "../../kinds/solids/count.js";
+import { layingPart, shortestOver, wayPart } from "../../kinds/solids/cuboid.js";
 import { netPart } from "../../kinds/solids/net.js";
 import { paintedOf, sawPart } from "../../kinds/solids/paint.js";
 import { layPart, pairPart } from "../../kinds/solids/pair.js";
@@ -94,6 +96,10 @@ export function answerShown(scene: Scene): Showing | "no-goal" {
   if ("out" in goal) return { ...none, makers: [layerButton] };
   if ("apart" in goal) return { ...none, makers: goal.apart.map(pairPart) };
   if ("laid" in goal) return { ...none, makers: [layPart] };
+  if ("best" in goal && scene.cuboid !== null) {
+    return { ...none, makers: [...shortestOver(scene.cuboid).map(layingPart), wayPart] };
+  }
+  if ("opened" in goal) return { ...none, makers: [...goal.opened.map(layingPart), wayPart] };
   if ("built" in goal && scene.build !== null)
     return { ...none, plan: heightsOf(scene.build, true) };
   // The goal of the plan has no thing that answers it either: its answer is its squares written.
@@ -126,7 +132,7 @@ function heightsOf({ fewest, most }: Build, few: boolean): Record<string, number
 
 /** What the answer outlines on the figure beside its thing among the options. */
 function outlinedBy(scene: Scene, goal: NonNullable<Scene["goal"]>, thing: string): string[] {
-  const { block, net } = scene;
+  const { block, net, cuboid } = scene;
   if ("opposite" in goal && net !== null) return [netPart(goal.opposite), netPart(thing)];
   if ("lands" in goal) return [trackSquare(goal.lands.square)];
   if ("stone" in goal) return [stonePart];
@@ -134,6 +140,10 @@ function outlinedBy(scene: Scene, goal: NonNullable<Scene["goal"]>, thing: strin
   if ("layer" in goal) return [waterLayerPart];
   if ("cubes" in goal) return [pairPart(goal.cubes)];
   if ("fits" in goal) return [pairPart("second")];
+  // A box that only stands shows no pair of its faces to outline.
+  if (cuboid !== null && !cuboid.flat) return [];
+  if ("over" in goal) return [layingPart(goal.over)];
+  if ("shortest" in goal && cuboid !== null) return shortestOver(cuboid).map(layingPart);
   if (!("painted" in goal) || block === null) return [];
   return block.cubes
     .filter((c) => paintedOf(block, block.paint, c).length === goal.painted)

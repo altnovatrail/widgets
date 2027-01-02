@@ -5,15 +5,16 @@
 // their flat faces in centred lines; or a die on its track, its flat faces beside it and the row of
 // dice it was under them; or a tower of dice; or a block of cubes; or a net and beside it the cube
 // it folds into; or the views told abreast and under them the building a learner builds beside its
-// floor; or a tank and the column right of it; or two blocks; under them the buttons that make a move, but on a child's task whose touches the
-// host takes; and past a hairline, the row of options. The figures stand in lines, each centred in
-// the panel, a line broken before a figure that would pass it, the figures of a line standing on
-// one middle. The state changes no place here: a grid painted, a plan written on, a cube put on or
-// a look lays its figures where the scene does, so no part moves under a mark; what a state paints
-// is showing.ts's. A building whose drawing hides a cube keeps room at its left for the cube a
-// showing brings out, so the showing moves nothing either. A layer lifted off a block alone moves,
-// within the block's room, and so does a die within its track's; a block sawn apart lies in the
-// room it had whole, the larger of the two kept. Nothing here names the DOM.
+// floor; or a tank and the column right of it; or two blocks; or a closed box, its faces laid flat
+// beside it and the pairs of them under both; under them the buttons that make a move, but on a
+// child's task whose touches the host takes; and past a hairline, the row of options. The figures
+// stand in lines, each centred in the panel, a line broken before a figure that would pass it, the
+// figures of a line standing on one middle. The state changes no place here: a grid painted, a plan
+// written on, a cube put on or a look lays its figures where the scene does, so no part moves under
+// a mark; what a state paints is showing.ts's. A building whose drawing hides a cube keeps room at
+// its left for the cube a showing brings out, so the showing moves nothing either. A layer lifted
+// off a block alone moves, within the block's room, and so does a die within its track's; a block
+// sawn apart lies in the room it had whole, the larger of the two kept. Nothing here names the DOM.
 
 import type { Block } from "../../kinds/solids/block.js";
 import type { Die, Face } from "../../kinds/solids/dice.js";
@@ -32,6 +33,7 @@ import { laySite, standing } from "./build.js";
 import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building.js";
 import { buttonsOf, type PlacedButton, placeButtons } from "./buttons.js";
 import { outRoom } from "./counting.js";
+import { type CuboidKept, layCuboid } from "./cuboid.js";
 import { layDice, layFlat, ringOff } from "./die.js";
 import { captionUnder, type LaidView, layView } from "./grid.js";
 import { foldSize, type LaidNet, layNet, netSize } from "./net.js";
@@ -152,6 +154,9 @@ export interface PlacedFigure {
   readonly width: number;
 }
 
+/** A closed box's place, and what is kept off it. */
+export interface CuboidFrame extends PlacedFigure, CuboidKept {}
+
 export interface Layout {
   readonly device: Device;
   readonly width: number;
@@ -177,6 +182,7 @@ export interface Layout {
   readonly site: PlacedFigure | null;
   readonly tank: PlacedFigure | null;
   readonly pair: PlacedFigure | null;
+  readonly cuboid: CuboidFrame | null;
   /** The buttons that make a move, but those a step hides; none on a child's task whose touches the host takes. */
   readonly buttons: readonly PlacedButton[];
   /** The top of the dice's lines, where the scene lays dice that stand still. */
@@ -429,7 +435,8 @@ type Laid = {
     | "tower"
     | "site"
     | "tank"
-    | "pair"]: Layout[part];
+    | "pair"
+    | "cuboid"]: Layout[part];
 } & { readonly beside: BuildingFrame[]; readonly views: ViewFrame[] };
 
 /** One way to lay the figures: the sizes, the panel's room and whether the views stand abreast. */
@@ -575,18 +582,35 @@ function netFigures(net: Net, s: Sizes, out: Laid): Figure[] {
   return net.bottom === null ? [sheet] : [sheet, cube];
 }
 
-/** The building a learner builds, a tank or two blocks as one figure, its room the state's never. */
+/**
+ * The building a learner builds, a tank, two blocks or a closed box as one figure, its room the
+ * state's never.
+ */
 function modeFigure(
   scene: Scene,
   { s, p }: Way,
   width: number,
   lang: Language,
+  kept: CuboidKept,
   out: Laid,
 ): Figure[] {
   const start = solids.start(scene);
   const across = width - 2 * p.side;
   const none = { x: 0, y: 0 };
-  const { build, tank, pair } = scene;
+  const { build, tank, pair, cuboid } = scene;
+  if (cuboid !== null) {
+    const { box } = layCuboid(cuboid, start, s, across, none, lang, kept);
+    return [
+      {
+        width: box.width,
+        height: box.height,
+        // A caption wider than the box stands out at its left too.
+        place: (at) => {
+          out.cuboid = { at: { x: at.x - box.x, y: at.y }, width: across, ...kept };
+        },
+      },
+    ];
+  }
   const own: ["site" | "tank" | "pair", Box] | null =
     build !== null
       ? ["site", laySite(build, standing(scene, start), s, p.gap, none, lang).box]
@@ -604,7 +628,14 @@ function modeFigure(
 }
 
 /** The figures of a scene laid one way, in the order they stand; what they lay goes to `out`. */
-function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: Laid): Figure[] {
+function figuresOf(
+  scene: Scene,
+  way: Way,
+  width: number,
+  lang: Language,
+  kept: CuboidKept,
+  out: Laid,
+): Figure[] {
   const { s, p, abreast } = way;
   const arrow =
     scene.words.arrow === undefined ? null : { sizes: s.arrow, word: scene.words.arrow };
@@ -666,14 +697,15 @@ function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: L
   }
   const col = column(scene, s, p, lang, abreast, out);
   if (col !== null) figures.push(col);
-  return [...figures, ...modeFigure(scene, way, width, lang, out)];
+  return [...figures, ...modeFigure(scene, way, width, lang, kept, out)];
 }
 
 /**
  * The panel laid for the scene at a width, its words in the text language, with the row of options
  * or its things that a lesson's step hides, by their parts, left out: where the box goes whole the
- * panel ends above it. A button the step hides is not laid either, its room kept. `hosted`, on a child's task whose touches the host takes, the buttons that
- * make a move are not laid, nor their room.
+ * panel ends above it. A button the step hides is not laid either, its room kept. `hosted`, on a
+ * child's task whose touches the host takes, the buttons that make a move are not laid, nor their
+ * room.
  */
 export function layout(
   scene: Scene,
@@ -698,13 +730,15 @@ export function layout(
     site: null,
     tank: null,
     pair: null,
+    cuboid: null,
   };
+  const kept = { hidden, hosted };
   let [way, ...others] = waysOf(scene, on, width);
-  let figures = figuresOf(scene, way, width, lang, out);
+  let figures = figuresOf(scene, way, width, lang, kept, out);
   for (const other of others) {
     if (linesOf(figures, width, way.p).length <= 1) break;
     way = other;
-    figures = figuresOf(scene, way, width, lang, out);
+    figures = figuresOf(scene, way, width, lang, kept, out);
   }
   const { s, p } = way;
   let bottom = inLines(figures, width, p.top, p);
@@ -742,6 +776,7 @@ export function layout(
     site: out.site,
     tank: out.tank,
     pair: out.pair,
+    cuboid: out.cuboid,
     buttons: buttons.filter(({ id }) => buttonLaid(id, hidden)),
     dice,
     box,

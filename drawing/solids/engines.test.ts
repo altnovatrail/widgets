@@ -274,6 +274,27 @@ bundleInEngines("solids", (on) => {
   );
 
   test(
+    "moves the keys' cursor from the button of the line to the pair of faces an undo lays back",
+    slow,
+    async () => {
+      await open(named("views-6-key.json").scene);
+      const frame = await widgetFrame(tab);
+      const box = { ...start, opened: ["front-top"], shown: "front-top" };
+      await frame.locator("main.solids > svg").focus();
+      await tab.keyboard.press("Home");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(1)).toEqual({ ...box, way: false });
+      for (const _ of ["front-right", "left-top", "way"]) await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(2)).toEqual({ ...box, way: true });
+      for (const _ of ["the line", "the faces"]) await tab.keyboard.press("Control+z");
+      expect(await stateAt(4)).toEqual({ ...start, opened: [], shown: null, way: false });
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(5)).toEqual({ ...box, way: false });
+    },
+  );
+
+  test(
     "plays by keys: the arrows move along the squares and things, Enter taps, Escape lets a square go, Ctrl and Z undo",
     slow,
     async () => {

@@ -111,6 +111,27 @@ export interface Sizes {
   /** The most a cube of two blocks is drawn at, and the room between the two. */
   readonly pairCube: number;
   readonly pairGap: number;
+  /**
+   * A closed box: the line of a way over it, the dot at its start, how far a number stands off an
+   * edge and the least an edge is drawn; the room between the box and its faces laid flat, which is
+   * the room above the pairs too, and the most the two faces are high; and of a pair's cell, the
+   * height of its small box, the type of its short sides and of its squares, on how many lines the
+   * squares stand, the room within it and the room between two.
+   */
+  readonly cuboid: {
+    readonly line: number;
+    readonly dot: number;
+    readonly off: number;
+    readonly least: number;
+    readonly gap: number;
+    readonly tall: number;
+    readonly icon: number;
+    readonly sides: number;
+    readonly squares: number;
+    readonly rows: 1 | 2;
+    readonly pad: number;
+    readonly cellGap: number;
+  };
   /** How far a cube a showing brings out stands off its building's left. */
   readonly outGap: number;
   /** The disc of a number a showing counts a cube as: its radius, and the type of its number. */
@@ -171,6 +192,20 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     tank: { width: 155, height: 118, least: 12, column: 78, stone: 46, gap: 10 },
     pairCube: 26,
     pairGap: 16,
+    cuboid: {
+      line: 3,
+      dot: 5,
+      off: 6,
+      least: 14,
+      gap: 12,
+      tall: 106,
+      icon: 28,
+      sides: 13,
+      squares: 13,
+      rows: 2,
+      pad: 5,
+      cellGap: 6,
+    },
     outGap: 6,
     countDisc: 6.5,
     countNumber: 11,
@@ -215,6 +250,20 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     tank: { width: 350, height: 194, least: 20, column: 150, stone: 84, gap: 18 },
     pairCube: 40,
     pairGap: 32,
+    cuboid: {
+      line: 4,
+      dot: 7,
+      off: 8,
+      least: 20,
+      gap: 18,
+      tall: 150,
+      icon: 40,
+      sides: 18,
+      squares: 16,
+      rows: 1,
+      pad: 7,
+      cellGap: 14,
+    },
     outGap: 10,
     countDisc: 11,
     countNumber: 17,

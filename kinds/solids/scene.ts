@@ -11,13 +11,15 @@
 // flat faces beside them, "?" or their dots, and the supposition of dots on a flat face; a die that
 // rolls along a track of squares; a tower of dice; a block of cubes, painted or not, told whole or
 // by its cubes without paint alone; views told with nothing standing, to build by them; a tank of
-// water with a solid beside it or in it; two blocks side by side; or a net;
+// water with a solid beside it or in it; two blocks side by side; a closed box whose faces are laid
+// flat two at a time; or a net;
 // and at most one goal: which picture shows the building from a side or from above, which side a
 // view is seen from, which building gives every view the scene lays — a scene of that goal lays no
 // building, its views standing for it —, how many cubes there are, the plan filled, how many cubes
 // make the row a wall, the layers of a block lifted, a block sawn apart or its cubes with so many
-// painted faces, the squares of a net folded, the square a die has rolled to, or the dots across
-// from a face, in sight or out of it. The reading refuses what the schema cannot say — rows of
+// painted faces, the squares of a net folded, the square a die has rolled to, the dots across
+// from a face, in sight or out of it, the squares or the dots a building has outside, or the
+// shortest way over a box. The reading refuses what the schema cannot say — rows of
 // unlike lengths, more cubes than the kind's limit, an ID given twice, two things alike, a view
 // given from a side that is not the building's from it, a floor the statement's ground does not
 // tell, a wall the row cannot become, a die that shows two faces alike or across, a goal no thing
@@ -56,6 +58,18 @@ import {
   wallOf,
 } from "./count.js";
 import {
+  type Crossed,
+  type Cuboid,
+  type CuboidGoal,
+  crossedOf,
+  cuboidGoals,
+  cuboidStepError,
+  isLaying,
+  layings,
+  readCuboid,
+  readOpened,
+} from "./cuboid.js";
+import {
   type DiceGoal,
   type Die,
   type Dotted,
@@ -86,6 +100,14 @@ import {
   rolled,
   type Shape,
 } from "./net.js";
+import {
+  type Outer,
+  type Outside,
+  type OutsideGoal,
+  outerOf,
+  outsideGoals,
+  outsides,
+} from "./outside.js";
 import {
   maxPainted,
   nearTint,
@@ -248,7 +270,9 @@ export type Thing =
  * cubes the views allow, or a building that gives them; the small cubes of a tank's layer, water or
  * stone, how far the stone lifts the water or how high the water stands in a second tank, or the
  * stone let down or a layer lifted out; the cubes of one of two blocks, or how many
- * of the first fill the second, or which come apart and how many layers of bricks are laid.
+ * of the first fill the second, or which come apart and how many layers of bricks are laid; how
+ * many squares or dots a building has on its outside; the shortest way over a box or the square of
+ * the way over two of its faces, a shortest way drawn, or the pairs of faces laid flat.
  */
 export type Goal =
   | { readonly view: From }
@@ -273,7 +297,9 @@ export type Goal =
   | WrappedGoal
   | BuildGoal
   | TankGoal
-  | PairGoal;
+  | PairGoal
+  | OutsideGoal
+  | CuboidGoal;
 
 /** The goals of dice, which a scene of dice alone asks. */
 const diceGoals = ["opposite", "seen", "hidden"] as const;
@@ -310,6 +336,8 @@ export type Witness =
   | Built["witness"]
   | Tanked["witness"]
   | Paired["witness"]
+  | Outer["witness"]
+  | Crossed["witness"]
   | { readonly faces: Readonly<Record<string, CubeFace>> }
   | { readonly over: Readonly<Record<string, readonly [number, number]>> };
 
@@ -334,8 +362,8 @@ export interface Scene {
   /** The tower of dice the scene lays in place of a building; null where it lays none. */
   readonly tower: Tower | null;
   /**
-   * Whether a supposition lays dots on a flat face, the die on the next square of its track or a
-   * tint on the cubes with so many painted faces, as a fork's options play it.
+   * Whether a supposition lays dots on a flat face, the die on the next square of its track, a
+   * tint on the cubes with so many painted faces or a way over a box, as a fork's options play it.
    */
   readonly suppose: boolean;
   /** The block of cubes the scene lays in place of a building; null where it lays none. */
@@ -347,6 +375,8 @@ export interface Scene {
   /** The tank of water, and the two blocks, a scene lays in place of a building. */
   readonly tank: Tank | null;
   readonly pair: Pair | null;
+  /** The closed box a scene lays in place of a building; null where it lays none. */
+  readonly cuboid: Cuboid | null;
   /** The building's caption, where the scene gives one. */
   readonly label: string | null;
   readonly beside: readonly Building[];
@@ -787,7 +817,7 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     ...["view", "side", "building", "count", "plan", "complete", ...diceGoals],
     ...["left", "missing", "lifted", "most", "net", "cube", "folded"],
     ...["painted", "sawn", ...trackGoals, "lying", "edge", "wrapped", "fewest", "built"],
-    ...[...tankGoals, ...pairGoals],
+    ...[...tankGoals, ...pairGoals, ...outsideGoals, ...cuboidGoals],
   ];
   const g = object(value, "/goal", errors, [], names);
   if (g === undefined) return undefined;
@@ -830,6 +860,15 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
   }
   if (g.depth !== undefined) return readDepth(g.depth, errors);
   if (g.apart !== undefined) return readApart(g.apart, errors);
+  if (g.opened !== undefined) return readOpened(g.opened, errors);
+  if (g.over !== undefined) {
+    const over = string(g.over, "/goal/over", errors, layings, layings.join(", "));
+    return isLaying(over) ? { over } : undefined;
+  }
+  if (g.outside !== undefined) {
+    const outside = string(g.outside, "/goal/outside", errors, outsides, "largest or smallest");
+    return outside === undefined ? undefined : { outside: outside as Outside };
+  }
   if (g.laid !== undefined) {
     const laid = integer(g.laid, "/goal/laid", errors, 1, maxHigh);
     return laid === undefined ? undefined : { laid };
@@ -1056,10 +1095,11 @@ function foldsOf(box: readonly Thing[]): NonNullable<Scene["answer"]> | SceneErr
  */
 function stepError(
   goal: Goal,
-  { tank, pair }: Pick<Scene, "tank" | "pair">,
+  { tank, pair, cuboid }: Pick<Scene, "tank" | "pair" | "cuboid">,
 ): SceneError | null | undefined {
   if ("sunk" in goal) return tank?.after === null ? noStone("sunk") : null;
   if ("wrapped" in goal || "out" in goal || "built" in goal) return null;
+  if ("best" in goal || "opened" in goal) return cuboidStepError(cuboid);
   if ("apart" in goal || "laid" in goal) return pair === null ? null : pairStepError(goal, pair);
   return undefined;
 }
@@ -1067,7 +1107,14 @@ function stepError(
 /** What answers a goal of a number or a thing on a scene that lays one thing alone. */
 function aloneAnswer(
   goal: Goal,
-  { block, net, tower, tank, pair }: Pick<Scene, "block" | "net" | "tower" | "tank" | "pair">,
+  {
+    block,
+    net,
+    tower,
+    tank,
+    pair,
+    cuboid,
+  }: Pick<Scene, "block" | "net" | "tower" | "tank" | "pair" | "cuboid">,
   box: readonly Thing[],
 ): NonNullable<Scene["answer"]> | SceneError {
   const cards = cardsOf(box);
@@ -1080,6 +1127,7 @@ function aloneAnswer(
   if (block !== null) return blockedOf(goal as BlockGoal, block, cards);
   if (tank !== null) return tankedOf(goal as TankGoal, tank, cards);
   if (pair !== null) return pairedOf(goal as { fits: true }, pair, cards);
+  if (cuboid !== null) return crossedOf(goal as CuboidGoal, cuboid, cards);
   if (net !== null) return nettedOf(goal as { cube: true }, net, box);
   return tower === null ? foldsOf(box) : lyingOf(tower, cards);
 }
@@ -1114,7 +1162,7 @@ const diceMembers = ["dice", "faces", "track", "suppose"] as const;
 
 /** What a scene may lay alone in place of a building, but dice. */
 type Alone = (typeof aloneMembers)[number] | "shapes";
-const aloneMembers = ["block", "net", "tower", "tank", "pair"] as const;
+const aloneMembers = ["block", "net", "tower", "tank", "pair", "cuboid"] as const;
 
 /** What a scene of a block, of a net or of shapes that may fold may not lay beside it. */
 function aloneErrors(
@@ -1128,13 +1176,18 @@ function aloneErrors(
     tower: "a tower of dice",
     tank: "a tank of water",
     pair: "two blocks",
+    cuboid: "a closed box",
     shapes: "shapes to choose among",
   }[alone];
   const others = aloneMembers.filter((member) => member !== alone);
-  // A painted block takes a supposition, which tints its cubes, and so do two blocks, copies of one.
-  const { block } = o;
+  // A painted block takes a supposition, which tints its cubes, and so do two blocks, copies of one,
+  // and a box whose faces a learner lays flat, a way over it.
+  const { block, cuboid } = o;
   const paint = isObject(block) && (block.paint !== undefined || block.bare !== undefined);
-  const painted = alone === "pair" || (alone === "block" && paint);
+  const painted =
+    alone === "pair" ||
+    (alone === "block" && paint) ||
+    (alone === "cuboid" && isObject(cuboid) && cuboid.flat !== undefined);
   const errors: SceneError[] = [...buildingMembers, ...diceMembers, ...others]
     .filter((member) => member in o && !(painted && member === "suppose"))
     .map((member) => ({ path: `/${member}`, message: `none: the scene lays ${what} alone` }));
@@ -1147,6 +1200,7 @@ function aloneErrors(
     tower: ["lying"],
     tank: tankGoals,
     pair: pairGoals,
+    cuboid: cuboidGoals,
     shapes: ["net"],
   }[alone];
   if (goal !== null && !goals.some((name) => name in goal)) {
@@ -1173,6 +1227,7 @@ function placeErrors(o: Readonly<Record<string, unknown>>, goal: Goal | null): S
     ...Object.fromEntries(trackGoals.map((name) => [name, "track"])),
     ...Object.fromEntries(tankGoals.map((name) => [name, "tank"])),
     ...Object.fromEntries(pairGoals.map((name) => [name, "pair"])),
+    ...Object.fromEntries(cuboidGoals.map((name) => [name, "cuboid"])),
   };
   return Object.entries(needs).flatMap(([name, member]) =>
     goal !== null && name in goal && o[member] === undefined
@@ -1337,6 +1392,7 @@ export function readScene(input: unknown): Read<Scene> {
   const tower = alone === "tower" ? (readTower(o.tower, errors) ?? null) : null;
   const tank = alone === "tank" ? (readTank(o.tank, errors) ?? null) : null;
   const pair = alone === "pair" ? (readPair(o.pair, errors) ?? null) : null;
+  const cuboid = alone === "cuboid" ? (readCuboid(o.cuboid, errors) ?? null) : null;
   if (o.build !== undefined && o.build !== true) errors.push({ path: "/build", message: "true" });
   for (const [view, path] of captions) {
     const from = fromOf(view);
@@ -1400,6 +1456,13 @@ export function readScene(input: unknown): Read<Scene> {
   if (goal !== null && "count" in goal && o.ground === undefined && ofTowers) {
     missing("ground", "the count rests on it");
   }
+  const ofOutside = goal !== null && ("surface" in goal || "outside" in goal);
+  if (ofOutside && ofTowers && !ofViews) {
+    if (o.ground === undefined && !planGiven) missing("ground", "the outside is counted on it");
+    if (beside.length > 0) {
+      errors.push({ path: "/beside", message: "none: the goal asks the outside of one building" });
+    }
+  }
   if (goal !== null && "plan" in goal && !plan && ofTowers && !planGiven)
     missing("plan", "the goal asks it filled");
   if (planGiven) errors.push(...planGivenErrors(o, room, goal));
@@ -1415,7 +1478,7 @@ export function readScene(input: unknown): Read<Scene> {
   if (told !== null && "path" in told) return { ok: false, errors: [told] };
   let answer: Scene["answer"] = null;
   let wall: Wall | null = null;
-  const lacksOfStep = goal === null ? undefined : stepError(goal, { tank, pair });
+  const lacksOfStep = goal === null ? undefined : stepError(goal, { tank, pair, cuboid });
   if (lacksOfStep !== undefined) {
     if (lacksOfStep !== null) return { ok: false, errors: [lacksOfStep] };
   } else if (goal !== null && "lifted" in goal && block !== null) {
@@ -1433,7 +1496,7 @@ export function readScene(input: unknown): Read<Scene> {
     const lacks = squareError(goal.square, "/goal/square", track);
     if (lacks !== null) return { ok: false, errors: [lacks] };
   } else if (goal !== null && alone !== null) {
-    const found = aloneAnswer(goal, { block, net, tower, tank, pair }, box);
+    const found = aloneAnswer(goal, { block, net, tower, tank, pair, cuboid }, box);
     if ("path" in found) return { ok: false, errors: [found] };
     answer = found;
   } else if (goal !== null && ("fewest" in goal || "most" in goal)) {
@@ -1455,6 +1518,10 @@ export function readScene(input: unknown): Read<Scene> {
     const found = countedOf(goal, rows, beside, box);
     if ("path" in found) return { ok: false, errors: [found] };
     ({ answer, wall } = found);
+  } else if (goal !== null && rows !== null && ("surface" in goal || "outside" in goal)) {
+    const found = outerOf(goal, rows, cardsOf(box));
+    if ("path" in found) return { ok: false, errors: [found] };
+    answer = found;
   } else if (goal !== null) {
     const found = answerOf(goal, rows, views, box);
     if ("error" in found) return { ok: false, errors: [{ path: "/box", message: found.error }] };
@@ -1475,7 +1542,7 @@ export function readScene(input: unknown): Read<Scene> {
     goal,
     wall,
   };
-  const own = { dice, faces, track, tower, suppose, block, net, build: told, tank, pair };
+  const own = { dice, faces, track, tower, suppose, block, net, build: told, tank, pair, cuboid };
   return { ok: true, scene: { ...scene, ...own, answer } };
 }
 

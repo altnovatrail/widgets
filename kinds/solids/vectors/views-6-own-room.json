@@ -1,0 +1,72 @@
+{
+  "description": "A task of the topic: a fly in a room of 15 by 5 by 3 crawls 17 from corner to corner.",
+  "scene": {
+    "cuboid": {
+      "size": [15, 5, 3],
+      "unit": "m"
+    },
+    "box": [
+      {
+        "number": 17
+      },
+      {
+        "number": 18
+      },
+      {
+        "number": 20
+      },
+      {
+        "number": 23
+      }
+    ],
+    "goal": {
+      "shortest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "23"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "23",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "17"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "17",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "squares": {
+        "front-top": 289,
+        "front-right": 409,
+        "left-top": 349
+      }
+    }
+  }
+}

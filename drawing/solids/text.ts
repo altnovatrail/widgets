@@ -15,6 +15,7 @@
 // apart. A language it lacks falls back to English.
 
 import { offPart } from "../../kinds/solids/build.js";
+import { wayPart } from "../../kinds/solids/cuboid.js";
 import type { InSight } from "../../kinds/solids/dice.js";
 import type { CubeFace, Painted, Shape, SquareLook } from "../../kinds/solids/net.js";
 import type { BlockFace } from "../../kinds/solids/paint.js";
@@ -26,6 +27,7 @@ import { rollPart, type Standing } from "../../kinds/solids/track.js";
 import { type RowName, type Rows, rowName, rowNames } from "../../kinds/solids/views.js";
 import { wrapPart } from "../../kinds/solids/wrap.js";
 import { colourName, gearColour, type Language, thingName } from "../line/text.js";
+import { wayWords } from "./cuboidText.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -105,6 +107,7 @@ const words = {
     panelBuild: "A floor to build on by the views.",
     panelTank: "A tank of water.",
     panelPair: "Two blocks of cubes.",
+    panelCuboid: "A closed box and the way over its faces.",
     wrap: "Put a layer round",
     unwrap: "Take the layer off",
     sink: "Let the stone down",
@@ -214,6 +217,7 @@ const words = {
     panelBuild: "Место, где строят по видам.",
     panelTank: "Бак с водой.",
     panelPair: "Два блока из кубиков.",
+    panelCuboid: "Закрытая коробка и путь по её граням.",
     wrap: "Обложить слоем",
     unwrap: "Снять слой",
     sink: "Опустить камень",
@@ -345,7 +349,7 @@ export function cubeLabel(
 
 /**
  * What the panel lays, for a screen reader: a building, a block, a net, a track, a tower of dice, a
- * floor to build on, a tank or two blocks.
+ * floor to build on, a tank, two blocks or a closed box.
  */
 export function panelLabel(
   scene: {
@@ -356,6 +360,7 @@ export function panelLabel(
     readonly build?: unknown;
     readonly tank?: unknown;
     readonly pair?: unknown;
+    readonly cuboid?: unknown;
   },
   lang: Language,
 ): string {
@@ -363,6 +368,7 @@ export function panelLabel(
   if ((scene.build ?? null) !== null) return w.panelBuild;
   if ((scene.tank ?? null) !== null) return w.panelTank;
   if ((scene.pair ?? null) !== null) return w.panelPair;
+  if ((scene.cuboid ?? null) !== null) return w.panelCuboid;
   if (scene.track !== null) return w.panelTrack;
   if (scene.tower !== null) return w.panelTower;
   return scene.block !== null ? w.panelBlock : scene.net !== null ? w.panelNet : w.panel;
@@ -404,18 +410,19 @@ export interface ButtonState {
   readonly wrapped?: boolean;
   readonly sunk?: boolean;
   readonly out?: boolean;
+  readonly way?: boolean;
 }
 
 /** The states between which every button says all it ever does: nothing done yet, and all of it. */
 export const BUTTON_STATES: readonly ButtonState[] = [
   {},
-  { sawn: true, wrapped: true, sunk: true, out: true },
+  { sawn: true, wrapped: true, sunk: true, out: true, way: true },
 ];
 
 /** A button by its part: what it did is undone by it, and it says so. */
 export function buttonLabel(
   id: string,
-  { sawn = false, wrapped = false, sunk = false, out = false }: ButtonState,
+  { sawn = false, wrapped = false, sunk = false, out = false, way = false }: ButtonState,
   lang: Language,
 ): string {
   const w = words[lang];
@@ -428,6 +435,7 @@ export function buttonLabel(
     [layOffPart]: w.layOff,
     [offPart]: w.off,
     [rollPart]: w.roll,
+    [wayPart]: wayWords(way, lang),
   };
   return said[id] ?? w.back;
 }

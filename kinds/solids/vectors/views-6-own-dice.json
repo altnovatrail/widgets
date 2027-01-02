@@ -1,0 +1,69 @@
+{
+  "description": "A task of the topic: three dice glued in a row show 54 dots outside at most, 9 of their 63 hidden.",
+  "scene": {
+    "building": {
+      "rows": [[1, 1, 1]]
+    },
+    "ground": "row",
+    "box": [
+      {
+        "number": 42
+      },
+      {
+        "number": 51
+      },
+      {
+        "number": 54
+      },
+      {
+        "number": 63
+      }
+    ],
+    "goal": {
+      "outside": "largest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "63"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "63",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "54"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "54",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 54,
+    "asks": "value",
+    "witness": {
+      "dots": 63,
+      "glued": 9
+    }
+  }
+}

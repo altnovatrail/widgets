@@ -10,6 +10,15 @@
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
 import { offPart } from "../../kinds/solids/build.js";
+import {
+  flatPart,
+  type Laying,
+  layingPart,
+  layings,
+  sidesPart,
+  squaresPart,
+  wayPart,
+} from "../../kinds/solids/cuboid.js";
 import { inSight, inView, sidePart } from "../../kinds/solids/dice.js";
 import { type Move, type Scene, type State, squareOf } from "../../kinds/solids/kind.js";
 import { layOffPart, layPart } from "../../kinds/solids/pair.js";
@@ -41,6 +50,8 @@ export class SolidsDrawing
 {
   /** The target the keys' cursor stood on before the view now being shown. */
   #under: Target | undefined;
+  /** The pair of a box's faces in sight before the view now being shown. */
+  #pair: Laying | undefined;
   /** Whether the view now being shown is of the step that stood, its cubes taken off by a tap. */
   #off = false;
 
@@ -58,8 +69,12 @@ export class SolidsDrawing
     return layout(scene, width, this.lang, hidden, hosted);
   }
 
+  // The pairs of a box's faces are buttons too, which carry their numbers with them.
   protected override buttons(scene: Scene): readonly string[] {
-    return buttonsOf(scene);
+    const own = buttonsOf(scene);
+    if (scene.cuboid?.flat !== true) return own;
+    const pairs = layings.flatMap((of) => [layingPart(of), sidesPart(of), squaresPart(of)]);
+    return [...own, flatPart, ...pairs];
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -78,17 +93,21 @@ export class SolidsDrawing
   // The cursor is held by its part, not its place: a roll may change how many buttons stand before it.
   override show(view: Seen, change: Change<Move>): void {
     this.#under = this.aimed;
+    this.#pair = this.view?.state.shown ?? undefined;
     this.#off =
       this.chosen === offPart && lessonStep(view.lesson) === lessonStep(this.view?.lesson);
     super.show(view, change);
     this.#under = undefined;
+    this.#pair = undefined;
     this.#off = false;
   }
 
   // A new scene, and every new state — the tap that wrote on the square, an undo, the tutor's
   // move —, takes the solver's showing away, which lies over the state. A state leaves the keys'
   // cursor on the target it stood on; at an end of a track or with the last layer of bricks laid or
-  // taken off, whose button is dead, it goes to the other one, or Enter pressed again would choose a thing of the box.
+  // taken off, whose button is dead, it goes to the other one, and with the last two faces laid
+  // back, when no line can be drawn, to their pair, or Enter pressed again would choose a thing of
+  // the box.
   protected turned(scene: boolean, state: boolean): void {
     if (state) this.unshown();
     // A new state lets a square chosen go, but a learner takes cubes off until the button is let go,
@@ -101,6 +120,7 @@ export class SolidsDrawing
       [rollBackPart]: rollPart,
       [layPart]: layOffPart,
       [layOffPart]: layPart,
+      ...(this.#pair === undefined ? {} : { [wayPart]: layingPart(this.#pair) }),
     }[under.id];
     if (other !== undefined) this.refocus(other);
     this.refocus(under.id);

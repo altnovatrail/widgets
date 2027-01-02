@@ -1,0 +1,175 @@
+{
+  "description": "Moves a box refuses: a line with nothing laid flat, no pair of faces, a way it does not know and moves of other scenes; and what laying back leaves.",
+  "scene": {
+    "cuboid": {
+      "size": [6, 5, 3],
+      "flat": true,
+      "unit": "cm"
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 10
+      }
+    ],
+    "goal": {
+      "shortest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "opened": [],
+      "shown": null,
+      "way": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "way": true
+        },
+        "refused": "not-flat"
+      },
+      {
+        "move": {
+          "flat": "top-front"
+        },
+        "refused": "no-pair"
+      },
+      {
+        "move": {
+          "suppose": {
+            "along": "around"
+          }
+        },
+        "refused": "no-way"
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 1
+          }
+        },
+        "refused": "no-face"
+      },
+      {
+        "move": {
+          "layer": true
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "flat": "front-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "opened": ["front-top"],
+          "shown": "front-top",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "left-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "opened": ["front-top", "left-top"],
+          "shown": "left-top",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "way": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "opened": ["front-top", "left-top"],
+          "shown": "left-top",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "left-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "opened": ["front-top"],
+          "shown": "front-top",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": "front-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "opened": [],
+          "shown": null,
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "flat": true
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "way": false
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "way": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "squares": {
+        "front-top": 100,
+        "front-right": 130,
+        "left-top": 106
+      }
+    }
+  }
+}

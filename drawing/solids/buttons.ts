@@ -1,11 +1,13 @@
 // The buttons of the panel of solids that make a move, in CSS pixels: the one that lays the layer
 // of paint round the cubes without it, the one that saws a painted block apart and puts it
 // together, the two that roll a die back and on, the one that lets a tank's stone down, the one
-// that lifts a layer of its water out, and the two that take a layer of bricks off and lay one;
+// that lifts a layer of its water out, the two that take a layer of bricks off and lay one, and the
+// one that draws the straight line over the faces of a box laid flat;
 // and, where a learner builds, the one that makes no move of its own and has a tap on a place take
 // a cube off. They stand side by side in the middle of the panel under its figures. A button whose
 // move the state has none of lies faded and takes no tap. Nothing here names the DOM.
 import { offPart } from "../../kinds/solids/build.js";
+import { layingPart, layings, wayPart } from "../../kinds/solids/cuboid.js";
 import type { Move, Scene, State } from "../../kinds/solids/kind.js";
 import { squareOf } from "../../kinds/solids/kind.js";
 import { sawPart } from "../../kinds/solids/paint.js";
@@ -25,9 +27,16 @@ export function buttonsOf(scene: Scene): readonly string[] {
   if (scene.build !== null) return [offPart];
   if (scene.tank !== null) return [...(scene.tank.after === null ? [] : [sinkPart]), layerButton];
   if (scene.pair !== null) return scene.pair.brick ? [layOffPart, layPart] : [];
+  if (scene.cuboid !== null) return scene.cuboid.flat ? [wayPart] : [];
   if (scene.block === null) return [];
   return [...(scene.block.bare === null ? [] : [wrapPart]), ...(scene.block.saw ? [sawPart] : [])];
 }
+
+/** What of a scene is pressed to make a move: its buttons, and the pairs of a box's faces. */
+export const pressesOf = (scene: Scene): readonly string[] => [
+  ...buttonsOf(scene),
+  ...(scene.cuboid?.flat === true ? layings.map(layingPart) : []),
+];
 
 export interface PlacedButton {
   readonly id: string;
@@ -88,7 +97,7 @@ export function rollsTo(scene: Scene, state: Pick<State, "square">, id: string):
 }
 
 /** What the buttons read of a state. */
-export type Pressed = Partial<Pick<State, "square" | "sawn" | "wrapped" | "laid">>;
+export type Pressed = Partial<Pick<State, "square" | "sawn" | "wrapped" | "laid" | "shown">>;
 
 /** The move a button makes in a state, or none where it has none now. */
 export function buttonMove(scene: Scene, state: Pressed, id: string): Move | null {
@@ -101,6 +110,8 @@ export function buttonMove(scene: Scene, state: Pressed, id: string): Move | nul
       return { sink: true };
     case layerButton:
       return { layer: true };
+    case wayPart:
+      return (state.shown ?? null) === null ? null : { way: true };
     case layPart:
     case layOffPart: {
       const to = (state.laid ?? 0) + (id === layPart ? 1 : -1);

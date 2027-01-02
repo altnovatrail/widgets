@@ -18,23 +18,37 @@
 // it, "place-<place>-<row>" from the left and the front, and the button "take-off"; a tank, "tank",
 // the stone beside it or in it, "stone", the water it moved, "water-layer", and the buttons "sink"
 // and "lift-out"; two blocks, "block-first" and "block-second", a tap on either taking it apart, and
-// the buttons "lay" and "lay-off" of copies of the first laid in the second; the row of options,
-// "box", and each thing, "box-<id>". They follow the scene, never the layout: which cubes are in
-// sight is the small triangles of the drawing in depth that sight.ts works out. A state adds the
-// layers and cubes of the whole once the layer is laid round the cubes without paint, and every cube
-// of a block sawn apart, as a step that starts there names them. The eye's view, "eye", comes with a
-// look's state and is the drawing's alone, and so are the cubes a cut taken out or a layer lifted
-// brings in sight.
+// the buttons "lay" and "lay-off" of copies of the first laid in the second; a closed box,
+// "cuboid", each pair of its faces to lay flat, "flat-front-top", with the numbers a pair laid flat
+// writes, its short sides "sides-front-top" and the square of its way "squares-front-top", the two
+// faces laid flat, "flat", while a pair is, and the button "way"; the row of options, "box", and
+// each thing, "box-<id>". They follow the scene, never the layout: which cubes are in sight is the
+// small triangles of the drawing in depth that sight.ts works out. A state adds the layers and cubes
+// of the whole once the layer is laid round the cubes without paint, and every cube of a block sawn
+// apart, as a step that starts there names them. The eye's view, "eye", comes with a look's state
+// and is the drawing's alone, and so are the cubes a cut taken out or a layer lifted brings in sight.
 //
 // A lesson's step may hide the row of options, "box", with its things, or a thing by its own name,
 // so that the things come on one scene from a later step with every other part where it stood: a
 // hidden thing keeps its cell, and the box goes whole, its own part with it, where every thing is
-// hidden. A button, whatever it does, hides by its own part, "saw", its room kept. No other part
-// hides.
+// hidden. A button, whatever it does, hides by its own part, "saw", its room kept; and so do the
+// numbers of a pair of a box's faces, and the pair itself, its numbers with it, so that a step asks
+// for what a later one writes. No other part hides.
 import { hiddenSection } from "../hidden.js";
 import { blockCube, cubesAtStart, cutPart, layerPart } from "./block.js";
 import { offPart, placePart, standsPart } from "./build.js";
 import { cubePart, floorOf, wallPart } from "./count.js";
+import {
+  cuboidPart,
+  flatPart,
+  isLaying,
+  type Laying,
+  layingPart,
+  layings,
+  sidesPart,
+  squaresPart,
+  wayPart,
+} from "./cuboid.js";
 import { facePart, inSight, inView, sidePart } from "./dice.js";
 import type { State } from "./kind.js";
 import { netPart } from "./net.js";
@@ -75,6 +89,10 @@ export type Part = {
     | "stone"
     | "water"
     | "block"
+    | "cuboid"
+    | "flat-faces"
+    | "pair"
+    | "numbers"
     | "button"
     | "box"
     | "thing";
@@ -157,8 +175,11 @@ function towers(rows: Rows, prefix = ""): Tower[] {
   return out;
 }
 
-/** What of the state adds parts or takes them off: the layer laid round a block, it sawn apart, a layer of water lifted out. */
-type PartsState = Pick<State, "wrapped" | "sawn" | "out">;
+/**
+ * What of the state adds parts or takes them off: the layer laid round a block, it sawn apart, a
+ * layer of water lifted out, two faces of a box laid flat.
+ */
+type PartsState = Pick<State, "wrapped" | "sawn" | "out" | "shown" | "supposed">;
 
 /** The cubes of a block in sight, layer by layer from the table, and the cuts it names. */
 function blockParts(block: NonNullable<Scene["block"]>, { wrapped, sawn }: PartsState): Part[] {
@@ -205,6 +226,41 @@ const pairParts = ({ brick }: NonNullable<Scene["pair"]>): Part[] => [
   ...(brick ? [layOffPart, layPart].map((id): Part => ({ id, of: "button" })) : []),
 ];
 
+/** What of a pair of a box's faces a step hides: the pair whole, its short sides, its square. */
+export const layingHidden = (laying: Laying, hidden: readonly string[]) => {
+  const whole = hidden.includes(layingPart(laying));
+  return {
+    whole,
+    sides: whole || hidden.includes(sidesPart(laying)),
+    squares: whole || hidden.includes(squaresPart(laying)),
+  };
+};
+
+/** The closed box, and, where a learner lays its faces flat, the pairs of them and the button. */
+function cuboidParts(
+  { flat }: NonNullable<Scene["cuboid"]>,
+  { shown, supposed }: PartsState,
+  hidden: readonly string[],
+): Part[] {
+  const own: Part = { id: cuboidPart, of: "cuboid" };
+  if (!flat) return [own];
+  // A supposition that lays a pair flat lays it in place of the state's own.
+  const laid = supposed && "along" in supposed && isLaying(supposed.along) ? true : shown;
+  return [
+    own,
+    ...((laid ?? null) === null ? [] : [{ id: flatPart, of: "flat-faces" } as const]),
+    ...layings.flatMap((laying): Part[] => {
+      const out = layingHidden(laying, hidden);
+      return [
+        ...(out.whole ? [] : [{ id: layingPart(laying), of: "pair" } as const]),
+        ...(out.sides ? [] : [{ id: sidesPart(laying), of: "numbers" } as const]),
+        ...(out.squares ? [] : [{ id: squaresPart(laying), of: "numbers" } as const]),
+      ];
+    }),
+    { id: wayPart, of: "button" },
+  ];
+}
+
 /** The tower of dice, each die of it from the table up with its faces in sight. */
 const towerParts = (tower: NonNullable<Scene["tower"]>): Part[] => [
   { id: towerWhole, of: "tower" },
@@ -250,7 +306,7 @@ function viewParts(scene: Scene, view: View): Part[] {
  * step's hidden parts name is left out, the box where every thing is hidden too; any other name
  * hides nothing. A state with the layer laid round the cubes without paint, or a block sawn apart,
  * gives the block's layers and cubes as the panel then lays them, sawn with no arrow; one with a
- * layer of water lifted out gives that layer.
+ * layer of water lifted out gives that layer, and one with two faces of a box laid flat those.
  */
 export function parts(
   scene: Scene,
@@ -288,6 +344,7 @@ export function parts(
   if (scene.track !== null) out.push(...trackParts(scene.track));
   if (scene.tank !== null) out.push(...tankParts(scene.tank, state));
   if (scene.pair !== null) out.push(...pairParts(scene.pair));
+  if (scene.cuboid !== null) out.push(...cuboidParts(scene.cuboid, state, hidden));
   for (const die of scene.dice) {
     out.push({ id: die.id, of: "die" });
     const faces = inView(die) ? inSight : (["top"] as const);

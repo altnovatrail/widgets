@@ -15,7 +15,8 @@
    the squares of a track with their numbers or prints; the buttons that make a move, one that stays
    pressed; the layer of paint see-through round the cubes without it; the squares of a view told that the
    building a learner builds shows, and the frame and the tick of one that comes right; a tank's water, the
-   stone in it and the layer lifted out; the layers of a block apart and the copies laid in one.
+   stone in it and the layer lifted out; the layers of a block apart and the copies laid in one; a
+   closed box, its faces laid flat and the way over them.
    A figure drawn small in the box has thinner edges. No font is fetched: the system's own
    faces serve. */
 @import "../things.css";
@@ -66,6 +67,11 @@
   --other-front: #a5d0b8;
   --other-right: #78b092;
   --stood: #0a5fc2;
+  --side-front: #c6d9fa;
+  --side-top: #ffe9ae;
+  --side-right: #c8e6d3;
+  --side-left: #f3cfe2;
+  --way: #b0124f;
   --glass: rgba(70, 130, 200, 0.07);
   --glass-edge: #4f7fb0;
   --paper: #ffffff;
@@ -133,6 +139,11 @@
   --other-front: #7aa98f;
   --other-right: #527a65;
   --stood: #8fc1ff;
+  --side-front: #a3bbe6;
+  --side-top: #ead69a;
+  --side-right: #9dc9af;
+  --side-left: #d9a9c5;
+  --way: #a30f48;
   --glass: rgba(140, 190, 240, 0.08);
   --glass-edge: #8fb4da;
   --paper: #d9dee6;
@@ -395,6 +406,97 @@ body {
 }
 .copy.other.copy-right {
   fill: var(--other-right);
+}
+/* A closed box, each face in a colour of its own on the box, on the pairs to lay flat and laid flat;
+   the left one, out of sight, seen through; the fold between two laid flat; and the way over them, a
+   line on a light ground, from a disc to a ring. */
+.cuboid-face {
+  stroke: var(--cube-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.cuboid-face.small {
+  stroke-width: 1px;
+}
+.cuboid-sheet {
+  fill: none;
+  stroke: var(--cube-edge);
+  stroke-width: 1.5px;
+}
+.cuboid-flat.front,
+.cuboid-face.front {
+  fill: var(--side-front);
+}
+.cuboid-flat.top,
+.cuboid-face.top {
+  fill: var(--side-top);
+}
+.cuboid-flat.right,
+.cuboid-face.right {
+  fill: var(--side-right);
+}
+.cuboid-flat.left {
+  fill: var(--side-left);
+}
+.cuboid-face.plain {
+  fill: var(--paper);
+}
+.cuboid-through {
+  fill: var(--side-left);
+  fill-opacity: 0.75;
+  stroke: var(--cube-edge);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.cuboid-fold {
+  fill: var(--cube-edge);
+}
+.way-ground {
+  fill: #ffffff;
+}
+.way,
+.way-start {
+  fill: var(--way);
+}
+.way-start,
+.way-end {
+  stroke: var(--way);
+  stroke-width: 2px;
+}
+.way-start {
+  stroke: #ffffff;
+}
+.way-end {
+  fill: #ffffff;
+}
+.way-words {
+  fill: #1d2433;
+  font-weight: 700;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+.pair {
+  fill: var(--surface);
+  stroke: var(--card-edge);
+  stroke-width: 1.5px;
+}
+.pair.shown {
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+}
+.pair-sides,
+.pair-squares {
+  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pair-sides {
+  font-weight: 700;
+}
+.pair-sides.quiet {
+  fill: var(--muted);
+  font-weight: 400;
 }
 .hollow {
   fill: var(--shade);

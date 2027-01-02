@@ -1,0 +1,210 @@
+{
+  "description": "The fork: a box of 15 by 12 by 8, its shortest way 25, with 35 along the edges and 29 over the front and along an edge supposed on it.",
+  "scene": {
+    "cuboid": {
+      "size": [15, 12, 8],
+      "flat": true,
+      "unit": "cm"
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 25
+      },
+      {
+        "number": 29
+      },
+      {
+        "number": 35
+      }
+    ],
+    "goal": {
+      "shortest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "opened": [],
+      "shown": null,
+      "way": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "along": "edges"
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "along": "edges"
+          },
+          "opened": [],
+          "shown": null,
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "along": "front"
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "along": "front"
+          },
+          "opened": [],
+          "shown": null,
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "along": "front-top"
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "along": "front-top"
+          },
+          "opened": [],
+          "shown": null,
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "25"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "25",
+          "eye": null,
+          "supposed": null,
+          "opened": [],
+          "shown": null,
+          "way": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "flat": "left-top"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "along": "top"
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "along": "top"
+          },
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "way": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "along": "right"
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "along": "right"
+          },
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "29"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "29",
+          "eye": null,
+          "supposed": null,
+          "opened": ["left-top"],
+          "shown": "left-top",
+          "way": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "squares": {
+        "front-top": 625,
+        "front-right": 793,
+        "left-top": 673
+      }
+    }
+  }
+}
