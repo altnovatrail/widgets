@@ -1,0 +1,93 @@
+{
+  "description": "Three rows of five, the learner begins: the middle, 8, alone is sure to win.",
+  "scene": {
+    "places": {
+      "board": {
+        "rows": 3,
+        "columns": 5
+      }
+    },
+    "moves": ["cover"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cover": 8
+        },
+        "state": {
+          "child": [8],
+          "other": [2],
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cover": 4
+        },
+        "state": {
+          "child": [4, 8],
+          "other": [2, 6],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 1
+        },
+        "state": {
+          "child": [1],
+          "other": [3],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "beaten": {
+        "1": 3,
+        "2": 5,
+        "3": 1,
+        "4": 1,
+        "5": 2,
+        "6": 5,
+        "7": 1,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "15": 2
+      },
+      "ways": 1,
+      "right": [
+        {
+          "child": [8],
+          "other": [2],
+          "turn": "child"
+        }
+      ]
+    }
+  }
+}

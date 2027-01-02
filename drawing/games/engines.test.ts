@@ -10,6 +10,9 @@
 // names, all three without it.
 import { beforeAll, expect, test } from "vitest";
 import { games } from "../../kinds/games/index.ts";
+import type { State } from "../../kinds/games/kind.ts";
+import { isPlaces } from "../../kinds/games/modes.ts";
+import type { PlacesState } from "../../kinds/games/placesKind.ts";
 import { type Box, quiet, settled, widgetFrame } from "../../template/harness.ts";
 import {
   bundleInEngines,
@@ -24,6 +27,8 @@ import {
   undoKeys,
 } from "../play.engines.ts";
 import { layout } from "./layout.ts";
+import { placesLayout } from "./placesLayout.ts";
+import { placesTargets } from "./placesShown.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { PLAYED_AT, SAMPLE } from "./sample.ts";
 import { targetsOf } from "./shown.ts";
@@ -71,8 +76,11 @@ bundleInEngines("games", (on) => {
         if (!read.ok) throw new Error(`${file} is no scene of the kind`);
         const at = await parts();
         const { scene } = read;
-        const start = { scene, state: games.start(scene) };
-        for (const t of targetsOf(start, layout(scene, PLAYED_AT))) {
+        const state = games.start(scene);
+        const targets = isPlaces(scene)
+          ? placesTargets({ scene, state: state as PlacesState }, placesLayout(scene, PLAYED_AT))
+          : targetsOf({ scene, state: state as State }, layout(scene, PLAYED_AT));
+        for (const t of targets) {
           expect(at.get(t.id)?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(at.get(t.id)?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }
@@ -227,8 +235,41 @@ bundleInEngines("games", (on) => {
     },
   );
 
+  test(
+    "plays on places: covers answered at once, an undo, the showings and the keys",
+    slow,
+    async () => {
+      await open(named("games-6-key.json").scene);
+      await call("show_answer", {}, 0, 1);
+      await settled(tab);
+      expect(await count("rect.mark.answer")).toBe(2);
+      expect(await count("rect.mark.leads")).toBe(1);
+      await call("clear", {}, 0, 2);
+      await tapOn("square-7");
+      const covered = { child: [7], other: [1, 3], turn: "child", pair: [] };
+      expect(await stateAt(1)).toEqual(covered);
+      expect(await status()).toBe("The other covered 1. Your turn.");
+      // A square beside a covered one takes nothing.
+      await click(tab, (await parts()).get("square-6"));
+      await quiet(tab);
+      expect(await stateAt(1)).toEqual(covered);
+      await undoKeys(tab);
+      expect(await stateAt(2)).toEqual({ child: [], other: [3], turn: "child", pair: [] });
+      await (await frame()).locator("main.games > svg").focus();
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("square 1");
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(3)).toMatchObject({ child: [5], other: [3, 8] });
+      await laysHostMoves(on, named("games-places-other-starts.json").scene, ["answer"]);
+    },
+  );
+
   test("keeps every part within a phone's panel of 298, twelve cells in a row", slow, async () => {
-    for (const file of ["games-strip-12.json", "games-heap-36.json", "games-heaps-largest.json"]) {
+    for (const file of [
+      ...["games-strip-12.json", "games-heap-36.json", "games-heaps-largest.json"],
+      ...["games-places-row-partners.json", "games-6-own-ring.json"],
+    ]) {
       await open(named(file).scene);
       const wide = await frameWidth(tab, "298px");
       try {

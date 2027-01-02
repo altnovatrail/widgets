@@ -1,0 +1,28 @@
+{
+  "description": "Refused: squares covered beside each other, twice, and past the ring.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "covered": [1, 8, 1, 9]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/covered/1",
+        "message": "a square beside no covered one"
+      },
+      {
+        "path": "/covered/2",
+        "message": "a square named once"
+      },
+      {
+        "path": "/covered/3",
+        "message": "a whole number from 1 to 8"
+      }
+    ]
+  }
+}

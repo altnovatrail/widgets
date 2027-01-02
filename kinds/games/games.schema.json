@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/games/1.1/games.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/games/1.2/games.schema.json",
   "title": "A scene of the widget kind games",
-  "description": "A game of two in which the opponent answers every move of the learner at once with its best. On one of three boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; two heaps, from either of which, but never both, one takes so many or any number at a time; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, \"turn\"; the heap \"heap\", its things \"thing-1\", … and how many are left \"left\", of two heaps \"heap-1\" and \"heap-2\", their things \"heap-1.thing-1\", … and \"left-1\" and \"left-2\", or the cells \"cell-1\", … and the counter \"counter\"; a button \"take-2\", beside two heaps the one button \"take\" of the things tapped, or \"answer\" where the turn is the opponent's; the table \"table\", its numbers \"number-0\", …; the log \"log\", a round \"log.1\" and its numbers \"log.1.child-took\", \"log.1.child-left\", \"log.1.other-took\" and \"log.1.other-left\", of two heaps \"log.1.child-left-1\", …. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A game of two in which the opponent answers every move of the learner at once with its best. On places, where the two cover a square each in turn, never beside a covered one, and whoever cannot move loses; or on one of three boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; two heaps, from either of which, but never both, one takes so many or any number at a time; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; on places every such move, or the partner of a square; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, \"turn\"; the heap \"heap\", its things \"thing-1\", … and how many are left \"left\", of two heaps \"heap-1\" and \"heap-2\", their things \"heap-1.thing-1\", … and \"left-1\" and \"left-2\", or the cells \"cell-1\", … and the counter \"counter\"; a button \"take-2\", beside two heaps the one button \"take\" of the things tapped, or \"answer\" where the turn is the opponent's; the table \"table\", its numbers \"number-0\", …; the log \"log\", a round \"log.1\" and its numbers \"log.1.child-took\", \"log.1.child-left\", \"log.1.other-took\" and \"log.1.other-left\", of two heaps \"log.1.child-left-1\", …; on places the squares \"square-1\", …, and those nobody may cover, \"out\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "heap": {
@@ -313,6 +313,62 @@
       ],
       "unevaluatedProperties": false
     },
+    "places": {
+      "description": "The squares two players cover in turn, one each, never one beside a covered square; whoever cannot move loses. Numbered from 1: a row from the left, a ring from its top as a clock goes, a board row by row.",
+      "type": "object",
+      "properties": {
+        "row": {
+          "description": "So many squares side by side.",
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 11
+        },
+        "ring": {
+          "description": "So many squares round a ring, the last beside the first.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 12
+        },
+        "board": {
+          "description": "Squares in rows and columns, 16 at most; beside is sharing a side.",
+          "type": "object",
+          "properties": {
+            "rows": {
+              "description": "How many rows.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 4
+            },
+            "columns": {
+              "description": "How many columns.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "rows",
+            "columns"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    },
+    "covered": {
+      "description": "The squares covered before the scene begins, in the order they were played, the two in turn, the last by the one who does not move now; none beside another, and a square left free. None where left out.",
+      "type": "array",
+      "items": {
+        "description": "A square.",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 16
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
     "take": {
       "description": "How many one may take at a time, or how many cells one may move the counter.",
       "oneOf": [
@@ -354,14 +410,16 @@
       ]
     },
     "moves": {
-      "description": "What the scene plays: take, the learner's takes, each answered at once; mark, a number of the table or a cell of the strip marked bad; suppose, a first take a lesson's fork plays as its option, made by no tap. None where left out, a scene only to look at and mark with the pen.",
+      "description": "What the scene plays: take, the learner's takes, each answered at once; mark, a number of the table or a cell of the strip marked bad; suppose, a first take a lesson's fork plays as its option, made by no tap; on places cover, the learner's covers, each answered at once, and partner, a square lit with its partner, by a lesson's fork or, where the goal asks it, by a tap. None where left out, a scene only to look at and mark with the pen.",
       "type": "array",
       "items": {
         "description": "A move.",
         "enum": [
           "take",
           "mark",
-          "suppose"
+          "suppose",
+          "cover",
+          "partner"
         ]
       },
       "minItems": 1,
@@ -369,7 +427,7 @@
       "uniqueItems": true
     },
     "goal": {
-      "description": "The goal, one: first, how many to take first to be sure to win, where one first take alone is; bad, the bad numbers up to a bound, or every bad cell ahead of the counter; give, the one number of some that is bad for whoever begins; win, the game won, its key the learner's moves against the best answers, or unreachable where the opponent can always win.",
+      "description": "The goal, one: first, how many to take first to be sure to win, where one first take alone is; bad, the bad numbers up to a bound, or every bad cell ahead of the counter; give, the one number of some that is bad for whoever begins; win, the game won, its key the learner's moves against the best answers, or unreachable where the opponent can always win. On places first is the one square sure to win, and sure and partner are theirs alone.",
       "type": "object",
       "properties": {
         "first": {
@@ -427,6 +485,35 @@
         "win": {
           "description": "The game won.",
           "const": true
+        },
+        "sure": {
+          "description": "On places, every square whose cover is sure to win: a state meets it with any one of them covered, and the key is the list.",
+          "const": true
+        },
+        "partner": {
+          "description": "On places without cover, the partner of a square, tapped by the learner.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "The square whose partner is asked.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "by": {
+              "description": "How the partner lies: turn, half a turn about the middle, in a ring straight across; upright, over the upright line through the middle of a board, left with right; level, over the level line, top with bottom. In a row and a ring, turn alone.",
+              "enum": [
+                "turn",
+                "upright",
+                "level"
+              ]
+            }
+          },
+          "required": [
+            "of",
+            "by"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -434,9 +521,6 @@
       "unevaluatedProperties": false
     }
   },
-  "required": [
-    "take"
-  ],
   "oneOf": [
     {
       "description": "A game on a heap.",
@@ -450,7 +534,8 @@
         }
       },
       "required": [
-        "heap"
+        "heap",
+        "take"
       ],
       "not": {
         "description": "A scene that gives two heaps or a strip.",
@@ -476,6 +561,98 @@
             "required": [
               "strip"
             ]
+          },
+          {
+            "description": "A scene that gives places.",
+            "properties": {
+              "places": {
+                "description": "The member places."
+              }
+            },
+            "required": [
+              "places"
+            ]
+          },
+          {
+            "description": "A scene that gives covered.",
+            "properties": {
+              "covered": {
+                "description": "The member covered."
+              }
+            },
+            "required": [
+              "covered"
+            ]
+          },
+          {
+            "description": "A scene that plays cover.",
+            "properties": {
+              "moves": {
+                "description": "With cover.",
+                "contains": {
+                  "description": "cover.",
+                  "const": "cover"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene that plays partner.",
+            "properties": {
+              "moves": {
+                "description": "With partner.",
+                "contains": {
+                  "description": "partner.",
+                  "const": "partner"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene with the goal sure.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "sure": {
+                    "description": "sure."
+                  }
+                },
+                "required": [
+                  "sure"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          {
+            "description": "A scene with the goal partner.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "partner": {
+                    "description": "partner."
+                  }
+                },
+                "required": [
+                  "partner"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
           }
         ]
       }
@@ -485,10 +662,14 @@
       "properties": {
         "heaps": {
           "description": "The member heaps."
+        },
+        "take": {
+          "description": "The member take."
         }
       },
       "required": [
-        "heaps"
+        "heaps",
+        "take"
       ],
       "not": {
         "description": "A scene that gives heap, strip or table, or plays mark.",
@@ -540,6 +721,98 @@
             "required": [
               "moves"
             ]
+          },
+          {
+            "description": "A scene that gives places.",
+            "properties": {
+              "places": {
+                "description": "The member places."
+              }
+            },
+            "required": [
+              "places"
+            ]
+          },
+          {
+            "description": "A scene that gives covered.",
+            "properties": {
+              "covered": {
+                "description": "The member covered."
+              }
+            },
+            "required": [
+              "covered"
+            ]
+          },
+          {
+            "description": "A scene that plays cover.",
+            "properties": {
+              "moves": {
+                "description": "With cover.",
+                "contains": {
+                  "description": "cover.",
+                  "const": "cover"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene that plays partner.",
+            "properties": {
+              "moves": {
+                "description": "With partner.",
+                "contains": {
+                  "description": "partner.",
+                  "const": "partner"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene with the goal sure.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "sure": {
+                    "description": "sure."
+                  }
+                },
+                "required": [
+                  "sure"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          {
+            "description": "A scene with the goal partner.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "partner": {
+                    "description": "partner."
+                  }
+                },
+                "required": [
+                  "partner"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
           }
         ]
       }
@@ -556,7 +829,8 @@
         }
       },
       "required": [
-        "strip"
+        "strip",
+        "take"
       ],
       "not": {
         "description": "A scene that gives heap, two heaps or table, or the goal give.",
@@ -592,6 +866,276 @@
             },
             "required": [
               "table"
+            ]
+          },
+          {
+            "description": "A scene with the goal give.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "give": {
+                    "description": "give."
+                  }
+                },
+                "required": [
+                  "give"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          {
+            "description": "A scene that gives places.",
+            "properties": {
+              "places": {
+                "description": "The member places."
+              }
+            },
+            "required": [
+              "places"
+            ]
+          },
+          {
+            "description": "A scene that gives covered.",
+            "properties": {
+              "covered": {
+                "description": "The member covered."
+              }
+            },
+            "required": [
+              "covered"
+            ]
+          },
+          {
+            "description": "A scene that plays cover.",
+            "properties": {
+              "moves": {
+                "description": "With cover.",
+                "contains": {
+                  "description": "cover.",
+                  "const": "cover"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene that plays partner.",
+            "properties": {
+              "moves": {
+                "description": "With partner.",
+                "contains": {
+                  "description": "partner.",
+                  "const": "partner"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene with the goal sure.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "sure": {
+                    "description": "sure."
+                  }
+                },
+                "required": [
+                  "sure"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          {
+            "description": "A scene with the goal partner.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "partner": {
+                    "description": "partner."
+                  }
+                },
+                "required": [
+                  "partner"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A game on places.",
+      "properties": {
+        "places": {
+          "description": "The member places."
+        }
+      },
+      "required": [
+        "places"
+      ],
+      "not": {
+        "description": "A scene that gives, plays or asks what another board has.",
+        "anyOf": [
+          {
+            "description": "A scene that gives heap.",
+            "properties": {
+              "heap": {
+                "description": "The member heap."
+              }
+            },
+            "required": [
+              "heap"
+            ]
+          },
+          {
+            "description": "A scene that gives heaps.",
+            "properties": {
+              "heaps": {
+                "description": "The member heaps."
+              }
+            },
+            "required": [
+              "heaps"
+            ]
+          },
+          {
+            "description": "A scene that gives strip.",
+            "properties": {
+              "strip": {
+                "description": "The member strip."
+              }
+            },
+            "required": [
+              "strip"
+            ]
+          },
+          {
+            "description": "A scene that gives table.",
+            "properties": {
+              "table": {
+                "description": "The member table."
+              }
+            },
+            "required": [
+              "table"
+            ]
+          },
+          {
+            "description": "A scene that gives thing.",
+            "properties": {
+              "thing": {
+                "description": "The member thing."
+              }
+            },
+            "required": [
+              "thing"
+            ]
+          },
+          {
+            "description": "A scene that gives take.",
+            "properties": {
+              "take": {
+                "description": "The member take."
+              }
+            },
+            "required": [
+              "take"
+            ]
+          },
+          {
+            "description": "A scene that gives last.",
+            "properties": {
+              "last": {
+                "description": "The member last."
+              }
+            },
+            "required": [
+              "last"
+            ]
+          },
+          {
+            "description": "A scene that plays take.",
+            "properties": {
+              "moves": {
+                "description": "With take.",
+                "contains": {
+                  "description": "take.",
+                  "const": "take"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene that plays mark.",
+            "properties": {
+              "moves": {
+                "description": "With mark.",
+                "contains": {
+                  "description": "mark.",
+                  "const": "mark"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene that plays suppose.",
+            "properties": {
+              "moves": {
+                "description": "With suppose.",
+                "contains": {
+                  "description": "suppose.",
+                  "const": "suppose"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene with the goal bad.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "bad": {
+                    "description": "bad."
+                  }
+                },
+                "required": [
+                  "bad"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
             ]
           },
           {
@@ -724,7 +1268,39 @@
       }
     },
     {
-      "description": "The goal first, only where the scene plays take.",
+      "description": "A square sure to win is the learner's.",
+      "if": {
+        "description": "A scene with the goal sure.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "sure": {
+                "description": "sure."
+              }
+            },
+            "required": [
+              "sure"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "The learner starts.",
+        "properties": {
+          "starts": {
+            "description": "No other.",
+            "const": "child"
+          }
+        }
+      }
+    },
+    {
+      "description": "The goal first, only where the scene plays take, or on places cover.",
       "if": {
         "description": "A scene with the goal first.",
         "properties": {
@@ -746,18 +1322,38 @@
         ]
       },
       "then": {
-        "description": "A scene that plays take.",
-        "properties": {
-          "moves": {
-            "description": "With take.",
-            "contains": {
-              "description": "take.",
-              "const": "take"
-            }
+        "description": "One of the two.",
+        "anyOf": [
+          {
+            "description": "A scene that plays take.",
+            "properties": {
+              "moves": {
+                "description": "With take.",
+                "contains": {
+                  "description": "take.",
+                  "const": "take"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene that plays cover.",
+            "properties": {
+              "moves": {
+                "description": "With cover.",
+                "contains": {
+                  "description": "cover.",
+                  "const": "cover"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
           }
-        },
-        "required": [
-          "moves"
         ]
       }
     },
@@ -838,7 +1434,7 @@
       }
     },
     {
-      "description": "The goal win, only where the scene plays take.",
+      "description": "The goal win, only where the scene plays take, or on places cover.",
       "if": {
         "description": "A scene with the goal win.",
         "properties": {
@@ -860,13 +1456,71 @@
         ]
       },
       "then": {
-        "description": "A scene that plays take.",
+        "description": "One of the two.",
+        "anyOf": [
+          {
+            "description": "A scene that plays take.",
+            "properties": {
+              "moves": {
+                "description": "With take.",
+                "contains": {
+                  "description": "take.",
+                  "const": "take"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "A scene that plays cover.",
+            "properties": {
+              "moves": {
+                "description": "With cover.",
+                "contains": {
+                  "description": "cover.",
+                  "const": "cover"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal sure, only where the scene plays cover.",
+      "if": {
+        "description": "A scene with the goal sure.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "sure": {
+                "description": "sure."
+              }
+            },
+            "required": [
+              "sure"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "A scene that plays cover.",
         "properties": {
           "moves": {
-            "description": "With take.",
+            "description": "With cover.",
             "contains": {
-              "description": "take.",
-              "const": "take"
+              "description": "cover.",
+              "const": "cover"
             }
           }
         },
@@ -874,12 +1528,70 @@
           "moves"
         ]
       }
+    },
+    {
+      "description": "The goal partner, only where the scene plays partner and not cover.",
+      "if": {
+        "description": "A scene with the goal partner.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "partner": {
+                "description": "partner."
+              }
+            },
+            "required": [
+              "partner"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "Partners, and no cover.",
+        "allOf": [
+          {
+            "description": "A scene that plays partner.",
+            "properties": {
+              "moves": {
+                "description": "With partner.",
+                "contains": {
+                  "description": "partner.",
+                  "const": "partner"
+                }
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          }
+        ],
+        "not": {
+          "description": "A scene that plays cover.",
+          "properties": {
+            "moves": {
+              "description": "With cover.",
+              "contains": {
+                "description": "cover.",
+                "const": "cover"
+              }
+            }
+          },
+          "required": [
+            "moves"
+          ]
+        }
+      }
     }
   ],
   "unevaluatedProperties": false,
   "$defs": {
     "move": {
-      "description": "A take, the opponent's turn, a mark, or a first take supposed.",
+      "description": "A take, the opponent's turn, a mark, or a first take supposed; on places a cover, the opponent's turn, or a square lit with its partner.",
       "oneOf": [
         {
           "description": "So many taken, or cells moved, with the opponent's best answer in the same move.",
@@ -996,11 +1708,89 @@
           "required": [
             "suppose"
           ]
+        },
+        {
+          "description": "On places, a free square covered, with the opponent's best answer in the same move.",
+          "type": "object",
+          "properties": {
+            "cover": {
+              "description": "The square.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "cover"
+          ]
+        },
+        {
+          "description": "On places, a square lit with its partner: by how the partner lies, as a fork's option lights it, or with the square a tap names, the same two let go.",
+          "type": "object",
+          "properties": {
+            "partner": {
+              "description": "The square, and its partner.",
+              "type": "object",
+              "properties": {
+                "of": {
+                  "description": "The square.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "by": {
+                  "description": "How the partner lies: turn, half a turn about the middle, in a ring straight across; upright, over the upright line through the middle of a board, left with right; level, over the level line, top with bottom. In a row and a ring, turn alone.",
+                  "enum": [
+                    "turn",
+                    "upright",
+                    "level"
+                  ]
+                },
+                "to": {
+                  "description": "The square a tap names.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                }
+              },
+              "required": [
+                "of"
+              ],
+              "oneOf": [
+                {
+                  "description": "By how it lies.",
+                  "properties": {
+                    "by": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "by"
+                  ]
+                },
+                {
+                  "description": "By its number.",
+                  "properties": {
+                    "to": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "to"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "partner"
+          ]
         }
       ]
     },
     "state": {
-      "description": "A state: how many are left and whose turn it is, and the marks; never what each took, which the panel writes from the moves made.",
+      "description": "A state: how many are left and whose turn it is, and the marks; never what each took, which the panel writes from the moves made. On places the squares each has covered, whose turn it is and the two squares lit.",
       "type": "object",
       "properties": {
         "left": {
@@ -1049,11 +1839,45 @@
             "maximum": 36
           },
           "uniqueItems": true
+        },
+        "child": {
+          "description": "On places that play the game, the squares the learner has covered, ascending.",
+          "type": "array",
+          "items": {
+            "description": "A square.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "uniqueItems": true
+        },
+        "other": {
+          "description": "On places that play the game, those the opponent has covered, ascending.",
+          "type": "array",
+          "items": {
+            "description": "A square.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "uniqueItems": true
+        },
+        "pair": {
+          "description": "On places that play partner, the two squares lit, the one asked of first; empty while none are.",
+          "type": "array",
+          "items": {
+            "description": "A square.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "maxItems": 2,
+          "uniqueItems": true
         }
       }
     },
     "key": {
-      "description": "The key of a scene: a whole number, how many to take first, the heap to give or the learner's moves to a win; unreachable, where the opponent can always win; or the bad numbers, ascending.",
+      "description": "The key of a scene: a whole number, how many to take first, the heap to give or the learner's moves to a win; unreachable, where the opponent can always win; or the bad numbers, ascending. On places the one square sure to win or the partner asked, the learner's covers to a win, unreachable, or the squares sure to win, ascending.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -1066,10 +1890,10 @@
           "const": "unreachable"
         },
         {
-          "description": "The bad numbers of the goal bad, ascending.",
+          "description": "The bad numbers of the goal bad, or the squares of the goal sure, ascending.",
           "type": "array",
           "items": {
-            "description": "A bad number.",
+            "description": "A bad number, or a square.",
             "type": "integer",
             "minimum": 1,
             "maximum": 36

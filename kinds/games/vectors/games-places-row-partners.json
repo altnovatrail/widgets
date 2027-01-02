@@ -1,0 +1,117 @@
+{
+  "description": "A row of eleven with partners lit by half a turn: the middle has none, the two beside it touch nothing but it, and a row has no other lines.",
+  "scene": {
+    "places": {
+      "row": 11
+    },
+    "covered": [6],
+    "moves": ["cover", "partner"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [6],
+      "turn": "child",
+      "pair": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "child": [],
+          "other": [6],
+          "turn": "child",
+          "pair": [1, 11]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 5,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "child": [],
+          "other": [6],
+          "turn": "child",
+          "pair": [5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 6,
+            "by": "turn"
+          }
+        },
+        "refused": "no-partner"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "by": "upright"
+          }
+        },
+        "refused": "no-partner"
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 2,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "child": [],
+          "other": [6],
+          "turn": "child",
+          "pair": [2, 10]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 1
+        },
+        "state": {
+          "child": [1],
+          "other": [3, 6],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 4
+        },
+        "refused": "beside"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 22, 9]
+    },
+    "ends": []
+  }
+}

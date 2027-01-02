@@ -1,0 +1,20 @@
+{
+  "description": "Refused: a row and a ring at once.",
+  "scene": {
+    "places": {
+      "row": 5,
+      "ring": 8
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/places",
+        "message": "one form, row, ring, board"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Refused: a goal of a heap on places.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "moves": ["cover"],
+    "goal": {
+      "bad": {
+        "to": 4
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/bad",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal",
+        "message": "one goal, first or sure or win or partner"
+      }
+    ]
+  }
+}

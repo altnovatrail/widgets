@@ -7,9 +7,12 @@
 // opponent took and what each left, of two heaps in either. They follow the scene, and of the state
 // only whose turn it is, never the layout. A lesson's step may hide how many are left, the table and
 // the log, each with all it holds, the room of each kept while something shown lies under it; and a
-// button by its own part, its room kept.
+// button by its own part, its room kept. The parts of a game on places are placesParts.ts's.
 import { type Heap, type Turn, total, turns } from "./game.js";
 import { positionOf, type State } from "./kind.js";
+import { type AnyScene, type AnyState, isPlaces } from "./modes.js";
+import type { PlacesState } from "./placesKind.js";
+import { type PlacesPart, placesParts } from "./placesParts.js";
 import { type Board, buttonTakes, playsGame, rounds, type Scene } from "./scene.js";
 
 /** The numbers of a take in the log: how many were taken, and how many it left, of two heaps in each. */
@@ -127,13 +130,27 @@ function sectionOf(part: Part): string | undefined {
   return part.of === "log" || part.of === "round" || part.of === "entry" ? LOG : undefined;
 }
 
+/** Every part of a scene of games on any board at a state, its start where none is given. */
+export const parts = (
+  scene: AnyScene,
+  hidden: readonly string[] = [],
+  state: AnyState = {},
+): (Part | PlacesPart)[] =>
+  isPlaces(scene)
+    ? placesParts(scene, hidden, state as PlacesState)
+    : countedParts(scene, hidden, state as State);
+
 /**
- * Every part of the scene at a state, its start where none is given, in its order from the top: the
+ * Every part of a game on one count at a state, in its order from the top: the
  * log, whose turn it is and how many are left only where the scene plays the game. The sections the
  * step hides are left out with all they hold, and so is each button it names; any other ID hides
  * nothing.
  */
-export function parts(scene: Scene, hidden: readonly string[] = [], state: State = {}): Part[] {
+export function countedParts(
+  scene: Scene,
+  hidden: readonly string[] = [],
+  state: State = {},
+): Part[] {
   const all: Part[] = [
     ...(playsGame(scene) ? [{ id: TURN, of: "turn" } as const] : []),
     ...laid(scene),

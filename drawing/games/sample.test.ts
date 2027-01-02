@@ -5,6 +5,7 @@
 // kind's own.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { placesOperations } from "../../kinds/games/placesScene.ts";
 import { operations } from "../../kinds/games/scene.ts";
 import { sampleOfEngines } from "../sample.fixture.ts";
 import { PLAYED_AT, SAMPLE, type Sampled, things, UNHANDLED } from "./sample.ts";
@@ -25,6 +26,11 @@ describe("what a vector draws", () => {
     expect([...things(vectorOf("games-strip-bad"))]).toEqual([
       ...["a strip", "the look picture", "goal bad", "the move mark"],
     ]);
+    expect([...things(vectorOf("games-6-key"))]).toEqual([
+      ...["places in a ring", "squares covered before", "partners in a ring", "places, goal win"],
+      ...["the move partner", "the move cover", "the last square covered by the learner"],
+      "covered by the other",
+    ]);
   });
 
   test("is nothing for a vector the kind does not take or with no start", () => {
@@ -40,5 +46,7 @@ test("each move a tap plays has its handle, so none waits for one", () => {
   ) as { handles: { name: string }[] };
   const names = file.handles.map((handle) => handle.name);
   expect(UNHANDLED).toEqual([]);
-  for (const move of [...operations, "answer"]) expect(names, move).toContain(move);
+  for (const move of [...operations, ...placesOperations, "answer"]) {
+    expect(names, move).toContain(move);
+  }
 });

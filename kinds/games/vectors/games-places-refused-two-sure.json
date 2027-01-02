@@ -1,0 +1,27 @@
+{
+  "description": "Refused: two rows of four, 2 covered, have two squares sure to win, so that no one of them is the answer.",
+  "scene": {
+    "places": {
+      "board": {
+        "rows": 2,
+        "columns": 4
+      }
+    },
+    "covered": [2],
+    "moves": ["cover"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/first",
+        "message": "a game with one square alone that is sure to win"
+      }
+    ]
+  }
+}

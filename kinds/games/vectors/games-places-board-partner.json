@@ -1,0 +1,90 @@
+{
+  "description": "Three rows of four, over the upright line: the partner of 2 is 3, which touches it; over the level line a square of the middle row is its own.",
+  "scene": {
+    "places": {
+      "board": {
+        "rows": 3,
+        "columns": 4
+      }
+    },
+    "moves": ["partner"],
+    "goal": {
+      "partner": {
+        "of": 2,
+        "by": "upright"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pair": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 2,
+            "to": 3
+          }
+        },
+        "state": {
+          "pair": [2, 3]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 5,
+            "by": "level"
+          }
+        },
+        "refused": "no-partner"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "pair": [1, 12]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "by": "level"
+          }
+        },
+        "state": {
+          "pair": [1, 9]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "by": "upright",
+      "touch": true,
+      "ways": 1,
+      "right": [
+        {
+          "pair": [2, 3]
+        }
+      ]
+    }
+  }
+}

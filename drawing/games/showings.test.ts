@@ -80,6 +80,7 @@ test("two showings of one version lie together, the later over the earlier", () 
     next: ["take-2"],
     answer: ["number-3"],
     line: [],
+    theirs: [],
     number,
   });
   expect(joined({ ...first, line, number }, NOTHING)).toEqual({ ...first, line, number });

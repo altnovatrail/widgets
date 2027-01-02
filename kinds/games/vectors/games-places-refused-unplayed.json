@@ -1,0 +1,23 @@
+{
+  "description": "Refused: a game to win that the scene does not play.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "moves": ["partner"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/win",
+        "message": "win only where the scene plays cover"
+      }
+    ]
+  }
+}

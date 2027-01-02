@@ -2,9 +2,10 @@
 // the game itself. The next move: the button of a take that is sure to win or of the opponent's
 // turn, or the next number to mark. The answer: the first take ringed on its button, the bad numbers
 // ringed, or the takes of both to the win in the log. And why a number is bad or not: the number
-// ringed, and those its takes lead to. What a showing lays is laid by shown.ts.
+// ringed, and those its takes lead to. What a showing lays is laid by shown.ts;
+// the showings on places are placesShowings.ts's.
 import { type Left, type Ply, type Take, total, winning } from "../../kinds/games/game.js";
-import { games } from "../../kinds/games/index.js";
+import { counted } from "../../kinds/games/index.js";
 import { nextMark, nextMove, positionOf } from "../../kinds/games/kind.js";
 import { ANSWER, GO, markPart, takePart } from "../../kinds/games/parts.js";
 import { across, buttonTakes, leftAtFirst, type Scene } from "../../kinds/games/scene.js";
@@ -19,9 +20,11 @@ export interface Showing {
   readonly line: readonly Ply[];
   /** The number shown and those one take leads to from it, by their parts. */
   readonly number: { readonly id: string; readonly leads: readonly string[] } | null;
+  /** On places, the opponent's squares on the way to the win. */
+  readonly theirs: readonly string[];
 }
 
-export const NOTHING: Showing = { next: [], answer: [], line: [], number: null };
+export const NOTHING: Showing = { next: [], answer: [], line: [], number: null, theirs: [] };
 
 /** The parts of a take: its button, or of two heaps the things it takes and the one button. */
 const partsOfTake = (left: Left, take: Take): readonly string[] =>
@@ -33,7 +36,7 @@ const partsOfTake = (left: Left, take: Take): readonly string[] =>
  */
 export function nextShown({ scene, state }: Seen): Showing | string {
   if (scene.goal === null) return "no-goal";
-  if (games.meets(scene, state)) return "met";
+  if (counted.meets(scene, state)) return "met";
   const mark = nextMark(scene, state);
   if (mark !== undefined) return { ...NOTHING, next: [markPart(scene, mark)] };
   const position = positionOf(scene, state);
@@ -59,7 +62,7 @@ export function answerShown({ scene, state }: Seen): Showing | string {
   if (goal.asks !== "win") {
     return { ...NOTHING, answer: goal.bad.map((n) => markPart(scene, n)) };
   }
-  if (games.meets(scene, state)) return "met";
+  if (counted.meets(scene, state)) return "met";
   const position = positionOf(scene, state);
   if (total(position.left) === 0) return "over";
   const line = winning(rule, position);
@@ -92,4 +95,5 @@ export const joined = (before: Showing, showing: Showing): Showing => ({
   answer: showing.answer.length > 0 ? showing.answer : before.answer,
   line: showing.line.length > 0 ? showing.line : before.line,
   number: showing.number ?? before.number,
+  theirs: showing.answer.length > 0 ? showing.theirs : before.theirs,
 });

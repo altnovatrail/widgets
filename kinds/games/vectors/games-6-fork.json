@@ -1,0 +1,172 @@
+{
+  "description": "Развилка of the lesson: two rows of four, the opponent has covered 2. Its partner by each rule, as the options light it: 3, over the upright line, and 6, over the level one, both touch it; 7, by half a turn, does not. 7 and 4 are both sure to win, and 8, the farthest, loses at once.",
+  "scene": {
+    "places": {
+      "board": {
+        "rows": 2,
+        "columns": 4
+      }
+    },
+    "covered": [2],
+    "moves": ["cover", "partner"],
+    "goal": {
+      "sure": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [2],
+      "turn": "child",
+      "pair": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 2,
+            "by": "upright"
+          }
+        },
+        "state": {
+          "child": [],
+          "other": [2],
+          "turn": "child",
+          "pair": [2, 3]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 2,
+            "by": "level"
+          }
+        },
+        "state": {
+          "child": [],
+          "other": [2],
+          "turn": "child",
+          "pair": [2, 6]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 2,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "child": [],
+          "other": [2],
+          "turn": "child",
+          "pair": [2, 7]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 7
+        },
+        "state": {
+          "child": [7],
+          "other": [2, 4],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cover": 5
+        },
+        "state": {
+          "child": [5, 7],
+          "other": [2, 4],
+          "turn": "other",
+          "pair": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 4
+        },
+        "state": {
+          "child": [4],
+          "other": [2, 5],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 8
+        },
+        "state": {
+          "child": [8],
+          "other": [2, 5],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 5
+        },
+        "state": {
+          "child": [5],
+          "other": [2, 8],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4, 7],
+    "asks": "values",
+    "witness": {
+      "beaten": {
+        "5": 8,
+        "8": 5
+      },
+      "ways": 2,
+      "right": [
+        {
+          "child": [4],
+          "other": [2, 5],
+          "turn": "child",
+          "pair": []
+        },
+        {
+          "child": [7],
+          "other": [2, 4],
+          "turn": "child",
+          "pair": []
+        }
+      ]
+    }
+  }
+}

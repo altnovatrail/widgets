@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R331.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R332.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6616,7 +6616,7 @@
 
 ## The games against an opponent
 
-**R289. The kind `games` is a game of two on one count, how many are left, laid as a heap or as a strip, or on the counts of two heaps, on the core of games. The opponent's answer comes in the learner's own move, its best by the core, and from a bad number the least; where the turn is the opponent's, its take is a move of its own, by its button. The state holds what is left, whose turn it is and the numbers marked bad, never who took what. The rule always takes 1 among its numbers, or beside two heaps any number. A fork's option is a supposition: a first take, its answer and the reply sure to win, in one move. The first move asked has to be the only one sure to win. The heap goes to 36, and its table with it. The limits are 5,000 states and 10 million units of work.**
+**R289. The kind `games` is a game of two on one count, how many are left, laid as a heap or as a strip, or on the counts of two heaps, on the core of games; a game of places is its second board. The opponent's answer comes in the learner's own move, its best by the core, and from a bad number the least; where the turn is the opponent's, its take is a move of its own, by its button. The state holds what is left, whose turn it is and the numbers marked bad, never who took what. The rule always takes 1 among its numbers, or beside two heaps any number. A fork's option is a supposition: a first take, its answer and the reply sure to win, in one move. The first move asked has to be the only one sure to win. The heap goes to 36, and its table with it. The limits are 5,000 states and 10 million units of work.**
 - **The end is read off the turn**: once nothing is left, `turn` is the one who did not make the last move, which with the rule says who won.
 - **0 on the table and the strip's last cell are the end**, laid apart and never marked: which of the two is good to be left with follows from the rule, and a child would argue with the mark, not with the game.
 - **Toward the bad numbers the search goes one mark at a time**, a wrong one let go and then the least not marked, since the sets of marks of a table of 36 pass any limit; every other mark is a move all the same.
@@ -7657,3 +7657,28 @@
 - the lucky cells told by a list — a list could disagree with the statement; a rule cannot.
 
 — *Consequence:* `kinds/tree/` — `partners.ts`, `middle.ts`, `throws.ts`, `cases.ts`, `casesForms.ts`, `casesSchema.ts`, `otherSchema.ts`, `schema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `index.ts`, `tree.schema.json`, `tree.handles.json`, the vectors `count-in-groups-6-*`, `figure-counting-6-*`, `chance-6-*`, `tree-partners-*`, `tree-middle-*`, `tree-throws-*`; `drawing/tree/` — `partnersPicture.ts`, `middlePicture.ts`, `throwsPicture.ts`, `casesPicture.ts`, `casesPanel.ts`, `casesText.ts`, `modes.ts`, `showings.ts`, `gesture.ts`, `handles.ts`, `treeDrawing.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/tree-*-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+**R331. A game of places is a second board of `games`, by the scene's member `places`: a row, a ring or a board of squares, one covered a turn and never beside a covered one, whoever cannot move loses. The state says who covered which squares and which two are lit as partners. The goals are the one square sure to win, every such square, the game won, and the partner of a square. The schema is 1.2.**
+
+- **The opponent answers in the learner's own move**, its best by the core of games, as on a heap; of answers as good one that ends the game, then the smallest square.
+- **Who covered what is in the state, the order is not**: a picture of the state needs the two colours, and two orders that cover alike are one position.
+- **The partner is a move that plays nothing.** A step or a fork's option names the rule — half a turn, or over a line — and the kind finds the square; a learner taps the square where that is the question, and then the scene plays no covers, as one tap cannot mean both.
+- **Where the partner is asked, a pair is called only "lit"**, right or wrong, and so is one that no rule gives: the panel judges no tap. That two squares touch is said and drawn in red either way, since it is the thing to see.
+- **Every state that wins is named in the proof**, up to 64, for a step that plays to the end takes any of them.
+- **A square nobody may cover is dimmed and no target**, and a step that asks which those are hides the look by the part `out`.
+- **One drawing for both boards**, which asks the scene which of two layouts to lay; the line of colours stands in place of the log.
+
+— *Why:* spec's map of the lessons of grade 6 builds `games` on a partner for every square: the learner covers the square across the middle and always has an answer. The child has to see which squares go out, the two partners, and that partners by a wrong rule touch and bar each other, which is why the rule fails. On two rows of four with one covered two squares win, so the fork asks the rule by which the partner is found, not the square; and the kind refuses `first` there rather than take one of two right answers for wrong.
+
+— *Rejected:*
+- a kind of its own — the opponent, the turn, the win and the button of its first move are those of `games`, and the core is one;
+- a mode of `cells` — its solver searches the learner's moves alone;
+- a log under the squares — the squares hold it all but the order, which no step asks;
+- the order of the covers in the state — one position would be many states of a step;
+- the axis or the middle drawn from the start — it is the answer to the fork;
+- a supposition of a first square, as a heap has — a cover with its answer already shows how 8 loses;
+- a line that says why a square is refused — it is dimmed, and no target;
+- a row of twelve — its squares would be under 24 px on a phone whose panel is 288, and no scene of the lesson asks it;
+- the goal of an answer as one member, `answer`, as the map has it — the word is the opponent's move already, and one square and any of several are two questions.
+
+— *Consequence:* `kinds/games/` — `places.ts`, `placesScene.ts`, `placesKind.ts`, `placesParts.ts`, `placesSchema.ts`, `modes.ts`, `index.ts`, `parts.ts`, `schema.ts`, `games.schema.json`, `games.handles.json`, the vectors `games-6-*` and `games-places-*`; `drawing/games/` — `placesLayout.ts`, `placesShown.ts`, `placesShowings.ts`, `placesText.ts`, `gamesDrawing.ts`, `handles.ts`, `showings.ts`, `text.ts`, `widget.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `drawing/hosted.test.ts`; `template/games-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

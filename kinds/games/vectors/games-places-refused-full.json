@@ -1,0 +1,21 @@
+{
+  "description": "Refused: squares covered that leave none free.",
+  "scene": {
+    "places": {
+      "row": 5
+    },
+    "covered": [2, 5],
+    "moves": ["cover"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/covered",
+        "message": "a square left free"
+      }
+    ]
+  }
+}

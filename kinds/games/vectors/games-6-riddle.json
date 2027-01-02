@@ -1,0 +1,119 @@
+{
+  "description": "Загадка of grade 6's lesson of games: five squares in a row, the learner begins. The middle alone is sure to win; any other lets the opponent leave nothing free.",
+  "scene": {
+    "places": {
+      "row": 5
+    },
+    "moves": ["cover"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cover": 3
+        },
+        "state": {
+          "child": [3],
+          "other": [1],
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cover": 5
+        },
+        "state": {
+          "child": [3, 5],
+          "other": [1],
+          "turn": "other"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 1
+        },
+        "state": {
+          "child": [1],
+          "other": [4],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 2
+        },
+        "state": {
+          "child": [2],
+          "other": [4],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 4
+        },
+        "state": {
+          "child": [4],
+          "other": [1],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 5
+        },
+        "state": {
+          "child": [5],
+          "other": [2],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "beaten": {
+        "1": 4,
+        "2": 4,
+        "4": 1,
+        "5": 2
+      },
+      "ways": 1,
+      "right": [
+        {
+          "child": [3],
+          "other": [1],
+          "turn": "child"
+        }
+      ]
+    }
+  }
+}

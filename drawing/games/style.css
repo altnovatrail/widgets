@@ -27,6 +27,7 @@
   --other: #a04a00;
   --star: #e0a21b;
   --violet: #6844d4;
+  --touch: #c62828;
   --amber: #d9881a;
   --green: #1d7a52;
   --skeleton: rgba(128, 128, 128, 0.22);
@@ -48,6 +49,7 @@
   --other: #ffb04a;
   --star: #f0bd4a;
   --violet: #a98cff;
+  --touch: #ff8a80;
   --amber: #ffb04a;
   --green: #3fae7a;
   --skeleton: rgba(128, 128, 128, 0.22);
@@ -148,6 +150,62 @@ body {
 }
 .star {
   fill: var(--star);
+}
+/* The squares of places: free, covered by either, or out, which nobody may cover; two partners
+   ringed and joined, in red where they touch; and the words of the line of colours. */
+.square {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.square.out {
+  fill: var(--end);
+  stroke-dasharray: 3 3;
+}
+.square.child {
+  fill: var(--child);
+  stroke: var(--child);
+}
+.square.other {
+  fill: var(--other);
+  stroke: var(--other);
+}
+.square-face {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.square-face.on {
+  fill: var(--bad-face);
+}
+.square-face.out {
+  fill: var(--soft);
+  font-weight: 400;
+}
+.legend {
+  fill: var(--ink);
+}
+.pair,
+.link {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3px;
+}
+.stroke {
+  fill: var(--violet);
+}
+.pair.edge {
+  stroke: var(--surface);
+  stroke-width: 7px;
+}
+.stroke.edge {
+  fill: var(--surface);
+}
+.pair.touch,
+.link.touch {
+  stroke: var(--touch);
+}
+.stroke.touch {
+  fill: var(--touch);
 }
 .button {
   fill: var(--surface);

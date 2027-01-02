@@ -1,4 +1,5 @@
-// The JSON Schema 2020-12 of the kind games: its root a scene on one of two boards, and under $defs
+// The JSON Schema 2020-12 of the kind games: its root a scene on a heap, two heaps, a
+// strip or places, and under $defs
 // a move, a state and the form of a scene's key. It follows the conventions of the module format's
 // schemas, so that a validator in Go reads it as one in JavaScript does; a scene the kind refuses
 // for a reason a schema cannot say — a counter past its strip, a first move where two are sure to
@@ -7,6 +8,13 @@ import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { colors, lookForm, pictures, shapes } from "../line/things.js";
 import { turns } from "./game.js";
+import { placesGoals, placesOperations } from "./placesScene.js";
+import {
+  placesGoalMembers,
+  placesMembers,
+  placesMoveForms,
+  placesStateMembers,
+} from "./placesSchema.js";
 import {
   ANY,
   goals,
@@ -24,7 +32,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -111,7 +119,7 @@ const onBoard = (description: string, board: string): Schema => ({
     [board]: { description: `The member ${board}.` },
     take: { description: "Numbers named.", type: "array" },
   },
-  required: [board],
+  required: [board, "take"],
 });
 
 const provided = (description: string, given: Schema, then: Schema): Schema => ({
@@ -127,6 +135,29 @@ const childStarts: Schema = {
 
 const color: Schema = { description: "The colour.", enum: [...colors] };
 
+/** The moves a scene may play on one count and on places. */
+const allOperations = [...operations, ...placesOperations];
+
+/** The goals one count has and places have not, and the other way round. */
+const countedAlone = goals.filter((goal) => !(placesGoals as readonly string[]).includes(goal));
+const placesAlone = placesGoals.filter((goal) => !(goals as readonly string[]).includes(goal));
+
+/** The members of a game on one count that places take none of, and the other way round. */
+const countedMembers = ["heap", "heaps", "strip", "table", "thing", "take", "last"];
+const placesOnly = Object.keys(placesMembers);
+
+/** A scene that gives, plays or asks what belongs to the game on the other board. */
+const foreignTo = (
+  members: readonly string[],
+  played: readonly string[],
+  asked: readonly string[],
+): readonly Schema[] => [
+  ...members.map((name) => having(`A scene that gives ${name}.`, [name])),
+  ...played.map(playing),
+  ...asked.map(asking),
+];
+const notCounted = foreignTo(placesOnly, placesOperations, placesAlone);
+
 /** The kind's scene schema, assembled from its parts. */
 export function gamesSchema(): Schema {
   return {
@@ -134,7 +165,7 @@ export function gamesSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind games",
     description:
-      'A game of two in which the opponent answers every move of the learner at once with its best. On one of three boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; two heaps, from either of which, but never both, one takes so many or any number at a time; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, "turn"; the heap "heap", its things "thing-1", … and how many are left "left", of two heaps "heap-1" and "heap-2", their things "heap-1.thing-1", … and "left-1" and "left-2", or the cells "cell-1", … and the counter "counter"; a button "take-2", beside two heaps the one button "take" of the things tapped, or "answer" where the turn is the opponent\'s; the table "table", its numbers "number-0", …; the log "log", a round "log.1" and its numbers "log.1.child-took", "log.1.child-left", "log.1.other-took" and "log.1.other-left", of two heaps "log.1.child-left-1", …. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A game of two in which the opponent answers every move of the learner at once with its best. On places, where the two cover a square each in turn, never beside a covered one, and whoever cannot move loses; or on one of three boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; two heaps, from either of which, but never both, one takes so many or any number at a time; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; on places every such move, or the partner of a square; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, "turn"; the heap "heap", its things "thing-1", … and how many are left "left", of two heaps "heap-1" and "heap-2", their things "heap-1.thing-1", … and "left-1" and "left-2", or the cells "cell-1", … and the counter "counter"; a button "take-2", beside two heaps the one button "take" of the things tapped, or "answer" where the turn is the opponent\'s; the table "table", its numbers "number-0", …; the log "log", a round "log.1" and its numbers "log.1.child-took", "log.1.child-left", "log.1.other-took" and "log.1.other-left", of two heaps "log.1.child-left-1", …; on places the squares "square-1", …, and those nobody may cover, "out". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       heap: whole("How many things the heap has at first.", minHeap, maxHeap),
@@ -182,6 +213,7 @@ export function gamesSchema(): Schema {
         ],
         unevaluatedProperties: false,
       },
+      ...placesMembers,
       take: {
         description: "How many one may take at a time, or how many cells one may move the counter.",
         oneOf: [
@@ -208,16 +240,16 @@ export function gamesSchema(): Schema {
       },
       moves: {
         description:
-          "What the scene plays: take, the learner's takes, each answered at once; mark, a number of the table or a cell of the strip marked bad; suppose, a first take a lesson's fork plays as its option, made by no tap. None where left out, a scene only to look at and mark with the pen.",
+          "What the scene plays: take, the learner's takes, each answered at once; mark, a number of the table or a cell of the strip marked bad; suppose, a first take a lesson's fork plays as its option, made by no tap; on places cover, the learner's covers, each answered at once, and partner, a square lit with its partner, by a lesson's fork or, where the goal asks it, by a tap. None where left out, a scene only to look at and mark with the pen.",
         type: "array",
-        items: { description: "A move.", enum: [...operations] },
+        items: { description: "A move.", enum: allOperations },
         minItems: 1,
         maxItems: operations.length,
         uniqueItems: true,
       },
       goal: {
         description:
-          "The goal, one: first, how many to take first to be sure to win, where one first take alone is; bad, the bad numbers up to a bound, or every bad cell ahead of the counter; give, the one number of some that is bad for whoever begins; win, the game won, its key the learner's moves against the best answers, or unreachable where the opponent can always win.",
+          "The goal, one: first, how many to take first to be sure to win, where one first take alone is; bad, the bad numbers up to a bound, or every bad cell ahead of the counter; give, the one number of some that is bad for whoever begins; win, the game won, its key the learner's moves against the best answers, or unreachable where the opponent can always win. On places first is the one square sure to win, and sure and partner are theirs alone.",
         type: "object",
         properties: {
           first: { description: "The one first take sure to win.", const: true },
@@ -253,23 +285,26 @@ export function gamesSchema(): Schema {
             ["among"],
           ),
           win: { description: "The game won.", const: true },
+          ...placesGoalMembers,
         },
         minProperties: 1,
         maxProperties: 1,
         unevaluatedProperties: false,
       },
     },
-    required: ["take"],
     oneOf: [
       {
         ...onBoard("A game on a heap.", "heap"),
         not: {
           description: "A scene that gives two heaps or a strip.",
-          anyOf: ["heaps", "strip"].map((name) => having(`A scene that gives ${name}.`, [name])),
+          anyOf: [
+            ...["heaps", "strip"].map((name) => having(`A scene that gives ${name}.`, [name])),
+            ...notCounted,
+          ],
         },
       },
       {
-        ...having("A game on two heaps.", ["heaps"]),
+        ...having("A game on two heaps.", ["heaps", "take"]),
         not: {
           description: "A scene that gives heap, strip or table, or plays mark.",
           anyOf: [
@@ -277,6 +312,7 @@ export function gamesSchema(): Schema {
               having(`A scene that gives ${name}.`, [name]),
             ),
             playing("mark"),
+            ...notCounted,
           ],
         },
       },
@@ -289,7 +325,15 @@ export function gamesSchema(): Schema {
               having(`A scene that gives ${name}.`, [name]),
             ),
             asking("give"),
+            ...notCounted,
           ],
+        },
+      },
+      {
+        ...having("A game on places.", ["places"]),
+        not: {
+          description: "A scene that gives, plays or asks what another board has.",
+          anyOf: foreignTo(countedMembers, operations, countedAlone),
         },
       },
     ],
@@ -304,19 +348,40 @@ export function gamesSchema(): Schema {
       ),
       provided("A supposition is the learner's first take.", playing("suppose"), childStarts),
       provided("A first move asked is the learner's.", asking("first"), childStarts),
+      provided("A square sure to win is the learner's.", asking("sure"), childStarts),
       ...goals.map((goal) => {
         const needs = goal === "bad" || goal === "give" ? "mark" : "take";
+        const shared = (placesGoals as readonly string[]).includes(goal);
         return provided(
-          `The goal ${goal}, only where the scene plays ${needs}.`,
+          shared
+            ? `The goal ${goal}, only where the scene plays ${needs}, or on places cover.`
+            : `The goal ${goal}, only where the scene plays ${needs}.`,
           asking(goal),
-          playing(needs),
+          shared
+            ? { description: "One of the two.", anyOf: [playing(needs), playing("cover")] }
+            : playing(needs),
         );
       }),
+      provided(
+        "The goal sure, only where the scene plays cover.",
+        asking("sure"),
+        playing("cover"),
+      ),
+      provided(
+        "The goal partner, only where the scene plays partner and not cover.",
+        asking("partner"),
+        {
+          description: "Partners, and no cover.",
+          allOf: [playing("partner")],
+          not: playing("cover"),
+        },
+      ),
     ],
     unevaluatedProperties: false,
     $defs: {
       move: {
-        description: "A take, the opponent's turn, a mark, or a first take supposed.",
+        description:
+          "A take, the opponent's turn, a mark, or a first take supposed; on places a cover, the opponent's turn, or a square lit with its partner.",
         oneOf: [
           {
             description:
@@ -345,11 +410,12 @@ export function gamesSchema(): Schema {
             properties: { suppose: takeForm("How many, and of two heaps from which.") },
             required: ["suppose"],
           },
+          ...placesMoveForms,
         ],
       },
       state: {
         description:
-          "A state: how many are left and whose turn it is, and the marks; never what each took, which the panel writes from the moves made.",
+          "A state: how many are left and whose turn it is, and the marks; never what each took, which the panel writes from the moves made. On places the squares each has covered, whose turn it is and the two squares lit.",
         type: "object",
         properties: {
           left: {
@@ -378,17 +444,19 @@ export function gamesSchema(): Schema {
             items: whole("A number.", 1, maxHeap),
             uniqueItems: true,
           },
+          ...placesStateMembers,
         },
       },
       key: {
         description:
-          "The key of a scene: a whole number, how many to take first, the heap to give or the learner's moves to a win; unreachable, where the opponent can always win; or the bad numbers, ascending.",
+          "The key of a scene: a whole number, how many to take first, the heap to give or the learner's moves to a win; unreachable, where the opponent can always win; or the bad numbers, ascending. On places the one square sure to win or the partner asked, the learner's covers to a win, unreachable, or the squares sure to win, ascending.",
         oneOf: [
           ...((searchKeySchema as { readonly oneOf: readonly Schema[] }).oneOf ?? []),
           {
-            description: "The bad numbers of the goal bad, ascending.",
+            description:
+              "The bad numbers of the goal bad, or the squares of the goal sure, ascending.",
             type: "array",
-            items: whole("A bad number.", 1, maxHeap),
+            items: whole("A bad number, or a square.", 1, maxHeap),
             minItems: 1,
             uniqueItems: true,
           },

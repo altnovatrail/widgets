@@ -1,0 +1,111 @@
+{
+  "description": "A ring of five with no goal, whose squares have no partner: a game played for its own sake, in which partners are refused and so is what is no move.",
+  "scene": {
+    "places": {
+      "ring": 5
+    },
+    "moves": ["cover", "partner"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [],
+      "turn": "child",
+      "pair": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cover": 2
+        },
+        "state": {
+          "child": [2],
+          "other": [4],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 4
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "by": "turn"
+          }
+        },
+        "refused": "no-partner"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "by": "side"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "to": "2"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "partner": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "cover": 1.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "answer": 2
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "go": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

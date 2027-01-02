@@ -1,7 +1,7 @@
 // What the Node tests of the drawing of games share: the scene vectors with the states their
 // sequences reach, a scene by its vector's name, a scene of the tests' own, a view of a scene after
 // moves, with the trail the shell gives, what a view lays, and the widths a panel is tried at.
-import { games } from "../../kinds/games/index.ts";
+import { counted as games } from "../../kinds/games/index.ts";
 import type { Move, State } from "../../kinds/games/kind.ts";
 import type { Scene } from "../../kinds/games/scene.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
@@ -11,7 +11,7 @@ import type { Item, Over } from "./shown.ts";
 /** The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's. */
 export const WIDTHS = [PANEL, 390, 640] as const;
 
-/** Every vector whose scene the kind reads, with the states its sequences reach. */
+/** Every vector of a game on one count whose scene the kind reads, with the states its sequences reach. */
 export const vectors = vectorsOf(new URL("../../kinds/games/vectors/", import.meta.url), games);
 
 /** The scene of a vector, by its file's name without the extension. */

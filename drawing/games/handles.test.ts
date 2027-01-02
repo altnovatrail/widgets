@@ -6,8 +6,9 @@
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/games/games.handles.json" with { type: "json" };
-import type { Move, State } from "../../kinds/games/kind.ts";
-import type { Scene } from "../../kinds/games/scene.ts";
+import type { State } from "../../kinds/games/kind.ts";
+import { type AnyMove, type AnyScene, type AnyState, isPlaces } from "../../kinds/games/modes.ts";
+import type { PlacesState } from "../../kinds/games/placesKind.ts";
 import { Handles } from "../../shell/handles.ts";
 import {
   fileOfHandles,
@@ -19,6 +20,8 @@ import {
 import { hiddenOf } from "../panel.ts";
 import { gamesHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
+import { placesLayout } from "./placesLayout.ts";
+import { placesPartsOf } from "./placesShown.ts";
 import { NOTHING, type Showing } from "./showings.ts";
 import { partsOf } from "./shown.ts";
 import { PLAIN } from "./vectors.fixture.ts";
@@ -28,19 +31,27 @@ const folder = new URL("../../kinds/games/vectors/", import.meta.url);
 
 // A panel that lays nothing: its parts are those of the view at the test host's width.
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) => {
+  new Stand<AnyScene, AnyState, AnyMove, Showing>((view) => {
     const hidden = hiddenOf(view);
-    return partsOf(view, layout(view.scene, 640, hidden), { ...PLAIN, hidden: new Set(hidden) });
+    const over = { ...PLAIN, hidden: new Set(hidden) };
+    const { scene } = view;
+    return isPlaces(scene)
+      ? placesPartsOf(
+          { scene, state: view.state as PlacesState },
+          placesLayout(scene, 640, hidden),
+          over,
+        )
+      : partsOf({ scene, state: view.state as State }, layout(scene, 640, hidden), over);
   });
 const widget = () => gamesWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(gamesWidget, stand, params);
-const vectors = vectorsWithStart<Json, State, Move>(folder);
+const vectors = vectorsWithStart<Json, AnyState, AnyMove>(folder);
 const scene = (name: string): Json =>
   (vectors.find((v) => v.name === `${name}.json`)?.vector.scene ?? null) as Json;
 
 // The handle that plays a move, its arguments the move's as the vector writes them, which may be
 // what no schema takes.
-function handleOf(move: Move): { readonly name: string; readonly args: Json } {
+function handleOf(move: AnyMove): { readonly name: string; readonly args: Json } {
   if (Object.keys(move).length !== 1) return { name: "", args: {} };
   if ("take" in move) {
     const { take } = move;
@@ -51,6 +62,11 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
     const { suppose } = move;
     if (typeof suppose !== "object") return { name: "suppose", args: { take: suppose } };
     return { name: "suppose", args: { take: suppose.count, heap: suppose.heap } };
+  }
+  if ("cover" in move) return { name: "cover", args: { square: move.cover } };
+  if ("partner" in move) {
+    const { of, ...how } = move.partner;
+    return { name: "partner", args: { square: of, ...how } };
   }
   return move.answer === 1 ? { name: "answer", args: {} } : { name: "", args: {} };
 }
@@ -65,6 +81,9 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["mark", { number: 36 }],
     ["suppose", { take: 1 }],
     ["show_number", { number: 1 }],
+    ["cover", { square: 16 }],
+    ["partner", { square: 2, by: "level" }],
+    ["partner", { square: 2, to: 7 }],
   ];
   for (const [handle, args] of taken) expect(handles.fits(handle, args), handle).toBe(true);
   const past: [string, Json][] = [
@@ -77,6 +96,9 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["suppose", { take: 1.5 }],
     ["show_number", {}],
     ["show_answer", { from: "start" }],
+    ["cover", { square: 17 }],
+    ["cover", {}],
+    ["partner", { square: 2, by: "side" }],
   ];
   for (const [handle, args] of past) {
     expect(handles.fits(handle, args), `${handle} ${JSON.stringify(args)}`).toBe(false);
@@ -85,7 +107,7 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
 
 describe("the handles of games through the shell", () => {
   test("play every scene vector as the rules do, in grown-up mode", async () => {
-    const all = vectorsWithStart<Scene, State, Move>(folder);
+    const all = vectorsWithStart<AnyScene, AnyState, AnyMove>(folder);
     expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(70);
   }, 60_000);
 
@@ -134,6 +156,18 @@ describe("the handles of games through the shell", () => {
     await refused("games-heap-8", "suppose", "op-not-in-scene", { take: 1 });
     await refused("games-other-starts", "take", "other-turn", { count: 1 });
     await refused("games-bad-8", "mark", "no-number", { number: 9 });
+    await refused("games-places-look", "show_next", "no-goal");
+    await refused("games-places-unreachable", "show_answer", "no-answer");
+    await refused("games-6-key", "show_number", "no-table", { number: 3 });
+    await refused("games-6-key", "cover", "beside", { square: 4 });
+    await refused("games-6-key", "cover", "covered", { square: 3 });
+    await refused("games-6-key", "answer", "your-turn");
+    await refused("games-6-key", "take", "op-not-in-scene", { count: 1 });
+    await refused("games-6-key-partner", "partner", "no-partner", { square: 3, by: "level" });
+    await refused("games-6-key", "partner", "not-a-move", { square: 3 });
+    await refused("games-6-key", "partner", "not-a-move", { square: 3, by: "turn", to: 7 });
+    await refused("games-places-other-starts", "cover", "other-turn", { square: 8 });
+    await refused("games-heap-8", "cover", "op-not-in-scene", { square: 1 });
   });
 
   test("refuse a showing and a mark on what the lesson's step hides", async () => {
@@ -177,6 +211,9 @@ describe("the handles of games through the shell", () => {
     expect(await heaps.call("take", { count: 1, heap: 2 }, 0)).toMatchObject(refused);
     expect(await heaps.call("show_next", {}, 0)).toMatchObject(refused);
     // Its button laid, the opponent takes, and the learner's hidden ones stay so.
+    const places = await step("games-places-other-starts", ["answer"]);
+    expect(await places.call("answer", {}, 0)).toMatchObject(refused);
+    expect(await places.call("show_next", {}, 0)).toMatchObject(refused);
     const takes = await step("games-other-starts", ["take-1", "take-2"]);
     expect(await takes.call("answer", {}, 0)).toMatchObject({ outcome: "done" });
     expect(await takes.call("take", { count: 1 }, 1)).toMatchObject(refused);
@@ -188,6 +225,8 @@ describe("the handles of games through the shell", () => {
       ["games-heap-8", ["heap", "thing-8", "log.1.other-took"]],
       ["games-other-starts", ["answer"]],
       ["games-strip-12", ["cell-4", "counter"]],
+      ["games-6-key", ["turn", "square-3", "square-7", "out"]],
+      ["games-places-other-starts", ["answer", "square-1"]],
       ["games-heaps-named", ["left-1", "heap-2", "heap-2.thing-5", "take", "log.1.child-left-2"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
@@ -209,6 +248,8 @@ describe("the handles of games through the shell", () => {
       mark: { number: 3 },
       suppose: { take: 2 },
       show_number: { number: 3 },
+      cover: { square: 1 },
+      partner: { square: 1, to: 2 },
     };
     for (const handle of gamesHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

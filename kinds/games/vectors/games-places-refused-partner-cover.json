@@ -1,0 +1,26 @@
+{
+  "description": "Refused: a partner to tap where a tap covers the square.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "moves": ["cover", "partner"],
+    "goal": {
+      "partner": {
+        "of": 3,
+        "by": "turn"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/partner",
+        "message": "partner without cover: a tap would cover the square"
+      }
+    ]
+  }
+}

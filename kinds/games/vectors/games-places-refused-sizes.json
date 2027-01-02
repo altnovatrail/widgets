@@ -1,0 +1,22 @@
+{
+  "description": "Refused: four rows of five, more squares than the game is worked out for.",
+  "scene": {
+    "places": {
+      "board": {
+        "rows": 4,
+        "columns": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/places/board",
+        "message": "at most 16 squares"
+      }
+    ]
+  }
+}

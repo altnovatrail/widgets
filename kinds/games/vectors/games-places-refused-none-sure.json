@@ -1,0 +1,23 @@
+{
+  "description": "Refused: a ring of eight with nothing covered has no square sure to win.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "moves": ["cover"],
+    "goal": {
+      "sure": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/sure",
+        "message": "a game with a square that is sure to win"
+      }
+    ]
+  }
+}

@@ -124,9 +124,9 @@ export function goSaid(chosen: Take | undefined, over: boolean, lang: Language):
 }
 
 /** The button of the opponent's turn. */
-export function answerSaid(on: On, lang: Language): string {
+export function answerSaid(on: On | "places", lang: Language): string {
   if (lang === "ru") return "Ходит соперник";
-  return on === "strip" ? "The other moves" : "The other takes";
+  return on === "strip" || on === "places" ? "The other moves" : "The other takes";
 }
 
 /** The end of a game: whose the last take was, and who has won. */

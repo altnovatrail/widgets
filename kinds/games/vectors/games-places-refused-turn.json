@@ -1,0 +1,24 @@
+{
+  "description": "Refused: a square sure to win asked where the opponent moves.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "starts": "other",
+    "moves": ["cover"],
+    "goal": {
+      "sure": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/sure",
+        "message": "sure only where the learner moves"
+      }
+    ]
+  }
+}

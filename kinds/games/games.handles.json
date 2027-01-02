@@ -79,7 +79,7 @@
     },
     {
       "name": "take",
-      "description": "Take so many from the heap, or from one of two heaps, or move the counter so many cells on along the strip, as the learner does by a tap on the button, beside two heaps on the first thing to go and then on the button: the opponent answers at once with its best take, and the log gains both. Refused for a number the rule does not take, for more than are left, beside two heaps with no heap named and beside one with a heap, where the turn is the opponent's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it, the take and its answer together.",
+      "description": "Take so many from the heap, or from one of two heaps, or move the counter so many cells on along the strip, as the learner does by a tap on the button, beside two heaps on the first thing to go and then on the button: the opponent answers at once with its best take, and the log gains both. Refused for a number the rule does not take, for more than are left, beside two heaps with no heap named and beside one with a heap, where the turn is the opponent's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take, as one on places. The learner can undo it, the take and its answer together.",
       "inputSchema": {
         "description": "How many to take.",
         "type": "object",
@@ -104,7 +104,7 @@
     },
     {
       "name": "answer",
-      "description": "Let the opponent make its own take, as the learner does by a tap on its button, where the turn is the opponent's: at the start of a game it begins. Refused where the turn is the learner's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it.",
+      "description": "Let the opponent make its own take, or on places cover its own square, as the learner does by a tap on its button, where the turn is the opponent's: at the start of a game it begins. Refused where the turn is the learner's, once the game is over, while the lesson's step hides its button, and on a scene that plays neither take nor cover. The learner can undo it.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -157,8 +157,56 @@
       "class": "solve"
     },
     {
+      "name": "cover",
+      "description": "On places, cover a free square, as the learner does by a tap on it: the opponent covers its best one at once. Refused for a square the scene has not, for one covered or beside a covered one, where the turn is the opponent's, once the game is over, and on a scene that does not play cover. The learner can undo it, the cover and its answer together.",
+      "inputSchema": {
+        "description": "The square to cover.",
+        "type": "object",
+        "properties": {
+          "square": {
+            "description": "The square, its part \"square-<square>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          }
+        },
+        "required": ["square"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "partner",
+      "description": "On places, light a square with its partner, and say where the two touch: by how the partner lies, as a lesson's fork lights it, or with the square named, as a tap does where the partner is the question; the same two named again are let go. Give by or to, not both. Refused for a square the scene has not, for one that is its own partner or has none by that, and on a scene that does not play partner. The learner can undo it.",
+      "inputSchema": {
+        "description": "The square, and its partner.",
+        "type": "object",
+        "properties": {
+          "square": {
+            "description": "The square whose partner is lit.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "by": {
+            "description": "How the partner lies: turn, half a turn about the middle, in a ring straight across; upright, left with right over the upright line of a board; level, top with bottom over the level line.",
+            "enum": ["turn", "upright", "level"]
+          },
+          "to": {
+            "description": "The partner by its number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          }
+        },
+        "required": ["square"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_next",
-      "description": "Show the next move, in green, without making it: the button of a take that is sure to win, beside two heaps with the things it takes, or of the opponent's turn; toward bad numbers the next number to mark, or one marked that is not bad. It stays until clear, your next reply or the next change of the state. Refused with no goal, where the goal is met already, once the game is over, at a bad number, from which nothing is sure to win, and while the lesson's step hides the button, or the table the number lies on.",
+      "description": "Show the next move, in green, without making it: the button of a take that is sure to win, beside two heaps with the things it takes, or of the opponent's turn; toward bad numbers the next number to mark, or one marked that is not bad; on places the square to cover, or the partner asked. It stays until clear, your next reply or the next change of the state. Refused with no goal, where the goal is met already, once the game is over, at a bad number, from which nothing is sure to win, and while the lesson's step hides the button, or the table the number lies on.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -168,7 +216,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, in green, without making a move: how many to take first, ringed on its button, of two heaps on the things it takes too; every bad number asked, ringed; or, for the game won, both players' takes to the end in the log. It stays until clear, your next reply or the next change of the state. Refused with no goal; for the first take, once one was made; for the game won, once it is over and where the opponent can always win; and while the lesson's step hides the button, the log or the table it lies on.",
+      "description": "Show the answer, in green, without making a move: how many to take first, ringed on its button, of two heaps on the things it takes too; every bad number asked, ringed; or, for the game won, both players' takes to the end in the log. On places every square sure to win or the partner asked, ringed, or for the game won the learner's squares ringed and the opponent's in dashes. It stays until clear, your next reply or the next change of the state. Refused with no goal; for the first take or cover, once one was made; for the game won, once it is over and where the opponent can always win; and while the lesson's step hides the button, the log or the table it lies on.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -178,7 +226,7 @@
     },
     {
       "name": "show_number",
-      "description": "Show why a number is bad or not, in green: the number ringed, and in the row the numbers its takes lead to — a bad one among them where the number is not bad. It stays until clear, your next reply or the next change of the state. Refused for a number the scene has not, on a heap with no table and on two heaps, and while the lesson's step hides the table.",
+      "description": "Show why a number is bad or not, in green: the number ringed, and in the row the numbers its takes lead to — a bad one among them where the number is not bad. It stays until clear, your next reply or the next change of the state. Refused for a number the scene has not, on a heap with no table, on two heaps and on places, and while the lesson's step hides the table.",
       "inputSchema": {
         "description": "The number to show.",
         "type": "object",

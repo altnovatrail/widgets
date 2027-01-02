@@ -1,0 +1,22 @@
+{
+  "description": "Refused: no form of the places, and a member of a heap beside them.",
+  "scene": {
+    "places": {},
+    "take": [1]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/take",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/places",
+        "message": "one form, row, ring, board"
+      }
+    ]
+  }
+}

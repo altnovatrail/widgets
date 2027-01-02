@@ -1,0 +1,138 @@
+{
+  "description": "Two rows of four with nothing covered, the opponent begins by its own turn: on 1. The learner answers each square by half a turn and makes the last move; a cover before the opponent's turn, a turn out of place and a game over are refused.",
+  "scene": {
+    "places": {
+      "board": {
+        "rows": 2,
+        "columns": 4
+      }
+    },
+    "starts": "other",
+    "moves": ["cover"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [],
+      "turn": "other"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cover": 8
+        },
+        "refused": "other-turn"
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "state": {
+          "child": [],
+          "other": [1],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "refused": "your-turn"
+      },
+      {
+        "move": {
+          "cover": 8
+        },
+        "state": {
+          "child": [8],
+          "other": [1, 3],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 3
+        },
+        "refused": "covered"
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "refused": "your-turn"
+      },
+      {
+        "move": {
+          "cover": 5
+        },
+        "refused": "beside"
+      }
+    ],
+    [
+      {
+        "move": {
+          "answer": 1
+        },
+        "state": {
+          "child": [],
+          "other": [1],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 3
+        },
+        "state": {
+          "child": [3],
+          "other": [1, 6],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "line": [
+        {
+          "other": 1
+        },
+        {
+          "child": 3
+        },
+        {
+          "other": 6
+        },
+        {
+          "child": 8
+        }
+      ],
+      "ways": 2,
+      "right": [
+        {
+          "child": [3, 8],
+          "other": [1, 6],
+          "turn": "other"
+        },
+        {
+          "child": [6, 8],
+          "other": [1, 3],
+          "turn": "other"
+        }
+      ]
+    }
+  }
+}

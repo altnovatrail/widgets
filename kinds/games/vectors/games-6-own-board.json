@@ -1,0 +1,84 @@
+{
+  "description": "A task of Сам: two rows of four, the opponent has covered 3: its partner by half a turn is 6.",
+  "scene": {
+    "places": {
+      "board": {
+        "rows": 2,
+        "columns": 4
+      }
+    },
+    "covered": [3],
+    "moves": ["partner"],
+    "goal": {
+      "partner": {
+        "of": 3,
+        "by": "turn"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pair": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 6
+          }
+        },
+        "state": {
+          "pair": [3, 6]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 2
+          }
+        },
+        "state": {
+          "pair": [3, 2]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 7
+          }
+        },
+        "state": {
+          "pair": [3, 7]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "by": "turn",
+      "touch": false,
+      "ways": 1,
+      "right": [
+        {
+          "pair": [3, 6]
+        }
+      ]
+    }
+  }
+}

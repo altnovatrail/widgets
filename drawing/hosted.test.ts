@@ -11,7 +11,9 @@ import { boxes } from "../kinds/boxes/index.ts";
 import type { AnyScene as BoxesScene } from "../kinds/boxes/modes.ts";
 import { dots } from "../kinds/dots/index.ts";
 import type { Scene as DotsScene } from "../kinds/dots/kind.ts";
-import { games } from "../kinds/games/index.ts";
+import { counted as games, games as onPlaces } from "../kinds/games/index.ts";
+import { type AnyScene as AnyGame, isPlaces } from "../kinds/games/modes.ts";
+import { placesStart } from "../kinds/games/placesKind.ts";
 import type { Scene as GamesScene } from "../kinds/games/scene.ts";
 import { moves } from "../kinds/moves/index.ts";
 import type { Scene as MovesScene } from "../kinds/moves/scene.ts";
@@ -26,6 +28,8 @@ import { wheelLayout } from "./cycle/wheel.ts";
 import { layout as dotsLayout } from "./dots/layout.ts";
 import { heldOf, stateLaid } from "./dots/showing.ts";
 import { layout as gamesLayout } from "./games/layout.ts";
+import { placesLayout } from "./games/placesLayout.ts";
+import { placesItems } from "./games/placesShown.ts";
 import { shownItems as gamesItems } from "./games/shown.ts";
 import { layout as movesLayout } from "./moves/layout.ts";
 import { shownItems } from "./moves/shown.ts";
@@ -89,6 +93,18 @@ describe("a child's task whose touches the host takes", () => {
     const l = gamesLayout(scene, width, [], hosted);
     const over = { lang: "en", hidden: new Set<string>() } as const;
     const items = gamesItems({ scene, state: games.start(scene) }, l, over);
+    return {
+      height: l.height,
+      figures: items.map((item) => ("roomed" in item ? item.roomed : item)),
+    };
+  });
+  const places = read<AnyGame>("games", onPlaces as never).flatMap(({ file, scene }) =>
+    isPlaces(scene) ? [{ file, scene }] : [],
+  );
+  holds("games on places", places, (scene, width, hosted) => {
+    const l = placesLayout(scene, width, [], hosted);
+    const over = { lang: "en", hidden: new Set<string>() } as const;
+    const items = placesItems({ scene, state: placesStart(scene) }, l, over);
     return {
       height: l.height,
       figures: items.map((item) => ("roomed" in item ? item.roomed : item)),

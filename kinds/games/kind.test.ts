@@ -15,7 +15,7 @@ import {
 } from "./game.ts";
 import handles from "./games.handles.json" with { type: "json" };
 import schema from "./games.schema.json" with { type: "json" };
-import { games, limit, workLimit } from "./index.ts";
+import { counted as games, limit, workLimit } from "./index.ts";
 import { badOf, type Move, nextMark, nextMove, pliesOf, positionOf, type State } from "./kind.ts";
 import { entryPart, markPart, parts } from "./parts.ts";
 import { maxHeap, maxOfTwo, maxTake, rounds, type Scene } from "./scene.ts";

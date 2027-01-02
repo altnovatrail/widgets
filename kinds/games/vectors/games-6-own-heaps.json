@@ -1,0 +1,59 @@
+{
+  "description": "A task of Сам: heaps of 7 and 4, any number from one of them, the last one wins: 3 from the larger leaves pairs.",
+  "scene": {
+    "heaps": [7, 4],
+    "take": "any",
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [7, 4],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 1,
+            "count": 3
+          }
+        },
+        "state": {
+          "left": [3, 4],
+          "turn": "child"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "heap": 2,
+            "count": 4
+          }
+        },
+        "state": {
+          "left": [0, 0],
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "heap": 1,
+      "leaves": [4, 4]
+    }
+  }
+}

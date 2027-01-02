@@ -1,0 +1,26 @@
+{
+  "description": "Refused: the partner of the middle of a row, which is its own.",
+  "scene": {
+    "places": {
+      "row": 5
+    },
+    "moves": ["partner"],
+    "goal": {
+      "partner": {
+        "of": 3,
+        "by": "turn"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/partner",
+        "message": "a square with a partner by that, on these places"
+      }
+    ]
+  }
+}

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove } from "../../cores/search.ts";
-import { games } from "./index.ts";
+import { counted as games } from "./index.ts";
 import type { Move, State } from "./kind.ts";
 import type { Scene } from "./scene.ts";
 

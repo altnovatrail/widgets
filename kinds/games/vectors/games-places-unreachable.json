@@ -1,0 +1,74 @@
+{
+  "description": "A ring of ten, the learner begins: the opponent answers straight across each time, so no way wins.",
+  "scene": {
+    "places": {
+      "ring": 10
+    },
+    "moves": ["cover"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [],
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cover": 1
+        },
+        "state": {
+          "child": [1],
+          "other": [4],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 3
+        },
+        "refused": "beside"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 1
+        },
+        "state": {
+          "child": [1],
+          "other": [4],
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 1
+        },
+        "refused": "covered"
+      },
+      {
+        "move": {
+          "cover": 2
+        },
+        "refused": "beside"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 35, 25, 2]
+    },
+    "ends": []
+  }
+}

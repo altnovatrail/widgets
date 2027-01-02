@@ -1,0 +1,146 @@
+{
+  "description": "The step of the key that finds the partner of 3 by a tap: 7, four squares on; a wrong one is lit as well, a neighbour as one that touches, and the same one again is let go.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "covered": [3],
+    "moves": ["partner"],
+    "goal": {
+      "partner": {
+        "of": 3,
+        "by": "turn"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pair": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 7
+          }
+        },
+        "state": {
+          "pair": [3, 7]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 4
+          }
+        },
+        "state": {
+          "pair": [3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 6
+          }
+        },
+        "state": {
+          "pair": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 7
+          }
+        },
+        "state": {
+          "pair": [3, 7]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 7
+          }
+        },
+        "state": {
+          "pair": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 7,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "pair": [7, 3]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 3
+          }
+        },
+        "refused": "no-partner"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "to": 9
+          }
+        },
+        "refused": "no-square"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 0,
+            "to": 3
+          }
+        },
+        "refused": "no-square"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "by": "turn",
+      "touch": false,
+      "ways": 1,
+      "right": [
+        {
+          "pair": [3, 7]
+        }
+      ]
+    }
+  }
+}

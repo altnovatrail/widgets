@@ -1,0 +1,215 @@
+{
+  "description": "Ключ of the lesson: eight squares in a ring, the opponent has covered 3. The square across the ring, 7, lit as the partner of 3, then covered, and the opponent answers on 1; its partner 5 ends the game. Any other square first loses at once, and partners go once a square is covered.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "covered": [3],
+    "moves": ["cover", "partner"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "child": [],
+      "other": [3],
+      "turn": "child",
+      "pair": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "child": [],
+          "other": [3],
+          "turn": "child",
+          "pair": [3, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 7
+        },
+        "state": {
+          "child": [7],
+          "other": [1, 3],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cover": 5
+        },
+        "state": {
+          "child": [5, 7],
+          "other": [1, 3],
+          "turn": "other",
+          "pair": []
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 1
+        },
+        "state": {
+          "child": [1],
+          "other": [3, 6],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 5
+        },
+        "state": {
+          "child": [5],
+          "other": [3, 8],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 6
+        },
+        "state": {
+          "child": [6],
+          "other": [1, 3],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 8
+        },
+        "state": {
+          "child": [8],
+          "other": [3, 5],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 7
+        },
+        "state": {
+          "child": [7],
+          "other": [1, 3],
+          "turn": "child",
+          "pair": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 1,
+            "by": "turn"
+          }
+        },
+        "state": {
+          "child": [7],
+          "other": [1, 3],
+          "turn": "child",
+          "pair": [1, 5]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cover": 2
+        },
+        "refused": "beside"
+      },
+      {
+        "move": {
+          "cover": 4
+        },
+        "refused": "beside"
+      },
+      {
+        "move": {
+          "cover": 3
+        },
+        "refused": "covered"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 3,
+            "by": "level"
+          }
+        },
+        "refused": "no-partner"
+      },
+      {
+        "move": {
+          "partner": {
+            "of": 9,
+            "by": "turn"
+          }
+        },
+        "refused": "no-square"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "line": [
+        {
+          "child": 7
+        },
+        {
+          "other": 1
+        },
+        {
+          "child": 5
+        }
+      ],
+      "ways": 1,
+      "right": [
+        {
+          "child": [5, 7],
+          "other": [1, 3],
+          "turn": "other",
+          "pair": []
+        }
+      ]
+    }
+  }
+}

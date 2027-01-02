@@ -1,0 +1,20 @@
+{
+  "description": "Refused: a move of a heap on places, and one named twice.",
+  "scene": {
+    "places": {
+      "ring": 8
+    },
+    "moves": ["take", "cover", "cover"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "an array of 1 to 2 items"
+      }
+    ]
+  }
+}
