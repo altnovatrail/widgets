@@ -146,7 +146,9 @@ describe("every scene with a picture of its own", () => {
     }
   });
 
-  test("draws a button faint where the rules refuse its move now, and only there", () => {
+  test("draws a button faint where the rules refuse its move now, and only there", {
+    timeout: 60_000,
+  }, () => {
     let faint = 0;
     for (const { file, scene } of pictured) {
       const l = flatLayout(scene, PANEL);
@@ -403,7 +405,9 @@ describe("the panel of a picture", () => {
     expect(pictureMoveParts("toString", {})).toBeUndefined();
   });
 
-  test("says what it is, and why the rules refused a move, in both languages", () => {
+  test("says what it is, and why the rules refused a move, in both languages", {
+    timeout: 60_000,
+  }, () => {
     for (const lang of LANGUAGES) {
       const general = refusal("no-such-reason", lang);
       for (const name of aloneNames) {

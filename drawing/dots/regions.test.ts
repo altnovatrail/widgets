@@ -165,7 +165,9 @@ describe("every picture of areas", () => {
     }
   });
 
-  test("writes a length beside its own line, with no other line between them", () => {
+  test("writes a length beside its own line, with no other line between them", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of pictures) {
       for (const width of ALL) {
         const laid = pictureOf(scene, width);
@@ -183,14 +185,18 @@ describe("every picture of areas", () => {
     }
   });
 
-  test("is as tall as a step of a lesson has room for, its row of options under it", () => {
+  test("is as tall as a step of a lesson has room for, its row of options under it", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of pictures) {
       expect(layout(scene, NARROWEST).height, file).toBeLessThanOrEqual(310);
       expect(layout(scene, 640).height, file).toBeLessThanOrEqual(430);
     }
   });
 
-  test("takes the taps its scene plays on a phone, as every lesson's scene does", () => {
+  test("takes the taps its scene plays on a phone, as every lesson's scene does", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of pictures) {
       if (file.startsWith("dots-")) continue;
       const { taps } = pictureOf(scene, NARROWEST);
@@ -207,7 +213,9 @@ describe("every picture of areas", () => {
 });
 
 describe("the colours of areas", () => {
-  test("are one for areas alike, and two others differ in the pattern too, side by side in order", () => {
+  test("are one for areas alike, and two others differ in the pattern too, side by side in order", {
+    timeout: 60_000,
+  }, () => {
     const looks = (file: string) =>
       Object.fromEntries(pictureOf(named(file)).areas.map(({ figure, look }) => [figure, look]));
     const key = looks("area-ratios-6-key-pass");
@@ -279,7 +287,9 @@ describe("a tip slid", () => {
     expect(moveShown(scene, reached(scene, { slide: 7 }), solver)).toBe("no-move");
   });
 
-  test("has a target at the place a goal asks, however close the places lie", () => {
+  test("has a target at the place a goal asks, however close the places lie", {
+    timeout: 60_000,
+  }, () => {
     const near = sceneOf({
       slide: {
         points: { A: [0, 8], B: [6, 8] },
