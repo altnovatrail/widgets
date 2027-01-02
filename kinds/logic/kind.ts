@@ -14,7 +14,8 @@
 // clues answer apart. A state meets it where the item chosen is the answer, or where every name has
 // its thing or place and every clue holds. On a scene of tellers the goal asks where the prize is,
 // which are liars or knights or how many, cases.ts finds its answer, and a supposition is a case of
-// the table.
+// the table. A picture of its own — ties between tellers, or the cases a sentence heard crosses out —
+// plays the moves and keeps the state under its name by its own module.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import { clueHeld } from "../line/clues.js";
@@ -28,6 +29,16 @@ import {
   worldJson,
 } from "./cases.js";
 import { type Answer, answerOf, fits, matchOf, pairsOf, stepJson } from "./match.js";
+import {
+  askAlone,
+  graphAlone,
+  type Held,
+  type LaidMove,
+  meetsAlone,
+  movesAlone,
+  playAlone,
+  startAlone,
+} from "./pictures.js";
 import {
   boxPart,
   conditionHeld,
@@ -55,11 +66,12 @@ export type Supposed = { readonly pairs: Pairs } | { readonly case: string };
 
 /**
  * The pairs fill made, by the name's ID to the thing's, the names sorted, where the scene plays
- * fill; and the member of the box chosen, or null.
+ * fill; and the member of the box chosen, or null. Of a picture of its own, what it holds, under its
+ * name alone.
  */
 export type State = {
   readonly pairs?: { readonly [name: string]: string };
-  readonly chosen: string | null;
+  readonly chosen?: string | null;
   /** The pairs or the case supposed last, where the scene plays suppose, or null. */
   readonly supposed?: Supposed | null;
   /**
@@ -69,19 +81,21 @@ export type State = {
    */
   readonly assumed?: readonly string[] | null;
   readonly crossed?: readonly string[];
-};
+} & Held;
 
 /**
  * A member of the box put in a slot, a tap on the slot and then on the member; a tap on an item of
  * the box with no slot chosen; the pairs or the case a fork's option supposes; the scene's name
- * supposed at a place, and the supposition taken back.
+ * supposed at a place, and the supposition taken back. Of a picture of its own, its one move, under
+ * its name.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly thing: string } }
   | { readonly choose: string }
   | { readonly suppose: Supposed }
   | { readonly assume: { readonly at: string } }
-  | { readonly drop: Readonly<Record<string, never>> };
+  | { readonly drop: Readonly<Record<string, never>> }
+  | LaidMove;
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -326,6 +340,7 @@ function supposing(scene: Scene, value: unknown): Supposed | string {
 }
 
 function meets(scene: Scene, state: State): boolean {
+  if (scene.alone !== null) return meetsAlone(scene.alone, state);
   const { answer, truthAnswer: found } = scene;
   if (found !== null) return chosenOf(scene, state) === ("told" in found ? found.told : UNTOLD);
   if (answer === null) return false;
@@ -360,6 +375,7 @@ function truthAsks(scene: Scene, truth: Truth, found: TruthAnswer): Ask<State> {
 }
 
 function asks(scene: Scene): Ask<State> {
+  if (scene.alone !== null) return askAlone(scene.alone);
   const { answer, truth, truthAnswer: found } = scene;
   if (truth !== null && found !== null) return truthAsks(scene, truth, found);
   if (answer === null) return { key: "fewest" };
@@ -388,7 +404,8 @@ function asks(scene: Scene): Ask<State> {
  * on tellers, what names no case of the table, no-case. The learner's own supposition refuses a scene
  * that names no one to assume, op-not-in-scene; a place the row lacks, no-slot, or the scene gives,
  * given; a second one, or a fill that would move the first, assumed; and to be taken back while
- * nothing is supposed, nothing-assumed.
+ * nothing is supposed, nothing-assumed. On a picture of its own, what its module refuses, and any move
+ * not under its name, op-not-in-scene.
  */
 export function logicKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -412,10 +429,12 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
       return { ok: true, scene: { ...read.scene, answer, truthAnswer: null } };
     },
 
-    start: (scene: Scene): State => stateOf(scene, new Map(), null, null),
+    start: (scene: Scene): State =>
+      scene.alone === null ? stateOf(scene, new Map(), null, null) : startAlone(scene.alone),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play(scene: Scene, state: State, move: Move): Played<State> {
+      if (scene.alone !== null) return playAlone(scene.alone, state, move);
       const m: unknown = move;
       if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
       if ("fill" in m) return fill(scene, state, m.fill);
@@ -440,7 +459,9 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
     // supposition: it brings no goal closer, and every set of pairs would multiply the graph.
     // Where the two are held apart, a pair is made while no item is chosen, and beside the pairs
     // the item that answers is chosen alone: it is the only one that brings the goal closer.
+    // On a picture of its own, what its module lists.
     moves(scene: Scene, state: State): readonly Move[] {
+      if (scene.alone !== null) return movesAlone(scene.alone, state);
       const chosen: Move[] = scene.box.map((id) => ({ choose: id }));
       const into = scene.fill;
       if (into === null) return chosen;
@@ -469,6 +490,7 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
     // pairs alone would take, so the state is left as it is, one the search does not hold: a best
     // path from it would begin with a tap the panel turns down.
     graphState(scene: Scene, state: State): State {
+      if (scene.alone !== null) return graphAlone(scene.alone, state);
       const chosen = chosenOf(scene, state);
       const pairs = pairsIn(scene, state);
       if (assumingIn(scene, state, pairs).names !== null && !meets(scene, state)) return state;
@@ -478,7 +500,8 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
       return apart || supposes ? stateOf(scene, pairs, apart ? null : chosen, null) : state;
     },
 
-    hasGoal: (scene: Scene) => scene.question !== null,
+    hasGoal: (scene: Scene) =>
+      scene.alone === null ? scene.question !== null : scene.alone.goal !== null,
     meets,
     asks,
   };

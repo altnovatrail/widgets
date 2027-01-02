@@ -1,0 +1,27 @@
+{
+  "description": "A sentence nobody could say is refused: after both did not know of three cards there is none left.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 3],
+      "says": [
+        {
+          "name": "Ida"
+        },
+        {
+          "name": "Jon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heard/says/1",
+        "message": "a sentence that could be said in some case"
+      }
+    ]
+  }
+}

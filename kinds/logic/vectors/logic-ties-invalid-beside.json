@@ -1,0 +1,37 @@
+{
+  "description": "Ties stand beside no row of options.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        }
+      ],
+      "play": ["tie", "group"]
+    },
+    "box": ["ada", "ben"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

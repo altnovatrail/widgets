@@ -14,7 +14,7 @@
 import type { Step } from "../../cores/constraints.js";
 import { GIVEN } from "../../kinds/line/clues.js";
 import { UNTOLD } from "../../kinds/line/things.js";
-import type { Scene } from "../../kinds/logic/kind.js";
+import type { Scene, State } from "../../kinds/logic/kind.js";
 import {
   clueAt,
   type Match,
@@ -25,6 +25,7 @@ import {
   variablesOf,
 } from "../../kinds/logic/match.js";
 import { headPart } from "../../kinds/logic/parts.js";
+import { stepsAlone } from "../../kinds/logic/pictures.js";
 import { boxPart, thingsOf } from "../../kinds/logic/scene.js";
 import type { Pair } from "../../kinds/logic/suppose.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -62,6 +63,8 @@ export interface Showing {
   readonly step?: StepSaid;
   /** On a scene of tellers, the cases shown, in place of pairs. */
   readonly truth?: TruthShown;
+  /** Of a picture of its own, the state the solver lays, and the parts that answer, framed. */
+  readonly picture?: { readonly state: State; readonly framed: readonly string[] };
 }
 
 /** A panel that lays the solver's showings. */
@@ -69,6 +72,14 @@ export type Showings = SceneShowings<Showing>;
 
 /** One showing at a time, the step or the answer: the later of a version stands alone. */
 export const latest = (_before: Showing, showing: Showing): Showing => showing;
+
+/** A showing of a picture of its own: what the solver lays there. */
+const pictureShown = (state: State, framed: readonly string[]): Showing => ({
+  pairs: [],
+  box: [],
+  rings: [],
+  picture: { state, framed },
+});
 
 const idsOf = (members: readonly { readonly id: string }[]): readonly string[] =>
   members.map((member) => member.id);
@@ -79,10 +90,18 @@ const idsOf = (members: readonly { readonly id: string }[]): readonly string[] =
  * and crossed on every member it has lost; of what goes with a thing, the two things' heads framed
  * too. Untold: the option framed, the first match of the two
  * that answer apart ticked faded, and each pair of the second ringed where the two differ.
- * On tellers, every case tried, with the option that answers framed. Refused where the scene has no
+ * On tellers, every case tried, with the option that answers framed. Of a picture of its own, the
+ * last state the solver lays, with the parts that answer framed. Refused where the scene has no
  * goal.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" {
+  if (scene.alone !== null) {
+    const state = stepsAlone(scene.alone).at(-1);
+    const ask = scene.alone.goal?.ask;
+    return state === undefined
+      ? "no-goal"
+      : pictureShown(state, ask?.key === "parts" ? ask.parts : []);
+  }
   if (scene.truth !== null && scene.truthAnswer !== null) {
     const box = ["told" in scene.truthAnswer ? scene.truthAnswer.told : UNTOLD];
     return { pairs: [], box, rings: [], truth: truthShown(scene.truth) };
@@ -136,7 +155,8 @@ const marksSteps = (scene: Scene): boolean =>
  * marked faded, a cross over a tick where a later step of the try takes it back. The last step of a
  * goal on what goes with a thing marks no cell: the heads of the things it loses are crossed, and
  * those of the thing and of the one left to it framed. On tellers a step
- * is a case of the table, by its row, whatever the answer. Refused where
+ * is a case of the table, by its row, whatever the answer; of a picture of its own, the state the
+ * solver lays by then. Refused where
  * the scene has no goal; where the answer has no derivation — untold, whose witness is two
  * matches —; where the panel lays nothing to mark a step in; and where no step is numbered n.
  */
@@ -144,6 +164,11 @@ export function stepShown(
   scene: Scene,
   n: number,
 ): Showing | "no-goal" | "no-steps" | "nothing-to-mark" | "no-step" {
+  if (scene.alone !== null) {
+    if (scene.alone.goal === null) return "no-goal";
+    const state = stepsAlone(scene.alone)[n - 1];
+    return state === undefined ? "no-step" : pictureShown(state, []);
+  }
   if (scene.truth !== null && scene.truthAnswer !== null) {
     const truth = caseShown(scene.truth, n);
     return truth === undefined ? "no-step" : { pairs: [], box: [], rings: [], truth };

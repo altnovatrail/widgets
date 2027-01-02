@@ -1,0 +1,27 @@
+{
+  "description": "A goal asks for the number left where one is.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 3, 4, 5],
+      "says": [
+        {
+          "name": "Ida"
+        }
+      ]
+    },
+    "goal": {
+      "left-number": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/left-number",
+        "message": "a sentence that leaves one number"
+      }
+    ]
+  }
+}

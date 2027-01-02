@@ -1,0 +1,243 @@
+{
+  "description": "What the rows refuse: a case they have not, one of a sentence not heard yet, the next sentence while nothing is crossed, and once none is left, a supposition of two rows or of none, and a move of no form.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 3, 4, 5],
+      "suppose": true,
+      "says": [
+        {
+          "name": "Ida"
+        },
+        {
+          "name": "Jon"
+        }
+      ]
+    },
+    "goal": {
+      "left": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "cross": "1:9"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "3:1"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:1"
+          }
+        },
+        "refused": "not-heard"
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "refused": "cross-first"
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["1:1", "2:1"]
+            }
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["1:2", "1:2"]
+            }
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": []
+            }
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {}
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "heard": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "heard": {
+            "next": false
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "different"
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:3"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:3"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:3"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "refused": "no-more"
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["1:1", "2:1"]
+            }
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["2:3"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:3"],
+            "supposed": {
+              "left": ["2:3"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:3"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:1"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:1"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:5"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:1", "1:5"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["case:2:3"],
+    "asks": "parts",
+    "witness": {
+      "rounds": [["2", "3", "4"], ["3"]]
+    }
+  }
+}

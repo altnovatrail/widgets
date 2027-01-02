@@ -1,0 +1,57 @@
+{
+  "description": "Two people, one cap of blue and one of white: who sees one knows their own, so a sentence crosses out nothing, and no goal asks it.",
+  "scene": {
+    "heard": {
+      "caps": {
+        "blue": 1,
+        "white": 1
+      },
+      "people": 2,
+      "says": [
+        {
+          "name": "Cem",
+          "knows": true
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "cross": "1:white"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:white"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "refused": "no-more"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

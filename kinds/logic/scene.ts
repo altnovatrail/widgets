@@ -29,6 +29,7 @@ import {
   readLook,
   UNTOLD,
 } from "../line/things.js";
+import { type Alone, type PictureName, pictureNames, readAlone } from "./pictures.js";
 import { readTruth, readTruthQuestion, type Truth, type TruthQuestion } from "./truth.js";
 
 /**
@@ -253,6 +254,11 @@ export interface Scene {
   readonly question: Question | TruthQuestion | null;
   /** The tellers and their rule, in place of the groups and the clues, which are then empty; or null. */
   readonly truth: Truth | null;
+  /**
+   * The picture that takes the panel whole, its goal its own — ties between tellers, or the cases a
+   * sentence heard crosses out —, or null. Beside it nothing else of the scene stands.
+   */
+  readonly alone: Alone | null;
 }
 
 /** The scene as far as its lists of things. */
@@ -1023,6 +1029,18 @@ function readTable(value: unknown, errors: SceneError[]): boolean {
   return value === true;
 }
 
+/** What a scene with no match leaves of one. */
+const noMatch = {
+  who: [],
+  what: [],
+  second: [],
+  third: [],
+  row: null,
+  signs: null,
+  given: new Map<string, string>(),
+  clues: [],
+} as const;
+
 /** A scene of tellers, its groups and clues empty, or every error the reading names. */
 function readTellers(input: unknown, errors: SceneError[]): Scene | undefined {
   const o = object(input, "", errors, ["truth", "box"], ["table", "words", "operations", "goal"]);
@@ -1058,18 +1076,8 @@ function readTellers(input: unknown, errors: SceneError[]): Scene | undefined {
   const box = readBox(o.box, boxed, words, namedIn(o.words), "/box", errors);
   const question = readTruthQuestion(o.goal, truth, "/goal", errors);
   if (errors.length > 0 || box === undefined) return undefined;
-  const none = {
-    who: [],
-    what: [],
-    second: [],
-    third: [],
-    row: null,
-    signs: null,
-    given: new Map(),
-    clues: [],
-  };
   return {
-    ...none,
+    ...noMatch,
     table,
     box: box.box,
     boxGroup: box.group === "card" ? "card" : "teller",
@@ -1079,6 +1087,31 @@ function readTellers(input: unknown, errors: SceneError[]): Scene | undefined {
     assume: null,
     question,
     truth,
+    alone: null,
+  };
+}
+
+/** A picture that takes the panel whole, beside its goal alone; undefined with its errors added. */
+function readPicture(
+  input: Readonly<Record<string, unknown>>,
+  name: PictureName,
+  errors: SceneError[],
+): Scene | undefined {
+  object(input, "", errors, [name], ["goal"]);
+  const alone = readAlone(name, input[name], input.goal, errors);
+  if (alone === undefined || errors.length > 0) return undefined;
+  return {
+    ...noMatch,
+    table: false,
+    box: [],
+    boxGroup: "teller",
+    words: new Map(),
+    fill: null,
+    suppose: false,
+    assume: null,
+    question: null,
+    truth: null,
+    alone,
   };
 }
 
@@ -1148,6 +1181,12 @@ export function readScene(
   input: unknown,
 ): { ok: true; scene: Scene } | { ok: false; errors: SceneError[] } {
   const errors: SceneError[] = [];
+  const members = isObject(input) ? input : {};
+  const picture = pictureNames.find((name) => Object.hasOwn(members, name));
+  if (picture !== undefined) {
+    const scene = readPicture(members, picture, errors);
+    return scene === undefined ? { ok: false, errors } : { ok: true, scene };
+  }
   if (isObject(input) && Object.hasOwn(input, "truth")) {
     const scene = readTellers(input, errors);
     return scene === undefined ? { ok: false, errors } : { ok: true, scene };
@@ -1264,6 +1303,7 @@ export function readScene(
       assume,
       question,
       truth: null,
+      alone: null,
     },
   };
 }

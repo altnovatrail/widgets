@@ -1,0 +1,85 @@
+{
+  "description": "Three one behind another, two blue caps and three white: the last sees no two blue, and the one in the middle, who has heard it, no blue one, so the first has a white one.",
+  "scene": {
+    "heard": {
+      "caps": {
+        "white": 3,
+        "blue": 2
+      },
+      "says": [
+        {
+          "name": "Cem"
+        },
+        {
+          "name": "Ben"
+        }
+      ]
+    },
+    "goal": {
+      "left": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "cross": "1:blue-blue"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:blue-blue"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:blue-blue"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:blue"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:blue-blue", "2:blue"]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["case:2:white"],
+    "asks": "parts",
+    "witness": {
+      "rounds": [["white-white", "white-blue", "blue-white"], ["white"]]
+    }
+  }
+}

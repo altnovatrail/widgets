@@ -1,0 +1,40 @@
+{
+  "description": "One who says nothing and of whom nobody speaks is refused.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        }
+      ],
+      "play": ["tie", "group"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ties/says",
+        "message": "every teller says a sentence or is spoken of"
+      }
+    ]
+  }
+}

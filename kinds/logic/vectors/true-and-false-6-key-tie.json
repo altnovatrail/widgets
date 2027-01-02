@@ -1,0 +1,353 @@
+{
+  "description": "Five in a ring, each speaking of the next; the ties set from the sentences alone: a liar makes the two different, a knight alike.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        },
+        {
+          "id": "dot",
+          "name": "Dot"
+        },
+        {
+          "id": "eli",
+          "name": "Eli"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "knight",
+          "of": "cem"
+        },
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "dot"
+        },
+        {
+          "by": "dot",
+          "is": "liar",
+          "of": "eli"
+        },
+        {
+          "by": "eli",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "ring": true,
+      "play": ["tie"]
+    },
+    "goal": {
+      "ties": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ben",
+              "as": "alike"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "cem",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "dot",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "eli",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "alike"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "alike"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ben",
+              "as": "alike"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "alike",
+              "ben": "alike"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "cem",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "dot",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "eli",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "different"
+            }
+          }
+        },
+        {
+          "ties": {
+            "tie": {
+              "by": "ben",
+              "as": "alike"
+            }
+          }
+        },
+        {
+          "ties": {
+            "tie": {
+              "by": "cem",
+              "as": "different"
+            }
+          }
+        },
+        {
+          "ties": {
+            "tie": {
+              "by": "dot",
+              "as": "different"
+            }
+          }
+        },
+        {
+          "ties": {
+            "tie": {
+              "by": "eli",
+              "as": "different"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "ties": {
+          "tied": {
+            "ada": "different",
+            "ben": "alike",
+            "cem": "different",
+            "dot": "different",
+            "eli": "different"
+          }
+        }
+      }
+    ]
+  }
+}

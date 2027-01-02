@@ -1,0 +1,129 @@
+{
+  "description": "A supposition leaves two blue caps in the row of one who does not know.",
+  "scene": {
+    "heard": {
+      "caps": {
+        "white": 3,
+        "blue": 2
+      },
+      "suppose": true,
+      "says": [
+        {
+          "name": "Cem"
+        },
+        {
+          "name": "Ben"
+        }
+      ]
+    },
+    "goal": {
+      "left": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["1:white-white", "1:blue-blue"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": [],
+            "supposed": {
+              "left": ["1:white-white", "1:blue-blue"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:blue-blue"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:blue-blue"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:blue-blue"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["2:blue"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:blue-blue"],
+            "supposed": {
+              "left": ["2:blue"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["2:white"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:blue-blue"],
+            "supposed": {
+              "left": ["2:white"]
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["case:2:white"],
+    "asks": "parts",
+    "witness": {
+      "rounds": [["white-white", "white-blue", "blue-white"], ["white"]]
+    }
+  }
+}

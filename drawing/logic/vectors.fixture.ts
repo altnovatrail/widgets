@@ -7,10 +7,16 @@ import { jsonIn, namedIn, readBy, vectorsOf } from "../vectors.fixture.ts";
 const folder = new URL("../../kinds/logic/vectors/", import.meta.url);
 
 /** Every vector whose scene the kind reads, with the states its sequences reach, the start first. */
-export const vectors = vectorsOf(folder, logic);
+const all = vectorsOf(folder, logic);
+
+/** Those of a match or of tellers, which the panel lays by its own layout. */
+export const vectors = all.filter(({ scene }) => scene.alone === null);
+
+/** Those of a picture of its own, which its module lays. */
+export const aloneVectors = all.filter(({ scene }) => scene.alone !== null);
 
 /** The scene of a vector, by its file's name without the extension. */
-export const named = (file: string): Scene => namedIn(vectors, file);
+export const named = (file: string): Scene => namedIn(all, file);
 
 /** The scene of a vector as JSON, to change a member of. */
 export const jsonOf = (file: string): Record<string, unknown> => jsonIn(folder, file);

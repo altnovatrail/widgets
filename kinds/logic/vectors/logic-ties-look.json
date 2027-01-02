@@ -1,0 +1,78 @@
+{
+  "description": "Ties to look at, with no goal: nothing is set.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "different"
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "ties": {
+            "say": "can"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "from": "ada"
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

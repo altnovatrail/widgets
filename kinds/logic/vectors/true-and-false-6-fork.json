@@ -1,0 +1,425 @@
+{
+  "description": "Five in a ring, each calling the next a liar: the colours go by turns, and the first and the last come out alike, so this cannot be. A fork's options suppose two liars, or three, and a sentence breaks; or the colours go round from Ada.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        },
+        {
+          "id": "dot",
+          "name": "Dot"
+        },
+        {
+          "id": "eli",
+          "name": "Eli"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "liar",
+          "of": "cem"
+        },
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "dot"
+        },
+        {
+          "by": "dot",
+          "is": "liar",
+          "of": "eli"
+        },
+        {
+          "by": "eli",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "ring": true,
+      "play": ["tie", "group", "suppose"]
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "liars": ["ben", "dot"]
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "supposed": {
+              "liars": ["ben", "dot"]
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "liars": ["ada", "cem", "dot"]
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "supposed": {
+              "liars": ["ada", "cem", "dot"]
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "from": "ada"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "supposed": {
+              "from": "ada"
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ben",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "cem",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "dot",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "eli",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "dot",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "first",
+              "dot": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "eli",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "first",
+              "dot": "second",
+              "eli": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "say": "can"
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "first",
+              "dot": "second",
+              "eli": "first"
+            },
+            "said": "can"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "different",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "first",
+              "dot": "second",
+              "eli": "first"
+            },
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["never"],
+    "asks": "parts",
+    "witness": {
+      "breaks": ["tie:eli"]
+    }
+  }
+}

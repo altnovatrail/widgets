@@ -1,0 +1,54 @@
+{
+  "description": "Sentences that cannot all be said are asked only whether they can.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "liar",
+          "of": "cem"
+        },
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "ring": true,
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "groups": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/groups",
+        "message": "sentences that can all be said"
+      }
+    ]
+  }
+}

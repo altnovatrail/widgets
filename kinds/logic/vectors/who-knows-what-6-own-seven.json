@@ -1,0 +1,65 @@
+{
+  "description": "Cards 1 to 7: the two ends go, and five cards are left.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 3, 4, 5, 6, 7],
+      "says": [
+        {
+          "name": "Ida"
+        }
+      ]
+    },
+    "goal": {
+      "left-count": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "cross": "1:1"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:1"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:7"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:1", "1:7"]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "rounds": [["2", "3", "4", "5", "6"]]
+    }
+  }
+}

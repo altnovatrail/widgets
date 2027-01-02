@@ -4,7 +4,7 @@
 // faded, the bar's line —; the parts a supposition breaks, the item chosen and the slot chosen,
 // marked over the panel; the button of the learner's own supposition; the learner's taps and keys as moves, and what a tap that plays nothing
 // says, on a line under the panel; the tellers, their sentences and the table of their cases, with
-// the signs a case gives them; the marks of a lesson's step, the
+// the signs a case gives them; or a picture of its own, as its module in alone.ts lays it; the marks of a lesson's step, the
 // tutor's highlights and the keys' cursor; and the solver's showings — a step of the derivation
 // with its line under the panel, and the answer. What lies where and what a touch means is worked
 // out in layout.ts, picture.ts, gesture.ts, showing.ts and told.ts; the document, its touch, keys
@@ -12,15 +12,27 @@
 // kind's own. No state and no showing moves a part: a step's line stands under the row of options, and the
 // panel asks its height while it stands.
 import { assumingIn, chosenOf, type Move, type Scene, type State } from "../../kinds/logic/kind.js";
+import type { Alone } from "../../kinds/logic/pictures.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { words } from "../line/shapes.js";
-import { inPanel, type StagePart } from "../panel.js";
+import { cursorSaid, inPanel, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import type { Mark } from "../solver.js";
+import { allMarks, type Mark } from "../solver.js";
+import { aloneButtons, alonePanel, aloneRefuses } from "./alone.js";
+import type { AlonePicture, PictureTarget, PictureView } from "./alonePicture.js";
+import { aloneRefused, aloneWords } from "./aloneText.js";
 import { saysUnder, type Target, tapOn, targets } from "./gesture.js";
 import { ASSUME_PART, type Layout, layout, slotPart, type Written } from "./layout.js";
-import { heldOf, markBox, panelMarks, rowPieces, shownParts, stateLaid } from "./showing.js";
+import {
+  heldOf,
+  markBox,
+  panelMarks,
+  rowPieces,
+  shownParts,
+  stateLaid,
+  tapped,
+} from "./showing.js";
 import { pickedHeard, said, tapSaid } from "./text.js";
 import { latest, type Showing, type Showings, toldLaid } from "./told.js";
 
@@ -30,7 +42,7 @@ type Seen = View<Scene, State, Move>;
 type Chosen = string;
 
 export class LogicDrawing
-  extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
+  extends ShowingPanelDrawing<Scene, State, Move, Layout, Target | PictureTarget, Chosen, Showing>
   implements Showings
 {
   /** The line of a step the tutor shows, said under the panel. */
@@ -59,14 +71,25 @@ export class LogicDrawing
   }
 
   protected override buttons(scene: Scene): readonly string[] {
-    return scene.assume === null ? [] : [ASSUME_PART];
+    return scene.assume === null ? aloneButtons(scene) : [ASSUME_PART];
+  }
+
+  /** What a picture of its own is drawn from now: the solver's state where a showing lays one. */
+  #pictured(view: Seen): PictureView {
+    const laid = this.showing(view)?.picture;
+    return laid === undefined
+      ? { state: view.state, lang: this.lang }
+      : { state: laid.state, lang: this.lang, shown: true };
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
+    if (l.alone !== null) return l.alone.parts(this.#pictured(view));
     return shownParts(view.scene, view.state, l, this.lang);
   }
 
-  protected reach(view: Seen, l: Layout): readonly Target[] {
+  // A tap on a picture goes by the learner's own state, whatever the solver shows over it.
+  protected reach(view: Seen, l: Layout): readonly (Target | PictureTarget)[] {
+    if (l.alone !== null) return l.alone.targets({ state: view.state, lang: this.lang });
     return targets(view.scene, l);
   }
 
@@ -84,7 +107,11 @@ export class LogicDrawing
 
   // A tap on a target: its move played, or the slot it chooses, and what the panel says of it on
   // the line under it; a screen reader hears the slot chosen named before the words.
-  protected entered(view: Seen, l: Layout, target: Target): void {
+  protected entered(view: Seen, l: Layout, target: Target | PictureTarget): void {
+    if ("plays" in target) {
+      this.#tapped(target);
+      return;
+    }
     const { scene, state } = view;
     const stands = assumingIn(scene, state).names !== null;
     const next = tapOn(scene, target, this.chosen ?? null, chosenOf(scene, state), stands);
@@ -101,9 +128,24 @@ export class LogicDrawing
     this.lay();
   }
 
+  // A tap on a picture of its own: the move its target plays, and what the part shows after it, or
+  // why the rules refused it, on the line under the panel too.
+  #tapped({ id, plays }: PictureTarget): void {
+    const taken = this.surface.play(plays);
+    const { view, layout } = this;
+    const part =
+      view === undefined || layout === undefined
+        ? undefined
+        : this.shown(view, layout).find((one) => one.id === id);
+    const words = taken.ok ? cursorSaid(part) : aloneRefused(taken.reason, this.lang);
+    this.tell(words, !taken.ok);
+    this.owed = true;
+    this.lay();
+  }
+
   // A first-grader who taps where nothing happens sees why, under the row of options.
   protected override refuses(scene: Scene): boolean {
-    return saysUnder(scene);
+    return scene.alone === null ? saysUnder(scene) : aloneRefuses(scene);
   }
 
   // Words of the scene's own, or the bar's line, centred on their point and kept to their room.
@@ -128,9 +170,41 @@ export class LogicDrawing
     });
   }
 
+  // A picture of its own, with the marks of the solver's answer, the lesson and the keys over it.
+  #drawPicture(
+    view: Seen,
+    l: Layout,
+    alone: Alone,
+    picture: AlonePicture,
+    cursor: string | undefined,
+  ): Laid {
+    const framed = this.showing(view)?.picture?.framed ?? [];
+    const marks = [
+      ...framed.map((id) => ({ id, kind: "answer" })),
+      ...allMarks(tapped, view.lesson, undefined, this.highlights, cursor),
+    ];
+    const taps = picture.targets({ state: view.state, lang: this.lang }).length > 0;
+    this.#line.hidden = true;
+    return {
+      label: alonePanel(alone, this.lang),
+      keys: taps ? aloneWords(this.lang).keys : "",
+      figures: [
+        ...picture
+          .shown(this.#pictured(view))
+          .map((drawn) =>
+            drawn.room === undefined ? this.figure(drawn) : this.roomed(drawn, drawn.room),
+          ),
+        ...this.#marks(marks, this.boxes(view, l), l),
+      ],
+    };
+  }
+
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
-    const w = said(this.lang);
     const scene = view.scene;
+    if (scene.alone !== null && l.alone !== null) {
+      return this.#drawPicture(view, l, scene.alone, l.alone, cursor);
+    }
+    const w = said(this.lang);
     const showing = this.showing(view);
     const state = heldOf(scene, view.state);
     // The solver's cases stand in place of the case supposed: a sentence has one sign.

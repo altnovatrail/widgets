@@ -1,0 +1,28 @@
+{
+  "description": "One person is told the sum, and speaks once.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 3, 4],
+      "sum": true,
+      "says": [
+        {
+          "name": "Kim"
+        },
+        {
+          "name": "Lev"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heard/says",
+        "message": "one sentence, an object {\"name\", \"knows\"}, a name of 1 to 12 characters"
+      }
+    ]
+  }
+}

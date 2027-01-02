@@ -1,0 +1,138 @@
+{
+  "description": "Eight cards of two digits, the most a line holds.",
+  "scene": {
+    "heard": {
+      "cards": [11, 23, 35, 48, 52, 67, 79, 90],
+      "says": [
+        {
+          "name": "Maximilian"
+        },
+        {
+          "name": "Konstantin"
+        }
+      ]
+    },
+    "goal": {
+      "left": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "cross": "1:11"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:11"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:90"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:11", "1:90"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:11", "1:90"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:11"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:11", "1:90", "2:11"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:90"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:11", "1:90", "2:11", "2:90"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:23"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:11", "1:90", "2:11", "2:23", "2:90"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:79"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:11", "1:90", "2:11", "2:23", "2:79", "2:90"]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["case:2:35", "case:2:48", "case:2:52", "case:2:67"],
+    "asks": "parts",
+    "witness": {
+      "rounds": [["23", "35", "48", "52", "67", "79"], ["35", "48", "52", "67"]]
+    }
+  }
+}

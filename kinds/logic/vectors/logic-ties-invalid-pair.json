@@ -1,0 +1,41 @@
+{
+  "description": "One sentence between two, not two.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "play": ["tie", "group"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ties/says",
+        "message": "one sentence of a teller, and one between two of them"
+      }
+    ]
+  }
+}

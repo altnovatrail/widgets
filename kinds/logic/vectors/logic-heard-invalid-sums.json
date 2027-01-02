@@ -1,0 +1,26 @@
+{
+  "description": "Seven cards whose sums of two are all different make more rows than two lines hold.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 4, 8, 13, 21, 31],
+      "sum": true,
+      "says": [
+        {
+          "name": "Kim",
+          "knows": true
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heard/cards",
+        "message": "cards whose sums of two are 16 at most"
+      }
+    ]
+  }
+}

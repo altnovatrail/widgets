@@ -970,7 +970,7 @@ describe("the schema", () => {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
     for (const k of [["box-remy"], 0, 3, "untold"] as Json[]) expect(keyValid(k)).toBe(true);
-    for (const k of [-1, 6, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
+    for (const k of [-1, 198, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

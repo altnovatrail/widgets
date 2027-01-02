@@ -18,6 +18,8 @@ import { maxSigns } from "../cards/scene.js";
 import { conditionSchema, type SignDefs, signIdSchema, signSchema } from "../cards/schema.js";
 import { clueIdSchema } from "../line/clues.js";
 import { idPattern, lookForms, maxIdLength, maxName, maxWords, pictures } from "../line/things.js";
+import { caseAtSchema, largestSum } from "./heard.js";
+import { goalsAlone, type PictureName, pictureNames, schemaAlone } from "./pictures.js";
 import {
   conditionForm,
   consequence,
@@ -38,6 +40,7 @@ import {
   tableForms,
   wordIds,
 } from "./scene.js";
+import { answers } from "./ties.js";
 import {
   HALF_TRUE,
   joints,
@@ -57,7 +60,7 @@ import {
 } from "./truth.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.14";
+export const version = "1.15";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -255,9 +258,12 @@ const tableOf = (description: string, what: Schema, others: readonly string[]): 
       },
     },
   },
-  required: ["who", "what", "clues"],
-  not: present("Tellers.", ["truth"]),
+  required: ["who", "what", "clues", "box"],
+  not: present("Tellers, or a picture of its own.", ["truth", ...pictureNames]),
 });
+
+/** The goals a picture of its own alone asks. */
+const ownGoals = (name: PictureName): readonly string[] => Object.keys(schemaAlone(name).goals);
 
 /** Tellers, with none of the members of a match. */
 const tellersAlone: Schema = {
@@ -268,11 +274,53 @@ const tellersAlone: Schema = {
       description: "No slot to fill.",
       not: present("Slots to fill.", ["fill"]),
     },
-    goal: { description: "No goal of a match.", not: present("A goal of a match.", ["match"]) },
+    goal: {
+      description: "No goal of a match or of a picture of its own.",
+      not: present("A goal of either.", ["match", ...pictureNames.flatMap(ownGoals)]),
+    },
+    box: { description: "The row of options." },
   },
-  required: ["truth"],
-  not: present("A member of a match.", ["who", "what", "second", "third", "given", "clues"]),
+  required: ["truth", "box"],
+  not: present("A member of a match, or a picture of its own.", [
+    "who",
+    "what",
+    "second",
+    "third",
+    "given",
+    "clues",
+    ...pictureNames,
+  ]),
 };
+
+/** A picture of its own, which stands beside its goal alone. */
+const aloneScene = (name: PictureName, description: string): Schema => ({
+  description,
+  properties: {
+    [name]: { description: "The picture." },
+    goal: {
+      description: "A goal of it.",
+      properties: Object.fromEntries(
+        goalsAlone(name).map((goal) => [goal, { description: "The goal." }]),
+      ),
+      unevaluatedProperties: false,
+    },
+  },
+  required: [name],
+  not: present("Any other member.", [
+    "who",
+    "what",
+    "second",
+    "third",
+    "given",
+    "clues",
+    "truth",
+    "table",
+    "words",
+    "box",
+    "operations",
+    ...pictureNames.filter((other) => other !== name),
+  ]),
+});
 
 /** What a branch asks of a part that the scene's own schema closes. */
 const part = (description: string, asked: Schema): Schema => ({ description, allOf: [asked] });
@@ -405,11 +453,11 @@ const countRules: Schema = {
 
 /**
  * The clues and the goal of the form of a row, of a table of things or of cards of creatures, and
- * the cards of numbers a table's box lacks; or tellers.
+ * the cards of numbers a table's box lacks; or tellers; or a picture of its own.
  */
 const rowOrTable: Schema = {
   description:
-    "On a row, its clues and its goal; on a table of things or of cards, its clues, its goal and a box with no card of a number; or tellers, with none of these.",
+    "On a row, its clues and its goal; on a table of things or of cards, its clues, its goal and a box with no card of a number; or tellers, with none of these; or a picture of its own, beside its goal alone.",
   oneOf: [
     {
       description: "A row of places, with the clues and the goal of a row.",
@@ -444,8 +492,8 @@ const rowOrTable: Schema = {
           unevaluatedProperties: false,
         },
       },
-      required: ["who", "what", "clues"],
-      not: present("Tellers.", ["truth"]),
+      required: ["who", "what", "clues", "box"],
+      not: present("Tellers, or a picture of its own.", ["truth", ...pictureNames]),
     },
     tableOf(
       "Things, with the clues, the goal and the box of a table.",
@@ -458,6 +506,8 @@ const rowOrTable: Schema = {
       rowForms,
     ),
     tellersAlone,
+    aloneScene("ties", "Ties between tellers, beside their goal alone."),
+    aloneScene("heard", "The cases a sentence heard crosses out, beside their goal alone."),
   ],
 };
 
@@ -876,6 +926,7 @@ export function logicSchema(): Schema {
         required: ["look", "tellers", "rule"],
         unevaluatedProperties: false,
       },
+      ...Object.fromEntries(pictureNames.map((name) => [name, schemaAlone(name).options])),
       table: {
         description:
           "Whether the panel draws the table of names and things, or of the tellers' cases — a row for each teller with the prize, or, with none, for each teller as the one whose sentence is true or false by the rule, or the two cases of the teller tried —, a column to each sentence, its cells empty for the pen; it changes no rule. False where left out.",
@@ -974,21 +1025,21 @@ export function logicSchema(): Schema {
           },
           which: {
             description:
-              'On tellers: which of them are liars, their sentences false, or knights, their sentences true. The key is the part of the row of options of the one teller, of the set of those tellers, or of "none" where none is, or "untold".',
+              'On tellers: which of them are liars, their sentences false, or knights, their sentences true. The key is the part of the row of options of the one teller, of the set of those tellers, or of "none" where none is, or "untold". Of ties, where one way alone fits, the key is the parts of those tellers.',
             enum: [...sorts],
           },
           "how-many": {
             description:
-              'On tellers: how many of them are liars or knights. The key is the number, whose card the box holds, or "untold".',
+              'On tellers: how many of them are liars or knights. The key is the number, whose card the box holds, or "untold". Of ties, the key is the number, or each of the numbers there can be, from the least.',
             enum: [...sorts],
           },
+          ...Object.assign({}, ...pictureNames.map((name) => schemaAlone(name).goals)),
         },
         minProperties: 1,
         maxProperties: 1,
         unevaluatedProperties: false,
       },
     },
-    required: ["box"],
     allOf: [
       ...wordIds.flatMap(wordInBox),
       rowOrTable,
@@ -1286,11 +1337,17 @@ export function logicSchema(): Schema {
             },
             required: ["drop"],
           },
+          ...pictureNames.map((name) => ({
+            description: `A move of ${name}, on a scene of it alone.`,
+            type: "object",
+            properties: { [name]: schemaAlone(name).move },
+            required: [name],
+          })),
         ],
       },
       state: {
         description:
-          "The pairs fill made, where the scene plays fill, the item of the box chosen, the pairs or the case supposed, where the scene plays suppose, and the learner's own supposition, where the scene plays assume.",
+          "The pairs fill made, where the scene plays fill, the item of the box chosen, the pairs or the case supposed, where the scene plays suppose, and the learner's own supposition, where the scene plays assume; of a picture of its own, what it holds, under its name alone.",
         type: "object",
         properties: {
           pairs: {
@@ -1339,18 +1396,64 @@ export function logicSchema(): Schema {
             uniqueItems: true,
           },
         },
-        required: ["chosen"],
+        oneOf: [
+          {
+            description: "Of any scene but a picture of its own.",
+            properties: { chosen: { description: "The item." } },
+            required: ["chosen"],
+            not: present("A picture's.", pictureNames),
+          },
+          ...pictureNames.map((name) => ({
+            description: `Of ${name}, alone.`,
+            properties: { [name]: schemaAlone(name).state },
+            required: [name],
+            not: present("Of any other scene.", [
+              "pairs",
+              "chosen",
+              "supposed",
+              "assumed",
+              "crossed",
+              ...pictureNames.filter((other) => other !== name),
+            ]),
+          })),
+        ],
       },
+      "case-at": caseAtSchema,
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the row of options that answers, read off the scene by the core of constraints, or the number of a name's place, or of the liars or the knights; or untold, where two matches that fit the clues, or two worlds that fit the sentences, answer apart.",
+          "The key of a scene, the form of the kind solver's proof: the part of the row of options that answers, read off the scene by the core of constraints, or the number of a name's place, or of the liars or the knights; or untold, where two matches that fit the clues, or two worlds that fit the sentences, answer apart. Of a picture of its own, its parts that answer, its number, or the numbers there can be.",
         oneOf: [
           {
             description:
-              "The number of the place the goal asks of a name, from the left, or of the tellers of the sort it asks.",
+              "The number of the place the goal asks of a name, from the left, or of the tellers of the sort it asks; of a picture of its own, a number of moves or of cases, or the card or the sum left.",
             type: "integer",
             minimum: 0,
-            maximum: Math.max(maxMembers, maxTellers),
+            maximum: largestSum,
+          },
+          {
+            description: "The numbers of liars, or of knights, there can be among ties.",
+            type: "array",
+            items: { description: "A number.", type: "integer", minimum: 0, maximum: maxTellers },
+            minItems: 2,
+          },
+          {
+            description:
+              "The tellers of ties, or the cases left by a sentence heard, by their parts.",
+            type: "array",
+            items: {
+              description: "A part.",
+              type: "string",
+              pattern: `^(teller:${idPattern.source.slice(1, -1)}|case:${caseAtSchema.pattern.slice(1, -1)})$`,
+            },
+            minItems: 1,
+          },
+          {
+            description:
+              "Whether the sentences of ties can all be said, by the button that says so.",
+            type: "array",
+            items: { description: "The button's part.", enum: [...answers] },
+            minItems: 1,
+            maxItems: 1,
           },
           {
             description:

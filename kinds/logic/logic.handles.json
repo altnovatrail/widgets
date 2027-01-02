@@ -186,6 +186,227 @@
       "class": "solve"
     },
     {
+      "name": "ties",
+      "description": "Play a move on ties between tellers, as the learner would by taps. tie sets what a sentence makes of the two, different where one calls the other a liar and alike where a knight, or takes it off; group colours a teller, one of two colours, those who are alike in one; say answers whether all the sentences can be said at once, where the goal asks it, and the same again takes it back; suppose, a fork's option, writes who lies, or sends the two colours round from a teller, marks the sentences that break and says what is wrong with the first, until the next move. The panel never says whether a tie or a colour is right. Refused on a scene of no such picture, on a move its play lacks, on one who says nothing, on a teller the scene lacks, and on an answer the step hides. The learner can undo it.",
+      "inputSchema": {
+        "description": "A move on the ties.",
+        "type": "object",
+        "properties": {
+          "tie": {
+            "description": "A tie set.",
+            "type": "object",
+            "properties": {
+              "by": {
+                "description": "Who says the sentence, by its ID.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12,
+                "not": {
+                  "description": "The words' IDs.",
+                  "enum": ["untold", "none"]
+                }
+              },
+              "as": {
+                "description": "What it is set to, or \"none\", taken off.",
+                "enum": ["different", "alike", "none"]
+              }
+            },
+            "required": ["by", "as"],
+            "unevaluatedProperties": false
+          },
+          "group": {
+            "description": "A teller coloured.",
+            "type": "object",
+            "properties": {
+              "who": {
+                "description": "The teller, by its ID.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12,
+                "not": {
+                  "description": "The words' IDs.",
+                  "enum": ["untold", "none"]
+                }
+              },
+              "as": {
+                "description": "What it is set to, or \"none\", taken off.",
+                "enum": ["first", "second", "none"]
+              }
+            },
+            "required": ["who", "as"],
+            "unevaluatedProperties": false
+          },
+          "say": {
+            "description": "Whether all the sentences can be said at once, where the goal asks it; the same again takes it back.",
+            "enum": ["can", "never"]
+          },
+          "suppose": {
+            "description": "What a fork's option supposes: which of the tellers lie, none of them too, or a teller the two colours go round from, sentence by sentence.",
+            "type": "object",
+            "properties": {
+              "liars": {
+                "description": "Those who lie.",
+                "type": "array",
+                "items": {
+                  "description": "A teller, by its ID.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12,
+                  "not": {
+                    "description": "The words' IDs.",
+                    "enum": ["untold", "none"]
+                  }
+                },
+                "maxItems": 5,
+                "uniqueItems": true
+              },
+              "from": {
+                "description": "The teller, by its ID.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12,
+                "not": {
+                  "description": "The words' IDs.",
+                  "enum": ["untold", "none"]
+                }
+              }
+            },
+            "oneOf": [
+              {
+                "description": "The move liars.",
+                "properties": {
+                  "liars": {
+                    "description": "Its one member."
+                  }
+                },
+                "required": ["liars"]
+              },
+              {
+                "description": "The move from.",
+                "properties": {
+                  "from": {
+                    "description": "Its one member."
+                  }
+                },
+                "required": ["from"]
+              }
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "oneOf": [
+          {
+            "description": "The move tie.",
+            "properties": {
+              "tie": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["tie"]
+          },
+          {
+            "description": "The move group.",
+            "properties": {
+              "group": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["group"]
+          },
+          {
+            "description": "The move say.",
+            "properties": {
+              "say": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["say"]
+          },
+          {
+            "description": "The move suppose.",
+            "properties": {
+              "suppose": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "heard",
+      "description": "Play a move on the rows of cases a sentence heard crosses out, as the learner would by taps. cross crosses a case in the row of a sentence already heard, or takes its cross off; next lets the next sentence be heard, and its row filled; suppose, a fork's option, leaves the cases given of one sentence and crosses every other of its row, rings those it gets wrong and says what is wrong with the first, until the next move. The panel never says whether a cross of the learner's is right. Refused on a scene of no such picture, on a case its rows lack, on one of a sentence not heard yet, on the next sentence while nothing is crossed in a row that has a case to cross, after the last one or while the step hides its button, and on a supposition where the scene takes none. The learner can undo it.",
+      "inputSchema": {
+        "description": "A move on the rows of cases.",
+        "type": "object",
+        "properties": {
+          "cross": {
+            "description": "A case crossed out in the row of a sentence heard, or its cross taken off.",
+            "type": "string",
+            "pattern": "^[1-2]:([0-9]{1,3}|(white|blue|red)(-(white|blue|red))?)$"
+          },
+          "next": {
+            "description": "The next sentence is heard, once a case of the one before is crossed.",
+            "const": true
+          },
+          "suppose": {
+            "description": "What a fork's option supposes: the cases one sentence leaves, one at least, and every other crossed.",
+            "type": "object",
+            "properties": {
+              "left": {
+                "description": "The cases left, all of one row.",
+                "type": "array",
+                "items": {
+                  "description": "A case.",
+                  "type": "string",
+                  "pattern": "^[1-2]:([0-9]{1,3}|(white|blue|red)(-(white|blue|red))?)$"
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true
+              }
+            },
+            "required": ["left"],
+            "unevaluatedProperties": false
+          }
+        },
+        "oneOf": [
+          {
+            "description": "The move cross.",
+            "properties": {
+              "cross": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["cross"]
+          },
+          {
+            "description": "The move next.",
+            "properties": {
+              "next": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["next"]
+          },
+          {
+            "description": "The move suppose.",
+            "properties": {
+              "suppose": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_step",
       "description": "Show one step of the derivation of the answer, by its number from 1: in the table a cross where the name loses a thing and a tick where one thing is left to it; with no table, in the slots under a row's places or of the things, the name crossed under each it loses and laid under the one left. A try is one step: the pair tried crossed, and in a table the try's own steps faded. Of what goes with a thing, the last step frames the two heads and crosses those lost. On tellers a step is a case of their table, by its row, whatever the answer: its true sentences ticked, its false ones crossed, what breaks ringed. A line under the panel says why — the clue by its number, never its words, a try and the name it leaves with nothing, or what a case breaks. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, no step has that number, or, on names and things, the answer cannot be told or has no derivation or nothing is laid to mark it in.",
       "inputSchema": {

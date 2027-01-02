@@ -1,0 +1,196 @@
+{
+  "description": "A sentence spoken of the one before, and of the next: the order of the scene's sentences changes nothing.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        }
+      ],
+      "says": [
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ada",
+          "is": "knight",
+          "of": "ben"
+        }
+      ],
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "groups": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "cem",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "cem": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "alike"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "alike",
+              "cem": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "alike",
+              "cem": "different"
+            },
+            "groups": {
+              "cem": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "alike",
+              "cem": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "cem": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "alike",
+              "cem": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "first",
+              "cem": "second"
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "first"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "second"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "ties": {
+          "groups": {
+            "ada": "first",
+            "ben": "first",
+            "cem": "second"
+          }
+        }
+      }
+    ]
+  }
+}

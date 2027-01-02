@@ -1,0 +1,265 @@
+{
+  "description": "What ties refuse: one who says nothing, one who is not there, an answer no goal asks, a supposition of a stranger, one who lies twice, and a move of no form.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "liar",
+          "of": "cem"
+        }
+      ],
+      "play": ["tie", "group", "suppose"]
+    },
+    "goal": {
+      "groups": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "cem",
+              "as": "different"
+            }
+          }
+        },
+        "refused": "no-sentence"
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "zoe",
+              "as": "different"
+            }
+          }
+        },
+        "refused": "no-sentence"
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "zoe",
+              "as": "first"
+            }
+          }
+        },
+        "refused": "no-teller"
+      },
+      {
+        "move": {
+          "ties": {
+            "say": "can"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "liars": ["zoe"]
+            }
+          }
+        },
+        "refused": "no-teller"
+      },
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "liars": ["ada", "ada"]
+            }
+          }
+        },
+        "refused": "no-teller"
+      },
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "from": "zoe"
+            }
+          }
+        },
+        "refused": "no-teller"
+      },
+      {
+        "move": {
+          "ties": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada"
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "third"
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "ties": {
+            "say": "maybe"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "ada"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "liars": ["ada"]
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "supposed": {
+              "liars": ["ada"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "suppose": {
+              "liars": []
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "first"
+            },
+            "supposed": {
+              "liars": []
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "second"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "first"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "ties": {
+          "groups": {
+            "ada": "first",
+            "ben": "second",
+            "cem": "first"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,545 @@
+{
+  "description": "The ties set, the five fall into two groups, whichever colour each has: Ada and Dot, and Ben, Cem and Eli.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        },
+        {
+          "id": "dot",
+          "name": "Dot"
+        },
+        {
+          "id": "eli",
+          "name": "Eli"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "knight",
+          "of": "cem"
+        },
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "dot"
+        },
+        {
+          "by": "dot",
+          "is": "liar",
+          "of": "eli"
+        },
+        {
+          "by": "eli",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "ring": true,
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "groups": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ada",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "ben",
+              "as": "alike"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "cem",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "dot",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "eli",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "dot",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "second",
+              "dot": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "eli",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "ada": "different",
+              "ben": "alike",
+              "cem": "different",
+              "dot": "different",
+              "eli": "different"
+            },
+            "groups": {
+              "ada": "first",
+              "ben": "second",
+              "cem": "second",
+              "dot": "first",
+              "eli": "second"
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first",
+              "cem": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "dot",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first",
+              "cem": "first",
+              "dot": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "eli",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first",
+              "cem": "first",
+              "dot": "second",
+              "eli": "first"
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "first",
+              "ben": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "first",
+              "ben": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "none"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "first"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "first"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "second"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "second"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "dot",
+              "as": "first"
+            }
+          }
+        },
+        {
+          "ties": {
+            "group": {
+              "who": "eli",
+              "as": "second"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "ties": {
+          "groups": {
+            "ada": "first",
+            "ben": "second",
+            "cem": "second",
+            "dot": "first",
+            "eli": "second"
+          }
+        }
+      }
+    ]
+  }
+}

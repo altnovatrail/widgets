@@ -1,0 +1,220 @@
+{
+  "description": "Four in a row, of whom one lies: A and C are alike and B is apart from them, D like C, so B is the liar.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "a",
+          "name": "A"
+        },
+        {
+          "id": "b",
+          "name": "B"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "d",
+          "name": "D"
+        }
+      ],
+      "says": [
+        {
+          "by": "a",
+          "is": "liar",
+          "of": "b"
+        },
+        {
+          "by": "b",
+          "is": "liar",
+          "of": "c"
+        },
+        {
+          "by": "c",
+          "is": "knight",
+          "of": "d"
+        }
+      ],
+      "liars": 1,
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "a",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "a": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "b",
+              "as": "different"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "a": "different",
+              "b": "different"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "tie": {
+              "by": "c",
+              "as": "alike"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "a": "different",
+              "b": "different",
+              "c": "alike"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "a",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "a": "different",
+              "b": "different",
+              "c": "alike"
+            },
+            "groups": {
+              "a": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "b",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "a": "different",
+              "b": "different",
+              "c": "alike"
+            },
+            "groups": {
+              "a": "first",
+              "b": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "c",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "a": "different",
+              "b": "different",
+              "c": "alike"
+            },
+            "groups": {
+              "a": "first",
+              "b": "second",
+              "c": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "d",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "tied": {
+              "a": "different",
+              "b": "different",
+              "c": "alike"
+            },
+            "groups": {
+              "a": "first",
+              "b": "second",
+              "c": "first",
+              "d": "first"
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["teller:b"],
+    "asks": "parts",
+    "witness": {
+      "worlds": [["b"]]
+    }
+  }
+}

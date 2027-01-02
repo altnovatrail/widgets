@@ -59,6 +59,8 @@ import {
 } from "../line/box.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
 import { LEAST_NAME, NAME, nameSize, UNTOLD, untoldCell, wordsWidth } from "../line/words.js";
+import { type AloneLaid, aloneLaid } from "./alone.js";
+import type { AlonePicture } from "./alonePicture.js";
 import { layHalves } from "./halves.js";
 import {
   cardPictured,
@@ -337,6 +339,8 @@ export interface Layout {
   readonly stamps: readonly Stamp[];
   /** The scene's words: names, the names and words of cards, the words of the box's options. */
   readonly written: readonly Written[];
+  /** A picture of its own as its module lays it, with nothing above beside it; null for any other scene. */
+  readonly alone: AlonePicture | null;
 }
 
 /** A part as the widget reports it, before the camera puts it on the screen. */
@@ -949,11 +953,32 @@ function layBox(
   };
 }
 
+/** The layout of a picture of its own, with no part of any other scene. */
+const pictureLayout = ({ device: on, width, height, picture }: AloneLaid): Layout => ({
+  device: on,
+  width,
+  height,
+  places: [],
+  table: null,
+  tellers: null,
+  slots: [],
+  crossed: [],
+  button: null,
+  fills: false,
+  bar: null,
+  box: null,
+  items: [],
+  figures: [],
+  stamps: [],
+  written: [],
+  alone: picture,
+});
+
 /**
  * The panel laid for the scene at a width, without the box or the items of it that a lesson's step
  * hides by their parts: each part shown lies where it would with nothing hidden, and the button of
  * the supposition leaves its room empty. On a child's task whose touches the host takes, `hosted`,
- * the button has no room.
+ * the button has no room, and a picture of its own lays none of its buttons.
  */
 export function layout(
   scene: Scene,
@@ -961,6 +986,7 @@ export function layout(
   hidden: readonly string[] = [],
   hosted = false,
 ): Layout {
+  if (scene.alone !== null) return pictureLayout(aloneLaid(scene.alone, width, hidden, hosted));
   const on = device(width);
   const s = SIZES[on];
   const sheet: Sheet = { figures: [], stamps: [], written: [] };
@@ -1031,6 +1057,7 @@ export function layout(
     box,
     items,
     ...sheet,
+    alone: null,
   };
 }
 

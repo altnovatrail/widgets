@@ -34,6 +34,7 @@
   --blue-band: rgba(0, 113, 227, 0.12);
   --red: #d23f2a;
   --amber: #d9881a;
+  --amber-band: rgba(217, 136, 26, 0.16);
   --green: #1d7a52;
   --green-band: rgba(29, 122, 82, 0.14);
   --skeleton: rgba(128, 128, 128, 0.22);
@@ -58,6 +59,7 @@
   --blue-band: rgba(79, 155, 255, 0.2);
   --red: #ff7a5f;
   --amber: #ffb04a;
+  --amber-band: rgba(255, 176, 74, 0.2);
   --green: #3fae7a;
   --green-band: rgba(63, 174, 122, 0.2);
   --skeleton: rgba(128, 128, 128, 0.22);
@@ -384,4 +386,184 @@ p.bar-said[hidden] {
   .skeleton .shine {
     animation: none;
   }
+}
+
+/* The pictures that take the whole panel: ties between tellers and the cases a sentence heard crosses
+   out. A group has its tint and a mark of its own shape, a sign or a colour the learner set is violet,
+   the solver's green, and what a fork's supposition breaks is red. */
+.pic-arrow {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 2;
+}
+.pic-arrow-head {
+  fill: var(--track);
+}
+.pic-arrow.breaks {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.pic-arrow-head.breaks {
+  fill: var(--red);
+}
+.pic-sign-ground {
+  fill: var(--surface);
+  stroke: var(--violet);
+  stroke-width: 2;
+}
+.pic-sign-ground.empty {
+  stroke: var(--track);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.pic-sign-ground.shown {
+  stroke: var(--green);
+}
+.pic-sign-ground.breaks {
+  stroke: var(--red);
+}
+.pic-stroke {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.pic-stroke.shown {
+  stroke: var(--green);
+}
+.pic-word {
+  fill: var(--muted);
+}
+.pic-word.breaks {
+  fill: var(--red);
+  font-weight: 600;
+}
+.pic-teller {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5;
+}
+.pic-teller.first {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.pic-teller.second {
+  fill: var(--amber-band);
+  stroke: var(--amber);
+}
+.pic-teller.supposed {
+  stroke-dasharray: 5 3;
+}
+.pic-name,
+.pic-heard,
+.pic-number {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pic-group.first {
+  fill: var(--violet);
+}
+.pic-group.second {
+  fill: var(--amber);
+}
+.pic-is {
+  fill: var(--ink);
+}
+.pic-is.lies {
+  fill: var(--red);
+  font-weight: 600;
+}
+.pic-heard.later,
+.pic-sees,
+.pic-way,
+.pic-index {
+  fill: var(--muted);
+}
+
+.pic-sees.end {
+  text-anchor: end;
+}
+.pic-case {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5;
+}
+.pic-case.later {
+  fill: none;
+  stroke: var(--hair);
+  stroke-dasharray: 4 3;
+}
+.pic-case.gone {
+  stroke: var(--hair);
+}
+.pic-case.wrong {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.pic-number.gone,
+.pic-way.gone,
+.pic-index.gone,
+.pic-cap.gone {
+  opacity: 0.4;
+}
+.pic-cross {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.pic-cross.supposed {
+  opacity: 0.6;
+}
+.pic-cross.shown {
+  stroke: var(--green);
+}
+.pic-cap {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.pic-cap.white {
+  fill: #ffffff;
+}
+.pic-cap.blue {
+  fill: #2f6fd0;
+}
+.pic-cap.red {
+  fill: #cf3b30;
+}
+.pic-line {
+  font-weight: 600;
+}
+.pic-line.holds {
+  fill: var(--green);
+}
+.pic-line.breaks {
+  fill: var(--red);
+}
+.pic-button {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5;
+}
+.pic-button.chosen {
+  fill: var(--violet);
+  stroke: var(--violet);
+}
+.pic-button-words {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.pic-button-words.chosen {
+  fill: var(--surface);
+}
+.pic-button.off,
+.pic-button-words.off {
+  opacity: 0.35;
+}
+/* Where the host takes every touch, the buttons of a picture are not the learner's: hidden, their
+   room kept, so that no part moves under the host's marks. */
+.logic[data-host-moves] :is(.pic-button, .pic-button-words) {
+  visibility: hidden;
 }

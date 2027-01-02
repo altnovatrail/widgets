@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.14/logic.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.15/logic.schema.json",
   "title": "A scene of the widget kind logic",
   "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues, a condition, \"if Ana is first, Cy is third\", among them; whether the panel draws the table of names and things; the row of options, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, supposing a name at a place and taking it back, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Beside a second list a scene of two or three names may have a third, third. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, or two of which one is true, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1222,6 +1222,341 @@
       ],
       "unevaluatedProperties": false
     },
+    "ties": {
+      "description": "Tellers in a row or a ring, each a knight, who always tells the truth, or a liar, who always lies, and what some say of the one beside them.",
+      "type": "object",
+      "properties": {
+        "tellers": {
+          "description": "The tellers, 2 to 5, from the left, or clockwise from the top. Each is the part \"teller:<id>\".",
+          "type": "array",
+          "items": {
+            "description": "A teller.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "name": {
+                "description": "The name on its card, in the lesson's language.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 5
+        },
+        "says": {
+          "description": "The sentences, one of a teller at most and one between two at most, each of a teller beside the one who says it; every teller says one or is spoken of. Each is the part \"tie:<id>\", by the one who says it.",
+          "type": "array",
+          "items": {
+            "description": "A sentence.",
+            "type": "object",
+            "properties": {
+              "by": {
+                "description": "Who says it, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "is": {
+                "description": "What it says the other is.",
+                "enum": [
+                  "liar",
+                  "knight"
+                ]
+              },
+              "of": {
+                "description": "Of whom, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "by",
+              "is",
+              "of"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "ring": {
+          "description": "Whether the last stands beside the first, of 3 tellers or more; a row where left out.",
+          "type": "boolean"
+        },
+        "liars": {
+          "description": "How many of them lie, where the statement tells it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "play": {
+          "description": "What a tap does: \"tie\", on a sentence sets what it makes of the two, different, alike or nothing; \"group\", on a teller its colour, one of two or none. And \"suppose\", a fork's options may suppose. A picture to look at where left out.",
+          "type": "array",
+          "items": {
+            "description": "A move.",
+            "enum": [
+              "tie",
+              "group",
+              "suppose"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "tellers",
+        "says"
+      ],
+      "unevaluatedProperties": false
+    },
+    "heard": {
+      "description": "What is hidden, and what those who see a part of it say aloud, each hearing what was said before: cards, of which two people take one each, and the question is whose is larger; or two of the cards hidden and one person told their sum, and the question is which two; or people one behind another, a cap on each, and the question is the speaker's own. The panel has a row for each sentence, of what its speaker may see.",
+      "type": "object",
+      "properties": {
+        "cards": {
+          "description": "The numbers of the cards, each once, from the smallest, 3 to 8, or to 7 beside sum.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "minItems": 3,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "sum": {
+          "description": "Two of the cards are hidden, and the one who speaks is told their sum.",
+          "const": true
+        },
+        "ways": {
+          "description": "Beside sum: the panel writes under each sum the cards that make it.",
+          "const": true
+        },
+        "caps": {
+          "description": "How many caps there are of each of two colours, which everybody knows, one at least for each person.",
+          "type": "object",
+          "properties": {
+            "white": {
+              "description": "The white ones.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "blue": {
+              "description": "The blue ones.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "red": {
+              "description": "The red ones.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "minProperties": 2,
+          "maxProperties": 2,
+          "unevaluatedProperties": false
+        },
+        "people": {
+          "description": "Beside caps: how many stand one behind another, each seeing those in front; 3 where left out.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 3
+        },
+        "says": {
+          "description": "The sentences in their order, 1 to 2, one of a person: of cards the first person's, then the second's; of a sum one; of caps the last one's, then that of the one in front, and the first sees none and says nothing here.",
+          "type": "array",
+          "items": {
+            "description": "A sentence.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Who says it, in the lesson's language, as the panel writes it before the words.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12,
+                "pattern": "\\S"
+              },
+              "knows": {
+                "description": "\"I know\" where true, \"I do not know\" where false or left out.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "suppose": {
+          "description": "A fork's options may suppose which cases a sentence leaves; the panel keeps a line for what is wrong with them.",
+          "const": true
+        }
+      },
+      "required": [
+        "says"
+      ],
+      "oneOf": [
+        {
+          "description": "Cards, a person's own.",
+          "properties": {
+            "cards": {
+              "description": "The cards."
+            }
+          },
+          "required": [
+            "cards"
+          ],
+          "not": {
+            "description": "A sum, its ways, or people.",
+            "anyOf": [
+              {
+                "description": "\"sum\".",
+                "properties": {
+                  "sum": {
+                    "description": "It."
+                  }
+                },
+                "required": [
+                  "sum"
+                ]
+              },
+              {
+                "description": "\"ways\".",
+                "properties": {
+                  "ways": {
+                    "description": "It."
+                  }
+                },
+                "required": [
+                  "ways"
+                ]
+              },
+              {
+                "description": "\"people\".",
+                "properties": {
+                  "people": {
+                    "description": "It."
+                  }
+                },
+                "required": [
+                  "people"
+                ]
+              },
+              {
+                "description": "\"caps\".",
+                "properties": {
+                  "caps": {
+                    "description": "It."
+                  }
+                },
+                "required": [
+                  "caps"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "A sum of two cards, and one sentence.",
+          "properties": {
+            "cards": {
+              "description": "The cards.",
+              "type": "array",
+              "maxItems": 7
+            },
+            "sum": {
+              "description": "The sum."
+            },
+            "says": {
+              "description": "One sentence.",
+              "type": "array",
+              "maxItems": 1
+            }
+          },
+          "required": [
+            "cards",
+            "sum"
+          ],
+          "not": {
+            "description": "People.",
+            "properties": {
+              "people": {
+                "description": "They."
+              }
+            },
+            "required": [
+              "people"
+            ]
+          }
+        },
+        {
+          "description": "Caps.",
+          "properties": {
+            "caps": {
+              "description": "The caps."
+            }
+          },
+          "required": [
+            "caps"
+          ],
+          "not": {
+            "description": "Cards, or the ways of a sum.",
+            "anyOf": [
+              {
+                "description": "\"cards\".",
+                "properties": {
+                  "cards": {
+                    "description": "It."
+                  }
+                },
+                "required": [
+                  "cards"
+                ]
+              },
+              {
+                "description": "\"sum\".",
+                "properties": {
+                  "sum": {
+                    "description": "It."
+                  }
+                },
+                "required": [
+                  "sum"
+                ]
+              },
+              {
+                "description": "\"ways\".",
+                "properties": {
+                  "ways": {
+                    "description": "It."
+                  }
+                },
+                "required": [
+                  "ways"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "table": {
       "description": "Whether the panel draws the table of names and things, or of the tellers' cases — a row for each teller with the prize, or, with none, for each teller as the one whose sentence is true or false by the rule, or the two cases of the teller tried —, a column to each sentence, its cells empty for the pen; it changes no rule. False where left out.",
       "type": "boolean"
@@ -1339,18 +1674,52 @@
           "const": "prize"
         },
         "which": {
-          "description": "On tellers: which of them are liars, their sentences false, or knights, their sentences true. The key is the part of the row of options of the one teller, of the set of those tellers, or of \"none\" where none is, or \"untold\".",
+          "description": "On tellers: which of them are liars, their sentences false, or knights, their sentences true. The key is the part of the row of options of the one teller, of the set of those tellers, or of \"none\" where none is, or \"untold\". Of ties, where one way alone fits, the key is the parts of those tellers.",
           "enum": [
             "liars",
             "knights"
           ]
         },
         "how-many": {
-          "description": "On tellers: how many of them are liars or knights. The key is the number, whose card the box holds, or \"untold\".",
+          "description": "On tellers: how many of them are liars or knights. The key is the number, whose card the box holds, or \"untold\". Of ties, the key is the number, or each of the numbers there can be, from the least.",
           "enum": [
             "liars",
             "knights"
           ]
+        },
+        "ties": {
+          "description": "Of ties: every sentence's tie set, different for a liar and alike for a knight; the key is the fewest moves.",
+          "const": true
+        },
+        "groups": {
+          "description": "Of ties: every teller coloured, those who are alike in one colour, whichever it is; the key is the fewest moves.",
+          "const": true
+        },
+        "alike": {
+          "description": "Of ties, a teller by its ID: which others are sure to be what it is, a liar or a knight; the key is their parts.",
+          "$ref": "#/$defs/member-id"
+        },
+        "possible": {
+          "description": "Of ties: whether all the sentences can be said at once, with the number of liars told; the key is the part of the button, \"can\" or \"never\".",
+          "const": true
+        },
+        "left": {
+          "description": "Of heard, a sentence by its number from 1: the cases it leaves, after all those before it; the key is their parts, and a state meets it where just the others are crossed in every row up to it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "left-count": {
+          "description": "Of heard, a sentence by its number from 1: how many cases it leaves; the key is the number.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "left-number": {
+          "description": "Of heard, a sentence by its number from 1: the one card or sum it leaves; the key is the number.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
         }
       },
       "minProperties": 1,
@@ -1358,9 +1727,6 @@
       "unevaluatedProperties": false
     }
   },
-  "required": [
-    "box"
-  ],
   "allOf": [
     {
       "description": "The row of options holds \"untold\" where the scene's words name it.",
@@ -1483,7 +1849,7 @@
       }
     },
     {
-      "description": "On a row, its clues and its goal; on a table of things or of cards, its clues, its goal and a box with no card of a number; or tellers, with none of these.",
+      "description": "On a row, its clues and its goal; on a table of things or of cards, its clues, its goal and a box with no card of a number; or tellers, with none of these; or a picture of its own, beside its goal alone.",
       "oneOf": [
         {
           "description": "A row of places, with the clues and the goal of a row.",
@@ -1853,10 +2219,11 @@
           "required": [
             "who",
             "what",
-            "clues"
+            "clues",
+            "box"
           ],
           "not": {
-            "description": "Tellers.",
+            "description": "Tellers, or a picture of its own.",
             "anyOf": [
               {
                 "description": "\"truth\".",
@@ -1867,6 +2234,28 @@
                 },
                 "required": [
                   "truth"
+                ]
+              },
+              {
+                "description": "\"ties\".",
+                "properties": {
+                  "ties": {
+                    "description": "The member ties."
+                  }
+                },
+                "required": [
+                  "ties"
+                ]
+              },
+              {
+                "description": "\"heard\".",
+                "properties": {
+                  "heard": {
+                    "description": "The member heard."
+                  }
+                },
+                "required": [
+                  "heard"
                 ]
               }
             ]
@@ -2206,10 +2595,11 @@
           "required": [
             "who",
             "what",
-            "clues"
+            "clues",
+            "box"
           ],
           "not": {
-            "description": "Tellers.",
+            "description": "Tellers, or a picture of its own.",
             "anyOf": [
               {
                 "description": "\"truth\".",
@@ -2220,6 +2610,28 @@
                 },
                 "required": [
                   "truth"
+                ]
+              },
+              {
+                "description": "\"ties\".",
+                "properties": {
+                  "ties": {
+                    "description": "The member ties."
+                  }
+                },
+                "required": [
+                  "ties"
+                ]
+              },
+              {
+                "description": "\"heard\".",
+                "properties": {
+                  "heard": {
+                    "description": "The member heard."
+                  }
+                },
+                "required": [
+                  "heard"
                 ]
               }
             ]
@@ -2542,10 +2954,11 @@
           "required": [
             "who",
             "what",
-            "clues"
+            "clues",
+            "box"
           ],
           "not": {
-            "description": "Tellers.",
+            "description": "Tellers, or a picture of its own.",
             "anyOf": [
               {
                 "description": "\"truth\".",
@@ -2556,6 +2969,28 @@
                 },
                 "required": [
                   "truth"
+                ]
+              },
+              {
+                "description": "\"ties\".",
+                "properties": {
+                  "ties": {
+                    "description": "The member ties."
+                  }
+                },
+                "required": [
+                  "ties"
+                ]
+              },
+              {
+                "description": "\"heard\".",
+                "properties": {
+                  "heard": {
+                    "description": "The member heard."
+                  }
+                },
+                "required": [
+                  "heard"
                 ]
               }
             ]
@@ -2587,9 +3022,9 @@
               }
             },
             "goal": {
-              "description": "No goal of a match.",
+              "description": "No goal of a match or of a picture of its own.",
               "not": {
-                "description": "A goal of a match.",
+                "description": "A goal of either.",
                 "anyOf": [
                   {
                     "description": "\"match\".",
@@ -2601,16 +3036,97 @@
                     "required": [
                       "match"
                     ]
+                  },
+                  {
+                    "description": "\"ties\".",
+                    "properties": {
+                      "ties": {
+                        "description": "The member ties."
+                      }
+                    },
+                    "required": [
+                      "ties"
+                    ]
+                  },
+                  {
+                    "description": "\"groups\".",
+                    "properties": {
+                      "groups": {
+                        "description": "The member groups."
+                      }
+                    },
+                    "required": [
+                      "groups"
+                    ]
+                  },
+                  {
+                    "description": "\"alike\".",
+                    "properties": {
+                      "alike": {
+                        "description": "The member alike."
+                      }
+                    },
+                    "required": [
+                      "alike"
+                    ]
+                  },
+                  {
+                    "description": "\"possible\".",
+                    "properties": {
+                      "possible": {
+                        "description": "The member possible."
+                      }
+                    },
+                    "required": [
+                      "possible"
+                    ]
+                  },
+                  {
+                    "description": "\"left\".",
+                    "properties": {
+                      "left": {
+                        "description": "The member left."
+                      }
+                    },
+                    "required": [
+                      "left"
+                    ]
+                  },
+                  {
+                    "description": "\"left-count\".",
+                    "properties": {
+                      "left-count": {
+                        "description": "The member left-count."
+                      }
+                    },
+                    "required": [
+                      "left-count"
+                    ]
+                  },
+                  {
+                    "description": "\"left-number\".",
+                    "properties": {
+                      "left-number": {
+                        "description": "The member left-number."
+                      }
+                    },
+                    "required": [
+                      "left-number"
+                    ]
                   }
                 ]
               }
+            },
+            "box": {
+              "description": "The row of options."
             }
           },
           "required": [
-            "truth"
+            "truth",
+            "box"
           ],
           "not": {
-            "description": "A member of a match.",
+            "description": "A member of a match, or a picture of its own.",
             "anyOf": [
               {
                 "description": "\"who\".",
@@ -2676,6 +3192,363 @@
                 },
                 "required": [
                   "clues"
+                ]
+              },
+              {
+                "description": "\"ties\".",
+                "properties": {
+                  "ties": {
+                    "description": "The member ties."
+                  }
+                },
+                "required": [
+                  "ties"
+                ]
+              },
+              {
+                "description": "\"heard\".",
+                "properties": {
+                  "heard": {
+                    "description": "The member heard."
+                  }
+                },
+                "required": [
+                  "heard"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Ties between tellers, beside their goal alone.",
+          "properties": {
+            "ties": {
+              "description": "The picture."
+            },
+            "goal": {
+              "description": "A goal of it.",
+              "properties": {
+                "ties": {
+                  "description": "The goal."
+                },
+                "groups": {
+                  "description": "The goal."
+                },
+                "alike": {
+                  "description": "The goal."
+                },
+                "possible": {
+                  "description": "The goal."
+                },
+                "which": {
+                  "description": "The goal."
+                },
+                "how-many": {
+                  "description": "The goal."
+                }
+              },
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "ties"
+          ],
+          "not": {
+            "description": "Any other member.",
+            "anyOf": [
+              {
+                "description": "\"who\".",
+                "properties": {
+                  "who": {
+                    "description": "The member who."
+                  }
+                },
+                "required": [
+                  "who"
+                ]
+              },
+              {
+                "description": "\"what\".",
+                "properties": {
+                  "what": {
+                    "description": "The member what."
+                  }
+                },
+                "required": [
+                  "what"
+                ]
+              },
+              {
+                "description": "\"second\".",
+                "properties": {
+                  "second": {
+                    "description": "The member second."
+                  }
+                },
+                "required": [
+                  "second"
+                ]
+              },
+              {
+                "description": "\"third\".",
+                "properties": {
+                  "third": {
+                    "description": "The member third."
+                  }
+                },
+                "required": [
+                  "third"
+                ]
+              },
+              {
+                "description": "\"given\".",
+                "properties": {
+                  "given": {
+                    "description": "The member given."
+                  }
+                },
+                "required": [
+                  "given"
+                ]
+              },
+              {
+                "description": "\"clues\".",
+                "properties": {
+                  "clues": {
+                    "description": "The member clues."
+                  }
+                },
+                "required": [
+                  "clues"
+                ]
+              },
+              {
+                "description": "\"truth\".",
+                "properties": {
+                  "truth": {
+                    "description": "The member truth."
+                  }
+                },
+                "required": [
+                  "truth"
+                ]
+              },
+              {
+                "description": "\"table\".",
+                "properties": {
+                  "table": {
+                    "description": "The member table."
+                  }
+                },
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "description": "\"words\".",
+                "properties": {
+                  "words": {
+                    "description": "The member words."
+                  }
+                },
+                "required": [
+                  "words"
+                ]
+              },
+              {
+                "description": "\"box\".",
+                "properties": {
+                  "box": {
+                    "description": "The member box."
+                  }
+                },
+                "required": [
+                  "box"
+                ]
+              },
+              {
+                "description": "\"operations\".",
+                "properties": {
+                  "operations": {
+                    "description": "The member operations."
+                  }
+                },
+                "required": [
+                  "operations"
+                ]
+              },
+              {
+                "description": "\"heard\".",
+                "properties": {
+                  "heard": {
+                    "description": "The member heard."
+                  }
+                },
+                "required": [
+                  "heard"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "The cases a sentence heard crosses out, beside their goal alone.",
+          "properties": {
+            "heard": {
+              "description": "The picture."
+            },
+            "goal": {
+              "description": "A goal of it.",
+              "properties": {
+                "left": {
+                  "description": "The goal."
+                },
+                "left-count": {
+                  "description": "The goal."
+                },
+                "left-number": {
+                  "description": "The goal."
+                }
+              },
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "heard"
+          ],
+          "not": {
+            "description": "Any other member.",
+            "anyOf": [
+              {
+                "description": "\"who\".",
+                "properties": {
+                  "who": {
+                    "description": "The member who."
+                  }
+                },
+                "required": [
+                  "who"
+                ]
+              },
+              {
+                "description": "\"what\".",
+                "properties": {
+                  "what": {
+                    "description": "The member what."
+                  }
+                },
+                "required": [
+                  "what"
+                ]
+              },
+              {
+                "description": "\"second\".",
+                "properties": {
+                  "second": {
+                    "description": "The member second."
+                  }
+                },
+                "required": [
+                  "second"
+                ]
+              },
+              {
+                "description": "\"third\".",
+                "properties": {
+                  "third": {
+                    "description": "The member third."
+                  }
+                },
+                "required": [
+                  "third"
+                ]
+              },
+              {
+                "description": "\"given\".",
+                "properties": {
+                  "given": {
+                    "description": "The member given."
+                  }
+                },
+                "required": [
+                  "given"
+                ]
+              },
+              {
+                "description": "\"clues\".",
+                "properties": {
+                  "clues": {
+                    "description": "The member clues."
+                  }
+                },
+                "required": [
+                  "clues"
+                ]
+              },
+              {
+                "description": "\"truth\".",
+                "properties": {
+                  "truth": {
+                    "description": "The member truth."
+                  }
+                },
+                "required": [
+                  "truth"
+                ]
+              },
+              {
+                "description": "\"table\".",
+                "properties": {
+                  "table": {
+                    "description": "The member table."
+                  }
+                },
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "description": "\"words\".",
+                "properties": {
+                  "words": {
+                    "description": "The member words."
+                  }
+                },
+                "required": [
+                  "words"
+                ]
+              },
+              {
+                "description": "\"box\".",
+                "properties": {
+                  "box": {
+                    "description": "The member box."
+                  }
+                },
+                "required": [
+                  "box"
+                ]
+              },
+              {
+                "description": "\"operations\".",
+                "properties": {
+                  "operations": {
+                    "description": "The member operations."
+                  }
+                },
+                "required": [
+                  "operations"
+                ]
+              },
+              {
+                "description": "\"ties\".",
+                "properties": {
+                  "ties": {
+                    "description": "The member ties."
+                  }
+                },
+                "required": [
+                  "ties"
                 ]
               }
             ]
@@ -4738,11 +5611,251 @@
           "required": [
             "drop"
           ]
+        },
+        {
+          "description": "A move of ties, on a scene of it alone.",
+          "type": "object",
+          "properties": {
+            "ties": {
+              "description": "A move on the ties.",
+              "type": "object",
+              "properties": {
+                "tie": {
+                  "description": "A tie set.",
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "description": "Who says the sentence, by its ID.",
+                      "$ref": "#/$defs/member-id"
+                    },
+                    "as": {
+                      "description": "What it is set to, or \"none\", taken off.",
+                      "enum": [
+                        "different",
+                        "alike",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "by",
+                    "as"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "group": {
+                  "description": "A teller coloured.",
+                  "type": "object",
+                  "properties": {
+                    "who": {
+                      "description": "The teller, by its ID.",
+                      "$ref": "#/$defs/member-id"
+                    },
+                    "as": {
+                      "description": "What it is set to, or \"none\", taken off.",
+                      "enum": [
+                        "first",
+                        "second",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "who",
+                    "as"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "say": {
+                  "description": "Whether all the sentences can be said at once, where the goal asks it; the same again takes it back.",
+                  "enum": [
+                    "can",
+                    "never"
+                  ]
+                },
+                "suppose": {
+                  "description": "What a fork's option supposes: which of the tellers lie, none of them too, or a teller the two colours go round from, sentence by sentence.",
+                  "type": "object",
+                  "properties": {
+                    "liars": {
+                      "description": "Those who lie.",
+                      "type": "array",
+                      "items": {
+                        "description": "A teller, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "maxItems": 5,
+                      "uniqueItems": true
+                    },
+                    "from": {
+                      "description": "The teller, by its ID.",
+                      "$ref": "#/$defs/member-id"
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "description": "The move liars.",
+                      "properties": {
+                        "liars": {
+                          "description": "Its one member."
+                        }
+                      },
+                      "required": [
+                        "liars"
+                      ]
+                    },
+                    {
+                      "description": "The move from.",
+                      "properties": {
+                        "from": {
+                          "description": "Its one member."
+                        }
+                      },
+                      "required": [
+                        "from"
+                      ]
+                    }
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "description": "The move tie.",
+                  "properties": {
+                    "tie": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "tie"
+                  ]
+                },
+                {
+                  "description": "The move group.",
+                  "properties": {
+                    "group": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "group"
+                  ]
+                },
+                {
+                  "description": "The move say.",
+                  "properties": {
+                    "say": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "say"
+                  ]
+                },
+                {
+                  "description": "The move suppose.",
+                  "properties": {
+                    "suppose": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "suppose"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "ties"
+          ]
+        },
+        {
+          "description": "A move of heard, on a scene of it alone.",
+          "type": "object",
+          "properties": {
+            "heard": {
+              "description": "A move on the rows of cases.",
+              "type": "object",
+              "properties": {
+                "cross": {
+                  "description": "A case crossed out in the row of a sentence heard, or its cross taken off.",
+                  "$ref": "#/$defs/case-at"
+                },
+                "next": {
+                  "description": "The next sentence is heard, once a case of the one before is crossed.",
+                  "const": true
+                },
+                "suppose": {
+                  "description": "What a fork's option supposes: the cases one sentence leaves, one at least, and every other crossed.",
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "description": "The cases left, all of one row.",
+                      "type": "array",
+                      "items": {
+                        "description": "A case.",
+                        "$ref": "#/$defs/case-at"
+                      },
+                      "minItems": 1,
+                      "maxItems": 16,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "left"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "description": "The move cross.",
+                  "properties": {
+                    "cross": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "cross"
+                  ]
+                },
+                {
+                  "description": "The move next.",
+                  "properties": {
+                    "next": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "next"
+                  ]
+                },
+                {
+                  "description": "The move suppose.",
+                  "properties": {
+                    "suppose": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "suppose"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "heard"
+          ]
         }
       ]
     },
     "state": {
-      "description": "The pairs fill made, where the scene plays fill, the item of the box chosen, the pairs or the case supposed, where the scene plays suppose, and the learner's own supposition, where the scene plays assume.",
+      "description": "The pairs fill made, where the scene plays fill, the item of the box chosen, the pairs or the case supposed, where the scene plays suppose, and the learner's own supposition, where the scene plays assume; of a picture of its own, what it holds, under its name alone.",
       "type": "object",
       "properties": {
         "pairs": {
@@ -4848,18 +5961,393 @@
           "uniqueItems": true
         }
       },
-      "required": [
-        "chosen"
-      ]
-    },
-    "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the row of options that answers, read off the scene by the core of constraints, or the number of a name's place, or of the liars or the knights; or untold, where two matches that fit the clues, or two worlds that fit the sentences, answer apart.",
       "oneOf": [
         {
-          "description": "The number of the place the goal asks of a name, from the left, or of the tellers of the sort it asks.",
+          "description": "Of any scene but a picture of its own.",
+          "properties": {
+            "chosen": {
+              "description": "The item."
+            }
+          },
+          "required": [
+            "chosen"
+          ],
+          "not": {
+            "description": "A picture's.",
+            "anyOf": [
+              {
+                "description": "\"ties\".",
+                "properties": {
+                  "ties": {
+                    "description": "The member ties."
+                  }
+                },
+                "required": [
+                  "ties"
+                ]
+              },
+              {
+                "description": "\"heard\".",
+                "properties": {
+                  "heard": {
+                    "description": "The member heard."
+                  }
+                },
+                "required": [
+                  "heard"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Of ties, alone.",
+          "properties": {
+            "ties": {
+              "description": "The ties set, the tellers coloured, the answer said, and what a fork's option supposes, until the next move of the learner; each left out where there is none.",
+              "type": "object",
+              "properties": {
+                "tied": {
+                  "description": "The ties, each by who says its sentence.",
+                  "type": "object",
+                  "propertyNames": {
+                    "description": "A teller, by its ID.",
+                    "$ref": "#/$defs/member-id"
+                  },
+                  "additionalProperties": {
+                    "description": "The tie.",
+                    "enum": [
+                      "different",
+                      "alike"
+                    ]
+                  },
+                  "maxProperties": 5
+                },
+                "groups": {
+                  "description": "The colours, each by its teller.",
+                  "type": "object",
+                  "propertyNames": {
+                    "description": "A teller, by its ID.",
+                    "$ref": "#/$defs/member-id"
+                  },
+                  "additionalProperties": {
+                    "description": "The group.",
+                    "enum": [
+                      "first",
+                      "second"
+                    ]
+                  },
+                  "maxProperties": 5
+                },
+                "said": {
+                  "description": "The answer said.",
+                  "enum": [
+                    "can",
+                    "never"
+                  ]
+                },
+                "supposed": {
+                  "description": "What a fork's option supposes: which of the tellers lie, none of them too, or a teller the two colours go round from, sentence by sentence.",
+                  "type": "object",
+                  "properties": {
+                    "liars": {
+                      "description": "Those who lie.",
+                      "type": "array",
+                      "items": {
+                        "description": "A teller, by its ID.",
+                        "$ref": "#/$defs/member-id"
+                      },
+                      "maxItems": 5,
+                      "uniqueItems": true
+                    },
+                    "from": {
+                      "description": "The teller, by its ID.",
+                      "$ref": "#/$defs/member-id"
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "description": "The move liars.",
+                      "properties": {
+                        "liars": {
+                          "description": "Its one member."
+                        }
+                      },
+                      "required": [
+                        "liars"
+                      ]
+                    },
+                    {
+                      "description": "The move from.",
+                      "properties": {
+                        "from": {
+                          "description": "Its one member."
+                        }
+                      },
+                      "required": [
+                        "from"
+                      ]
+                    }
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "ties"
+          ],
+          "not": {
+            "description": "Of any other scene.",
+            "anyOf": [
+              {
+                "description": "\"pairs\".",
+                "properties": {
+                  "pairs": {
+                    "description": "The member pairs."
+                  }
+                },
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "description": "\"chosen\".",
+                "properties": {
+                  "chosen": {
+                    "description": "The member chosen."
+                  }
+                },
+                "required": [
+                  "chosen"
+                ]
+              },
+              {
+                "description": "\"supposed\".",
+                "properties": {
+                  "supposed": {
+                    "description": "The member supposed."
+                  }
+                },
+                "required": [
+                  "supposed"
+                ]
+              },
+              {
+                "description": "\"assumed\".",
+                "properties": {
+                  "assumed": {
+                    "description": "The member assumed."
+                  }
+                },
+                "required": [
+                  "assumed"
+                ]
+              },
+              {
+                "description": "\"crossed\".",
+                "properties": {
+                  "crossed": {
+                    "description": "The member crossed."
+                  }
+                },
+                "required": [
+                  "crossed"
+                ]
+              },
+              {
+                "description": "\"heard\".",
+                "properties": {
+                  "heard": {
+                    "description": "The member heard."
+                  }
+                },
+                "required": [
+                  "heard"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Of heard, alone.",
+          "properties": {
+            "heard": {
+              "description": "How many sentences are heard, the cases crossed in their rows, in the rows' order, and what a fork's option supposes, until the next move of the learner.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The sentences heard.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2
+                },
+                "crossed": {
+                  "description": "The cases crossed.",
+                  "type": "array",
+                  "items": {
+                    "description": "A case.",
+                    "$ref": "#/$defs/case-at"
+                  },
+                  "minItems": 0,
+                  "maxItems": 32,
+                  "uniqueItems": true
+                },
+                "supposed": {
+                  "description": "What a fork's option supposes: the cases one sentence leaves, one at least, and every other crossed.",
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "description": "The cases left, all of one row.",
+                      "type": "array",
+                      "items": {
+                        "description": "A case.",
+                        "$ref": "#/$defs/case-at"
+                      },
+                      "minItems": 1,
+                      "maxItems": 16,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "left"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "at",
+                "crossed"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "heard"
+          ],
+          "not": {
+            "description": "Of any other scene.",
+            "anyOf": [
+              {
+                "description": "\"pairs\".",
+                "properties": {
+                  "pairs": {
+                    "description": "The member pairs."
+                  }
+                },
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "description": "\"chosen\".",
+                "properties": {
+                  "chosen": {
+                    "description": "The member chosen."
+                  }
+                },
+                "required": [
+                  "chosen"
+                ]
+              },
+              {
+                "description": "\"supposed\".",
+                "properties": {
+                  "supposed": {
+                    "description": "The member supposed."
+                  }
+                },
+                "required": [
+                  "supposed"
+                ]
+              },
+              {
+                "description": "\"assumed\".",
+                "properties": {
+                  "assumed": {
+                    "description": "The member assumed."
+                  }
+                },
+                "required": [
+                  "assumed"
+                ]
+              },
+              {
+                "description": "\"crossed\".",
+                "properties": {
+                  "crossed": {
+                    "description": "The member crossed."
+                  }
+                },
+                "required": [
+                  "crossed"
+                ]
+              },
+              {
+                "description": "\"ties\".",
+                "properties": {
+                  "ties": {
+                    "description": "The member ties."
+                  }
+                },
+                "required": [
+                  "ties"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "case-at": {
+      "description": "A case of a sentence's row: the sentence by its number from 1 and what its speaker sees, \"1:6\" a card or a sum, \"1:white-blue\" the caps from the front on. Its part is \"case:1:6\".",
+      "type": "string",
+      "pattern": "^[1-2]:([0-9]{1,3}|(white|blue|red)(-(white|blue|red))?)$"
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the row of options that answers, read off the scene by the core of constraints, or the number of a name's place, or of the liars or the knights; or untold, where two matches that fit the clues, or two worlds that fit the sentences, answer apart. Of a picture of its own, its parts that answer, its number, or the numbers there can be.",
+      "oneOf": [
+        {
+          "description": "The number of the place the goal asks of a name, from the left, or of the tellers of the sort it asks; of a picture of its own, a number of moves or of cases, or the card or the sum left.",
           "type": "integer",
           "minimum": 0,
-          "maximum": 5
+          "maximum": 197
+        },
+        {
+          "description": "The numbers of liars, or of knights, there can be among ties.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "minItems": 2
+        },
+        {
+          "description": "The tellers of ties, or the cases left by a sentence heard, by their parts.",
+          "type": "array",
+          "items": {
+            "description": "A part.",
+            "type": "string",
+            "pattern": "^(teller:[a-z][a-z0-9]*(-[a-z0-9]+)*|case:[1-2]:([0-9]{1,3}|(white|blue|red)(-(white|blue|red))?))$"
+          },
+          "minItems": 1
+        },
+        {
+          "description": "Whether the sentences of ties can all be said, by the button that says so.",
+          "type": "array",
+          "items": {
+            "description": "The button's part.",
+            "enum": [
+              "can",
+              "never"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 1
         },
         {
           "description": "The part of the row of options that holds the answer, the one ID of the key.",

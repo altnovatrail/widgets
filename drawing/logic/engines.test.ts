@@ -94,14 +94,16 @@ bundleInEngines("logic", (on) => {
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
         const laid = layout(read.scene, 640);
-        for (const t of targets(read.scene, laid)) {
+        const state = logic.start(read.scene);
+        const taken = laid.alone?.targets({ state, lang: "en" }) ?? targets(read.scene, laid);
+        for (const t of taken) {
           const box = at.get(t.id);
           expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }
         const words = await roomed();
-        // A row whose options are the places' numbers alone writes no word.
-        expect(words.length > 0, file).toBe(laid.written.length > 0);
+        // A row whose options are the places' numbers alone writes no word; a picture always does.
+        expect(words.length > 0, file).toBe(laid.alone !== null || laid.written.length > 0);
         for (const w of words) {
           expect(w.width, `${file}: ${w.text}`).toBeLessThanOrEqual(w.room + 0.5);
         }

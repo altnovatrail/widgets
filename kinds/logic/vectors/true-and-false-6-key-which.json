@@ -1,0 +1,180 @@
+{
+  "description": "Three of the five lie, so they are the larger group: Ben, Cem and Eli.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        },
+        {
+          "id": "dot",
+          "name": "Dot"
+        },
+        {
+          "id": "eli",
+          "name": "Eli"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "knight",
+          "of": "cem"
+        },
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "dot"
+        },
+        {
+          "by": "dot",
+          "is": "liar",
+          "of": "eli"
+        },
+        {
+          "by": "eli",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "ring": true,
+      "liars": 3,
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ada",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "ben",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "cem",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first",
+              "cem": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "dot",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first",
+              "cem": "first",
+              "dot": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "eli",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "ada": "second",
+              "ben": "first",
+              "cem": "first",
+              "dot": "second",
+              "eli": "first"
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["teller:ben", "teller:cem", "teller:eli"],
+    "asks": "parts",
+    "witness": {
+      "worlds": [["ben", "cem", "eli"]]
+    }
+  }
+}

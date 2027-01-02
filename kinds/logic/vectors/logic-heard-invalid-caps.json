@@ -1,0 +1,28 @@
+{
+  "description": "Three colours of caps are refused.",
+  "scene": {
+    "heard": {
+      "caps": {
+        "white": 2,
+        "blue": 1,
+        "red": 1
+      },
+      "says": [
+        {
+          "name": "Cem"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heard/caps",
+        "message": "caps of two colours of white, blue, red, 1 to 5 of each, one at least for each person"
+      }
+    ]
+  }
+}

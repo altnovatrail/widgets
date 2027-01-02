@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R329.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R330.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7602,3 +7602,33 @@
 - the twenty-ninth of February — the lesson's year is of 365 days.
 
 — *Consequence:* `kinds/cards/` — `heaps.ts`, `set.ts`, `places.ts`, the `…Parts.ts` of each, `modeForms.ts`, `modes.ts`, `modesSchema.ts`, `parts.ts`, `schema.ts`, `index.ts`, `cards.schema.json`, `cards.handles.json`, the vectors `primes-and-factors-6-*`, `remainders-6-*`, `enumeration-6-*`, `where-to-start-6-*`, `heaps-*`, `set-*`, `places-*`; `drawing/cards/` — `heaps.ts`, `set.ts`, `places.ts`, `modePanel.ts`, `modeText.ts`, `modeHandles.ts`, `modeDrawing.ts`, `modesDrawing.ts`, `main.ts`, `widget.ts`, `handles.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/cards-*-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Ties between tellers and the cases a sentence heard crosses out, of `logic`
+
+**R329. Two lessons of grade 6 are two pictures of `logic` more, each alone in its scene with its goal: `ties`, what a sentence makes of the two it joins, alike or different, and the two groups that come of it; `heard`, a row of cases for each "I do not know", from which the words cross out those where the speaker would have known. The schema is 1.15.**
+
+- **One drawing for all.** A picture is laid by the kind's own drawing, as one layout more, with its marks and its line for a refusal.
+- **One handle for a picture**, its arguments the move.
+- **A tie is the learner's, and so is each colour**, teller by teller: the panel never spreads the colours from one, and either colour may be either group.
+- **Two or three, as it comes out**: where the sentences leave both groups free to lie, the key of `how-many` is every number there can be.
+- **Sentences of a neighbour alone**, one between two, so that each has an arrow of its own and no two cross.
+- **"Never" is an answer**: that the colours come round wrong is what the lesson's fork shows, by a supposition that sends them round.
+- **The next sentence is heard by a button**, and only once something is crossed, since it is heard on what the first has left.
+- **The panel writes the sums' cards, where the scene asks it, and never counts them.**
+- **A supposition says why its first wrong case is wrong**, in the words of the lesson: the answer would be known.
+- **The solver knows a way on from crosses in any order and from a slip**, as far as the kind's limit of states leaves room, so a hint does not go out at the learner's first tap of their own.
+- **Caps in a row are the same picture**, a case the caps in front.
+
+— *Why:* in each lesson the step is a thing that is hard to hold in the head: that a sentence tells something of the two before anybody knows who lies, and that not to know is a fact that rules out cases. The learner's tap makes that one thing, and what follows from it all — the ways some may lie, the cases left after each sentence — the rules count whole, so the key needs no search.
+
+— *Rejected:*
+- the ties as a choice more for the kind's tellers — their sentences are judged by cases of who lies, which is the way the lesson leaves behind;
+- a second drawing beside the kind's, as `line` has — the panel, its marks and its line for a refusal are the same;
+- the colours spread by the panel from the first teller — the step would be one tap, with the thought done for the learner;
+- who lies as a move — once the groups stand, it is read off them and answered by the lesson's own options;
+- the cases of each pair of cards as a table of pairs — thirty cells for six cards, where a speaker sees one card;
+- the next sentence heard by itself once the row is right — it would tell the learner that it is;
+- a case crossed wrongly marked at once — the panel judges nothing outside a fork's option;
+- the name `cases` for the second picture, as the map has it — the kind calls so the rows of its tellers' table.
+
+— *Consequence:* `kinds/logic/` — `alone.ts`, `ties.ts`, `heard.ts`, `pictures.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `logic.schema.json`, `logic.handles.json`, the vectors `true-and-false-6-*`, `who-knows-what-6-*`, `logic-ties-*` and `logic-heard-*`; `drawing/logic/` — `alone.ts`, `alonePicture.ts`, `aloneText.ts`, `aloneTies.ts`, `aloneHeard.ts`, `layout.ts`, `showing.ts`, `told.ts`, `handles.ts`, `logicDrawing.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/logic-pictures-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

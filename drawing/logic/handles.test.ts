@@ -32,9 +32,12 @@ const folder = new URL("../../kinds/logic/vectors/", import.meta.url);
 // A panel that lays nothing: its parts are the layout's at the test host's width, without those
 // the lesson's step hides.
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) =>
-    panelParts(view.scene, layout(view.scene, 640, hiddenOf(view)), "en"),
-  );
+  new Stand<Scene, State, Move, Showing>((view) => {
+    const l = layout(view.scene, 640, hiddenOf(view));
+    return l.alone === null
+      ? panelParts(view.scene, l, "en")
+      : l.alone.parts({ state: view.state, lang: "en" });
+  });
 
 const widget = () => logicWidget(stand);
 
@@ -48,6 +51,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const [op] = Object.keys(m);
   if (op === "fill" || op === "suppose" || op === "assume" || op === "drop")
     return { name: op, args: m[op] as Json };
+  if (op === "ties" || op === "heard") return { name: op, args: m[op] as Json };
   if (op === "choose") return { name: op, args: { thing: m.choose as Json } };
   return { name: "", args: {} };
 }
@@ -127,13 +131,37 @@ describe("the arguments of the handles of logic", () => {
     }
   });
 
-  test("are five moves and two showings, all of the class solve", () => {
+  test("are of a picture of its own the kind's very moves of it", () => {
+    const defs = schema.$defs as unknown as { readonly [name: string]: Node };
+    /** A schema of a move with each reference of its kind's written out. */
+    const whole = (value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map(whole);
+      if (typeof value !== "object" || value === null) return value;
+      const { $ref, ...own } = value as Node;
+      const of = typeof $ref === "string" ? defs[$ref.split("/").at(-1) as string] : undefined;
+      const { description: _, ...referred } = of ?? {};
+      return Object.fromEntries(
+        Object.entries({ ...own, ...referred }).map(([name, inner]) => [name, whole(inner)]),
+      );
+    };
+    const moves = (defs.move?.oneOf ?? []) as readonly {
+      readonly properties: { readonly [name: string]: unknown };
+    }[];
+    for (const name of ["ties", "heard"]) {
+      const move = moves.find(({ properties }) => name in properties)?.properties[name];
+      expect(specs.find((h) => h.name === name)?.inputSchema, name).toEqual(whole(move));
+    }
+  });
+
+  test("are seven moves and two showings, all of the class solve", () => {
     expect(logicHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["fill", "solve"],
       ["suppose", "solve"],
       ["assume", "solve"],
       ["drop", "solve"],
+      ["ties", "solve"],
+      ["heard", "solve"],
       ["show_step", "solve"],
       ["show_answer", "solve"],
     ]);
@@ -155,6 +183,8 @@ describe("the handles of logic through the shell", () => {
       fill: { at: "yuki", thing: "hat" },
       suppose: { pairs: { yuki: "hat" } },
       assume: { at: "1" },
+      ties: { say: "can" },
+      heard: { next: true },
       show_step: { n: 1 },
     };
     for (const handle of logicHandles) {
@@ -303,5 +333,12 @@ describe("the handles of logic through the shell", () => {
     const riddle = await step("logic-lesson-riddle", ["box-otto"]);
     expect(await riddle.call("choose", { thing: "otto" }, 0)).toMatchObject(refused);
     expect(await riddle.call("choose", { thing: "nia" }, 0)).toMatchObject({ outcome: "done" });
+    // Of a picture of its own, the button of an answer and that of the next sentence.
+    const ties = await step("true-and-false-6-fork", ["can"]);
+    expect(await ties.call("ties", { say: "can" }, 0)).toMatchObject(refused);
+    expect(await ties.call("ties", { say: "never" }, 0)).toMatchObject({ outcome: "done" });
+    const heard = await step("who-knows-what-6-key", ["next"]);
+    expect(await heard.call("heard", { cross: "1:1" }, 0)).toMatchObject({ outcome: "done" });
+    expect(await heard.call("heard", { next: true }, 1)).toMatchObject(refused);
   });
 });

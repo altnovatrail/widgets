@@ -1,0 +1,148 @@
+{
+  "description": "Four in a ring, two sentences of liars and two of knights: two knights, whichever group they are.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "a",
+          "name": "A"
+        },
+        {
+          "id": "b",
+          "name": "B"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "d",
+          "name": "D"
+        }
+      ],
+      "says": [
+        {
+          "by": "a",
+          "is": "liar",
+          "of": "b"
+        },
+        {
+          "by": "b",
+          "is": "knight",
+          "of": "c"
+        },
+        {
+          "by": "c",
+          "is": "liar",
+          "of": "d"
+        },
+        {
+          "by": "d",
+          "is": "knight",
+          "of": "a"
+        }
+      ],
+      "ring": true,
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "how-many": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "a",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "a": "first"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "b",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "a": "first",
+              "b": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "c",
+              "as": "second"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "a": "first",
+              "b": "second",
+              "c": "second"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "group": {
+              "who": "d",
+              "as": "first"
+            }
+          }
+        },
+        "state": {
+          "ties": {
+            "groups": {
+              "a": "first",
+              "b": "second",
+              "c": "second",
+              "d": "first"
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "worlds": [["b", "c"], ["a", "d"]]
+    }
+  }
+}

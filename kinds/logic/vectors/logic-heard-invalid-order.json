@@ -1,0 +1,24 @@
+{
+  "description": "Cards out of their order are refused.",
+  "scene": {
+    "heard": {
+      "cards": [3, 1, 2],
+      "says": [
+        {
+          "name": "Ida"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heard/cards",
+        "message": "3 to 8 whole numbers from 0 to 99, each larger than the one before"
+      }
+    ]
+  }
+}

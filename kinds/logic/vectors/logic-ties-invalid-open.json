@@ -1,0 +1,48 @@
+{
+  "description": "Who lies is not asked where either group may.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "liar",
+          "of": "cem"
+        }
+      ],
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/which",
+        "message": "one way to tell them, and one of them at least"
+      }
+    ]
+  }
+}

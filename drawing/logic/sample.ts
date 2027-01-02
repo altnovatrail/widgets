@@ -8,6 +8,7 @@ import { isObject } from "../../cores/json.js";
 import { caseSupposed, tryCase } from "../../kinds/logic/cases.js";
 import { logic } from "../../kinds/logic/index.js";
 import type { Scene } from "../../kinds/logic/kind.js";
+import type { Alone } from "../../kinds/logic/pictures.js";
 import { isWorded, listsOf, thingsOf } from "../../kinds/logic/scene.js";
 import { pairsSupposed, supposition } from "../../kinds/logic/suppose.js";
 
@@ -23,19 +24,29 @@ export const SAMPLE: readonly string[] = [
   "logic-lesson-fork.json",
   "logic-lesson-key.json",
   "logic-six-clues.json",
+  "logic-heard-caps-suppose.json",
+  "logic-heard-knows-after.json",
   "logic-lists-four.json",
   "logic-tellers-key.json",
   "logic-tellers-one-false.json",
   "logic-tellers-pairs-marks.json",
   "logic-tellers-try.json",
   "logic-tellers-two.json",
+  "logic-ties-back.json",
   "ordering-4-key.json",
   "ordering-5-days.json",
   "ordering-5-row-of-five.json",
   "true-and-false-5-key.json",
+  "true-and-false-6-fork.json",
+  "true-and-false-6-key-tie.json",
+  "true-and-false-6-key-which.json",
+  "true-and-false-6-own-two.json",
+  "true-and-false-6-riddle.json",
   "who-has-what-3-key.json",
   "who-has-what-castles-ravi.json",
   "who-has-what-creature-sela.json",
+  "who-knows-what-6-fork.json",
+  "who-knows-what-6-riddle.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -86,6 +97,19 @@ function slotsUnder(scene: Scene): string {
   return scene.table ? "the table's columns" : whatOf(scene);
 }
 
+/** What a vector of a picture of its own draws and plays: its form, its goal and its moves. */
+function pictured({ name, options, goal }: Alone, vector: Sampled): ReadonlySet<string> {
+  const form =
+    "ring" in options ? (options.ring ? " in a ring" : " in a row") : ` of ${options.sees}`;
+  const found = new Set([`a picture of ${name}${form}`]);
+  if (goal !== null) found.add(`goal ${goal.asks} of ${name}`);
+  for (const { move, state } of vector.sequences.flat()) {
+    const held = isObject(move) && isObject(state) ? move[name] : undefined;
+    if (isObject(held)) found.add(`${name}: ${Object.keys(held)[0]}`);
+  }
+  return found;
+}
+
 /**
  * What a vector draws and plays, each thing a few words: the row of places or the table, by the
  * count of its columns, three or fewer, four and five, which the sizes go by, and what stands at their
@@ -96,6 +120,7 @@ function slotsUnder(scene: Scene): string {
  * and each supposition it plays to a state, which the engines make by its handle, by how it ends.
  * Of tellers, their figures, five of them, the prize one of them hides, the table of the cases, the squares
  * for the learner's marks, two sentences of one and none.
+ * Of a picture of its own, its form, the goal and each of its moves.
  * A vector the kind does not take or with no start draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -104,6 +129,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const read = logic.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
+  if (scene.alone !== null) return pictured(scene.alone, vector);
   const what = whatOf(scene);
   const wide = ["four", "five"][scene.what.length - 4] ?? "up to three";
   if (scene.row !== null)

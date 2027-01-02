@@ -1,0 +1,122 @@
+{
+  "description": "Four in a ring, each calling the next a liar: the colours go round and meet, so this can be.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        },
+        {
+          "id": "dot",
+          "name": "Dot"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "ben",
+          "is": "liar",
+          "of": "cem"
+        },
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "dot"
+        },
+        {
+          "by": "dot",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "ring": true,
+      "play": ["tie", "group"]
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "ties": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "ties": {
+            "say": "can"
+          }
+        },
+        "state": {
+          "ties": {
+            "said": "can"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "ties": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "ties": {
+            "said": "never"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "ties": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ties": {
+            "say": "can"
+          }
+        },
+        "state": {
+          "ties": {
+            "said": "can"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["can"],
+    "asks": "parts",
+    "witness": {
+      "worlds": [["ben", "dot"], ["ada", "cem"]]
+    }
+  }
+}

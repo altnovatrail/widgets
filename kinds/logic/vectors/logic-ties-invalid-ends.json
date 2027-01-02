@@ -1,0 +1,45 @@
+{
+  "description": "The ends of a row are not beside each other.",
+  "scene": {
+    "ties": {
+      "tellers": [
+        {
+          "id": "ada",
+          "name": "Ada"
+        },
+        {
+          "id": "ben",
+          "name": "Ben"
+        },
+        {
+          "id": "cem",
+          "name": "Cem"
+        }
+      ],
+      "says": [
+        {
+          "by": "ada",
+          "is": "liar",
+          "of": "ben"
+        },
+        {
+          "by": "cem",
+          "is": "liar",
+          "of": "ada"
+        }
+      ],
+      "play": ["tie", "group"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ties/says",
+        "message": "sentences of the one beside the teller alone"
+      }
+    ]
+  }
+}

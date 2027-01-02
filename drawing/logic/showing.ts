@@ -35,6 +35,7 @@ import { type Drawn, path, rect } from "../line/shapes.js";
 import { nameSize, wordsWidth } from "../line/words.js";
 import type { StagePart } from "../panel.js";
 import { allMarks, type Mark } from "../solver.js";
+import { aloneMoveParts } from "./alone.js";
 import {
   ASSUME_PART,
   type Bar,
@@ -371,11 +372,14 @@ export function shownParts(
 /**
  * The parts a move acts on, as a tap makes it: the slot it fills and the item of the box put
  * there, the item it chooses, the button of the learner's own supposition with the slot the name is
- * supposed in, or that button alone where it is taken back. Any other supposition is a fork's option, no tap's, and marks no part.
+ * supposed in, or that button alone where it is taken back; of a picture of its own, the part its module
+ * names. Any other supposition is a fork's option, no tap's, and marks no part.
  */
 export function tapped(stage: { readonly move: Move }): readonly string[] {
   const move: unknown = stage.move;
   if (!isObject(move)) return [];
+  const picture = aloneMoveParts(stage.move);
+  if (picture.length > 0) return picture;
   const { fill, choose, assume, drop } = move;
   if (isObject(assume) && typeof assume.at === "string") return [ASSUME_PART, slotPart(assume.at)];
   if (drop !== undefined) return [ASSUME_PART];

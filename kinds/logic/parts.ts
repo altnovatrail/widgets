@@ -17,10 +17,13 @@
 // A lesson's step may hide the row of options whole, by "box", or an item of it by its own name, so that the
 // box comes on one scene from a later step with every other part where it stood; a box whose every
 // item is hidden goes whole. The button of the supposition hides alone, by "assume". No other part
-// of logic hides.
+// of logic hides. Of a picture of its own, its parts are its module's, and its buttons hide each by its
+// name.
 import { cellId, columnId, rowId } from "../cards/parts.js";
 import { hiddenSection } from "../hidden.js";
+import { partsAlone } from "./pictures.js";
 import { boxPart, type Lists, type Scene, thingsOf } from "./scene.js";
+import { answers } from "./ties.js";
 import { casesOf, sentencesOf, type Truth } from "./truth.js";
 
 export type Part = {
@@ -38,7 +41,8 @@ export type Part = {
     | "rule"
     | "teller"
     | "says"
-    | "mark";
+    | "mark"
+    | "picture";
 };
 
 /** The part of a name or a thing at the head of its row or column: "head:<id>". */
@@ -74,9 +78,13 @@ export const BOX_PART = "box";
  * of it that the step's hidden parts name is left out; any other name hides nothing.
  */
 export function parts(
-  scene: Lists & Pick<Scene, "who" | "row" | "table" | "fill" | "assume" | "box" | "truth">,
+  scene: Lists &
+    Pick<Scene, "who" | "row" | "table" | "fill" | "assume" | "box" | "truth" | "alone">,
   hidden: readonly string[] = [],
 ): Part[] {
+  if (scene.alone !== null) {
+    return partsAlone(scene.alone).filter(({ id, of }) => of === "picture" || !hidden.includes(id));
+  }
   const out: Part[] = [];
   if (scene.row !== null) out.push(...scene.what.map((p): Part => ({ id: p.id, of: "place" })));
   if (scene.truth !== null) out.push(...truthParts(scene.truth, scene.table));
@@ -131,6 +139,11 @@ function truthParts(truth: Truth, table: boolean): Part[] {
   return out;
 }
 
-/** The row of options, names, things a word names and numbers, that a task's own buttons say already, by their parts. */
-export const offered = (scene: Pick<Scene, "box">): readonly string[] =>
-  scene.box.length > 0 ? [BOX_PART] : [];
+/**
+ * The row of options, names, things a word names and numbers, that a task's own buttons say already, by their parts; of a
+ * picture of its own, the two answers it offers.
+ */
+export const offered = (scene: Pick<Scene, "box" | "alone">): readonly string[] => [
+  ...(scene.box.length > 0 ? [BOX_PART] : []),
+  ...(scene.alone?.goal?.asks === "possible" ? answers : []),
+];

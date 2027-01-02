@@ -1,0 +1,111 @@
+{
+  "description": "Who says that they know has a card at an end.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 3, 4],
+      "says": [
+        {
+          "name": "Ida",
+          "knows": true
+        },
+        {
+          "name": "Jon"
+        }
+      ]
+    },
+    "goal": {
+      "left": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "cross": "1:2"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:2"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:3"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:2", "1:3"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:2", "1:3"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:1"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:2", "1:3", "2:1"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "2:4"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:2", "1:3", "2:1", "2:4"]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["case:2:2", "case:2:3"],
+    "asks": "parts",
+    "witness": {
+      "rounds": [["1", "4"], ["2", "3"]]
+    }
+  }
+}

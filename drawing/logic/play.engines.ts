@@ -4,8 +4,10 @@
 // motion, so each vector is played once, at once.
 
 import { isObject } from "../../cores/json.ts";
+import { logic } from "../../kinds/logic/index.ts";
+import type { Move, State } from "../../kinds/logic/kind.ts";
 import { boxPart } from "../../kinds/logic/scene.ts";
-import { parts as partsOf } from "../../template/harness.ts";
+import { parts as partsOf, statesSent } from "../../template/harness.ts";
 import {
   byHandle,
   click,
@@ -15,15 +17,10 @@ import {
   stillPlays,
   type Tab,
 } from "../play.engines.ts";
+import { aloneLaid } from "./alone.ts";
 import { ASSUME_PART, slotPart } from "./layout.ts";
-import { SAMPLE } from "./sample.ts";
+import { PLAYED_AT, SAMPLE } from "./sample.ts";
 
-type Move =
-  | { choose: string }
-  | { fill: { at: string; thing: string } }
-  | { assume: { at: string } }
-  | { drop: Record<string, never> }
-  | { suppose: { pairs: Record<string, string> } | { case: string } };
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of logic with a start, which the panel plays, by their files' names. */
@@ -44,15 +41,32 @@ function tapChooses(vector: Vector, item: string): boolean {
   return isObject(scene.words) && scene.words[item] !== undefined;
 }
 
+/** The part of a picture of its own a tap on which, from the state reported last, makes a move. */
+async function tapPlays(page: Tab, vector: Vector, move: Move): Promise<string | undefined> {
+  const read = logic.read(vector.scene);
+  if (!read.ok || read.scene.alone === null) return undefined;
+  const state = (await statesSent(page)).at(-1)?.params?.state ?? logic.start(read.scene);
+  return aloneLaid(read.scene.alone, PLAYED_AT)
+    .picture.targets({ state: state as State, lang: "en" })
+    .find(({ plays }) => JSON.stringify(plays) === JSON.stringify(move))?.id;
+}
+
 /**
  * A move as the learner makes it, on the parts the widget reports: an item chosen by a tap on it in
  * the row of options, and a member put in a slot by a tap on the slot and then on the item, and the
  * learner's own supposition made by its button and then a slot, and taken back by the button. Any other supposition
  * has no gesture — a lesson's fork plays it by its option, the tutor by its handle —, and neither
- * has the choice of a name or a thing on a scene that plays fill, so each is its handle's call.
+ * has the choice of a name or a thing on a scene that plays fill, so each is its handle's call. A move
+ * of a picture of its own is a tap where one from the state before makes it, its handle's call where
+ * a tap comes to it only through another state.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
+  if ("ties" in move || "heard" in move) {
+    const part = await tapPlays(page, vector, move);
+    if (part !== undefined) return click(page, (await partsOf(page)).get(part));
+    return byHandle(page, ...(Object.entries(move)[0] as [string, unknown]));
+  }
   if ("choose" in move && !tapChooses(vector, move.choose)) {
     return byHandle(page, "choose", { thing: move.choose });
   }

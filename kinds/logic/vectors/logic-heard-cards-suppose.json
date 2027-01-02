@@ -1,0 +1,179 @@
+{
+  "description": "Suppositions of cards: one that leaves an end, and, of the second, one ruled out by what was heard before.",
+  "scene": {
+    "heard": {
+      "cards": [1, 2, 3, 4, 5],
+      "suppose": true,
+      "says": [
+        {
+          "name": "Ida"
+        },
+        {
+          "name": "Jon",
+          "knows": true
+        }
+      ]
+    },
+    "goal": {
+      "left": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "heard": {
+        "at": 1,
+        "crossed": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["1:1", "1:2", "1:3", "1:4"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": [],
+            "supposed": {
+              "left": ["1:1", "1:2", "1:3", "1:4"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["1:2"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": [],
+            "supposed": {
+              "left": ["1:2"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["1:2", "1:3", "1:4"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": [],
+            "supposed": {
+              "left": ["1:2", "1:3", "1:4"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:1"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:1"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "cross": "1:5"
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 1,
+            "crossed": ["1:1", "1:5"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "next": true
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:1", "1:5"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["2:3", "2:5"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:1", "1:5"],
+            "supposed": {
+              "left": ["2:3", "2:5"]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "heard": {
+            "suppose": {
+              "left": ["2:1", "2:2", "2:4", "2:5"]
+            }
+          }
+        },
+        "state": {
+          "heard": {
+            "at": 2,
+            "crossed": ["1:1", "1:5"],
+            "supposed": {
+              "left": ["2:1", "2:2", "2:4", "2:5"]
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["case:2:1", "case:2:2", "case:2:4", "case:2:5"],
+    "asks": "parts",
+    "witness": {
+      "rounds": [["2", "3", "4"], ["1", "2", "4", "5"]]
+    }
+  }
+}
