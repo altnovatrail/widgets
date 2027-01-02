@@ -1,0 +1,123 @@
+{
+  "description": "The riddle of the lesson on mirrors: a table of 1 by 2 squares, and a ball from the lower left corner. It bounces once, off the upper side, and ends in the lower right corner.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "bounce": {
+        "rows": 1,
+        "cols": 2
+      }
+    },
+    "goal": {
+      "bounce_value": {
+        "of": "corner"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "bounce": {
+        "legs": 0,
+        "straight": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": false
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "refused": "in-the-corner"
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 0,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "refused": "at-the-start"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["lower-right"],
+    "asks": "parts",
+    "witness": {
+      "squares": 2,
+      "across": 1,
+      "up": 2,
+      "bounces": 1,
+      "corner": "lower-right"
+    }
+  }
+}

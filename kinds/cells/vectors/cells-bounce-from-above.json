@@ -1,0 +1,118 @@
+{
+  "description": "A ball that starts in the upper right corner of a table of 3 rows by 2, and its field grows down and to the left.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "bounce": {
+        "rows": 3,
+        "cols": 2,
+        "from": "upper-right",
+        "unfold": true,
+        "count": true
+      }
+    },
+    "goal": {
+      "bounce_value": {
+        "of": "corner"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "bounce": {
+        "legs": 0,
+        "straight": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 3,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 4,
+            "straight": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "refused": "in-the-corner"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["upper-left"],
+    "asks": "parts",
+    "witness": {
+      "squares": 6,
+      "across": 3,
+      "up": 2,
+      "bounces": 3,
+      "corner": "upper-left"
+    }
+  }
+}

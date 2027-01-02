@@ -1,0 +1,33 @@
+{
+  "description": "Diamonds from the start that leave a hanging triangle no neighbour are refused: the colours allow 6 and no laying reaches them.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "triangles": {
+        "side": 4,
+        "lay": true,
+        "laid": [["B1", "B2"], ["C1", "D2"], ["C3", "C4"]]
+      }
+    },
+    "goal": {
+      "triangles_value": {
+        "of": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/triangles_value/of",
+        "message": "no laying reaches the 6 diamonds the colours allow"
+      }
+    ]
+  }
+}

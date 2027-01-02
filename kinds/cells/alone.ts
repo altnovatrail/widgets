@@ -1,14 +1,15 @@
 // What the operations share that take the whole flat panel for a picture of their own, with no board
 // under it: a rectangle with strips along two sides, a slanting square among four triangles, a
-// square whose sides are pulled. Such an operation reads a sheet of one bare cell, stands beside no
-// other on the flat panel, and is seen flat alone. A new one takes its name at the end of the list.
+// square whose sides are pulled, a triangle of small ones, a table with a ball, a board of shots.
+// Such an operation reads a sheet of one bare cell, stands beside no other on the flat panel, and is
+// seen flat alone. A new one takes its name at the end of the list.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Beside, Operation } from "./operation.js";
 import type { Sheet, State } from "./sheet.js";
 
 /** The operations with a picture of their own, in the registry's order. */
-export const aloneNames = ["strips", "pinwheel", "pull"] as const;
+export const aloneNames = ["strips", "pinwheel", "pull", "triangles", "bounce", "shots"] as const;
 export type AloneName = (typeof aloneNames)[number];
 
 /** The operations of the flat panel registered before the first of them. */

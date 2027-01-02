@@ -1,0 +1,205 @@
+{
+  "description": "A table of 4 rows by 7 on which the ball runs bent alone: its way straight would be a field of 28 squares. It bounces 9 times and ends in the upper left corner.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "bounce": {
+        "rows": 4,
+        "cols": 7
+      }
+    },
+    "goal": {
+      "bounce_value": {
+        "of": "bounces"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "bounce": {
+        "legs": 0,
+        "straight": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "refused": "no-mirror"
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 3,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 4,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 5,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 7,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 8,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 9,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 10,
+            "straight": false
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "squares": 28,
+      "across": 4,
+      "up": 7,
+      "bounces": 9,
+      "corner": "upper-left"
+    }
+  }
+}

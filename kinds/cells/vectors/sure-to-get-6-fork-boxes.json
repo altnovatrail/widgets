@@ -1,0 +1,272 @@
+{
+  "description": "The same board and its boxes: 8 blocks cover it, those at the edge cut off, each for one pot.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 3,
+        "cols": 7,
+        "apart": "corners",
+        "tap": "box"
+      }
+    },
+    "goal": {
+      "shots_value": {
+        "of": "boxes"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "shots": {
+        "marks": [],
+        "boxes": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shots": {
+            "box": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [["A1", "A2", "B1", "B2"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [["A1", "A2", "B1", "B2"], ["A3", "A4", "B3", "B4"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "A5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [["A1", "A2", "B1", "B2"], ["A3", "A4", "B3", "B4"], ["A5", "A6", "B5", "B6"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "A7"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [
+              ["A1", "A2", "B1", "B2"],
+              ["A3", "A4", "B3", "B4"],
+              ["A5", "A6", "B5", "B6"],
+              ["A7", "B7"]
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [
+              ["A1", "A2", "B1", "B2"],
+              ["A3", "A4", "B3", "B4"],
+              ["A5", "A6", "B5", "B6"],
+              ["A7", "B7"],
+              ["C1", "C2"]
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [
+              ["A1", "A2", "B1", "B2"],
+              ["A3", "A4", "B3", "B4"],
+              ["A5", "A6", "B5", "B6"],
+              ["A7", "B7"],
+              ["C1", "C2"],
+              ["C3", "C4"]
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "C5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [
+              ["A1", "A2", "B1", "B2"],
+              ["A3", "A4", "B3", "B4"],
+              ["A5", "A6", "B5", "B6"],
+              ["A7", "B7"],
+              ["C1", "C2"],
+              ["C3", "C4"],
+              ["C5", "C6"]
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "C7"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [
+              ["A1", "A2", "B1", "B2"],
+              ["A3", "A4", "B3", "B4"],
+              ["A5", "A6", "B5", "B6"],
+              ["A7", "B7"],
+              ["C1", "C2"],
+              ["C3", "C4"],
+              ["C5", "C6"],
+              ["C7"]
+            ]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "shots": {
+            "box": "B7"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [["B7", "C7"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "A7"
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "A6"
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "shots": {
+            "box": "A5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": [],
+            "boxes": [["A5", "A6", "B5", "B6"], ["B7", "C7"]]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "each": 1,
+      "boxes": [
+        ["A1", "A2", "B1", "B2"],
+        ["A3", "A4", "B3", "B4"],
+        ["A5", "A6", "B5", "B6"],
+        ["A7", "B7"],
+        ["C1", "C2"],
+        ["C3", "C4"],
+        ["C5", "C6"],
+        ["C7"]
+      ],
+      "set": ["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C7"],
+      "ways": 1,
+      "right": [
+        [
+          ["A1", "A2", "B1", "B2"],
+          ["A3", "A4", "B3", "B4"],
+          ["A5", "A6", "B5", "B6"],
+          ["A7", "B7"],
+          ["C1", "C2"],
+          ["C3", "C4"],
+          ["C5", "C6"],
+          ["C7"]
+        ]
+      ]
+    }
+  }
+}

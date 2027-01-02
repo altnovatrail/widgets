@@ -1,0 +1,192 @@
+{
+  "description": "The same triangle with its 10 standing ones painted and the most diamonds asked. Each covers one of each colour, so 6 at most, as many as hang; 187 layings reach it, more than a step lists.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "triangles": {
+        "side": 4,
+        "painted": "up",
+        "lay": true,
+        "count": true
+      }
+    },
+    "goal": {
+      "triangles_value": {
+        "of": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "triangles": {
+        "painted": [],
+        "laid": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "triangles": {
+            "lay": ["A1", "B2"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": [["A1", "B2"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "lay": ["B1", "C2"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": [["A1", "B2"], ["B1", "C2"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "lay": ["C3", "C4"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": [["A1", "B2"], ["B1", "C2"], ["C3", "C4"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "lay": ["C5", "D6"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": [["A1", "B2"], ["B1", "C2"], ["C3", "C4"], ["C5", "D6"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "lay": ["D1", "D2"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": [["A1", "B2"], ["B1", "C2"], ["C3", "C4"], ["C5", "D6"], ["D1", "D2"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "lay": ["D3", "D4"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": [
+              ["A1", "B2"],
+              ["B1", "C2"],
+              ["C3", "C4"],
+              ["C5", "D6"],
+              ["D1", "D2"],
+              ["D3", "D4"]
+            ]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "triangles": {
+            "lay": ["B2", "B3"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": [["B2", "B3"]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "lay": ["B2", "B1"]
+          }
+        },
+        "refused": "covered"
+      },
+      {
+        "move": {
+          "triangles": {
+            "lift": ["B2", "B3"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": [],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "lift": ["B2", "B3"]
+          }
+        },
+        "refused": "not-laid"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "up": 10,
+      "down": 6,
+      "laying": [["A1", "B2"], ["B1", "C2"], ["B3", "C4"], ["C1", "D2"], ["C3", "D4"], ["C5", "D6"]]
+    }
+  }
+}

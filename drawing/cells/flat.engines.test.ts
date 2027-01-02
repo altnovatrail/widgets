@@ -120,7 +120,9 @@ bundleInEngines("cells", (on) => {
           ([op, set]) =>
             (!["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) ||
               (set as { unfold?: boolean }).unfold === true) &&
-            (set as { shown?: boolean }).shown !== true,
+            (set as { shown?: boolean }).shown !== true &&
+            // A triangle of small ones with no paint and no diamonds to lay is only looked at.
+            (op !== "triangles" || "paint" in (set as object) || "lay" in (set as object)),
         );
         const refused = read.scene.options?.untapped === true;
         const offered =

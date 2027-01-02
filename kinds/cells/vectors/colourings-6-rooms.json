@@ -1,0 +1,49 @@
+{
+  "description": "The nine rooms of 3 by 3 from the middle of a side: no walk passes each once.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "path": {
+        "from": "A2"
+      }
+    },
+    "goal": {
+      "path_all": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["A2"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A2", "A1"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 3, 5, 10, 14, 16, 16, 14, 10]
+    },
+    "ends": []
+  }
+}

@@ -428,6 +428,8 @@ describe("the parts of the panel", () => {
             !id.startsWith("factor-") &&
             // The triangles of a pinwheel come with the state, and so do its squares and a pulled side.
             !/^(triangle-\d|square-(short|long)|leg-(short|long)|rectangle|across|up)$/.test(id) &&
+            // A ball runs, and the corners of its table move in as the table is mirrored.
+            !/^(ball|way|(upper|lower)-(left|right))$/.test(id) &&
             !/^([vh]\d+|d[12])$/.test(id);
           expect(
             now.filter((p) => still(p.id)).map((p) => [p.id, p.box]),

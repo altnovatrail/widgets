@@ -5,14 +5,22 @@
 // legs "leg-short" and "leg-long", the buttons "lay-triangles" and "move-triangles", and, as the
 // state lays them, "triangle-1" to "triangle-4" and the squares "square-short" and "square-long". Of
 // a square pulled: "rectangle", "outline", the sides "across" and "up", and the buttons at each, as
-// "across-more" and "up-less". No lesson's step hides one of them.
+// "across-more" and "up-less". Of a triangle of small ones: each by its name, "B2", and the sides two
+// share where diamonds are laid, "side-B2-B3". Of a table with a ball: "ball", "way", the corners, as
+// "upper-left", and the buttons "run", "unfold" and "back". Of a board of shots: its squares by their
+// names, "A1". No lesson's step hides one of them.
 import { type AloneName, aloneNames } from "./alone.js";
+import { namesOf } from "./boards.js";
+import { BOUNCE, type BounceOptions, corners } from "./bounce.js";
+import { boardOfField } from "./boxes.js";
 import type { Scene } from "./kind.js";
 import type { Part } from "./parts.js";
 import { PINWHEEL, type PinwheelOptions, pinwheelOf, pinwheelStart } from "./pinwheel.js";
 import { PULL, pullSides } from "./pull.js";
 import type { State } from "./sheet.js";
+import { SHOTS, type ShotsOptions } from "./shots.js";
 import { type Pair, STRIPS, type StripsOptions, sidePairs, wholeOf } from "./strips.js";
+import { placesOf, sidePart, smallOf, TRIANGLES, type TrianglesOptions } from "./triangles.js";
 
 const pictures = (...ids: readonly string[]): readonly Part[] =>
   ids.map((id) => ({ id, of: "picture" }));
@@ -41,6 +49,13 @@ function pinwheelParts(options: PinwheelOptions, state: State): readonly Part[] 
   ];
 }
 
+/** The squares of a board by their names, in reading order. */
+export const squaresOf = (options: ShotsOptions): readonly string[] =>
+  namesOf(
+    boardOfField(options),
+    Array.from({ length: options.rows * options.cols }, (_, cell) => cell),
+  );
+
 const table: Readonly<Record<AloneName, (options: unknown, state: State) => readonly Part[]>> = {
   [STRIPS]: (options) => [
     ...pictures("inside", "strip-right", "strip-bottom", "corner", "across", "up"),
@@ -52,6 +67,18 @@ const table: Readonly<Record<AloneName, (options: unknown, state: State) => read
     ...pictures("rectangle", "outline", "across", "up"),
     ...buttons(...pullSides.flatMap((side) => [pullPart(side, false), pullPart(side, true)])),
   ],
+  [TRIANGLES]: (options) => {
+    const { side, lay } = options as TrianglesOptions;
+    return [
+      ...pictures(...smallOf(side).map(({ id }) => id)),
+      ...buttons(...(lay === true ? placesOf(side).flat().map(sidePart) : [])),
+    ];
+  },
+  [BOUNCE]: (options) => [
+    ...pictures("ball", "way", ...corners),
+    ...buttons("run", ...((options as BounceOptions).unfold === true ? ["unfold"] : []), "back"),
+  ],
+  [SHOTS]: (options) => pictures(...squaresOf(options as ShotsOptions)),
 };
 
 /** The scene's operation with a picture of its own, by its name and its parameters, if it has one. */

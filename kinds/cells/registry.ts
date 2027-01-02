@@ -2,6 +2,7 @@
 // listed here, with the next minor version: nothing else of the kind changes for it.
 import { partsAlike, partsAlikeCells, partsAlikeWays } from "./alike.js";
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
+import { bounce, bounceValue } from "./bounce.js";
 import { card, cardAs } from "./card.js";
 import { choose } from "./choose.js";
 import { thingCount } from "./count.js";
@@ -26,7 +27,7 @@ import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
 import { largestPart, partsBeside } from "./part.js";
-import { path, pathClosed, pathCount, pathTo } from "./path.js";
+import { path, pathAll, pathClosed, pathCount, pathTo } from "./path.js";
 import { pile } from "./pile.js";
 import { pileAt } from "./pileAt.js";
 import { pinwheel, pinwheelValue } from "./pinwheel.js";
@@ -45,6 +46,7 @@ import { paperAs } from "./punch.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { polyominoFill } from "./set.js";
 import { colorMore } from "./share.js";
+import { shots, shotsValue } from "./shots.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { shapeLeft } from "./spare.js";
 import { squaresFewest } from "./squares.js";
@@ -53,10 +55,11 @@ import { strip, stripDone, stripEnd, stripFaces, stripTo } from "./strip.js";
 import { strips, stripsValue } from "./strips.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
+import { triangles, trianglesValue } from "./triangles.js";
 import { walkOption } from "./walk.js";
 
 export const registry: Registry = {
-  version: "3.45",
+  version: "3.46",
   operations: [
     fold,
     paint,
@@ -86,6 +89,9 @@ export const registry: Registry = {
     strips,
     pinwheel,
     pull,
+    triangles,
+    bounce,
+    shots,
   ],
   goals: [
     allPainted,
@@ -151,5 +157,9 @@ export const registry: Registry = {
     stripsValue,
     pinwheelValue,
     pullValue,
+    pathAll,
+    trianglesValue,
+    bounceValue,
+    shotsValue,
   ],
 };

@@ -1,0 +1,27 @@
+{
+  "description": "A diamond from the start is refused where the learner lays none.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "triangles": {
+        "side": 3,
+        "laid": [["A1", "B2"]]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/triangles/laid",
+        "message": "without lay, which lays the others"
+      }
+    ]
+  }
+}

@@ -15,6 +15,17 @@ const pictures = [
     scene: scene("percents-6-key"),
     taps: [...Array<string>(6).fill("up-less")],
   },
+  { name: "a table with a ball", scene: scene("symmetry-6-key"), taps: ["unfold"] },
+  {
+    name: "small triangles",
+    scene: scene("colourings-6-key-lay"),
+    taps: ["side-A1-B2", "side-B1-B2"],
+  },
+  {
+    name: "a board of boxes",
+    scene: scene("sure-to-get-6-key-boxes"),
+    taps: ["D4"],
+  },
 ] as const;
 
 bundleInEngines("cells", (on) => {

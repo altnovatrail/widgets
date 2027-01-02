@@ -3,17 +3,23 @@
 // and a row here; the panel lays, names, taps and marks them all one way.
 import type { AloneName } from "../../kinds/cells/alone.js";
 import { aloneOf } from "../../kinds/cells/aloneParts.js";
+import { BOUNCE, type BounceOptions } from "../../kinds/cells/bounce.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { PINWHEEL, type PinwheelOptions, pinwheelOf } from "../../kinds/cells/pinwheel.js";
 import { PULL, type PullOptions, pulledOf } from "../../kinds/cells/pull.js";
 import type { State } from "../../kinds/cells/sheet.js";
+import { SHOTS, type ShotsOptions } from "../../kinds/cells/shots.js";
 import { STRIPS, type StripsOptions } from "../../kinds/cells/strips.js";
+import { TRIANGLES, type TrianglesOptions } from "../../kinds/cells/triangles.js";
 import type { Device } from "../cards/picture.js";
+import { bounceMotion, bounceMoveParts, bouncePicture } from "./aloneBounce.js";
 import type { AlonePicture, Margins } from "./alonePicture.js";
 import { GLIDE_MS, pinwheelMoveParts, pinwheelPicture } from "./alonePinwheel.js";
 import { PULL_MS, pullMoveParts, pullPicture } from "./alonePull.js";
+import { shotsMoveParts, shotsPicture } from "./aloneShots.js";
 import { stripsMoveParts, stripsPicture } from "./aloneStrips.js";
 import { aloneRefusals, aloneWords } from "./aloneText.js";
+import { trianglesMoveParts, trianglesPicture } from "./aloneTriangles.js";
 import type { Language } from "./text.js";
 
 interface Row {
@@ -52,6 +58,25 @@ const table: Readonly<Record<AloneName, Row>> = {
         ? 0
         : PULL_MS,
     panel: (_options, lang) => aloneWords(lang).pull.panel,
+  },
+  [TRIANGLES]: {
+    layout: (options, ...at) => trianglesPicture(options as TrianglesOptions, ...at),
+    moveParts: trianglesMoveParts,
+    motion: () => 0,
+    panel: (_options, lang) => aloneWords(lang).triangles.panel,
+  },
+  [BOUNCE]: {
+    layout: (options, ...at) => bouncePicture(options as BounceOptions, ...at),
+    moveParts: bounceMoveParts,
+    motion: (options, ...states) => bounceMotion(options as BounceOptions, ...states),
+    panel: (_options, lang) => aloneWords(lang).bounce.panel,
+  },
+  [SHOTS]: {
+    layout: (options, ...at) => shotsPicture(options as ShotsOptions, ...at),
+    moveParts: shotsMoveParts,
+    motion: () => 0,
+    panel: (options, lang) =>
+      aloneWords(lang).shots.panel((options as ShotsOptions).apart !== undefined),
   },
 };
 

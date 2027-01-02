@@ -1,0 +1,136 @@
+{
+  "description": "The fork of the lesson on boxes: pots on 3 by 7 that touch not even at a corner. Blocks of 2 by 2, cut off at the edge, are 8 boxes, and 8 pots stand. An option stops at 5, another keeps only sides apart and sets 11.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 3,
+        "cols": 7,
+        "apart": "corners",
+        "tap": "mark"
+      }
+    },
+    "goal": {
+      "shots_value": {
+        "of": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "shots": {
+        "marks": [],
+        "boxes": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shots": {
+            "suppose": ["A1", "A4", "A7", "C2", "C5"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1", "A4", "A7", "C2", "C5"],
+            "boxes": [],
+            "supposed": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "suppose": ["A1", "A3", "A5", "A7", "B2", "B4", "B6", "C1", "C3", "C5", "C7"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1", "A3", "A5", "A7", "B2", "B4", "B6", "C1", "C3", "C5", "C7"],
+            "boxes": [],
+            "supposed": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "suppose": ["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C7"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C7"],
+            "boxes": [],
+            "supposed": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "shots": {
+            "mark": "C7"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1", "A3", "A5", "A7", "C1", "C3", "C5"],
+            "boxes": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "mark": "C6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C6"],
+            "boxes": []
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "each": 1,
+      "boxes": [
+        ["A1", "A2", "B1", "B2"],
+        ["A3", "A4", "B3", "B4"],
+        ["A5", "A6", "B5", "B6"],
+        ["A7", "B7"],
+        ["C1", "C2"],
+        ["C3", "C4"],
+        ["C5", "C6"],
+        ["C7"]
+      ],
+      "set": ["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C7"],
+      "ways": 1,
+      "right": [["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C7"]]
+    }
+  }
+}

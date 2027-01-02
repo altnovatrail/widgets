@@ -1,0 +1,115 @@
+{
+  "description": "A board of 4 by 4 and a ship of three squares round a corner: each block of 2 by 2 asks for two shots, so 8.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 4,
+        "cols": 4,
+        "ship": "corner",
+        "tap": "mark",
+        "fits": true
+      }
+    },
+    "goal": {
+      "shots_value": {
+        "of": "fewest"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "shots": {
+        "marks": [],
+        "boxes": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shots": {
+            "suppose": ["B1", "B2", "B3", "B4", "D1", "D2", "D3", "D4"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["B1", "B2", "B3", "B4", "D1", "D2", "D3", "D4"],
+            "boxes": [],
+            "supposed": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "shots": {
+            "mark": "D4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["B1", "B2", "B3", "B4", "D1", "D2", "D3"],
+            "boxes": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "mark": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["B1", "B2", "B3", "B4", "C4", "D1", "D2", "D3"],
+            "boxes": []
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "shots": {
+            "suppose": ["A1", "A2", "A4", "B1", "C4", "D1", "D2", "D4"]
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1", "A2", "A4", "B1", "C4", "D1", "D2", "D4"],
+            "boxes": [],
+            "supposed": true
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "each": 2,
+      "boxes": [
+        ["A1", "A2", "B1", "B2"],
+        ["A3", "A4", "B3", "B4"],
+        ["C1", "C2", "D1", "D2"],
+        ["C3", "C4", "D3", "D4"]
+      ],
+      "set": ["A1", "A2", "A3", "A4", "C1", "C2", "C3", "C4"]
+    }
+  }
+}

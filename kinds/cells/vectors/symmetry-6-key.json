@@ -1,0 +1,466 @@
+{
+  "description": "A table of 2 rows by 5: the ball runs to the upper side, and there the table is mirrored and the way led on straight. It crosses 10 squares, over 5 sheets up and 2 across, and bounces 5 times: an odd number up and an even one across end in the upper left corner.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "bounce": {
+        "rows": 2,
+        "cols": 5,
+        "unfold": true,
+        "count": true
+      }
+    },
+    "goal": {
+      "bounce_value": {
+        "of": "corner"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "bounce": {
+        "legs": 0,
+        "straight": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "refused": "no-side-met"
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "refused": "mirrored"
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 3,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 4,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 5,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "refused": "in-the-corner"
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 5,
+            "straight": true
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 3,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 4,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 3,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 3,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 4,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 5,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": false
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "refused": "in-the-corner"
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "refused": "in-the-corner"
+      }
+    ],
+    [
+      {
+        "move": {
+          "bounce": {
+            "suppose": "upper-right"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": false,
+            "suppose": "upper-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "suppose": "upper-left"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": false,
+            "suppose": "upper-left"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "back"
+          }
+        },
+        "refused": "at-the-start"
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "off"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "off"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "bounce": {
+            "suppose": "middle"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on",
+            "unfold": "on"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["upper-left"],
+    "asks": "parts",
+    "witness": {
+      "squares": 10,
+      "across": 2,
+      "up": 5,
+      "bounces": 5,
+      "corner": "upper-left"
+    }
+  }
+}

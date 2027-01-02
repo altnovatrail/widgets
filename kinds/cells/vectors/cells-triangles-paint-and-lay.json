@@ -1,0 +1,38 @@
+{
+  "description": "Paint and diamonds by one tap are refused, and so is paint over colours given from the start.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "triangles": {
+        "side": 3,
+        "paint": "one",
+        "lay": true,
+        "painted": "up"
+      }
+    },
+    "goal": {
+      "triangles_value": {
+        "of": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/triangles/lay",
+        "message": "beside paint: a tap would paint and lay at once"
+      },
+      {
+        "path": "/operations/triangles/painted",
+        "message": "beside paint, which leaves it to the learner"
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "description": "A ship of 4 on a board of 3 by 3 is refused: none fits.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 3,
+        "cols": 3,
+        "ship": 4,
+        "tap": "mark"
+      }
+    },
+    "goal": {
+      "shots_value": {
+        "of": "fewest"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shots_value/of",
+        "message": "no ship of this length fits on the board"
+      }
+    ]
+  }
+}

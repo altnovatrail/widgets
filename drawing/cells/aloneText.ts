@@ -81,6 +81,47 @@ const en = {
     pull: (side: PullSide, by: string) =>
       `Pull the side ${side === "across" ? "across" : "up"} by ${by}`,
   },
+  triangles: {
+    panel: "A triangle cut into small triangles, all alike",
+    counts: (painted: number, bare: number) => `Painted: ${painted} · Bare: ${bare}`,
+    diamonds: (laid: number) => `Diamonds: ${laid}`,
+    under: (painted: number, bare: number) => `Under them: painted ${painted}, bare ${bare}`,
+    faces: { up: "stands on a side", down: "hangs" },
+    painted: "painted",
+    covered: "under a diamond",
+    between: (a: string, b: string) => `the side between ${a} and ${b}`,
+    diamond: "a diamond over it",
+  },
+  bounce: {
+    panel: "A table with a pocket in each corner and a ball that bounces off its sides",
+    run: "To the side",
+    unfold: "Mirror the table",
+    back: "Back",
+    counts: (bounces: number, squares: number) => `Bounces: ${bounces} · Squares: ${squares}`,
+    ball: "the ball",
+    way: "the way of the ball",
+    straight: "straight over the mirrored tables",
+    corners: {
+      "upper-left": "the upper left corner",
+      "upper-right": "the upper right corner",
+      "lower-left": "the lower left corner",
+      "lower-right": "the lower right corner",
+    },
+    start: "the ball starts here",
+    ends: "the ball is in it",
+    supposed: "supposed",
+  },
+  shots: {
+    panel: (pots: boolean) =>
+      pots ? "A shelf of squares for pots that do not touch" : "A board that hides a ship",
+    marks: (count: number, pots: boolean) => `${pots ? "Pots" : "Shots"}: ${count}`,
+    boxes: (count: number) => `Boxes: ${count}`,
+    fits: (still: boolean) => (still ? "Here a ship still fits" : "No ship fits any more"),
+    marked: (pots: boolean) => (pots ? "a pot" : "a shot"),
+    touches: "touches another",
+    inBox: (first: string) => `in the box from ${first}`,
+    onShip: "a ship still fits here",
+  },
   refused: {
     strips: {
       "corner-on": "The corner is on already.",
@@ -103,6 +144,25 @@ const en = {
     pull: {
       "no-longer": "The side goes no further.",
       "no-shorter": "The side goes no shorter.",
+    },
+    triangles: {
+      covered: "A diamond lies there already.",
+      stays: "This diamond is the task's: it stays.",
+      "not-laid": "No diamond lies there.",
+      "no-paint": "Nothing is painted here.",
+      "no-diamonds": "No diamonds are laid here.",
+    },
+    bounce: {
+      "at-the-start": "The ball is at its start.",
+      "in-the-corner": "The ball is in its corner already.",
+      mirrored: "The way is straight now: mirror the table on, or go back.",
+      "no-side-met": "Run to a side first.",
+      "no-mirror": "The table stays as it is here.",
+    },
+    shots: {
+      "no-room": "A box does not fit here.",
+      "no-marks": "Boxes are laid here.",
+      "no-boxes": "Squares are marked here.",
     },
   },
 } as const;
@@ -174,6 +234,49 @@ const ru: Words<typeof en> = {
     sides: { across: "сторона поперёк", up: "сторона вверх" },
     pull: (side, by) => `Потянуть сторону ${side === "across" ? "поперёк" : "вверх"} на ${by}`,
   },
+  triangles: {
+    panel: "Треугольник, разрезанный на одинаковые маленькие треугольники",
+    counts: (painted, bare) => `Закрашено: ${painted} · Не закрашено: ${bare}`,
+    diamonds: (laid) => `Ромбов: ${laid}`,
+    under: (painted, bare) => `Под ними: закрашенных ${painted}, пустых ${bare}`,
+    faces: { up: "стоит на стороне", down: "висит" },
+    painted: "закрашен",
+    covered: "под ромбом",
+    between: (a, b) => `сторона между ${a} и ${b}`,
+    diamond: "на ней ромб",
+  },
+  bounce: {
+    panel: "Стол с лузами в углах и шарик, который отскакивает от бортов",
+    run: "До борта",
+    unfold: "Отразить стол",
+    back: "Назад",
+    counts: (bounces, squares) => `Отскоков: ${bounces} · Клеток: ${squares}`,
+    ball: "шарик",
+    way: "путь шарика",
+    straight: "прямой, через отражённые столы",
+    corners: {
+      "upper-left": "левый верхний угол",
+      "upper-right": "правый верхний угол",
+      "lower-left": "левый нижний угол",
+      "lower-right": "правый нижний угол",
+    },
+    start: "отсюда шарик выходит",
+    ends: "шарик в нём",
+    supposed: "предположение",
+  },
+  shots: {
+    panel: (pots) =>
+      pots
+        ? "Полка из клеток для горшков, которые не касаются"
+        : "Поле, на котором спрятан корабль",
+    marks: (count, pots) => `${pots ? "Горшков" : "Выстрелов"}: ${count}`,
+    boxes: (count) => `Рамок: ${count}`,
+    fits: (still) => (still ? "Здесь корабль ещё поместится" : "Кораблю больше негде поместиться"),
+    marked: (pots) => (pots ? "горшок" : "выстрел"),
+    touches: "касается другого",
+    inBox: (first) => `в рамке от ${first}`,
+    onShip: "здесь корабль ещё поместится",
+  },
   refused: {
     strips: {
       "corner-on": "Уголок уже на месте.",
@@ -196,6 +299,25 @@ const ru: Words<typeof en> = {
     pull: {
       "no-longer": "Дальше сторона не тянется.",
       "no-shorter": "Короче сторона не станет.",
+    },
+    triangles: {
+      covered: "Там уже лежит ромб.",
+      stays: "Этот ромб из задачи: он остаётся.",
+      "not-laid": "Там нет ромба.",
+      "no-paint": "Здесь ничего не красят.",
+      "no-diamonds": "Здесь не кладут ромбы.",
+    },
+    bounce: {
+      "at-the-start": "Шарик на старте.",
+      "in-the-corner": "Шарик уже в углу.",
+      mirrored: "Путь теперь прямой: отражай стол дальше или вернись назад.",
+      "no-side-met": "Сначала дойди до борта.",
+      "no-mirror": "Здесь стол не отражают.",
+    },
+    shots: {
+      "no-room": "Рамка здесь не поместится.",
+      "no-marks": "Здесь кладут рамки.",
+      "no-boxes": "Здесь отмечают клетки.",
     },
   },
 };

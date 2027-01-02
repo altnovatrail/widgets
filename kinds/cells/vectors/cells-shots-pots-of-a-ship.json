@@ -1,0 +1,34 @@
+{
+  "description": "Pots asked where a ship hides are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 3,
+        "cols": 3,
+        "ship": 2,
+        "tap": "mark"
+      }
+    },
+    "goal": {
+      "shots_value": {
+        "of": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shots_value/of",
+        "message": "fewest is asked of shots, and most of pots"
+      }
+    ]
+  }
+}

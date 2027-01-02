@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R323.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R324.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7447,3 +7447,27 @@
 - a picture drawn anew for each option of a fork — the same picture with what the option adds shows where it goes wrong.
 
 — *Consequence:* `kinds/dots/` — `regions.ts`, `regionsRead.ts`, `slide.ts`, `shares.ts`, `regionsPlay.ts`, `regionsParts.ts`, `regionsSchema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `suppose.ts`, `schema.ts`, `dots.schema.json`, `dots.handles.json`, the vectors `area-6-*`, `area-ratios-6-*`, `dots-slide-*`, `dots-shares-*` and `dots-pass-on-a-ring`; `drawing/dots/` — `regionsForm.ts`, `regionsLay.ts`, `regionsSums.ts`, `regionsShown.ts`, `regionsText.ts`, `fit.ts`, `clear.ts`, `angles.ts`, `anglesShown.ts`, `layout.ts`, `showing.ts`, `shown.ts`, `stickShown.ts`, `gesture.ts`, `handles.ts`, `dotsDrawing.ts`, `text.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/dots-areas-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Mirrors, colours and boxes, of `cells`
+
+**R323. The lessons of mirrors, colourings and a sure number get three pictures of their own of `cells`, `triangles`, `bounce` and `shots`, and the goal `path_all` with a whole walk as a move of `path`. A key is settled by the scene's parameters, a lower bound by boxes that do not overlap, and every right state is listed where there are 64 at most. The schema is 3.46.**
+- **One tap does one thing.** A scene of triangles paints or lays diamonds, a board marks or lays boxes, by its parameters.
+- **A bound is proved by two halves that meet.** As many boxes as ask for a shot each, and a set of as many shots; where they do not meet the scene is refused.
+- **What is wrong is shown, not refused.** Pots that touch are joined in red, and a ship still missed is dashed, once as many shots stand as are enough.
+- **The mirrored field says nothing of its corner.** The table's upper and right sides have each a colour on every sheet.
+- **The search goes one way on a large board**, and the kind's own proof holds the key.
+
+— *Why:* each lesson's step is a proof the learner lays: a broken way made straight, two colours counted, a board cut into boxes. Every set of shots on 5 by 7 is 2 to the 35th and every laying of side 5 is 286,242, past the kind's 3,000 states, while the two halves are found in milliseconds and are the reason the lesson teaches. A step takes 64 right states at most, so the widget gives the author the list rather than leave it to a hand.
+
+— *Rejected:*
+- paint and diamonds in one scene — a tap on a small triangle would be either, and a switch of tools is one more thing to hold;
+- a diamond by two taps, one on each triangle — the first would be a held choice with no state, and the middle of the shared side is one tap of 24 px on a phone at a side of 5;
+- a button that turns the next box, or a drag along it — the same square tapped again turns it, and a drag on squares of 38 px slips;
+- pots that touch refused — the fork's option of 11 would not be seen wrong;
+- the missed ship shown after every shot — the learner would follow it instead of cutting the board;
+- the small table in the corner of its room from the start — squares of 20 px for the whole way bent;
+- the corner of the straight way named on the panel — it is what the step asks;
+- a goal `possible` with yes or no — the kind already says `unreachable`;
+- the key by every set tried — it holds a board of 16 cells and no more, and serves as the test.
+
+— *Consequence:* `kinds/cells/` — `alone.ts`, `aloneParts.ts`, `boards.ts`, `boxes.ts`, `triangles.ts`, `bounce.ts`, `shots.ts`, `path.ts`, `registry.ts`, `cells.schema.json`, `cells.handles.json`, the vectors `symmetry-6-*`, `colourings-6-*`, `sure-to-get-6-*`, `cells-triangles-*`, `cells-bounce-*` and `cells-shots-*`; `drawing/cells/` — `aloneTriangles.ts`, `aloneBounce.ts`, `aloneShots.ts`, `aloneText.ts`, `flatAlone.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/cells-mirrors-colours-boxes-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

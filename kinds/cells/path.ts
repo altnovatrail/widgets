@@ -5,7 +5,7 @@
 // is mended by a step back as a child mends it with a finger; it reaches only a state the path drew
 // before, so the states stay the paths. The state keeps the whole path, so a goal reads which cells
 // it passes, and a count of the states that meet a goal is a count of the paths.
-import { array, object, pointer, string } from "../../cores/json.js";
+import { array, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
 import { cellAt, cellName, isStone, readCell, type Sheet, type State, wallKey } from "./sheet.js";
@@ -112,6 +112,21 @@ function refuse(reason: string): Played<State> {
   return { ok: false, reason };
 }
 
+/** A whole walk in place of the path drawn, as a fork's option is tried: the search plays none. */
+function wholeWalk(
+  sheet: Sheet,
+  options: PathOptions,
+  state: State,
+  move: { readonly [member: string]: unknown },
+): Played<State> {
+  const walk = Array.isArray(move.walk) && Object.keys(move).length === 1 ? move.walk : [];
+  if (walk.length < 2) return refuse("no-cell");
+  const next: State = { ...state, path: walk as Json[] };
+  return pathOf(sheet, options, next) === undefined
+    ? refuse("not-a-walk")
+    : { ok: true, state: next };
+}
+
 export const path: Operation<PathOptions> = {
   name: "path",
   // the finger's way on the flat panel: a tap on a cell is its next step.
@@ -146,10 +161,20 @@ export const path: Operation<PathOptions> = {
     },
     move: {
       description:
-        "A step of the path onto a cell beside its last one; onto the cell before its last, the last step taken back.",
+        "A step of the path onto a cell beside its last one; onto the cell before its last, the last step taken back. Or a whole walk at once, as a fork's option is tried, in place of the path drawn.",
       type: "object",
-      properties: { to: { description: "The cell the path steps onto.", $ref: "#/$defs/cell" } },
-      required: ["to"],
+      properties: {
+        to: { description: "The cell the path steps onto.", $ref: "#/$defs/cell" },
+        walk: {
+          description:
+            "The cells of a whole walk, in order from the one the path starts on, each step by the path's rules and none back.",
+          type: "array",
+          items: { description: "A cell of the walk.", $ref: "#/$defs/cell" },
+          minItems: 2,
+        },
+      },
+      minProperties: 1,
+      maxProperties: 1,
       unevaluatedProperties: false,
     },
     state: {
@@ -195,6 +220,8 @@ export const path: Operation<PathOptions> = {
   start: (sheet: Sheet, options: PathOptions): Json => [cellName(sheet, options.from)],
 
   play(sheet, options, state, move) {
+    if (isObject(move) && Object.hasOwn(move, "walk"))
+      return wholeWalk(sheet, options, state, move);
     const errors: SceneError[] = [];
     const o = object(move, "", errors, ["to"]);
     const to = o === undefined ? undefined : readCell(sheet, o.to, "/to", errors);
@@ -324,6 +351,20 @@ function readEnd(
   return drawn === undefined ? { cell, through } : { path: drawn, cell, through };
 }
 
+/** A goal with no parameters of its own, with the path's. */
+function readPathAlone(
+  value: unknown,
+  _sheet: Sheet,
+  path: string,
+  errors: SceneError[],
+  operations: ReadonlyMap<string, unknown>,
+): { readonly path?: PathOptions } | undefined {
+  const before = errors.length;
+  object(value, path, errors, []);
+  const drawn = needsPath(operations, path, errors);
+  return errors.length > before ? undefined : drawn === undefined ? {} : { path: drawn };
+}
+
 /** The state's path as a goal reads it, by the path's parameters where they read. */
 function drawnOf(
   sheet: Sheet,
@@ -376,6 +417,25 @@ export const pathCount: Goal<PathEnd> = {
   asks: () => ({ key: "count" }),
 };
 
+/** The path passes every cell, each once; the key is its steps, or unreachable where none does. */
+export const pathAll: Goal<{ readonly path?: PathOptions }> = {
+  name: "path_all",
+  schema: {
+    description:
+      "The path passes every cell that is neither a hole nor a stone, each once, whatever cell it ends on; the key is its steps, or unreachable where no path does, as every path of the scene is tried. The scene allows the operation path.",
+    type: "object",
+    unevaluatedProperties: false,
+  },
+  read: readPathAlone,
+  meets(sheet, goal, state) {
+    const drawn = drawnOf(sheet, goal.path, state);
+    const open = Array.from({ length: sheet.rows * sheet.cols }, (_, cell) => cell).filter(
+      (cell) => !sheet.holes.has(cell) && !isStone(sheet, cell),
+    );
+    return drawn !== undefined && !isClosed(drawn) && drawn.length === open.length;
+  },
+};
+
 /** The path is closed into a route; the key is the most cells a route visits. */
 export const pathClosed: Goal<{ readonly path?: PathOptions }> = {
   name: "path_closed",
@@ -385,12 +445,7 @@ export const pathClosed: Goal<{ readonly path?: PathOptions }> = {
     type: "object",
     unevaluatedProperties: false,
   },
-  read(value, _sheet, path, errors, operations) {
-    const before = errors.length;
-    object(value, path, errors, []);
-    const drawn = needsPath(operations, path, errors);
-    return errors.length > before ? undefined : drawn === undefined ? {} : { path: drawn };
-  },
+  read: readPathAlone,
   meets(sheet, goal, state) {
     const drawn = drawnOf(sheet, goal.path, state);
     return drawn !== undefined && isClosed(drawn);

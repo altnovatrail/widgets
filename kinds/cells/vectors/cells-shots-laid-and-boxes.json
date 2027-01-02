@@ -1,0 +1,35 @@
+{
+  "description": "Boxes from the start are refused where the learner lays them, and so is the ship still missed.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 3,
+        "cols": 3,
+        "ship": 2,
+        "tap": "box",
+        "fits": true,
+        "laid": [["A1", "A2"]]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/shots/fits",
+        "message": "true beside a ship and its shots, or left out"
+      },
+      {
+        "path": "/operations/shots/laid",
+        "message": "beside boxes the learner lays: none are laid first"
+      }
+    ]
+  }
+}

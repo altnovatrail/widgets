@@ -19,6 +19,7 @@ import {
 } from "../../kinds/cells/parts.ts";
 import { UNTOLD } from "../../kinds/cells/pile.ts";
 import type { Arrow } from "../../kinds/cells/strip.ts";
+import { type Diamond, sidePart } from "../../kinds/cells/triangles.ts";
 import {
   type Box,
   parts as partsOf,
@@ -182,10 +183,16 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
   return drawn;
 }
 
-/** The button, by its part, that makes a move of a picture that takes the whole panel. */
+/** The button or the part that makes a move of a picture that takes the whole panel, by its part. */
 function aloneButton(move: Readonly<Record<string, unknown>>): string | undefined {
   if (move.corner !== undefined) return "turn-corner";
   if (move.strip !== undefined) return "turn-strip";
+  const diamond = move.lay ?? move.lift;
+  if (Array.isArray(diamond)) return sidePart([...diamond].sort() as unknown as Diamond);
+  const tapped = move.paint ?? move.mark ?? move.box;
+  if (typeof tapped === "string") return tapped;
+  if (move.run !== undefined) return move.run === "on" ? "run" : "back";
+  if (move.unfold !== undefined) return "unfold";
   if (move.lay !== undefined) return "lay-triangles";
   if (move.move !== undefined) return "move-triangles";
   if (move.sides !== undefined) return `pair-${Math.min(...(move.sides as readonly number[]))}`;
@@ -216,7 +223,9 @@ function aloneButton(move: Readonly<Record<string, unknown>>): string | undefine
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op] as Record<string, unknown>;
-  if (["count_from", "lay_on", "walk_option", "candidates"].includes(op)) {
+  // A whole walk laid at once is a fork's alone, as a supposition is.
+  const whole = op === "path" && inner.walk !== undefined;
+  if (whole || ["count_from", "lay_on", "walk_option", "candidates"].includes(op)) {
     return byHandle(page, op, inner);
   }
   const at = await partsOf(page);

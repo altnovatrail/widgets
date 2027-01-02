@@ -5,6 +5,7 @@
 import { describe, expect, test } from "vitest";
 import { aloneNames } from "../../kinds/cells/alone.ts";
 import { aloneOf } from "../../kinds/cells/aloneParts.ts";
+import { corners } from "../../kinds/cells/bounce.ts";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import { parts } from "../../kinds/cells/parts.ts";
@@ -13,6 +14,7 @@ import { PAGE_WIDTH } from "../../template/host.ts";
 import { overlap } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
+import { bounceMoveParts, MIRROR_MS, RUN_MS } from "./aloneBounce.ts";
 import { buttonRow } from "./alonePicture.ts";
 import { GLIDE_MS } from "./alonePinwheel.ts";
 import { PULL_MS } from "./alonePull.ts";
@@ -48,6 +50,9 @@ function reached(scene: Scene): readonly State[] {
       [100, -50],
       [-50, -50],
     ].map((suppose) => ({ pull: { suppose } })),
+    bounce: corners.map((suppose) => ({ bounce: { suppose } })),
+    // Two squares of every board: too few shots, and pots that touch.
+    shots: [["A1"], ["A1", "A2"]].map((suppose) => ({ shots: { suppose } })),
   };
   const all = new Map<string, State>();
   const add = (state: State) => all.set(JSON.stringify(state), state);
@@ -61,7 +66,10 @@ function reached(scene: Scene): readonly State[] {
     }
   }
   const { name } = aloneOf(scene) as { name: string };
-  for (const move of supposed[name] ?? []) add(stateAfter(scene, move));
+  const boxes = scene.operations.some(
+    ({ options }) => (options as { readonly tap?: string }).tap === "box",
+  );
+  for (const move of boxes ? [] : (supposed[name] ?? [])) add(stateAfter(scene, move));
   return [...all.values()];
 }
 
@@ -372,6 +380,196 @@ describe("a square pulled", () => {
   });
 });
 
+describe("a triangle of small ones", () => {
+  const key = named("colourings-6-key-lay");
+
+  test("is painted by taps within each small triangle, one or all alike", () => {
+    const paint = named("colourings-6-key-paint");
+    const one = tappedOn(paint, "B2", "D7", "B2");
+    expect(one.triangles).toEqual({ painted: ["D7"], laid: [] });
+    expect(written(paint, one)).toEqual([]);
+    const alike = named("colourings-6-key-alike");
+    expect(written(alike, tappedOn(alike, "B2"))).toEqual(["Painted: 6 · Bare: 10"]);
+    const l = flatLayout(paint, PANEL);
+    const [first, second] = targets(paint, l).filter(({ id }) => id === "B1" || id === "B2");
+    // A tap's box keeps within its triangle, so that none paints the neighbour.
+    const [a, b] = [first?.box, second?.box] as [Box, Box];
+    expect(a.y + a.height).toBeGreaterThan(b.y + b.height);
+    expect(a.x + a.width).toBeLessThan(b.x + b.width);
+  });
+
+  test("lays a diamond and takes it off by a tap on one place, and counts what it covers", () => {
+    const two = tappedOn(key, "side-B1-C2", "side-C3-C4");
+    expect(written(key, two)).toEqual(["Diamonds: 4", "Under them: painted 4, bare 4"]);
+    const back = tappedOn(key, "side-B1-C2", "side-C3-C4", "side-B1-C2");
+    expect(back.triangles).toEqual({ painted: [], laid: [["C3", "C4"]] });
+    const l = flatLayout(key, PANEL);
+    const looks = new Map(flatParts(key, two, l, "en").map(({ id, look }) => [id, look]));
+    expect(looks.get("B1")).toBe("stands on a side, painted, under a diamond");
+    expect(looks.get("D4")).toBe("hangs");
+    expect(looks.get("side-B1-C2")).toBe("a diamond over it");
+    const dots = (state: State) =>
+      (l.picture?.shown(state, "en") ?? []).filter(({ look }) => look === "pic-dot").length;
+    expect(dots(kind.start(key))).toBe(12);
+    // A diamond more leaves no dot on any side of the two it covers.
+    expect(dots(two)).toBeLessThan(dots(back));
+    expect(written(named("colourings-6-riddle"), kind.start(named("colourings-6-riddle")))).toEqual(
+      [],
+    );
+  });
+});
+
+describe("a table with a ball", () => {
+  const key = named("symmetry-6-key");
+
+  test("keeps the ball on the line square by square, bent in the table and straight over its sheets", () => {
+    const l = flatLayout(key, PANEL);
+    const at = (state: State) =>
+      new Map(flatParts(key, state, l, "en").map((part) => [part.id, part]));
+    const bent = at(tappedOn(key, ...Array<string>(6).fill("run")));
+    expect(bent.get("ball")?.box).toEqual(bent.get("upper-left")?.box);
+    expect(bent.get("ball")?.look).toBe("Bounces: 5 · Squares: 10");
+    expect(bent.get("upper-left")?.look).toBe("the ball is in it");
+    expect(bent.get("lower-left")?.look).toBe("the ball starts here");
+    const straight = at(tappedOn(key, "run", ...Array<string>(5).fill("unfold")));
+    const way = straight.get("way");
+    expect(way?.look).toBe("straight over the mirrored tables");
+    expect(way?.box.width).toBeCloseTo(way?.box.height as number, 6);
+    // The corner it ends in is not told: the learner reads it off the sides' colours.
+    expect(straight.get("upper-left")?.look).toBe("");
+    expect(straight.get("upper-left")?.box).toEqual(straight.get("ball")?.box);
+    const told = stateAfter(key, { bounce: { suppose: "upper-right" } });
+    expect(at(told).get("upper-right")?.look).toBe("supposed");
+    expect(written(named("symmetry-6-riddle"), kind.start(named("symmetry-6-riddle")))).toEqual([]);
+  });
+
+  test("ends the straight way at the corner whose sides carry the table's own colours", () => {
+    for (const [file, corner] of [
+      ["symmetry-6-key", "upper-left"],
+      ["symmetry-6-fork", "lower-right"],
+      ["cells-bounce-from-above", "upper-left"],
+    ] as const) {
+      const scene = named(file);
+      const l = flatLayout(scene, PANEL);
+      let state = tappedOn(scene, "run");
+      for (;;) {
+        const played = kind.play(
+          ...[scene, state, { bounce: { unfold: "on" } } as Move, { version: 0, seed: "0" }],
+        );
+        if (!played.ok) break;
+        state = played.state;
+      }
+      const figures = l.picture?.shown(state, "en") ?? [];
+      const ball = bounds(figures.find(({ look }) => look === "pic-ball") as never);
+      const [x, y] = [(ball.x0 + ball.x1) / 2, (ball.y0 + ball.y1) / 2];
+      const meets = (look: string): boolean =>
+        figures
+          .filter((drawn) => drawn.look === look)
+          .map(bounds)
+          .some((b) => x > b.x0 - 3 && x < b.x1 + 3 && y > b.y0 - 3 && y < b.y1 + 3);
+      expect([meets("pic-upper"), meets("pic-right")], file).toEqual([
+        corner.startsWith("upper"),
+        corner.endsWith("right"),
+      ]);
+    }
+  });
+
+  test("runs to the next side, and is mirrored by shrinking and then straightening", () => {
+    const l = flatLayout(key, PANEL);
+    const [start, one] = [kind.start(key), tappedOn(key, "run")];
+    const two = tappedOn(key, "run", "unfold");
+    const back = tappedOn(key, "run", "unfold", "back");
+    expect(pictureMotion(key, start, one)).toBe(RUN_MS);
+    expect(pictureMotion(key, one, two)).toBe(MIRROR_MS);
+    expect(pictureMotion(key, two, back)).toBe(MIRROR_MS);
+    expect(pictureMotion(key, one, one)).toBe(0);
+    const supposed = stateAfter(key, { bounce: { suppose: "upper-left" } });
+    expect(pictureMotion(key, one, supposed)).toBe(0);
+    // The ball of one bounce starts from its corner once a supposition is let go, not backwards.
+    const riddle = named("symmetry-6-riddle");
+    const tried = stateAfter(riddle, { bounce: { suppose: "upper-left" } });
+    const anew = stateAfterFrom(riddle, tried, { bounce: { run: "on" } });
+    expect(pictureMotion(riddle, tried, anew)).toBe(0);
+    expect(pictureMotion(key, { ...start, bounce: null }, one)).toBe(0);
+    const panel = { x: 0, y: 0, width: PANEL, height: l.height };
+    const shown = (share: number) => l.picture?.shown(two, "en", { state: one, share }) ?? [];
+    for (let share = 0; share <= 1; share += 0.05) {
+      for (const drawn of shown(share)) {
+        const { x0, y0, x1, y1 } = bounds(drawn);
+        const box = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+        expect(within(box, panel), `${drawn.look} at ${share}`).toBe(true);
+      }
+    }
+    const sheets = (share: number) => shown(share).filter(({ look }) => look === "pic-face").length;
+    expect([sheets(0), sheets(0.4), sheets(1)]).toEqual([1, 1, 2]);
+    expect(bounceMoveParts({})).toEqual([]);
+  });
+});
+
+describe("a board of shots", () => {
+  const key = named("sure-to-get-6-key");
+
+  test("shows a ship that still fits only once as many shots stand as are enough", () => {
+    const four = tappedOn(key, "A1", "B2", "C3", "D4");
+    expect(written(key, four)).toEqual(["Shots: 4"]);
+    const five = tappedOn(key, "A1", "B2", "C3", "D4", "D1");
+    expect(written(key, five, "ru")).toEqual(["Выстрелов: 5", "Здесь корабль ещё поместится"]);
+    const ship = flatParts(key, five, flatLayout(key, PANEL), "en").filter(({ look }) =>
+      look.includes("a ship still fits here"),
+    );
+    expect(ship.map(({ id }) => id)).toEqual(["A2", "A3", "A4"]);
+    expect(ship[0]?.look).toBe("in the box from A1, a ship still fits here");
+    expect(written(key, tappedOn(key, "A3", "B2", "C1", "C4", "D3"))).toContain(
+      "No ship fits any more",
+    );
+    // An option is tried whole, however few its shots.
+    expect(written(key, stateAfter(key, { shots: { suppose: ["A1"] } }))).toContain(
+      "Here a ship still fits",
+    );
+  });
+
+  test("outlines a ship round a corner, its notch where the fourth square is not its own", () => {
+    const board = named("sure-to-get-6-round-a-corner");
+    const outline = (...suppose: string[]) =>
+      flatLayout(board, PANEL)
+        .picture?.shown(stateAfter(board, { shots: { suppose } }), "en")
+        .find(({ look }) => look === "pic-ship");
+    for (const left of ["A1", "A2", "B1", "B2"]) {
+      const rest = ["A", "B", "C", "D"].flatMap((row) => [1, 2, 3, 4].map((n) => `${row}${n}`));
+      const open = ["A1", "A2", "B1", "B2"].filter((cell) => cell !== left);
+      const drawn = outline(...rest.filter((cell) => !open.includes(cell)));
+      if (drawn?.el !== "path") throw new Error("no ship");
+      expect(drawn.d.split("L")).toHaveLength(6);
+      const points = drawn.d
+        .slice(1, -1)
+        .split("L")
+        .map((point) => point.split(" ").map(Number) as [number, number]);
+      // Round the outline no side slants, and the area is that of three squares drawn in a little.
+      points.forEach(([x, y], i) => {
+        const [x1, y1] = points[(i + 1) % points.length] as [number, number];
+        expect(Math.min(Math.abs(x - x1), Math.abs(y - y1)), left).toBeLessThan(1e-6);
+      });
+    }
+  });
+
+  test("joins pots that touch and refuses none, and lays and turns a box by taps", () => {
+    const pots = named("sure-to-get-6-fork");
+    const close = tappedOn(pots, "A1", "B2", "C5");
+    expect(written(pots, close)).toEqual(["Pots: 3"]);
+    const looks = (scene: Scene, state: State) =>
+      new Map(
+        flatParts(scene, state, flatLayout(scene, PANEL), "en").map(({ id, look }) => [id, look]),
+      );
+    expect(looks(pots, close).get("B2")).toBe("a pot, touches another");
+    expect(looks(pots, close).get("C5")).toBe("a pot");
+    const boxes = named("sure-to-get-6-key-boxes");
+    const turned = tappedOn(boxes, "B2", "B3");
+    expect(written(boxes, turned, "ru")).toEqual(["Рамок: 1"]);
+    expect(looks(boxes, turned).get("D2")).toBe("in the box from B2");
+    expect(written(boxes, tappedOn(boxes, "B2", "B3", "C2"), "ru")).toEqual(["Рамок: 0"]);
+  });
+});
+
 describe("the panel of a picture", () => {
   test("names the parts a move acts on, each laid in the state after it", () => {
     for (const [file, before, move, ids] of [
@@ -393,6 +591,13 @@ describe("the panel of a picture", () => {
       ["right-triangle-6-key", [], { pinwheel: { suppose: "slant" } }, []],
       ["percents-6-key", [], { pull: { side: "up", by: 10 } }, ["up"]],
       ["percents-6-key", [], { pull: { suppose: [10, 10] } }, []],
+      ["colourings-6-key-paint", [], { triangles: { paint: "B2" } }, ["B2"]],
+      ["colourings-6-riddle", [], { triangles: { lay: ["A1", "B2"] } }, ["A1", "B2"]],
+      ["symmetry-6-key", [], { bounce: { run: "on" } }, ["ball"]],
+      ["symmetry-6-key", [], { bounce: { suppose: "upper-left" } }, ["upper-left"]],
+      ["sure-to-get-6-key", [], { shots: { mark: "A1" } }, ["A1"]],
+      ["sure-to-get-6-key-boxes", [], { shots: { box: "B2" } }, ["B2"]],
+      ["sure-to-get-6-riddle", [], { shots: { suppose: ["A3", "A6"] } }, ["A3", "A6"]],
     ] as const) {
       const scene = named(file);
       expect(moveParts(scene, move as Move)).toEqual(ids);

@@ -21,6 +21,8 @@ export const SAMPLE: readonly string[] = [
   "beside-grid-56-d2-3.json",
   "bishop-grid-56-d1-1.json",
   "card-letters-cases.json",
+  "colourings-6-fork.json",
+  "colourings-6-key-lay.json",
   "counter-div-56-d2-1.json",
   "counter-div-56-d4-2.json",
   "cut-cases.json",
@@ -91,6 +93,8 @@ export const SAMPLE: readonly string[] = [
   "strip-done.json",
   "route-par-56-d3-3.json",
   "sides-gaps-56-d3-2.json",
+  "sure-to-get-6-riddle.json",
+  "symmetry-6-key.json",
   "turn-hole.json",
 ];
 

@@ -1,0 +1,240 @@
+{
+  "description": "A triangle of side 4: those that stand on a side painted one by one are 10 of its 16.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "triangles": {
+        "side": 4,
+        "paint": "one"
+      }
+    },
+    "goal": {
+      "triangles_value": {
+        "of": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "triangles": {
+        "painted": [],
+        "laid": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "triangles": {
+            "paint": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1", "C3"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "C5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1", "C3", "C5"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "D1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1", "C3", "C5", "D1"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "D3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1", "C3", "C5", "D1", "D3"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "D5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1", "C3", "C5", "D1", "D3", "D5"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "D7"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1", "C3", "C5", "D1", "D3", "D5", "D7"],
+            "laid": []
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B2", "B3", "C1", "C3", "C5", "D1", "D3", "D5", "D7"],
+            "laid": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "triangles": {
+            "painted": ["A1", "B1", "B3", "C1", "C3", "C5", "D1", "D3", "D5", "D7"],
+            "laid": []
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "triangles": {
+            "lay": ["A1", "B2"]
+          }
+        },
+        "refused": "no-diamonds"
+      },
+      {
+        "move": {
+          "triangles": {
+            "paint": "E1"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "up": 10,
+      "down": 6
+    }
+  }
+}

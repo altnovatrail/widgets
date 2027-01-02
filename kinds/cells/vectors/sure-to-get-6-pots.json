@@ -1,0 +1,92 @@
+{
+  "description": "Pots on 5 by 7 that touch not even at a corner: 12, in one way alone.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 5,
+        "cols": 7,
+        "apart": "corners",
+        "tap": "mark"
+      }
+    },
+    "goal": {
+      "shots_value": {
+        "of": "most"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "shots": {
+        "marks": [],
+        "boxes": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shots": {
+            "mark": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1"],
+            "boxes": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shots": {
+            "mark": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "shots": {
+            "marks": ["A1", "A2"],
+            "boxes": []
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "each": 1,
+      "boxes": [
+        ["A1", "A2", "B1", "B2"],
+        ["A3", "A4", "B3", "B4"],
+        ["A5", "A6", "B5", "B6"],
+        ["A7", "B7"],
+        ["C1", "C2", "D1", "D2"],
+        ["C3", "C4", "D3", "D4"],
+        ["C5", "C6", "D5", "D6"],
+        ["C7", "D7"],
+        ["E1", "E2"],
+        ["E3", "E4"],
+        ["E5", "E6"],
+        ["E7"]
+      ],
+      "set": ["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C7", "E1", "E3", "E5", "E7"],
+      "ways": 1,
+      "right": [["A1", "A3", "A5", "A7", "C1", "C3", "C5", "C7", "E1", "E3", "E5", "E7"]]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "description": "A board of 3 by 3 and a ship round a corner is refused: one block of 2 by 2 asks for 2 shots, and no 2 are sure.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "shots": {
+        "rows": 3,
+        "cols": 3,
+        "ship": "corner",
+        "tap": "mark",
+        "fits": true
+      }
+    },
+    "goal": {
+      "shots_value": {
+        "of": "fewest"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/shots/fits",
+        "message": "the boxes that fit on this board ask for fewer shots than any set that is sure, so they prove no number"
+      }
+    ]
+  }
+}

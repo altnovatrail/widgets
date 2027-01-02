@@ -1,0 +1,33 @@
+{
+  "description": "A table of 4 rows by 7 mirrored is refused: its field is 28 squares wide, past what a phone draws.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "bounce": {
+        "rows": 4,
+        "cols": 7,
+        "unfold": true
+      }
+    },
+    "goal": {
+      "bounce_value": {
+        "of": "corner"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/bounce/unfold",
+        "message": "a field of 28 squares, and a phone draws 15 at most: the ball runs on this table alone"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "description": "A square table: the ball runs straight into the corner across from its start and never bounces, so there is no side to mirror.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "bounce": {
+        "rows": 3,
+        "cols": 3,
+        "unfold": true
+      }
+    },
+    "goal": {
+      "bounce_value": {
+        "of": "bounces"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "bounce": {
+        "legs": 0,
+        "straight": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "refused": "in-the-corner"
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "refused": "in-the-corner"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "squares": 3,
+      "across": 1,
+      "up": 1,
+      "bounces": 0,
+      "corner": "upper-right"
+    }
+  }
+}

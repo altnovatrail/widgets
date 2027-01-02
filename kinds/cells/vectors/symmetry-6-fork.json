@@ -1,0 +1,126 @@
+{
+  "description": "The fork of the lesson on mirrors: a table of 3 rows by 4. An option forgets the bounces and names the upper left corner, another the one across from the start, the upper right; 4 sheets up and 3 across lead to the lower right, after 5 bounces.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "bounce": {
+        "rows": 3,
+        "cols": 4,
+        "unfold": true
+      }
+    },
+    "goal": {
+      "bounce_value": {
+        "of": "corner"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "bounce": {
+        "legs": 0,
+        "straight": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bounce": {
+            "suppose": "upper-left"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": false,
+            "suppose": "upper-left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "suppose": "upper-right"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": false,
+            "suppose": "upper-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "suppose": "lower-right"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 6,
+            "straight": false,
+            "suppose": "lower-right"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "bounce": {
+            "run": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 1,
+            "straight": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bounce": {
+            "unfold": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bounce": {
+            "legs": 2,
+            "straight": true
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["lower-right"],
+    "asks": "parts",
+    "witness": {
+      "squares": 12,
+      "across": 3,
+      "up": 4,
+      "bounces": 5,
+      "corner": "lower-right"
+    }
+  }
+}
