@@ -7,6 +7,7 @@
 // once, at once.
 
 import { isObject } from "../../cores/json.ts";
+import { sums } from "../../kinds/sums/index.ts";
 import type { Move } from "../../kinds/sums/kind.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
@@ -38,8 +39,14 @@ export const named = namedIn(all);
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
+  const read = sums.read(vector.scene);
+  const alone = read.ok ? read.scene.alone : null;
+  const [held] = alone === null ? [] : Object.values(move);
+  if (alone !== null && isObject(held) && "suppose" in held) {
+    return byHandle(page, alone.name, held);
+  }
   const onTarget = isObject(vector.scene) && "targets" in vector.scene;
-  const ids = movedParts({ move }, onTarget);
+  const ids = movedParts({ move }, onTarget, alone);
   if (ids.length === 0) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   for (const id of ids) {
     const part = (await partsOf(page)).get(id);

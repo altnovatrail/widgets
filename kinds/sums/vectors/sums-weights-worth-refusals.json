@@ -1,0 +1,95 @@
+{
+  "description": "Where the learner writes the weights, a digit is refused, a supposition, and a weight the scene does not offer.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "A"],
+      "sum": 50,
+      "worth": [1, 10, 11]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "worth": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 4
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "weights": {
+            "suppose": 46
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "A",
+              "worth": 100
+            }
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "weights": {
+            "take": "A"
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "B",
+              "worth": 1
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "B": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "take": "B"
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {}
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

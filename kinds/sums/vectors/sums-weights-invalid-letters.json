@@ -1,0 +1,23 @@
+{
+  "description": "Four letters take cards, or weights to write.",
+  "scene": {
+    "weights": {
+      "numbers": ["ABCD"],
+      "sum": 1234
+    },
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/weights/numbers",
+        "message": "at most 3 letters here"
+      }
+    ]
+  }
+}

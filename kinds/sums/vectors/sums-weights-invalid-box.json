@@ -1,0 +1,21 @@
+{
+  "description": "A picture of its own stands beside no row of options.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "A"],
+      "sum": 50
+    },
+    "box": [1, 2]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

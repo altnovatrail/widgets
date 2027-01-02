@@ -219,7 +219,7 @@ describe("a tap", () => {
     let played = 0;
     for (const { name, vector } of vectorsWithStart<unknown, State, Move>(folder)) {
       const read = sums.read(vector.scene);
-      if (!read.ok || read.scene.targets !== null) continue;
+      if (!read.ok || read.scene.targets !== null || read.scene.alone !== null) continue;
       for (const width of WIDTHS) {
         const at = targets(layout(read.scene, width), read.scene);
         for (const t of at) {

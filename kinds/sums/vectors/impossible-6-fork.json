@@ -1,0 +1,170 @@
+{
+  "description": "Four numbers added three at a time make 20, 22, 25 and 27, 94 together: each stands in three sums, and 94 : 3 leaves 1. A fork's option shares 94 by 2.",
+  "scene": {
+    "tally": {
+      "places": 4,
+      "by": "threes",
+      "sums": [20, 22, 25, 27],
+      "write": true
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "suppose": {
+              "share": 2
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "supposed": {
+              "share": 2
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "tally": {
+            "suppose": {
+              "share": 3
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "supposed": {
+              "share": 3
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "tally": {
+            "count": 1
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 2
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 3
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 4
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3, 4],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "suppose": {
+              "share": 3
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3, 4],
+            "laid": {},
+            "supposed": {
+              "share": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3, 4],
+            "laid": {},
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["never"],
+    "asks": "parts",
+    "witness": {
+      "often": 3,
+      "total": 94,
+      "left": 1,
+      "reason": "share"
+    }
+  }
+}

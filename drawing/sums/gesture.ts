@@ -15,16 +15,21 @@
 // board, a dart and a total take no tap: which board scores the most is the task's option, outside
 // the widget, and the total the child's own sum. The arrows move a cursor along the targets — the
 // places in the kind's order, then the cards; or the rings from the centre out, then the options —,
-// and Enter or Space taps there.
+// and Enter or Space taps there. What a tap on a picture of its own means its module says, target by
+// target.
 
 import { dartsOf } from "../../kinds/sums/darts.js";
 import type { Move, State } from "../../kinds/sums/kind.js";
 import { cardPart } from "../../kinds/sums/parts.js";
+import type { Alone } from "../../kinds/sums/pictures.js";
 import { WORKING } from "../../kinds/sums/product.js";
 import type { Scene } from "../../kinds/sums/scene.js";
 import { optionPart, ringPart } from "../../kinds/sums/targets.js";
 import type { Point } from "../frame.js";
 import { type Aimed, cursorSaid, inAimed, type StagePart } from "../panel.js";
+import { aloneMoveParts } from "./alone.js";
+import type { PictureTarget } from "./alonePicture.js";
+import { aloneRefusals } from "./aloneText.js";
 import type { Layout } from "./layout.js";
 import { ofDigits, targetsOf } from "./shown.js";
 import { type Language, said } from "./text.js";
@@ -51,6 +56,9 @@ export type Target = Aimed &
     | { readonly ring: Ring }
     | { readonly option: number }
   );
+
+/** What a tap lands on: of a figure or a target of darts, or of a picture of its own. */
+export type PanelTarget = Target | PictureTarget;
 
 /** The targets of a target of darts: the rings of the board thrown at, from the centre, then the options. */
 function targetTargets(l: Layout, scene: Scene): Target[] {
@@ -94,7 +102,7 @@ export function targets(l: Layout, scene: Scene, apart = false): readonly Target
  * Whether a point of the stage lies on a target: on a ring between its inner edge and its outer,
  * so a ring's box, which holds the rings within it, takes no tap of theirs; on any other by its box.
  */
-export function holds(target: Target, p: Point): boolean {
+export function holds(target: PanelTarget, p: Point): boolean {
   if (!("ring" in target)) return inAimed(target, p);
   const { centre, inner, outer } = target.ring;
   const d = Math.hypot(p.x - centre.x, p.y - centre.y);
@@ -152,9 +160,10 @@ const mayStartWithZero = ({ number, places, box }: Scene): boolean =>
  * Whether a tap on a scene may be refused, on the line under the panel that only such a scene keeps:
  * by the rules, a choice of a card of a pool whose every card is in a place, a 0 first in a number,
  * or a throw once every dart is thrown; by the panel, a card tapped with no place chosen where the
- * scene takes no choice.
+ * scene takes no choice. A picture of its own may always refuse one.
  */
 export const mayRefuse = (scene: Scene): boolean =>
+  scene.alone !== null ||
   scene.once ||
   mayStartWithZero(scene) ||
   scene.throws > 0 ||
@@ -163,6 +172,7 @@ export const mayRefuse = (scene: Scene): boolean =>
 /** The words a tap on a scene may bring to the line under the panel, by what may be refused there. */
 export function refusalWords(scene: Scene, lang: Language): readonly string[] {
   if (!mayRefuse(scene)) return [];
+  if (scene.alone !== null) return aloneRefusals(lang);
   const w = said(lang);
   return [
     ...(scene.once ? [w.used] : []),
@@ -188,10 +198,16 @@ export const chosenAfter = (tap: Tap, before: string | null, refused: string | u
  * The parts a move acts on, as a tap makes it: the place a fill fills or a take empties and its
  * number's first card, the line under a product that takes it apart, the ring a throw throws into,
  * or the card a choice chooses — on a target, the option —; a lesson's next tap marks them. A
- * supposition is a fork's option, no tap's: it marks none.
+ * supposition is a fork's option, no tap's: it marks none. Of a picture of its own, the parts its
+ * module names.
  */
-export function movedParts(stage: { readonly move: Move }, onTarget = false): readonly string[] {
+export function movedParts(
+  stage: { readonly move: Move },
+  onTarget = false,
+  alone: Alone | null = null,
+): readonly string[] {
   const move = stage.move;
+  if (alone !== null) return aloneMoveParts(alone, move);
   if ("fill" in move) return [move.fill.at, cardPart(move.fill.number, 1)];
   if ("take" in move) return [move.take.at, cardPart(move.take.number, 1)];
   if ("throw" in move) return [ringPart(move.throw.board, move.throw.ring)];

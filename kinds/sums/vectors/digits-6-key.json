@@ -1,0 +1,218 @@
+{
+  "description": "ABC + AB + A = 745 with the weights told: 6 × 111 = 666, 7 × 11 = 77 and 2 make it, so the number is 672.",
+  "scene": {
+    "weights": {
+      "numbers": ["ABC", "AB", "A"],
+      "sum": 745,
+      "worth": true
+    },
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 7
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6,
+              "B": 7
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "C",
+              "digit": 2
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6,
+              "B": 7,
+              "C": 2
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 7
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 7
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6,
+              "B": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 7
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6,
+              "B": 7
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "C",
+              "digit": 2
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6,
+              "B": 7,
+              "C": 2
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 672,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "A": 111,
+        "B": 11,
+        "C": 1
+      },
+      "ways": 1,
+      "right": [
+        {
+          "A": 6,
+          "B": 7,
+          "C": 2
+        }
+      ],
+      "steps": [
+        {
+          "letter": "A",
+          "digit": 6,
+          "makes": 666,
+          "left": 79
+        },
+        {
+          "letter": "B",
+          "digit": 7,
+          "makes": 77,
+          "left": 2
+        },
+        {
+          "letter": "C",
+          "digit": 2,
+          "makes": 2,
+          "left": 0
+        }
+      ]
+    }
+  }
+}

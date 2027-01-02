@@ -203,8 +203,347 @@
       "class": "solve"
     },
     {
+      "name": "weights",
+      "description": "Play a move on a picture of digits with their weights, where numbers are written with letters, as the learner would by a tap on a letter's place and then on a card. lay puts a digit in a letter's place, in place of the one there, and every number shows it; weigh writes a weight offered over a letter, where the scene has the learner find the weights; take empties a letter's place; suppose, a fork's option, lays a digit for each letter at once, faded, and writes what the numbers then add up to, in red where it misses the sum, until the next move. The panel never says whether a digit is right. Refused on a scene of no such picture, on a letter it lacks, on a digit or a weight its tray lacks or the step hides, on a 0 that begins a number, and on an empty place to take from. The learner can undo it.",
+      "inputSchema": {
+        "description": "One of four: a digit laid for a letter, in place of the one there, a card from the letter that held it; a weight written over a letter; the digit or the weight of a letter taken away; or the digits a fork's option supposes, as one number.",
+        "type": "object",
+        "properties": {
+          "lay": {
+            "description": "The letter and its digit.",
+            "type": "object",
+            "properties": {
+              "letter": {
+                "description": "The letter.",
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "digit": {
+                "description": "The digit.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9
+              }
+            },
+            "required": ["letter", "digit"],
+            "unevaluatedProperties": false
+          },
+          "weigh": {
+            "description": "The letter and its weight.",
+            "type": "object",
+            "properties": {
+              "letter": {
+                "description": "The letter.",
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "worth": {
+                "description": "A weight the scene offers.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "required": ["letter", "worth"],
+            "unevaluatedProperties": false
+          },
+          "take": {
+            "description": "The letter whose digit or weight goes.",
+            "type": "string",
+            "pattern": "^[A-Z]$"
+          },
+          "suppose": {
+            "description": "A digit for each letter in their order, written as one number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          }
+        },
+        "oneOf": [
+          {
+            "description": "The move lay.",
+            "properties": {
+              "lay": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["lay"]
+          },
+          {
+            "description": "The move weigh.",
+            "properties": {
+              "weigh": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["weigh"]
+          },
+          {
+            "description": "The move take.",
+            "properties": {
+              "take": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["take"]
+          },
+          {
+            "description": "The move suppose.",
+            "properties": {
+              "suppose": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "window",
+      "description": "Play a move on a row of cells with a frame, every frame of one sum, as the learner would by taps. slide moves the frame on by a cell or back: the cell it leaves and the one it takes are marked alike, for they hold one number; carry copies a cell's number to an empty one a frame's length away; write puts a number of the tray in a cell; take empties a cell written; suppose, a fork's option, puts a number in one cell with the others as the clues give them, moves the frame to the last place that holds it and writes what it adds up to, in red where it misses. Refused on a scene of no such picture, on a cell given, on a carry between cells that are not a frame apart or from an empty one, past the end of the row, and on a number the tray lacks or the step hides. The learner can undo it.",
+      "inputSchema": {
+        "description": "One of five: the frame moved on by a cell or back; a number carried to a cell a frame's length away; a number of the tray written into a cell; the number written in a cell taken away; or the number a fork's option supposes in a cell.",
+        "type": "object",
+        "properties": {
+          "slide": {
+            "description": "Which way the frame goes, by one cell.",
+            "type": "string",
+            "enum": ["on", "back"]
+          },
+          "carry": {
+            "description": "The cell whose number is carried, and the cell it goes to.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The cell it is carried from, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "to": {
+                "description": "The cell it goes to, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
+            },
+            "required": ["from", "to"],
+            "unevaluatedProperties": false
+          },
+          "write": {
+            "description": "The cell and the number written in it.",
+            "type": "object",
+            "properties": {
+              "cell": {
+                "description": "The cell, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "number": {
+                "description": "A number of the tray.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              }
+            },
+            "required": ["cell", "number"],
+            "unevaluatedProperties": false
+          },
+          "take": {
+            "description": "The cell whose number goes, from 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "suppose": {
+            "description": "The cell and the number supposed in it.",
+            "type": "object",
+            "properties": {
+              "cell": {
+                "description": "The cell, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "number": {
+                "description": "The number.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "required": ["cell", "number"],
+            "unevaluatedProperties": false
+          }
+        },
+        "oneOf": [
+          {
+            "description": "The move slide.",
+            "properties": {
+              "slide": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["slide"]
+          },
+          {
+            "description": "The move carry.",
+            "properties": {
+              "carry": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["carry"]
+          },
+          {
+            "description": "The move write.",
+            "properties": {
+              "write": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["write"]
+          },
+          {
+            "description": "The move take.",
+            "properties": {
+              "take": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["take"]
+          },
+          {
+            "description": "The move suppose.",
+            "properties": {
+              "suppose": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "tally",
+      "description": "Play a move on a tally of sums of hidden numbers, as the learner would by taps. count lights a sum and puts a mark under each number it adds, or takes them off where it was counted; say answers whether whole numbers can make the sums, can or never; lay puts a number of the tray in a place, and take empties it; suppose, a fork's option, writes all the sums together shared in equal parts, in red where some is left over, until the next move. The panel never says whether an answer is right. Refused on a scene of no such picture, on a sum or a place it lacks, on an answer where none is asked, and on a number the tray lacks or the step hides. The learner can undo it.",
+      "inputSchema": {
+        "description": "One of five: a sum counted, or no longer, where it was; a number of the tray put in a place; the number there taken away; the answer said; or the sums' total shared as a fork's option supposes.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "The sum, by its place from 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "lay": {
+            "description": "The place and the number put there.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The number's place, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "number": {
+                "description": "A number of the tray.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              }
+            },
+            "required": ["at", "number"],
+            "unevaluatedProperties": false
+          },
+          "take": {
+            "description": "The number's place, from 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "say": {
+            "description": "Whether whole numbers can make these sums: can, or never.",
+            "type": "string",
+            "enum": ["can", "never"]
+          },
+          "suppose": {
+            "description": "The sums' total shared in equal parts.",
+            "type": "object",
+            "properties": {
+              "share": {
+                "description": "How many parts.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 9
+              }
+            },
+            "required": ["share"],
+            "unevaluatedProperties": false
+          }
+        },
+        "oneOf": [
+          {
+            "description": "The move count.",
+            "properties": {
+              "count": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["count"]
+          },
+          {
+            "description": "The move lay.",
+            "properties": {
+              "lay": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["lay"]
+          },
+          {
+            "description": "The move take.",
+            "properties": {
+              "take": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["take"]
+          },
+          {
+            "description": "The move say.",
+            "properties": {
+              "say": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["say"]
+          },
+          {
+            "description": "The move suppose.",
+            "properties": {
+              "suppose": {
+                "description": "Its one member."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_steps",
-      "description": "Show the order the figure is filled in, read off the scene by the solver: each place to fill gets its number faded in the solver's green and a badge with its step, 1 first, a line or a pair of bricks with one place unknown first, the line or the pair of each step ringed; in a grid whose lines are equal, both lines a step is read from; where no line or pair has one place unknown, the \"?\" is tried with its right number, its step ringing nothing. Of the largest or the smallest sum of equal lines it lays one example, the places on more lines first; of a product the last digits first. A number of digits is filled from its first place, or, with digits given, in the order its tests settle them, a step ringing the tests that tell its digit. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
+      "description": "Show the order the figure is filled in, read off the scene by the solver: each place to fill gets its number faded in the solver's green and a badge with its step, 1 first, a line or a pair of bricks with one place unknown first, the line or the pair of each step ringed; in a grid whose lines are equal, both lines a step is read from; where no line or pair has one place unknown, the \"?\" is tried with its right number, its step ringing nothing. Of the largest or the smallest sum of equal lines it lays one example, the places on more lines first; of a product the last digits first. A number of digits is filled from its first place, or, with digits given, in the order its tests settle them, a step ringing the tests that tell its digit. Weights, a window or a tally: the solver's order. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place or no number.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -214,7 +553,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, read off the scene by the solver: the number of every place to fill, faded in the solver's green, and the \"?\" framed; of the largest or the smallest sum of equal lines, one laying that reaches it. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
+      "description": "Show the answer, read off the scene by the solver: the number of every place to fill, faded in the solver's green, and the \"?\" framed; of the largest or the smallest sum of equal lines, one laying that reaches it; of digits with weights, a window or a tally, the numbers its goal asks. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place or the picture's answer is no number to lay.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

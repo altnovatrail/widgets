@@ -1,0 +1,113 @@
+{
+  "description": "The least sum of the same row, with 0 among the cards, which begins no number.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "BC"],
+      "worth": true,
+      "cards": [0, 2, 5]
+    },
+    "goal": {
+      "smallest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 0
+            }
+          }
+        },
+        "refused": "first-zero"
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 5
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 2
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 5,
+              "B": 2
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "C",
+              "digit": 0
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 5,
+              "B": 2,
+              "C": 0
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 72,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "A": 10,
+        "B": 11,
+        "C": 1
+      },
+      "ways": 1,
+      "right": [
+        {
+          "A": 5,
+          "B": 2,
+          "C": 0
+        }
+      ]
+    }
+  }
+}

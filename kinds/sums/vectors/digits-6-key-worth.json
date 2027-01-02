@@ -1,0 +1,181 @@
+{
+  "description": "The weights of the letters of ABC + AB + A: a digit in A gives 100 + 10 + 1, in B 11, in C 1. The learner picks each from the weights offered, 100 among them.",
+  "scene": {
+    "weights": {
+      "numbers": ["ABC", "AB", "A"],
+      "sum": 745,
+      "worth": [1, 10, 11, 100, 111]
+    },
+    "goal": {
+      "worth": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "worth": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "A",
+              "worth": 111
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "A": 111
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "B",
+              "worth": 11
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "A": 111,
+              "B": 11
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "C",
+              "worth": 1
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "A": 111,
+              "B": 11,
+              "C": 1
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "A",
+              "worth": 100
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "A": 100
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "A",
+              "worth": 111
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "A": 111
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "take": "A"
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "B",
+              "worth": 10
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "B": 10
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "B",
+              "worth": 11
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "B": 11
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [111, 11, 1],
+    "asks": "values",
+    "witness": {
+      "weights": {
+        "A": 111,
+        "B": 11,
+        "C": 1
+      }
+    }
+  }
+}

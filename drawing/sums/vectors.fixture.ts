@@ -17,7 +17,10 @@ const all = vectorsOf(folder, sums);
 export const vectors = all.filter(({ scene }) => inFigure(scene));
 
 /** Every vector of a target, with the states its sequences reach. */
-export const targetVectors = all.filter(({ scene }) => !inFigure(scene));
+export const targetVectors = all.filter(({ scene }) => scene.targets !== null);
+
+/** Every vector of a picture of its own, with the states its sequences reach. */
+export const aloneVectors = all.filter(({ scene }) => scene.alone !== null);
 
 /** The scene of a vector, by its file's name without the extension. */
 export const named = (file: string): Scene => namedIn(all, file);

@@ -1,0 +1,178 @@
+{
+  "description": "What digits with weights refuse: a letter that stands in no number, a 0 that begins one, a number that is no digit, a digit taken where none is, a weight where the scene offers none, a supposition that begins with 0 or has too many digits, and a move of no form or of another picture.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "A"],
+      "sum": 50
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "C",
+              "digit": 1
+            }
+          }
+        },
+        "refused": "no-letter"
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 0
+            }
+          }
+        },
+        "refused": "first-zero"
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 12
+            }
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "weights": {
+            "take": "A"
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "weights": {
+            "take": "C"
+          }
+        },
+        "refused": "no-letter"
+      },
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "A",
+              "worth": 11
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "weights": {
+            "suppose": 5
+          }
+        },
+        "refused": "no-such-digits"
+      },
+      {
+        "move": {
+          "weights": {
+            "suppose": 461
+          }
+        },
+        "refused": "no-such-digits"
+      },
+      {
+        "move": {
+          "weights": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A"
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 0
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "B": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "suppose": 46
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "B": 0
+            },
+            "supposed": 46
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 4
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 4,
+              "B": 0
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

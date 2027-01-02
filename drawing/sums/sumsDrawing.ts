@@ -6,11 +6,11 @@
 // marks over them — the rings of a showing, the part a supposition breaks at, the place chosen, a
 // lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; or a target of
 // darts — its boards, rings, darts and totals, the darts thrown and still to throw, the options and
-// the one chosen, and the rows of the totals the tutor shows under all —; and the learner's taps
-// and keys as moves. What lies where, what a state and a showing lay and what a touch means are
-// worked out in layout.ts, targetLayout.ts, shown.ts, targetShown.ts, showings.ts, gesture.ts and
-// marks.ts; the document, its touch, keys and camera are the panel's every kind shares,
-// panelDrawing.ts; this module lays what is the kind's own.
+// the one chosen, and the rows of the totals the tutor shows under all —; or a picture of its own,
+// as its module in alone.ts lays it; and the learner's taps and keys as moves. What lies where, what
+// a state and a showing lay and what a touch means are worked out in layout.ts, targetLayout.ts,
+// shown.ts, targetShown.ts, showings.ts, gesture.ts and marks.ts; the document, its touch, keys and
+// camera are the panel's every kind shares, panelDrawing.ts; this module lays what is the kind's own.
 import {
   heldAt,
   isApart,
@@ -19,19 +19,24 @@ import {
   type Scene,
   type State,
 } from "../../kinds/sums/kind.js";
+import type { Alone } from "../../kinds/sums/pictures.js";
 import { type Supposition, supposition } from "../../kinds/sums/suppose.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
+import type { Fitted } from "../cells/alonePicture.js";
 import type { Point } from "../frame.js";
-import type { StagePart } from "../panel.js";
+import { cursorSaid, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
+import { aloneButtons, alonePanel, frameFrom } from "./alone.js";
+import type { AlonePicture, PictureTarget, PictureView } from "./alonePicture.js";
+import { aloneRefused, aloneWords } from "./aloneText.js";
 import {
   chosenAfter,
   dartsLeft,
   holds,
   mayRefuse,
+  type PanelTarget,
   refusalOf,
   refusalWords,
-  type Target,
   tapOn,
   tapSaid,
   targets,
@@ -53,7 +58,7 @@ export class SumsDrawing extends ShowingPanelDrawing<
   State,
   Move,
   Layout,
-  Target,
+  PanelTarget,
   Chosen,
   Showing
 > {
@@ -62,6 +67,9 @@ export class SumsDrawing extends ShowingPanelDrawing<
 
   /** The rows of the totals the layout keeps room for under all. */
   #rows = 0;
+
+  /** The state a picture's frame last moved from. */
+  #from: State | undefined;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "sums", joined);
@@ -79,11 +87,23 @@ export class SumsDrawing extends ShowingPanelDrawing<
   // A new scene takes the tutor's showings away whatever its version, before it is laid out, so
   // that its panel keeps no room for another scene's totals.
   override show(view: Seen, change: Change<Move>): void {
-    if (view.scene !== this.view?.scene) this.unshown();
+    const was = this.view;
+    const same = was !== undefined && was.scene === view.scene;
+    if (!same) this.unshown();
+    this.#from = same ? frameFrom(view.scene, was.state, view.state, this.#from) : undefined;
     super.show(view, change);
   }
 
+  /** What a picture of its own is drawn from now. */
+  #pictured(view: Seen): PictureView {
+    const shows = this.showing(view)?.numbers;
+    return { state: view.state, lang: this.lang, chosen: this.chosen, from: this.#from, shows };
+  }
+
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
+    if (l.alone !== null) {
+      return shownSaid(l.alone.parts(this.#pictured(view)), this.showing(view), this.lang);
+    }
     const parts =
       l.target === null
         ? partsOf(
@@ -98,12 +118,18 @@ export class SumsDrawing extends ShowingPanelDrawing<
     return shownSaid(parts, this.showing(view), this.lang);
   }
 
-  protected reach(view: Seen, l: Layout): readonly Target[] {
+  // The buttons of a picture of its own make moves: none is a child's while the host takes touches.
+  protected override buttons(scene: Scene): readonly string[] {
+    return aloneButtons(scene);
+  }
+
+  protected reach(view: Seen, l: Layout): readonly PanelTarget[] {
+    if (l.alone !== null) return l.alone.targets(this.#pictured(view));
     return targets(l, view.scene, isApart(view.scene, view.state));
   }
 
   // A ring holds a touch between its edges, not across the box it shares with the rings within.
-  protected override holds(target: Target, p: Point): boolean {
+  protected override holds(target: PanelTarget, p: Point): boolean {
     return holds(target, p);
   }
 
@@ -152,7 +178,11 @@ export class SumsDrawing extends ShowingPanelDrawing<
 
   // A tap on a target: its move played, or the place it chooses or lets go, and what the panel says
   // of it — on the line under the panel too, where the rules or the scene refused it.
-  protected entered(view: Seen, l: Layout, target: Target): void {
+  protected entered(view: Seen, l: Layout, target: PanelTarget): void {
+    if ("tap" in target) {
+      this.#tapped(target);
+      return;
+    }
     const before = this.chosen ?? null;
     const held = before === null ? null : heldAt(view.scene, view.state, before);
     const together = before === null ? [] : placesTogether(view.scene, before);
@@ -169,7 +199,59 @@ export class SumsDrawing extends ShowingPanelDrawing<
     this.lay();
   }
 
+  // A tap on a picture of its own: the move its target plays, the place it chooses for the next tap,
+  // a second tap letting it go, or why it does neither. A move taken lets the place go, a move
+  // refused keeps it.
+  #tapped({ id, tap }: PictureTarget): void {
+    const before = this.chosen;
+    const taken = tap.plays === undefined ? undefined : this.surface.play(tap.plays);
+    const refused = tap.refused ?? refusalOf(taken);
+    if (tap.chooses !== undefined) {
+      this.chosen = tap.chooses === before ? undefined : tap.chooses;
+    } else this.chosen = refused === undefined ? undefined : before;
+    const { view, layout } = this;
+    const part =
+      view === undefined || layout === undefined
+        ? undefined
+        : this.shown(view, layout).find((one) => one.id === id);
+    const words = refused === undefined ? cursorSaid(part) : aloneRefused(refused, this.lang);
+    this.tell(words, refused !== undefined);
+    this.owed = true;
+    this.lay();
+  }
+
+  // A text of a picture is squeezed into the room it names.
+  #fitted(drawn: Fitted): SVGElement {
+    return drawn.room === undefined ? this.figure(drawn) : this.roomed(drawn, drawn.room);
+  }
+
+  #drawPicture(
+    view: Seen,
+    l: Layout,
+    alone: Alone,
+    picture: AlonePicture,
+    cursor: string | undefined,
+  ): Laid {
+    const parts = new Map(this.shown(view, l).map((part) => [part.id, part] as const));
+    const boxes = new Map([...parts].map(([id, { box }]) => [id, box] as const));
+    const showing = shownLaid(l, this.showing(view), boxes);
+    const lesson = panelMarks(null, [], view.lesson, this.highlights, cursor, false, alone);
+    return {
+      label: alonePanel(alone, this.lang),
+      keys: aloneWords(this.lang).keys,
+      figures: [
+        ...picture.shown(this.#pictured(view)).map((drawn) => this.#fitted(drawn)),
+        ...showing.figures.map((drawn) => this.figure(drawn)),
+        ...this.marked([...showing.marks, ...lesson], boxes, (mark, box) => markBox(mark, box, l)),
+      ],
+    };
+  }
+
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
+    const { alone } = view.scene;
+    if (alone !== null && l.alone !== null) {
+      return this.#drawPicture(view, l, alone, l.alone, cursor);
+    }
     const words = said(this.lang);
     const laid = this.#supposition(view);
     const showing = shownLaid(l, this.showing(view));

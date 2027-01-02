@@ -107,7 +107,10 @@ bundleInEngines("sums", (on) => {
         const read = sums.read(vector.scene);
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
-        for (const t of targets(panelLayout(read.scene, 640), read.scene)) {
+        const l = panelLayout(read.scene, 640);
+        const state = sums.start(read.scene);
+        const taken = l.alone?.targets({ state, lang: "en" }) ?? targets(l, read.scene);
+        for (const t of taken) {
           const box = at.get(t.id);
           expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);

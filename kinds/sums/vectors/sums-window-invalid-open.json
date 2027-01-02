@@ -1,0 +1,24 @@
+{
+  "description": "A cell the clues leave open is asked by no goal.",
+  "scene": {
+    "window": {
+      "cells": [2, null, null, null, null],
+      "frame": 3,
+      "sum": 9
+    },
+    "goal": {
+      "cell": 2
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/cell",
+        "message": "clues that leave one number for what is asked"
+      }
+    ]
+  }
+}

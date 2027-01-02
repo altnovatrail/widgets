@@ -137,7 +137,8 @@ describe("the scene", () => {
     expect(errorsOf({})).toEqual([
       {
         path: "",
-        message: 'one figure, "wall", "magic", "column", "product", "number" or "targets"',
+        message:
+          'one figure, "wall", "magic", "column", "product", "number", "targets", "weights", "window" or "tally"',
       },
     ]);
     expect(errorsOf({ wall: [[1]] })).toEqual([
@@ -653,7 +654,8 @@ describe("the magic figures", () => {
     expect(errorsOf({ wall, magic: fork.magic })).toEqual([
       {
         path: "",
-        message: 'one figure, "wall", "magic", "column", "product", "number" or "targets"',
+        message:
+          'one figure, "wall", "magic", "column", "product", "number", "targets", "weights", "window" or "tally"',
       },
     ]);
     expect(magic({})).toEqual([

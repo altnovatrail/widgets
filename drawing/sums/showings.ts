@@ -10,6 +10,7 @@ import type { Scene } from "../../kinds/sums/scene.js";
 import { answer, type DartTotal, dartTotals, solvingSteps } from "../../kinds/sums/showings.js";
 import { boardPart } from "../../kinds/sums/targets.js";
 import { BADGE, badgeOf } from "../badge.js";
+import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
@@ -110,18 +111,20 @@ export function totalsLaid(l: Layout, showing: Showing | undefined): Layout {
 /**
  * What a showing lays over the state's figures: a badge with each step at the top right of its
  * place, and its marks — each part a step rings, then the "?" framed. Its numbers are laid in the
- * places by `shownFigures`, in place of what the state lays there.
+ * places by `shownFigures`, in place of what the state lays there. A picture of its own, which lays
+ * no place of a figure, gives the boxes of its parts.
  */
 export function shownLaid(
   l: Layout,
   showing: Showing | undefined,
+  boxes?: ReadonlyMap<string, Box>,
 ): { readonly figures: readonly Drawn[]; readonly marks: readonly Mark[] } {
   if (showing === undefined) return { figures: [], marks: [] };
-  const places = new Map(l.places.map((place) => [place.id, place] as const));
+  const places = new Map(boxes ?? l.places.map((place) => [place.id, place.box] as const));
   const size = BADGE[l.device];
   const figures = showing.steps.flatMap((id, i) => {
     const place = places.get(id);
-    return place === undefined ? [] : badgeOf(place.box, i + 1, size);
+    return place === undefined ? [] : badgeOf(place, i + 1, size);
   });
   return {
     figures,

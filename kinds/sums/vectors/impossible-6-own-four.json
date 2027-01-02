@@ -1,0 +1,52 @@
+{
+  "description": "Four numbers added two at a time make 11, 13, 14, 16, 17 and 18: 89 is no three times a whole number.",
+  "scene": {
+    "tally": {
+      "places": 4,
+      "by": "twos",
+      "sums": [11, 13, 14, 16, 17, 18]
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["never"],
+    "asks": "parts",
+    "witness": {
+      "often": 3,
+      "total": 89,
+      "left": 2,
+      "reason": "share"
+    }
+  }
+}

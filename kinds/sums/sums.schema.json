@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/sums/1.11/sums.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/sums/1.12/sums.schema.json",
   "title": "A scene of the widget kind sums",
-  "description": "The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross, star or grid of circles or boxes, each line's numbers adding up to its sum or each its own, or all to one that nobody tells; its places some given, some empty and at most one the \"?\", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the \"?\" or the figure filled. Or a sum, a difference or a product by one digit in columns, its digits hidden — empty, the \"?\", a star or a letter —, the box its digits 0 to 9, its goals also a letter's digit, a row's number, what the hidden digits add up to and how many fillings hold. Or two factors and their product in one line, digits of both hidden, with the same goals, the product perhaps to be taken apart. Or a number laid from a pool of digit cards, its goals the largest and the smallest, perhaps even or odd, or one with some of its digits given, its goal also the digit on its \"?\", either perhaps to be shared by one number or two. A brick is the part \"brick-<row>-<place>\", its row from the bottom and its place from the left, the top of a wall of three \"brick-3-1\"; a circle or a box \"slot-<n>\"; the row of options \"box\", a card \"box-5\", a second card of one number \"box-5-2\". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part \"option-<n>\". Under $defs, a brick, a move and a state of the kind, and the form of a scene's key.",
+  "description": "The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross, star or grid of circles or boxes, each line's numbers adding up to its sum or each its own, or all to one that nobody tells; its places some given, some empty and at most one the \"?\", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the \"?\" or the figure filled. Or a sum, a difference or a product by one digit in columns, its digits hidden — empty, the \"?\", a star or a letter —, the box its digits 0 to 9, its goals also a letter's digit, a row's number, what the hidden digits add up to and how many fillings hold. Or two factors and their product in one line, digits of both hidden, with the same goals, the product perhaps to be taken apart. Or a number laid from a pool of digit cards, its goals the largest and the smallest, perhaps even or odd, or one with some of its digits given, its goal also the digit on its \"?\", either perhaps to be shared by one number or two. A brick is the part \"brick-<row>-<place>\", its row from the bottom and its place from the left, the top of a wall of three \"brick-3-1\"; a circle or a box \"slot-<n>\"; the row of options \"box\", a card \"box-5\", a second card of one number \"box-5-2\". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part \"option-<n>\". Or a picture of its own, beside its goal alone: weights, numbers written with letters, a digit laid for each letter or its weight written over it, weight by weight; window, a row of cells along which a frame slides, every frame of one sum; or tally, the sums of numbers nobody tells, counted to see in how many of them each stands. Under $defs, a brick, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "wall": {
@@ -1262,6 +1262,210 @@
       "minItems": 1,
       "maxItems": 4
     },
+    "weights": {
+      "description": "Digits with their weights: 1 to 4 numbers written with letters, each letter one digit wherever it stands, two letters perhaps the same, and no number of two digits or more beginning with 0. A letter's weight is what one of its digit is worth in all the numbers together. At most 3 letters, and 5 where the digits are cards; at most 4 where the learner writes the weights; at most 10 letters are written in all.",
+      "type": "object",
+      "properties": {
+        "numbers": {
+          "description": "The numbers, each its letters, as \"ABC\", \"AB\" and \"A\".",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "string",
+            "pattern": "^[A-Z]{1,4}$"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "sum": {
+          "description": "What the numbers come to, where the scene tells it; left out where the cards make the largest sum or the smallest.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "worth": {
+          "description": "true where the panel writes each letter's weight over it and what its digit makes of it; or the weights offered, each letter's own among them, which the learner writes in place of laying digits. Left out, the panel writes none.",
+          "anyOf": [
+            {
+              "description": "The panel writes them.",
+              "const": true
+            },
+            {
+              "description": "The weights offered.",
+              "type": "array",
+              "items": {
+                "description": "A number.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "minItems": 2,
+              "maxItems": 6,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "cards": {
+          "description": "The digit cards, one for each letter at least, each to lay once; any digit for any letter where left out.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "numbers"
+      ],
+      "unevaluatedProperties": false
+    },
+    "window": {
+      "description": "A row of cells with a frame that slides along it: whatever cells the frame holds, they come to one number, a whole number from 0 in each cell. So two cells a frame's length apart hold the same number.",
+      "type": "object",
+      "properties": {
+        "cells": {
+          "description": "The cells in their order, each with the number given in it, or null for an empty one.",
+          "type": "array",
+          "items": {
+            "description": "A cell.",
+            "anyOf": [
+              {
+                "description": "The number given.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              {
+                "description": "An empty cell.",
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 4,
+          "maxItems": 12
+        },
+        "frame": {
+          "description": "How many cells the frame holds, fewer than the row.",
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 4
+        },
+        "sum": {
+          "description": "What every frame adds up to; not beside product.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "product": {
+          "description": "What every frame multiplies to; not beside sum.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "total": {
+          "description": "What the whole row adds up to, beside sum; not on a ring.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "ring": {
+          "description": "true where the last cell stands beside the first; not beside product or total.",
+          "const": true
+        },
+        "numbers": {
+          "description": "The numbers the learner may write into a cell; left out, they only carry numbers.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "cells",
+        "frame"
+      ],
+      "unevaluatedProperties": false
+    },
+    "tally": {
+      "description": "Numbers nobody tells and the sums they make, for counting how often each stands in the sums: 3 to 5 whole numbers from 0, perhaps equal.",
+      "type": "object",
+      "properties": {
+        "places": {
+          "description": "How many numbers there are; 4 by threes.",
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 5
+        },
+        "by": {
+          "description": "ring: the numbers stand in a ring, every two neighbours added, the first sum the first number and the second, the last sum the last number and the first. twos: every two cards added, the first with each after it, then the second. threes: every three of four cards, by the same order.",
+          "enum": [
+            "ring",
+            "twos",
+            "threes"
+          ]
+        },
+        "sums": {
+          "description": "What each sum comes to, in that order, or null for one the scene does not tell. Left out, none is told.",
+          "type": "array",
+          "items": {
+            "description": "A sum.",
+            "anyOf": [
+              {
+                "description": "What it comes to.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              {
+                "description": "A sum not told.",
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 10
+        },
+        "total": {
+          "description": "What all the sums come to together, where one of them is not told, and only there.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "write": {
+          "description": "true where the panel writes what the sums counted come to so far.",
+          "const": true
+        },
+        "numbers": {
+          "description": "The numbers the learner may put in the places.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "places",
+        "by"
+      ],
+      "unevaluatedProperties": false
+    },
     "options": {
       "description": "The numbers a task offers, 2 to 6, each once, in the order it shows them, only beside a target: a tap chooses one, and the goals score and impossible read them.",
       "type": "array",
@@ -1296,7 +1500,7 @@
       "const": false
     },
     "goal": {
-      "description": "The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column or a product letter, number, hidden-sum or fillings too, and beside a product apart, only beside its box of digits; beside a number largest or smallest, and value where its places are given one by one; beside a target score, impossible, most or fewest. value, the number on the \"?\", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A place takes the numbers from 0 to 100, to 1000 where the figure or the box gives a number past 100, or to 10000 where one passes 1000. A figure that leaves the \"?\" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a magic figure fill also names one of its lines by its part, \"line-row-2\" a grid's second row, and beside a column one of its columns, \"column-1\" the ones: each place to fill of it — of a column its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other lines or columns leave open. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, \"result\" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row's whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. Of a product each is as of a column, \"result\", 1 or 2 its numbers; fill names no part of it. apart, true, of a product whose result may be taken apart: its key is the one move it takes, and a state meets it once the result is. sum, true, of a figure of equal lines: what each line comes to, the same on every filling, which no state meets. A column that tells a goal two answers, or that no digits fill, is refused. largest and smallest, true, \"even\" or \"odd\": the largest or the smallest number the box makes in the places, each card once where it is a pool, no 0 first, that passes the number's tests; its key is that number, and a state meets it where each place to fill holds its digit; a box that makes no such number is refused. Beside a magic figure of equal lines, in a pool with a card for each place to fill, largest and smallest, true alone, ask the largest or the smallest sum every line can make: its key is that sum, and a state meets it where every place is filled and every line makes it, whichever filling it is. value of a number: the one digit of 0 to 9 on the \"?\" with which the number passes its tests; two such digits or none are refused.",
+      "description": "The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column or a product letter, number, hidden-sum or fillings too, and beside a product apart, only beside its box of digits; beside a number largest or smallest, and value where its places are given one by one; beside a target score, impossible, most or fewest. value, the number on the \"?\", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A place takes the numbers from 0 to 100, to 1000 where the figure or the box gives a number past 100, or to 10000 where one passes 1000. A figure that leaves the \"?\" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a magic figure fill also names one of its lines by its part, \"line-row-2\" a grid's second row, and beside a column one of its columns, \"column-1\" the ones: each place to fill of it — of a column its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other lines or columns leave open. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, \"result\" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row's whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. Of a product each is as of a column, \"result\", 1 or 2 its numbers; fill names no part of it. apart, true, of a product whose result may be taken apart: its key is the one move it takes, and a state meets it once the result is. sum, true, of a figure of equal lines: what each line comes to, the same on every filling, which no state meets. A column that tells a goal two answers, or that no digits fill, is refused. largest and smallest, true, \"even\" or \"odd\": the largest or the smallest number the box makes in the places, each card once where it is a pool, no 0 first, that passes the number's tests; its key is that number, and a state meets it where each place to fill holds its digit; a box that makes no such number is refused. Beside a magic figure of equal lines, in a pool with a card for each place to fill, largest and smallest, true alone, ask the largest or the smallest sum every line can make: its key is that sum, and a state meets it where every place is filled and every line makes it, whichever filling it is. value of a number: the one digit of 0 to 9 on the \"?\" with which the number passes its tests; two such digits or none are refused. Of weights, letter, number and hidden-sum ask what every laying of digits that makes the sum gives alike, largest and smallest the sum its cards make, and worth the weights, among those offered; a state meets each by the digits or the weights it holds. Of a window, cell asks one cell's number and fill every empty cell's. Of a tally, total is met once every sum is counted, possible by the answer said, its key can or never, card and fill by the numbers put in their places.",
       "type": "object",
       "properties": {
         "value": {
@@ -1360,7 +1564,7 @@
           "pattern": "^[A-Z]$"
         },
         "number": {
-          "description": "A row of a column, \"result\" or an operand by its row from the top, from 1, or a number of a product, \"result\" or a factor, 1 or 2, that holds a cell hidden or a letter: its whole number, the same on every filling.",
+          "description": "A row of a column, \"result\" or an operand by its row from the top, from 1, or a number of a product, \"result\" or a factor, 1 or 2, that holds a cell hidden or a letter: its whole number, the same on every filling; or one of the numbers of weights, from 1.",
           "anyOf": [
             {
               "description": "The result.",
@@ -1370,12 +1574,12 @@
               "description": "An operand.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 3
+              "maximum": 4
             }
           ]
         },
         "hidden-sum": {
-          "description": "What the digits of a column's or a product's empty cells and stars add up to, the same on every filling.",
+          "description": "What the digits of a column's or a product's empty cells and stars add up to, or the digits of the letters of weights, the same on every filling.",
           "const": true
         },
         "fillings": {
@@ -1401,6 +1605,40 @@
             "even",
             "odd"
           ]
+        },
+        "worth": {
+          "description": "Of weights, where the scene offers them: a letter, its weight; or true, every letter's.",
+          "anyOf": [
+            {
+              "description": "A letter.",
+              "type": "string",
+              "pattern": "^[A-Z]$"
+            },
+            {
+              "description": "Every letter.",
+              "const": true
+            }
+          ]
+        },
+        "cell": {
+          "description": "An empty cell of a window, from 1: its number.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "total": {
+          "description": "Of a tally, what its numbers add up to: all the sums together, shared by how many of them each number stands in.",
+          "const": true
+        },
+        "possible": {
+          "description": "Of a tally, whether whole numbers from 0 can make its sums; sums by twos in whatever order they stand.",
+          "const": true
+        },
+        "card": {
+          "description": "A number of a tally, by its place from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
         },
         "most": {
           "description": "The board whose darts score the most.",
@@ -1615,7 +1853,29 @@
               "hidden-sum",
               "fillings"
             ]
-          }
+          },
+          "properties": {
+            "value": {
+              "description": "The goal."
+            },
+            "fill": {
+              "description": "The goal."
+            },
+            "letter": {
+              "description": "The goal."
+            },
+            "number": {
+              "description": "One of its rows.",
+              "maximum": 3
+            },
+            "hidden-sum": {
+              "description": "The goal."
+            },
+            "fillings": {
+              "description": "The goal."
+            }
+          },
+          "unevaluatedProperties": false
         },
         "box": {
           "description": "The box of digits.",
@@ -1944,6 +2204,156 @@
           }
         }
       }
+    },
+    {
+      "description": "Digits with their weights, beside their goal alone.",
+      "properties": {
+        "weights": {
+          "description": "The picture."
+        },
+        "goal": {
+          "description": "A goal of it.",
+          "propertyNames": {
+            "description": "A goal's name.",
+            "enum": [
+              "letter",
+              "number",
+              "hidden-sum",
+              "worth",
+              "largest",
+              "smallest"
+            ]
+          }
+        }
+      },
+      "required": [
+        "weights"
+      ],
+      "not": {
+        "description": "No box, no pool, no choice and no options.",
+        "anyOf": [
+          {
+            "description": "A box.",
+            "properties": {
+              "box": {
+                "description": "The row of options."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          },
+          {
+            "description": "Options.",
+            "properties": {
+              "options": {
+                "description": "The options."
+              }
+            },
+            "required": [
+              "options"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A frame along a row, beside its goal alone.",
+      "properties": {
+        "window": {
+          "description": "The picture."
+        },
+        "goal": {
+          "description": "A goal of it.",
+          "propertyNames": {
+            "description": "A goal's name.",
+            "enum": [
+              "cell",
+              "fill"
+            ]
+          }
+        }
+      },
+      "required": [
+        "window"
+      ],
+      "not": {
+        "description": "No box, no pool, no choice and no options.",
+        "anyOf": [
+          {
+            "description": "A box.",
+            "properties": {
+              "box": {
+                "description": "The row of options."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          },
+          {
+            "description": "Options.",
+            "properties": {
+              "options": {
+                "description": "The options."
+              }
+            },
+            "required": [
+              "options"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A tally of sums, beside its goal alone.",
+      "properties": {
+        "tally": {
+          "description": "The picture."
+        },
+        "goal": {
+          "description": "A goal of it.",
+          "propertyNames": {
+            "description": "A goal's name.",
+            "enum": [
+              "total",
+              "possible",
+              "card",
+              "fill"
+            ]
+          }
+        }
+      },
+      "required": [
+        "tally"
+      ],
+      "not": {
+        "description": "No box, no pool, no choice and no options.",
+        "anyOf": [
+          {
+            "description": "A box.",
+            "properties": {
+              "box": {
+                "description": "The row of options."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          },
+          {
+            "description": "Options.",
+            "properties": {
+              "options": {
+                "description": "The options."
+              }
+            },
+            "required": [
+              "options"
+            ]
+          }
+        ]
+      }
     }
   ],
   "dependentRequired": {
@@ -2165,6 +2575,411 @@
           ]
         },
         {
+          "description": "A move of weights, on a scene of it alone.",
+          "type": "object",
+          "properties": {
+            "weights": {
+              "description": "One of four: a digit laid for a letter, in place of the one there, a card from the letter that held it; a weight written over a letter; the digit or the weight of a letter taken away; or the digits a fork's option supposes, as one number.",
+              "type": "object",
+              "properties": {
+                "lay": {
+                  "description": "The letter and its digit.",
+                  "type": "object",
+                  "properties": {
+                    "letter": {
+                      "description": "The letter.",
+                      "type": "string",
+                      "pattern": "^[A-Z]$"
+                    },
+                    "digit": {
+                      "description": "The digit.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9
+                    }
+                  },
+                  "required": [
+                    "letter",
+                    "digit"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "weigh": {
+                  "description": "The letter and its weight.",
+                  "type": "object",
+                  "properties": {
+                    "letter": {
+                      "description": "The letter.",
+                      "type": "string",
+                      "pattern": "^[A-Z]$"
+                    },
+                    "worth": {
+                      "description": "A weight the scene offers.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    }
+                  },
+                  "required": [
+                    "letter",
+                    "worth"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "take": {
+                  "description": "The letter whose digit or weight goes.",
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "suppose": {
+                  "description": "A digit for each letter in their order, written as one number.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 99999
+                }
+              },
+              "oneOf": [
+                {
+                  "description": "The move lay.",
+                  "properties": {
+                    "lay": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "lay"
+                  ]
+                },
+                {
+                  "description": "The move weigh.",
+                  "properties": {
+                    "weigh": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "weigh"
+                  ]
+                },
+                {
+                  "description": "The move take.",
+                  "properties": {
+                    "take": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "take"
+                  ]
+                },
+                {
+                  "description": "The move suppose.",
+                  "properties": {
+                    "suppose": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "suppose"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "weights"
+          ]
+        },
+        {
+          "description": "A move of window, on a scene of it alone.",
+          "type": "object",
+          "properties": {
+            "window": {
+              "description": "One of five: the frame moved on by a cell or back; a number carried to a cell a frame's length away; a number of the tray written into a cell; the number written in a cell taken away; or the number a fork's option supposes in a cell.",
+              "type": "object",
+              "properties": {
+                "slide": {
+                  "description": "Which way the frame goes, by one cell.",
+                  "type": "string",
+                  "enum": [
+                    "on",
+                    "back"
+                  ]
+                },
+                "carry": {
+                  "description": "The cell whose number is carried, and the cell it goes to.",
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "description": "The cell it is carried from, from 1.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "to": {
+                      "description": "The cell it goes to, from 1.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "write": {
+                  "description": "The cell and the number written in it.",
+                  "type": "object",
+                  "properties": {
+                    "cell": {
+                      "description": "The cell, from 1.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "number": {
+                      "description": "A number of the tray.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 999
+                    }
+                  },
+                  "required": [
+                    "cell",
+                    "number"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "take": {
+                  "description": "The cell whose number goes, from 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "suppose": {
+                  "description": "The cell and the number supposed in it.",
+                  "type": "object",
+                  "properties": {
+                    "cell": {
+                      "description": "The cell, from 1.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "number": {
+                      "description": "The number.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    }
+                  },
+                  "required": [
+                    "cell",
+                    "number"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "description": "The move slide.",
+                  "properties": {
+                    "slide": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "slide"
+                  ]
+                },
+                {
+                  "description": "The move carry.",
+                  "properties": {
+                    "carry": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "carry"
+                  ]
+                },
+                {
+                  "description": "The move write.",
+                  "properties": {
+                    "write": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "write"
+                  ]
+                },
+                {
+                  "description": "The move take.",
+                  "properties": {
+                    "take": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "take"
+                  ]
+                },
+                {
+                  "description": "The move suppose.",
+                  "properties": {
+                    "suppose": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "suppose"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "window"
+          ]
+        },
+        {
+          "description": "A move of tally, on a scene of it alone.",
+          "type": "object",
+          "properties": {
+            "tally": {
+              "description": "One of five: a sum counted, or no longer, where it was; a number of the tray put in a place; the number there taken away; the answer said; or the sums' total shared as a fork's option supposes.",
+              "type": "object",
+              "properties": {
+                "count": {
+                  "description": "The sum, by its place from 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                "lay": {
+                  "description": "The place and the number put there.",
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "description": "The number's place, from 1.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "number": {
+                      "description": "A number of the tray.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 999
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "number"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "take": {
+                  "description": "The number's place, from 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "say": {
+                  "description": "Whether whole numbers can make these sums: can, or never.",
+                  "type": "string",
+                  "enum": [
+                    "can",
+                    "never"
+                  ]
+                },
+                "suppose": {
+                  "description": "The sums' total shared in equal parts.",
+                  "type": "object",
+                  "properties": {
+                    "share": {
+                      "description": "How many parts.",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 9
+                    }
+                  },
+                  "required": [
+                    "share"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "description": "The move count.",
+                  "properties": {
+                    "count": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ]
+                },
+                {
+                  "description": "The move lay.",
+                  "properties": {
+                    "lay": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "lay"
+                  ]
+                },
+                {
+                  "description": "The move take.",
+                  "properties": {
+                    "take": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "take"
+                  ]
+                },
+                {
+                  "description": "The move say.",
+                  "properties": {
+                    "say": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "say"
+                  ]
+                },
+                {
+                  "description": "The move suppose.",
+                  "properties": {
+                    "suppose": {
+                      "description": "Its one member."
+                    }
+                  },
+                  "required": [
+                    "suppose"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "tally"
+          ]
+        },
+        {
           "description": "A tap on the line under a product whose result, one digit three times, may be taken apart: it is written as 3 × 37 × the digit, once.",
           "type": "object",
           "properties": {
@@ -2180,7 +2995,7 @@
       ]
     },
     "state": {
-      "description": "On a scene with the row of options, the places filled, the card chosen, of a product whose result may be taken apart whether it is, and, while a supposition stands, the number supposed; on a target, the darts thrown where the scene throws any, and the option chosen where it has options; {} on a scene that plays nothing.",
+      "description": "On a scene with the row of options, the places filled, the card chosen, of a product whose result may be taken apart whether it is, and, while a supposition stands, the number supposed; on a target, the darts thrown where the scene throws any, and the option chosen where it has options; {} on a scene that plays nothing; of a picture of its own, what it holds, under its name alone.",
       "type": "object",
       "properties": {
         "filled": {
@@ -2234,6 +3049,166 @@
             }
           ]
         },
+        "weights": {
+          "description": "The digits laid, or, where the learner writes the weights, the weights.",
+          "type": "object",
+          "properties": {
+            "laid": {
+              "description": "The digit laid for each letter that has one.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A letter.",
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "additionalProperties": {
+                "description": "Its digit.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9
+              }
+            },
+            "worth": {
+              "description": "The weight written over each letter that has one.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A letter.",
+                "type": "string",
+                "pattern": "^[A-Z]$"
+              },
+              "additionalProperties": {
+                "description": "Its weight.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "supposed": {
+              "description": "The digits a fork's option supposes, as one number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            }
+          },
+          "required": [],
+          "unevaluatedProperties": false
+        },
+        "window": {
+          "description": "Where the frame stands and what is written.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The frame's first cell, from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "written": {
+              "description": "The number in each cell that was empty and holds one now, by the cell's part.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A cell's part.",
+                "type": "string",
+                "pattern": "^cell-([1-9]|1[0-2])$"
+              },
+              "additionalProperties": {
+                "description": "Its number.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "supposed": {
+              "description": "The number a fork's option supposes.",
+              "type": "object",
+              "properties": {
+                "cell": {
+                  "description": "Its cell, from 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "number": {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "cell",
+                "number"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "at",
+            "written"
+          ],
+          "unevaluatedProperties": false
+        },
+        "tally": {
+          "description": "The sums counted and the numbers put in the places.",
+          "type": "object",
+          "properties": {
+            "counted": {
+              "description": "The sums counted, by their places from 1, in order.",
+              "type": "array",
+              "items": {
+                "description": "A sum.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "uniqueItems": true,
+              "maxItems": 10
+            },
+            "laid": {
+              "description": "The number put in each place that has one, by the place's part.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A place's part.",
+                "type": "string",
+                "pattern": "^card-[1-5]$"
+              },
+              "additionalProperties": {
+                "description": "Its number.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              }
+            },
+            "said": {
+              "description": "The answer said.",
+              "enum": [
+                "can",
+                "never"
+              ]
+            },
+            "supposed": {
+              "description": "The sharing a fork's option supposes.",
+              "type": "object",
+              "properties": {
+                "share": {
+                  "description": "How many parts.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 9
+                }
+              },
+              "required": [
+                "share"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "counted",
+            "laid"
+          ],
+          "unevaluatedProperties": false
+        },
         "apart": {
           "description": "Whether a product's result is taken apart; only on a scene that lets it be.",
           "type": "boolean"
@@ -2278,6 +3253,19 @@
             "description": "A board's part.",
             "type": "string",
             "pattern": "^board-[a-z][a-z0-9]{0,11}$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "Whether the sums of a tally can be, by the button that says so.",
+          "type": "array",
+          "items": {
+            "description": "The button's part.",
+            "enum": [
+              "can",
+              "never"
+            ]
           },
           "minItems": 1,
           "maxItems": 1

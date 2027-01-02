@@ -1,0 +1,148 @@
+{
+  "description": "Five numbers added two at a time, the ten sums 126 together: each stands in four of them, and 126 : 4 leaves 2.",
+  "scene": {
+    "tally": {
+      "places": 5,
+      "by": "twos",
+      "total": 126
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "count": 1
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 2
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 3
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 4
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3, 4],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3, 4],
+            "laid": {},
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "tally": {
+            "suppose": {
+              "share": 5
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "supposed": {
+              "share": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "suppose": {
+              "share": 4
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "supposed": {
+              "share": 4
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["never"],
+    "asks": "parts",
+    "witness": {
+      "often": 4,
+      "total": 126,
+      "left": 2,
+      "reason": "share"
+    }
+  }
+}

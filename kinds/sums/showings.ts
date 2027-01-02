@@ -177,7 +177,7 @@ function productSteps(
  * as a child starts from the ones, else in the places' order. A place no filling settles is left
  * out, and so is every place past the core's limit of work; a carry of no ten is laid and not
  * shown. A number of digits is laid from its first place, each step of no rule; where its "?" is asked, each place the tests settle, in the order they do,
- * ringing what tells it. Null on a
+ * ringing what tells it. Of a picture of its own, the steps of its goal, each of no rule. Null on a
  * target, which has no place to fill.
  */
 export function solvingSteps(
@@ -185,6 +185,9 @@ export function solvingSteps(
   workLimit = constraintsLimit,
 ): readonly SolvingStep[] | null {
   if (scene.targets !== null) return null;
+  if (scene.alone !== null) {
+    return (scene.alone.goal?.steps ?? []).map((step) => ({ ...step, by: null, ring: [] }));
+  }
   if (scene.number !== null) {
     return laidDigits(scene).map(({ place, digit, by }) => ({
       at: (scene.places[place] as Spot).id,
@@ -237,6 +240,10 @@ export function solvingSteps(
  */
 export function answer(scene: Scene, workLimit = constraintsLimit): Answer | null {
   if (scene.targets !== null) return null;
+  if (scene.alone !== null) {
+    const { steps = [], asked = null } = scene.alone.goal ?? {};
+    return { numbers: Object.fromEntries(steps.map(({ at, number }) => [at, number])), asked };
+  }
   const settledNumbers =
     scene.number === null
       ? (settled(scene, workLimit) ?? new Map<number, number>())

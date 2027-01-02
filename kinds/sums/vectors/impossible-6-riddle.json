@@ -1,0 +1,127 @@
+{
+  "description": "Three numbers added two at a time make 3, 5 and 7: each stands in two of the sums, and 15 is odd, so no whole numbers do.",
+  "scene": {
+    "tally": {
+      "places": 3,
+      "by": "twos",
+      "sums": [3, 5, 7],
+      "write": true
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "count": 1
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 2
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 3
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1, 2, 3],
+            "laid": {},
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "tally": {
+            "say": "can"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "said": "can"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["never"],
+    "asks": "parts",
+    "witness": {
+      "often": 2,
+      "total": 15,
+      "left": 1,
+      "reason": "share"
+    }
+  }
+}

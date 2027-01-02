@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д176.
+Numbers are not reused: next — Д177.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -96,3 +96,4 @@ Numbers are not reused: next — Д176.
 | Д173 | The mode `store` of `bars` (`kinds/bars/store.ts`) has no tyres swapped midway and no middle speed of a way there and back (the same map, the lesson `work-rate`, On your own) | T1366 of spec's E67 | small: both tasks of Сам stay words with an answer beside the sheet | when a step asks one: a wheel's wear as parts of a job, by `kinds/bars/job.ts`, and a way as a strip taken twice at two speeds |
 | Д174 | No mode of `bars` asks a number told by its parts and a bound: 3/8 and 2/5 of fewer than 60 children are whole, how many are there (the same map, the lesson `whole-only`, On your own) | T1366 of spec's E67 | small: `strips` cuts a strip into both parts but cannot state "fewer than 60", so the task of Сам stays words | when a step asks it: a member of `strips` for the bound, its key the one common multiple under it |
 | Д175 | A strip of `least` of `bars` (`kinds/bars/least.ts`) has a lower bound alone: no "fewer than so many times", as the reference task of coats and hats of `whole-only` tells | T1366 of spec's E67 | the lesson's steps ask none; that task is drawn by no widget | when a lesson lays such a task: `under` beside `times` in a row, and a second flag at the most the strip can be |
+| Д176 | The picture `weights` of `sums` (`kinds/sums/weights.ts`) adds the numbers and takes none away, and a number is letters alone: no digit moved from the front to the end, 2BC and BC2, one 135 larger (spec's map of the lessons of grade 6, `digits`, On your own) | T1367 of spec's E67 | small: that task of On your own stays words with an answer beside the sheet; no step of the Key, the Fork or the Box asks it | when a step asks it: a digit given within a number, and `"less"`, the number taken away, its letters' weights below zero |

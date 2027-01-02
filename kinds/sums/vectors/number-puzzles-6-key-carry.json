@@ -1,0 +1,227 @@
+{
+  "description": "The numbers known carried a frame along: 7 from the sixth cell to the ninth and the third, 4 from the second to the fifth and the eighth.",
+  "scene": {
+    "window": {
+      "cells": [null, 4, null, null, null, 7, null, null, null],
+      "frame": 3,
+      "sum": 20
+    },
+    "goal": {
+      "cell": 8
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "window": {
+        "at": 1,
+        "written": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 2,
+              "to": 5
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-5": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 5,
+              "to": 8
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-5": 4,
+              "cell-8": 4
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 2,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 3,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 4,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 2,
+              "to": 5
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 4,
+            "written": {
+              "cell-5": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 5,
+            "written": {
+              "cell-5": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 6,
+            "written": {
+              "cell-5": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 7,
+            "written": {
+              "cell-5": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 5,
+              "to": 8
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 7,
+            "written": {
+              "cell-5": 4,
+              "cell-8": 4
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "classes": [
+        {
+          "cells": [1, 4, 7],
+          "number": 9
+        },
+        {
+          "cells": [2, 5, 8],
+          "number": 4
+        },
+        {
+          "cells": [3, 6, 9],
+          "number": 7
+        }
+      ],
+      "steps": [
+        {
+          "at": "cell-5",
+          "number": 4
+        },
+        {
+          "at": "cell-8",
+          "number": 4
+        }
+      ]
+    }
+  }
+}

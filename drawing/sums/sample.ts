@@ -10,6 +10,7 @@ import { columnGoalNames } from "../../kinds/sums/columnGoals.js";
 import { sums } from "../../kinds/sums/index.js";
 import type { Scene } from "../../kinds/sums/kind.js";
 import { numberGoalNames } from "../../kinds/sums/number.js";
+import { pictureNames } from "../../kinds/sums/pictures.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -22,8 +23,16 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "cases.json",
   "digits-3-key.json",
+  "digits-6-fork.json",
+  "digits-6-key-worth-one.json",
+  "digits-6-riddle.json",
   "divisibility-4-key.json",
+  "impossible-6-fork.json",
+  "impossible-6-key-can.json",
   "missing-digits-4-factor.json",
+  "number-puzzles-6-fork.json",
+  "number-puzzles-6-key.json",
+  "number-puzzles-6-own-ring.json",
   "number-puzzles-kai-two-darts.json",
   "number-puzzles-most-points.json",
   "number-puzzles-nadia-two-darts.json",
@@ -40,6 +49,7 @@ export const SAMPLE: readonly string[] = [
   "sums-riddle.json",
   "sums-star-five.json",
   "sums-star-six.json",
+  "sums-tally-tray-refusals.json",
   "sums-targets-look.json",
   "sums-triangle-four.json",
   "sums-wall-four.json",
@@ -101,6 +111,12 @@ function laidTarget(scene: Scene, found: Set<string>): void {
  * number twice in it, and the goal by what it asks, a column's own alike; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
+  if (scene.alone !== null) {
+    const { name, options } = scene.alone;
+    const ring = (name === "window" && options.ring) || (name === "tally" && options.by === "ring");
+    found.add(`a picture of ${name}${ring ? " in a ring" : ""}`);
+    return;
+  }
   if (scene.targets !== null) {
     laidTarget(scene, found);
     return;
@@ -152,6 +168,10 @@ function played(
   before: Record<string, unknown>,
   now: Record<string, unknown>,
 ): string {
+  for (const name of pictureNames) {
+    const held = move[name];
+    if (isObject(held)) return `${name}: ${Object.keys(held)[0]}`;
+  }
   if (isObject(move.fill)) {
     const was = isObject(before.filled) ? before.filled : {};
     const at = String(move.fill.at);

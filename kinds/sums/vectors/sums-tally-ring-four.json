@@ -1,0 +1,52 @@
+{
+  "description": "Four numbers in a ring: 7 and 9 over against each other do not make what 8 and 10 do, though the sums make an even number.",
+  "scene": {
+    "tally": {
+      "places": 4,
+      "by": "ring",
+      "sums": [7, 8, 9, 10]
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["never"],
+    "asks": "parts",
+    "witness": {
+      "often": 2,
+      "total": 34,
+      "share": 17,
+      "reason": "numbers"
+    }
+  }
+}

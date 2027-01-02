@@ -1,0 +1,229 @@
+{
+  "description": "Ten cells, every four of them 22, with 3, 8 and 5 in the first, the third and the sixth: the tenth holds 8, as the sixth does. A fork's option supposes 3 there, another 6, and the last frame misses 22.",
+  "scene": {
+    "window": {
+      "cells": [3, null, 5, null, null, 8, null, null, null, null],
+      "frame": 4,
+      "sum": 22
+    },
+    "goal": {
+      "cell": 10
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "window": {
+        "at": 1,
+        "written": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "window": {
+            "suppose": {
+              "cell": 10,
+              "number": 3
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 7,
+            "written": {},
+            "supposed": {
+              "cell": 10,
+              "number": 3
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "window": {
+            "suppose": {
+              "cell": 10,
+              "number": 6
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 7,
+            "written": {},
+            "supposed": {
+              "cell": 10,
+              "number": 6
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "window": {
+            "suppose": {
+              "cell": 10,
+              "number": 8
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 7,
+            "written": {},
+            "supposed": {
+              "cell": 10,
+              "number": 8
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 2,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 3,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 4,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 5,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 6,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 7,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 6,
+              "to": 10
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 7,
+            "written": {
+              "cell-10": 8
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "classes": [
+        {
+          "cells": [1, 5, 9],
+          "number": 3
+        },
+        {
+          "cells": [2, 6, 10],
+          "number": 8
+        },
+        {
+          "cells": [3, 7],
+          "number": 5
+        },
+        {
+          "cells": [4, 8],
+          "number": 6
+        }
+      ],
+      "steps": [
+        {
+          "at": "cell-10",
+          "number": 8
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "description": "What a tally refuses: a sum it has not, a number where the scene has no tray, one taken where none is, an answer where none is asked, a share by 1, and a move of no form.",
+  "scene": {
+    "tally": {
+      "places": 3,
+      "by": "twos",
+      "sums": [9, 12, 15]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "count": 4
+          }
+        },
+        "refused": "no-sum"
+      },
+      {
+        "move": {
+          "tally": {
+            "lay": {
+              "at": 1,
+              "number": 3
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "tally": {
+            "take": 1
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "tally": {
+            "say": "can"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "tally": {
+            "suppose": {
+              "share": 1
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "tally": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "tally": {
+            "lay": {
+              "at": 9,
+              "number": 1
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "weights": {
+            "take": "A"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "tally": {
+            "suppose": {
+              "share": 2
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "supposed": {
+              "share": 2
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 2
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [2],
+            "laid": {}
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

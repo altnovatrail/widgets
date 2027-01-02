@@ -122,7 +122,8 @@ describe("the target", () => {
     expect(errorsOf({ wall: [[3], [1, 2]], targets: most.targets, box: [1] })).toEqual([
       {
         path: "",
-        message: 'one figure, "wall", "magic", "column", "product", "number" or "targets"',
+        message:
+          'one figure, "wall", "magic", "column", "product", "number", "targets", "weights", "window" or "tally"',
       },
     ]);
     expect(errorsOf({ targets: [{ id: "a", rings: 5, hits: [1, 4] }] })).toEqual([

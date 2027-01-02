@@ -1,0 +1,208 @@
+{
+  "description": "Cards 1, 3, 6 and 8 laid as A, B, C and D, read as AB + BC + CD: the inner places are worth 11 each, so 6 and 8 go there, and the largest sum is 185.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "BC", "CD"],
+      "worth": true,
+      "cards": [1, 3, 6, 8]
+    },
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 3
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 8
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 3,
+              "B": 8
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "C",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 3,
+              "B": 8,
+              "C": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "D",
+              "digit": 1
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 3,
+              "B": 8,
+              "C": 6,
+              "D": 1
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 8
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 8
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 8
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "B": 8
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6,
+              "B": 8
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "C",
+              "digit": 3
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6,
+              "B": 8,
+              "C": 3
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 185,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "A": 10,
+        "B": 11,
+        "C": 11,
+        "D": 1
+      },
+      "ways": 2,
+      "right": [
+        {
+          "A": 3,
+          "B": 6,
+          "C": 8,
+          "D": 1
+        },
+        {
+          "A": 3,
+          "B": 8,
+          "C": 6,
+          "D": 1
+        }
+      ]
+    }
+  }
+}

@@ -28,8 +28,9 @@ import * as sumsParts from "./sums/parts.ts";
 import { tree } from "./tree/index.ts";
 import * as treeParts from "./tree/parts.ts";
 
-/** The parts of a kind's options: the row and its things, an option, a number, the ways. */
-const OPTION = /^(box|ways|option|number|way)(-|$)/;
+/** The parts of a kind's options: the row and its things, an option, a number, the ways, the two
+ * answers of a tally of sums. */
+const OPTION = /^((box|ways|option|number|way)(-|$)|(can|never)$)/;
 
 const folder = (kind: string) => new URL(`./${kind}/vectors/`, import.meta.url);
 

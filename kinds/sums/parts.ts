@@ -13,10 +13,12 @@
 //
 // A lesson's step may hide the row of options whole, by "box", or a card of it by its own name, and an option
 // of a target by its own, so that they come on one scene from a later step with every other part
-// where it stood; a box whose every card is hidden goes whole. No other part of sums hides.
+// where it stood; a box whose every card is hidden goes whole. Of a picture of its own the tray and
+// its cards hide by the same names, and the buttons that answer. No other part of sums hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { columnOf, columnPart, isCell } from "./column.js";
 import { ALTERNATING, DIGIT_SUM, type TestNumber, testPart } from "./number.js";
+import { type Alone, offeredAlone, partsAlone, trayAlone } from "./pictures.js";
 import { factorPart, factors, hasWorking, RESULT, SMALLER, WORKING } from "./product.js";
 import type { Scene } from "./scene.js";
 import { boardPart, dartPart, optionPart, ringPart, totalPart } from "./targets.js";
@@ -60,7 +62,9 @@ export type Part =
   | { readonly id: string; readonly of: "ring"; readonly board: string; readonly ring: number }
   | { readonly id: string; readonly of: "dart"; readonly board: string; readonly dart: number }
   | { readonly id: string; readonly of: "total"; readonly board: string }
-  | { readonly id: string; readonly of: "option"; readonly number: number };
+  | { readonly id: string; readonly of: "option"; readonly number: number }
+  /** A part of a picture of its own, and a button of it. */
+  | { readonly id: string; readonly of: "picture" | "button" };
 
 /** The part of the row of options. */
 export const BOX = "box";
@@ -119,6 +123,23 @@ function targetParts(
   return all;
 }
 
+/** The buttons of a picture of its own that answer, which a step may hide. */
+const answers: readonly string[] = ["can", "never"];
+
+/** A picture's parts in its order, its tray and its cards after them, but what the step hides. */
+function aloneParts(alone: Alone, hidden: readonly string[]): Part[] {
+  const box = trayAlone(alone);
+  const tray = boxHidden({ box }, hidden);
+  const shown = partsAlone(alone).filter(
+    ({ id }) => !(answers.includes(id) && hidden.includes(id)),
+  );
+  if (box === null || tray.whole) return [...shown];
+  const cards = box
+    .map((number): Part => ({ id: cardPart(number, 1), of: "card", number, copy: 1 }))
+    .filter(({ id }) => !tray.members.has(id));
+  return [...shown, { id: BOX, of: "box" }, ...cards];
+}
+
 /**
  * Every part of the scene, in its order: the bricks from the bottom row up, each row from the left;
  * or the circles, then the lines in the shape's order and their tags; or a column's carry places from
@@ -127,17 +148,28 @@ function targetParts(
  * product's cells, the factors' first, then its numbers, the line that says which factor is the
  * smaller and the line under it;
  * then, where it has one, the row of
- * options and its cards in the order it shows them. A target's are its boards' and its options'. The
+ * options and its cards in the order it shows them. A target's are its boards' and its options', and
+ * those of a picture of its own its own and its tray's. The
  * box, a card or an option that the step's hidden parts name is left out; any other name hides
  * nothing.
  */
 export function parts(
   scene: Pick<
     Scene,
-    "places" | "magic" | "column" | "product" | "number" | "box" | "targets" | "options" | "throws"
+    | "places"
+    | "magic"
+    | "column"
+    | "product"
+    | "number"
+    | "box"
+    | "targets"
+    | "options"
+    | "throws"
+    | "alone"
   >,
   hidden: readonly string[] = [],
 ): Part[] {
+  if (scene.alone !== null) return aloneParts(scene.alone, hidden);
   if (scene.targets !== null) return targetParts(scene, hidden);
   const all: Part[] = [];
   const magic = scene.magic;
@@ -201,6 +233,7 @@ export function parts(
  * their parts. The cards of a pool, each to use once, are given by the puzzle, so they stay.
  */
 export const offered = (scene: Scene): readonly string[] => [
+  ...(scene.alone === null ? [] : offeredAlone(scene.alone)),
   ...(scene.box === null || scene.once ? [] : [BOX]),
   ...(scene.options ?? []).map(optionPart),
 ];

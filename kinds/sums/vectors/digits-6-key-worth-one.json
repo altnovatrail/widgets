@@ -1,0 +1,55 @@
+{
+  "description": "The weight of the letter A alone.",
+  "scene": {
+    "weights": {
+      "numbers": ["ABC", "AB", "A"],
+      "sum": 745,
+      "worth": [1, 10, 11, 100, 111]
+    },
+    "goal": {
+      "worth": "A"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "worth": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "weigh": {
+              "letter": "A",
+              "worth": 111
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "worth": {
+              "A": 111
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 111,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "A": 111,
+        "B": 11,
+        "C": 1
+      }
+    }
+  }
+}

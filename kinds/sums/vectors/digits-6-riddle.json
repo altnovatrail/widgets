@@ -1,0 +1,185 @@
+{
+  "description": "AB + A = 50: the number 46 and its first digit. A is worth 11 and B 1, so 11 × 4 = 44 leaves 6.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "A"],
+      "sum": 50,
+      "worth": true
+    },
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 4
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 4,
+              "B": 6
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 5
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 4
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 5
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 4,
+              "B": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "take": "B"
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 4,
+              "B": 6
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 46,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "A": 11,
+        "B": 1
+      },
+      "ways": 1,
+      "right": [
+        {
+          "A": 4,
+          "B": 6
+        }
+      ],
+      "steps": [
+        {
+          "letter": "A",
+          "digit": 4,
+          "makes": 44,
+          "left": 6
+        },
+        {
+          "letter": "B",
+          "digit": 6,
+          "makes": 6,
+          "left": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "description": "Four numbers added three at a time, the four sums 99 together, one of them 24: the numbers make 33, so the fourth is 9.",
+  "scene": {
+    "tally": {
+      "places": 4,
+      "by": "threes",
+      "sums": [24, null, null, null],
+      "total": 99,
+      "numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    },
+    "goal": {
+      "card": 4
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "count": 1
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1],
+            "laid": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "lay": {
+              "at": 4,
+              "number": 8
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1],
+            "laid": {
+              "card-4": 8
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "tally": {
+            "lay": {
+              "at": 4,
+              "number": 9
+            }
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [1],
+            "laid": {
+              "card-4": 9
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "often": 3,
+      "total": 99,
+      "share": 33,
+      "steps": [
+        {
+          "at": "card-4",
+          "number": 9
+        }
+      ]
+    }
+  }
+}

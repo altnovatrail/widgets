@@ -1,0 +1,24 @@
+{
+  "description": "Two cells a frame apart with two numbers are refused.",
+  "scene": {
+    "window": {
+      "cells": [2, null, null, 3, null],
+      "frame": 3,
+      "sum": 9
+    },
+    "goal": {
+      "cell": 2
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/window/cells/3",
+        "message": "2, as in the cell a frame away"
+      }
+    ]
+  }
+}

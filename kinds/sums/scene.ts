@@ -6,8 +6,9 @@
 // each column but the ones, or two factors and their product in one line, digits of both hidden —; the row of options of number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
 // a number laid from a pool of digit cards, the largest or the smallest of them, or one with some
 // digits given, perhaps held to tests of what it can be shared by;
-// or a target of darts on one to four boards, with the options a task offers; and at most one goal,
-// answered on the core of constraints, or read off the boards, as the scene is read.
+// or a target of darts on one to four boards, with the options a task offers; or a picture of its
+// own, digits by their weights, a frame along a row or a tally of sums; and at most one goal,
+// answered on the core of constraints, or read off the boards or the picture, as the scene is read.
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { type Column, readColumn } from "./column.js";
@@ -34,6 +35,7 @@ import {
   triangle,
 } from "./magic.js";
 import { type DigitNumber, type NumberGoal, readNumber, readNumberGoal } from "./number.js";
+import { type Alone, pictureNames, readAlone } from "./pictures.js";
 import { type ApartGoal, type Product, readProduct, readProductGoal } from "./product.js";
 import {
   type Board,
@@ -94,6 +96,11 @@ export interface Scene {
   readonly distinct: Figure["distinct"];
   /** The target's boards, or null where the figure is a wall or a magic figure. */
   readonly targets: readonly Board[] | null;
+  /**
+   * The picture that takes the panel in place of a figure, its tray of cards and its goal its own;
+   * null where the scene gives a figure. Beside it no place, rule, box, option or goal stands here.
+   */
+  readonly alone: Alone | null;
   /** The options a task offers beside a target, in the order it shows them; null where none. */
   readonly options: readonly number[] | null;
   /**
@@ -437,6 +444,32 @@ const nothing = {
   targets: null,
 } as const;
 
+/** What a picture of its own leaves of a figure. */
+const noFigure = {
+  ...nothing,
+  places: [],
+  rules: [],
+  options: null,
+  throws: 0,
+  asked: null,
+  box: null,
+  once: false,
+  chooses: false,
+  goal: null,
+} as const;
+
+/** A scene of a picture of its own, which takes its goal and no member else; or its errors. */
+function readPicture(input: Record<string, unknown>): Read<Scene> | undefined {
+  const name = pictureNames.find((one) => Object.hasOwn(input, one));
+  if (name === undefined) return undefined;
+  const errors: SceneError[] = [];
+  object(input, "", errors, [name], ["goal"]);
+  const alone = readAlone(name, input[name], input.goal, errors);
+  return alone === undefined || errors.length > 0
+    ? { ok: false, errors }
+    : { ok: true, scene: { ...noFigure, alone } };
+}
+
 /** The figures a scene gives one of, by their members. */
 const figureNames = ["wall", "magic", "column", "product", "number", "targets"] as const;
 
@@ -446,7 +479,8 @@ function readFigure(input: Record<string, unknown>, errors: SceneError[]): Figur
   if (named.length !== 1) {
     errors.push({
       path: "",
-      message: 'one figure, "wall", "magic", "column", "product", "number" or "targets"',
+      message:
+        'one figure, "wall", "magic", "column", "product", "number", "targets", "weights", "window" or "tally"',
     });
     return undefined;
   }
@@ -576,11 +610,14 @@ function readSceneGoal(
  * three; as the schema does, a goal, a pool or no choice of a card with no
  * box beside a figure, a box beside a target, options beside a figure, and a pool or a number past
  * 9 beside a column or a product; on a number, fewer cards than places, a goal whose number they do not make, and
- * a "?" that two digits or none may fill.
+ * a "?" that two digits or none may fill; and, beside a picture of its own, any member but its goal,
+ * and what the picture's module refuses.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
+  const picture = readPicture(input);
+  if (picture !== undefined) return picture;
   object(input, "", errors, [], [...figureNames, "box", "once", "choose", "options", "goal"]);
   const figure = readFigure(input, errors);
   // Beside no one figure, the box and the options are read as they stand, with no figure to refuse.
@@ -635,7 +672,7 @@ export function readScene(input: unknown): Read<Scene> {
     return { ok: false, errors };
   }
   const cards = figure.number !== null && !figure.number.given;
-  const read = { ...figure, box, once: once || cards, chooses, options };
+  const read = { ...figure, alone: null, box, once: once || cards, chooses, options };
   const goal = input.goal === undefined ? null : readSceneGoal(input.goal, read, errors);
   if (goal === undefined) return { ok: false, errors };
   const asked = figure.places.findIndex((spot) => spot.holds === "?");

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R327.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R328.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7546,3 +7546,31 @@
 - the takers set apart by a tap on each — thirty tokens on a phone are less than a finger wide.
 
 — *Consequence:* `kinds/bars/` — `asking.ts`, `modeParts.ts`, `doubling.ts`, `tenfold.ts`, `least.ts`, `store.ts`, the `…Parts.ts` and `…Schema.ts` of each, `modes.ts`, `parts.ts`, `schema.ts`, `index.ts`, `bars.schema.json`, `bars.handles.json`, the vectors `clever-counting-6-*`, `decimals-6-*`, `whole-only-6-*`, `work-rate-6-*`, `doubling-*`, `tenfold-*`, `least-*`, `store-*`; `drawing/decimal.ts`; `drawing/bars/` — `laidNumbers.ts`, `doubling.ts`, `tenfold.ts`, `least.ts`, `store.ts`, the `…Shown.ts` and `…Text.ts` of each, `counter.ts`, `modePanel.ts`, `modesDrawing.ts`, `handles.ts`, `sample.ts`, `style.css`; `drawing/cells/aloneText.ts`; their tests; `template/bars-*-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Digits by weight, a frame along a row and a tally, of `sums`
+
+**R327. Three lessons of grade 6 are three pictures of `sums` more, each alone in its scene with its goal: `weights`, digits by what one of each is worth in all the numbers; `window`, a frame that slides along a row of one sum; `tally`, how often each hidden number stands in the sums. The schema is 1.12.**
+
+- **One drawing for all.** A picture is laid by the kind's own drawing, as one layout more, with its tray, its marks and its line for a refusal.
+- **One handle for a picture**, its arguments the move, in place of one for each of eleven moves.
+- **The learner writes the weights or lays the digits, never both in one scene**: what a letter is worth is the lesson's first step, and the digits rest on it.
+- **Two letters may stand for one digit**, and the goal is refused where the sum then leaves its answer open.
+- **The frame's two cells are marked as it moves**, the one that left and the one that came, and the sum under the row has "?" for each cell not known.
+- **A number is carried a frame away and no further**, by a tap on it and on the cell.
+- **A sum is counted by a tap on it**, and the marks under its numbers come by themselves.
+- **"Never" is an answer with a reason**: the sums do not share out, or they do and no whole numbers from 0 make them.
+- **Every right laying is listed** in the witness where there are 64 at most.
+
+— *Why:* each lesson has one thing to see: a digit stands in several numbers and is worth all its places together; two neighbouring threes differ in two cells only; every number is in the sums equally often. The move that shows it is the picture's one tap, and the sum, the class of cells and the number of times follow by rule, so the key needs no search but over the digits of three letters.
+
+— *Rejected:*
+- the three as figures of places and rules — a figure's places are filled from one box by one move, and here a weight, a frame and a mark are neither;
+- a second drawing beside the kind's, as `line` has — the panel, the chosen place and the tray are the same, and a switch would lose them;
+- numbers of letters as a column — a column asks the carries, and here each digit is taken whole;
+- the count put under each number by the learner, one tap more for each — ten taps for a ring of five, and a wrong count would stand without a reason;
+- lines from each sum to its cards — of six sums and four cards they cross; dots in the tag say the same;
+- a frame dragged — a move of several cells at once hides which two changed;
+- the sums by twos read only in the order told — the task does not say which two make 11, so "never" must hold for every order;
+- a scale of weights by powers of ten alone — the lesson's weight is 111, not 100.
+
+— *Consequence:* `kinds/sums/` — `alone.ts`, `weights.ts`, `window.ts`, `tally.ts`, `lines.ts`, `pictures.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `showings.ts`, `sums.schema.json`, `sums.handles.json`, the vectors `digits-6-*`, `number-puzzles-6-*`, `impossible-6-*`, `sums-weights-*`, `sums-window-*` and `sums-tally-*`; `drawing/sums/` — `alone.ts`, `alonePicture.ts`, `aloneText.ts`, `aloneWeights.ts`, `aloneWindow.ts`, `aloneTally.ts`, `layout.ts`, `gesture.ts`, `marks.ts`, `showings.ts`, `handles.ts`, `sumsDrawing.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/sums-pictures-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

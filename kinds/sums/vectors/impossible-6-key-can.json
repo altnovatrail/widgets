@@ -1,0 +1,53 @@
+{
+  "description": "With 10 in place of 13 the sums make 50, and 2, 6, 5, 4 and 8 stand in the ring.",
+  "scene": {
+    "tally": {
+      "places": 5,
+      "by": "ring",
+      "sums": [8, 11, 9, 12, 10],
+      "write": true
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "say": "can"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "said": "can"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["can"],
+    "asks": "parts",
+    "witness": {
+      "often": 2,
+      "total": 50,
+      "share": 25,
+      "numbers": [2, 6, 5, 4, 8]
+    }
+  }
+}

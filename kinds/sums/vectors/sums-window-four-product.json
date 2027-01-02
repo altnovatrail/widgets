@@ -1,0 +1,152 @@
+{
+  "description": "A row with a 1 left: what is over multiplies to 1, so each cell left holds 1.",
+  "scene": {
+    "window": {
+      "cells": [7, 5, null, null, null, null],
+      "frame": 4,
+      "product": 35,
+      "numbers": [1, 5, 7]
+    },
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "window": {
+        "at": 1,
+        "written": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 1,
+              "to": 5
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-5": 7
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 2,
+              "to": 6
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-5": 7,
+              "cell-6": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 3,
+              "number": 1
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-3": 1,
+              "cell-5": 7,
+              "cell-6": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 4,
+              "number": 1
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-3": 1,
+              "cell-4": 1,
+              "cell-5": 7,
+              "cell-6": 5
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 1, 7, 5],
+    "asks": "values",
+    "witness": {
+      "classes": [
+        {
+          "cells": [1, 5],
+          "number": 7
+        },
+        {
+          "cells": [2, 6],
+          "number": 5
+        },
+        {
+          "cells": [3],
+          "number": 1
+        },
+        {
+          "cells": [4],
+          "number": 1
+        }
+      ],
+      "steps": [
+        {
+          "at": "cell-5",
+          "number": 7
+        },
+        {
+          "at": "cell-6",
+          "number": 5
+        },
+        {
+          "at": "cell-3",
+          "number": 1
+        },
+        {
+          "at": "cell-4",
+          "number": 1
+        }
+      ]
+    }
+  }
+}

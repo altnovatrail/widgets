@@ -1,0 +1,23 @@
+{
+  "description": "A sum that two numbers make asks no one of them.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "BA"],
+      "sum": 88
+    },
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/number",
+        "message": "one answer, not 7: the digits that make the sum leave it 17 or 26"
+      }
+    ]
+  }
+}

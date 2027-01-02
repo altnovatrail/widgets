@@ -1,0 +1,25 @@
+{
+  "description": "A ring of four leaves each of its numbers open.",
+  "scene": {
+    "tally": {
+      "places": 4,
+      "by": "ring",
+      "sums": [5, 6, 9, 8],
+      "numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    },
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/fill",
+        "message": "sums that leave one number for what is asked"
+      }
+    ]
+  }
+}

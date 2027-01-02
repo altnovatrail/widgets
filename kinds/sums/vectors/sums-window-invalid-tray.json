@@ -1,0 +1,25 @@
+{
+  "description": "The tray holds the number no cell gives to carry.",
+  "scene": {
+    "window": {
+      "cells": [2, 3, null, null, null],
+      "frame": 3,
+      "sum": 9,
+      "numbers": [1, 2, 3]
+    },
+    "goal": {
+      "cell": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/window/numbers",
+        "message": "the number 4 among them, which no cell gives to carry"
+      }
+    ]
+  }
+}

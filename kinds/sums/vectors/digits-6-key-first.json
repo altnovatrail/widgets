@@ -1,0 +1,103 @@
+{
+  "description": "The heaviest letter first: six of 111 go into 745, seven do not.",
+  "scene": {
+    "weights": {
+      "numbers": ["ABC", "AB", "A"],
+      "sum": 745,
+      "worth": true
+    },
+    "goal": {
+      "letter": "A"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 6
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 6
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "A",
+              "digit": 7
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "A": 7
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "A": 111,
+        "B": 11,
+        "C": 1
+      },
+      "ways": 1,
+      "right": [
+        {
+          "A": 6,
+          "B": 7,
+          "C": 2
+        }
+      ],
+      "steps": [
+        {
+          "letter": "A",
+          "digit": 6,
+          "makes": 666,
+          "left": 79
+        },
+        {
+          "letter": "B",
+          "digit": 7,
+          "makes": 77,
+          "left": 2
+        },
+        {
+          "letter": "C",
+          "digit": 2,
+          "makes": 2,
+          "left": 0
+        }
+      ]
+    }
+  }
+}

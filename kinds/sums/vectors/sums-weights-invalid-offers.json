@@ -1,0 +1,24 @@
+{
+  "description": "The weights offered hold each letter's own.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "A"],
+      "sum": 50,
+      "worth": [1, 10]
+    },
+    "goal": {
+      "worth": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/weights/worth",
+        "message": "the weight 11 among them"
+      }
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "description": "Eleven cells, every three of them 17, 4 in the second and 6 in the seventh: the ninth holds 7.",
+  "scene": {
+    "window": {
+      "cells": [null, 4, null, null, null, null, 6, null, null, null, null],
+      "frame": 3,
+      "sum": 17,
+      "numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    },
+    "goal": {
+      "cell": 9
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "window": {
+        "at": 1,
+        "written": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 2,
+              "to": 5
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-5": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 5,
+              "to": 8
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-5": 4,
+              "cell-8": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 9,
+              "number": 7
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-5": 4,
+              "cell-8": 4,
+              "cell-9": 7
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "classes": [
+        {
+          "cells": [1, 4, 7, 10],
+          "number": 6
+        },
+        {
+          "cells": [2, 5, 8, 11],
+          "number": 4
+        },
+        {
+          "cells": [3, 6, 9],
+          "number": 7
+        }
+      ],
+      "steps": [
+        {
+          "at": "cell-5",
+          "number": 4
+        },
+        {
+          "at": "cell-8",
+          "number": 4
+        },
+        {
+          "at": "cell-9",
+          "number": 7
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "description": "A total that cannot be shared leaves no sum of the numbers to ask.",
+  "scene": {
+    "tally": {
+      "places": 3,
+      "by": "twos",
+      "sums": [3, 5, 7]
+    },
+    "goal": {
+      "total": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/total",
+        "message": "sums that whole numbers can make"
+      }
+    ]
+  }
+}

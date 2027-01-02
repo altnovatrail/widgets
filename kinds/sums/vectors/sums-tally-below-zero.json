@@ -1,0 +1,52 @@
+{
+  "description": "Sums of an even total that only a number below zero would make.",
+  "scene": {
+    "tally": {
+      "places": 3,
+      "by": "twos",
+      "sums": [2, 3, 7]
+    },
+    "goal": {
+      "possible": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "tally": {
+        "counted": [],
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tally": {
+            "say": "never"
+          }
+        },
+        "state": {
+          "tally": {
+            "counted": [],
+            "laid": {},
+            "said": "never"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["never"],
+    "asks": "parts",
+    "witness": {
+      "often": 2,
+      "total": 12,
+      "share": 6,
+      "reason": "numbers"
+    }
+  }
+}

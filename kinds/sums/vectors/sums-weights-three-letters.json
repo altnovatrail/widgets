@@ -1,0 +1,100 @@
+{
+  "description": "ABC + BC + AB = 726, asked for the letter B.",
+  "scene": {
+    "weights": {
+      "numbers": ["ABC", "BC", "AB"],
+      "sum": 726
+    },
+    "goal": {
+      "letter": "B"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "weights": {
+        "laid": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 5
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "B": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weights": {
+            "lay": {
+              "letter": "B",
+              "digit": 8
+            }
+          }
+        },
+        "state": {
+          "weights": {
+            "laid": {
+              "B": 8
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "A": 110,
+        "B": 21,
+        "C": 2
+      },
+      "ways": 1,
+      "right": [
+        {
+          "A": 5,
+          "B": 8,
+          "C": 4
+        }
+      ],
+      "steps": [
+        {
+          "letter": "A",
+          "digit": 5,
+          "makes": 550,
+          "left": 176
+        },
+        {
+          "letter": "B",
+          "digit": 8,
+          "makes": 168,
+          "left": 8
+        },
+        {
+          "letter": "C",
+          "digit": 4,
+          "makes": 8,
+          "left": 0
+        }
+      ]
+    }
+  }
+}

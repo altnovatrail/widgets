@@ -1,0 +1,24 @@
+{
+  "description": "A frame whose numbers pass its sum is refused.",
+  "scene": {
+    "window": {
+      "cells": [5, 6, null, null, null],
+      "frame": 3,
+      "sum": 9
+    },
+    "goal": {
+      "cell": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/window",
+        "message": "numbers that every frame can hold"
+      }
+    ]
+  }
+}

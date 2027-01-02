@@ -1,0 +1,23 @@
+{
+  "description": "A sum no digits make is refused.",
+  "scene": {
+    "weights": {
+      "numbers": ["AB", "A", "B"],
+      "sum": 200
+    },
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/number",
+        "message": "digits that make the sum"
+      }
+    ]
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "description": "What a row refuses: the frame past either end, a number carried from an empty cell, not a frame away or onto one given, a number the tray lacks, one written over one given or taken where none is, a supposition on a cell given, and a move of no form.",
+  "scene": {
+    "window": {
+      "cells": [2, null, 4, null, null],
+      "frame": 3,
+      "sum": 9,
+      "numbers": [2, 3, 4]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "window": {
+        "at": 1,
+        "written": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "window": {
+            "slide": "back"
+          }
+        },
+        "refused": "no-further"
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 2,
+              "to": 5
+            }
+          }
+        },
+        "refused": "nothing-there"
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 1,
+              "to": 3
+            }
+          }
+        },
+        "refused": "not-a-frame-away"
+      },
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 4,
+              "number": 9
+            }
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 1,
+              "number": 3
+            }
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "window": {
+            "take": 4
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "window": {
+            "take": 1
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "window": {
+            "suppose": {
+              "cell": 1,
+              "number": 3
+            }
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "up"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "window": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 4
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 1,
+              "to": 9
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "tally": {
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 2,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "state": {
+          "window": {
+            "at": 3,
+            "written": {}
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "slide": "on"
+          }
+        },
+        "refused": "no-further"
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 1,
+              "to": 4
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 3,
+            "written": {
+              "cell-4": 2
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 4,
+              "to": 1
+            }
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "window": {
+            "suppose": {
+              "cell": 2,
+              "number": 4
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 2,
+            "written": {
+              "cell-4": 2
+            },
+            "supposed": {
+              "cell": 2,
+              "number": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "take": 4
+          }
+        },
+        "state": {
+          "window": {
+            "at": 2,
+            "written": {}
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

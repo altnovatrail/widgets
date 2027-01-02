@@ -1,0 +1,56 @@
+{
+  "description": "With no tray a number is only carried.",
+  "scene": {
+    "window": {
+      "cells": [2, null, null, null, null],
+      "frame": 3
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "window": {
+        "at": 1,
+        "written": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 2,
+              "number": 3
+            }
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 1,
+              "to": 4
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-4": 2
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

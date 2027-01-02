@@ -1,0 +1,115 @@
+{
+  "description": "Seven cells, every three of them 12, all of them 31: two frames and the last cell, so the middle one holds 7.",
+  "scene": {
+    "window": {
+      "cells": [null, null, null, null, null, null, null],
+      "frame": 3,
+      "sum": 12,
+      "total": 31,
+      "numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    },
+    "goal": {
+      "cell": 4
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "window": {
+        "at": 1,
+        "written": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 4,
+              "number": 7
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-4": 7
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "window": {
+            "write": {
+              "cell": 7,
+              "number": 7
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-7": 7
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "window": {
+            "carry": {
+              "from": 7,
+              "to": 4
+            }
+          }
+        },
+        "state": {
+          "window": {
+            "at": 1,
+            "written": {
+              "cell-4": 7,
+              "cell-7": 7
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "classes": [
+        {
+          "cells": [1, 4, 7],
+          "number": 7
+        },
+        {
+          "cells": [2, 5],
+          "number": null
+        },
+        {
+          "cells": [3, 6],
+          "number": null
+        }
+      ],
+      "steps": [
+        {
+          "at": "cell-4",
+          "number": 7
+        }
+      ]
+    }
+  }
+}

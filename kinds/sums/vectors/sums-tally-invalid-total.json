@@ -1,0 +1,25 @@
+{
+  "description": "All the sums told leave no total to tell.",
+  "scene": {
+    "tally": {
+      "places": 3,
+      "by": "twos",
+      "sums": [9, 12, 15],
+      "total": 36
+    },
+    "goal": {
+      "total": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tally/total",
+        "message": "no total where every sum is told"
+      }
+    ]
+  }
+}

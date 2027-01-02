@@ -8,6 +8,7 @@
 // Each kind of mark lies at its own distance, so that every one shows at once.
 
 import type { Move, State } from "../../kinds/sums/kind.js";
+import type { Alone } from "../../kinds/sums/pictures.js";
 import type { Supposition } from "../../kinds/sums/suppose.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box, Point } from "../frame.js";
@@ -28,9 +29,12 @@ export function panelMarks(
   highlights: readonly string[],
   cursor: string | undefined,
   onTarget = false,
+  alone: Alone | null = null,
 ): readonly Mark[] {
   const breaks = laid === null || laid.ring === null ? [] : [laid.ring, ...(laid.also ?? [])];
-  const moved = (stage: { readonly move: Move }) => movedParts(stage, onTarget);
+  const moved = (stage: { readonly move: Move }) => [
+    ...new Set(movedParts(stage, onTarget, alone)),
+  ];
   return [
     ...breaks.map((id) => ({ id, kind: "break" })),
     ...chosen.map((id) => ({ id, kind: "picked" })),

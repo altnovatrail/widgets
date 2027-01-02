@@ -17,6 +17,8 @@
 // whose digits go as a column's, a result of one digit three times is taken apart, take-apart. On a
 // target, a dart is thrown into a ring, throw, and an option chosen, choose; its goals ask a
 // board's score, the total the darts cannot make, or the board that scores the most or the fewest.
+// A picture of its own — digits by their weights, a frame along a row, a tally of sums — plays the
+// moves and keeps the state under its name by its own module.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { columnOf, isLetter } from "./column.js";
@@ -24,6 +26,16 @@ import { optionOf, playTarget, targetMoves, targetState } from "./darts.js";
 import { numbersGiven } from "./equal.js";
 import { type Spot, toFill } from "./figure.js";
 import { reachesSum } from "./lineSum.js";
+import {
+  askAlone,
+  graphAlone,
+  type Held,
+  type Laid,
+  meetsAlone,
+  movesAlone,
+  playAlone,
+  startAlone,
+} from "./pictures.js";
 import { readScene, type Scene } from "./scene.js";
 
 export type { Scene } from "./scene.js";
@@ -40,7 +52,7 @@ export type Supposed = {
  * null; and the number supposed, only while a supposition stands. On a target: the rings of the
  * darts thrown, by the board's ID, ascending, where the scene throws any; and the option chosen,
  * where it has options. Of a product whose result may be taken apart, whether it is. A scene that
- * plays nothing has the state {}.
+ * plays nothing has the state {}. Of a picture of its own, what it holds, under its name alone.
  */
 export type State = {
   readonly filled?: { readonly [place: string]: number };
@@ -48,13 +60,14 @@ export type State = {
   readonly chosen?: number | null;
   readonly apart?: boolean;
   readonly supposed?: Supposed;
-};
+} & Held;
 
 /**
  * A number of the box put into a place, by the place's part; the number a place holds taken out of
  * it, named so that the move alone tells the two taps that make it; a card, or an option of a
  * target, chosen by its number; a number supposed in a place, a fork's option; a product's result
- * taken apart; or a dart thrown into a ring of a board, by its ID, the ring from 1, the centre.
+ * taken apart; or a dart thrown into a ring of a board, by its ID, the ring from 1, the centre. Of a
+ * picture of its own, its one move, under its name.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly number: number } }
@@ -62,7 +75,8 @@ export type Move =
   | { readonly choose: number }
   | { readonly suppose: Supposed }
   | { readonly "take-apart": true }
-  | { readonly throw: { readonly board: string; readonly ring: number } };
+  | { readonly throw: { readonly board: string; readonly ring: number } }
+  | Laid;
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -264,6 +278,7 @@ function takeApart(scene: Scene, state: State, value: unknown): Played<State> {
 const moveNames = ["fill", "take", "choose", "suppose", "take-apart", "throw"] as const;
 
 function play(scene: Scene, state: State, played: Move): Played<State> {
+  if (scene.alone !== null) return playAlone(scene.alone, state, played);
   const m: unknown = played;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
   const named = moveNames.find((name) => Object.hasOwn(m, name));
@@ -321,6 +336,7 @@ function towards(scene: Scene, filled: ReadonlyMap<number, number>): readonly Mo
 
 /** Whether a state meets the scene's goal; never for a scene with none. */
 function meets(scene: Scene, state: State): boolean {
+  if (scene.alone !== null) return meetsAlone(scene.alone, state);
   const goal = scene.goal;
   if (goal === null) return false;
   // A board the goal names is mapped to the task's option by its label, outside the widget: no
@@ -371,7 +387,8 @@ function meets(scene: Scene, state: State): boolean {
  * number to take out of a place that does not hold it, not-there; and, in a pool, a choice or a
  * supposition of a number whose every card is in another place, used;
  * a 0 into the first place of a number of digit cards, first-zero. On a target, what `playTarget`
- * refuses.
+ * refuses; on a picture of its own, what its module does, and any move not under its name,
+ * op-not-in-scene.
  */
 export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -380,10 +397,12 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     read: (input: unknown): Read<Scene> => readScene(input),
 
-    start: (scene: Scene): State =>
-      scene.targets === null
+    start: (scene: Scene): State => {
+      if (scene.alone !== null) return startAlone(scene.alone);
+      return scene.targets === null
         ? stateOf(scene, new Map(), null, false)
-        : targetState(scene, [], null),
+        : targetState(scene, [], null);
+    },
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
@@ -397,8 +416,9 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // and finds the learner's state after a fork's option. Where a column asks a row's number or a
     // letter's digit, the next cell of the goal but the "?" with its digit, from the ones, so that
     // the graph holds a state that meets it; on a number of digit cards, the next place from the
-    // first. On a target, every throw and choice.
+    // first. On a target, every throw and choice; on a picture of its own, what its module lists.
     moves(scene: Scene, state: State): readonly Move[] {
+      if (scene.alone !== null) return movesAlone(scene.alone, state);
       if (scene.targets !== null) return targetMoves(scene, state);
       const numbers = [...new Set(scene.box ?? [])];
       const filled = filledOf(scene, state);
@@ -435,11 +455,16 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
       ];
     },
 
-    hasGoal: (scene: Scene) => scene.goal !== null,
+    // A figure's state is its own: every member of it is a goal's, or a move's listed above.
+    graphState: (scene: Scene, state: State): State =>
+      scene.alone === null ? state : graphAlone(scene.alone, state),
+
+    hasGoal: (scene: Scene) => (scene.alone ?? scene).goal !== null,
 
     meets,
 
     asks: (scene: Scene): Ask<State> => {
+      if (scene.alone !== null) return askAlone(scene.alone);
       const goal = scene.goal;
       if (goal === null || goal.asks === "apart") return { key: "fewest" };
       if (goal.asks === "most" || goal.asks === "fewest") {

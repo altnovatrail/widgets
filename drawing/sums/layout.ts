@@ -36,6 +36,8 @@ import {
   shownBox,
 } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
+import { type AloneLaid, aloneLaid } from "./alone.js";
+import type { AlonePicture } from "./alonePicture.js";
 import { type ColumnSizes, columnLaid, columnSizes } from "./columnLayout.js";
 import { type ProductSizes, productLaid } from "./productLayout.js";
 import { type TargetLayout, targetLayout } from "./targetLayout.js";
@@ -268,7 +270,7 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   /** The figure's form, a target where its own layout lays it, and the box round all it lays. */
-  readonly form: "wall" | Shape | "column" | "product" | "number" | "target";
+  readonly form: "wall" | Shape | "column" | "product" | "number" | "target" | "alone";
   readonly figure: Box;
   /** The bricks, the circles or the column's places, in the order of the scene's places. */
   readonly places: readonly LaidPlace[];
@@ -290,10 +292,12 @@ export interface Layout {
   readonly figures: readonly Drawn[];
   /** A target of darts as its own layout lays it; null for a wall or a magic figure. */
   readonly target: TargetLayout | null;
+  /** A picture of its own as its module lays it; null for a figure or a target. */
+  readonly alone: AlonePicture | null;
 }
 
-/** Whether a scene is a figure, which this layout lays, not a target. */
-export const inFigure = (scene: Scene): boolean => scene.targets === null;
+/** Whether a scene is a figure, which this layout lays, not a target or a picture of its own. */
+export const inFigure = (scene: Scene): boolean => scene.targets === null && scene.alone === null;
 
 const boxAt = (at: Point, width: number, height: number): Box => ({
   x: at.x - width / 2,
@@ -868,24 +872,26 @@ function boxLaid(
     type: s.type,
     figures,
     target: null,
+    alone: null,
   };
 }
 
 /**
  * The panel laid for any scene at a width: a wall or a magic figure as `layout` lays it; a target
- * as `targetLayout` lays it, with no place, line, tag or card of a figure; either without the
- * parts a lesson's step hides.
+ * as `targetLayout` lays it and a picture of its own as `aloneLaid` does, with no place, line, tag
+ * or card of a figure; each without the parts a lesson's step hides.
  */
 export function panelLayout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   if (inFigure(scene)) return layout(scene, width, hidden);
-  const target = targetLayout(scene, width, hidden);
-  const on = target.device;
+  const alone = scene.alone === null ? null : aloneLaid(scene.alone, width, hidden);
+  const target = alone === null ? targetLayout(scene, width, hidden) : null;
+  const { device: on, height } = (alone ?? target) as AloneLaid | TargetLayout;
   return {
     device: on,
     width,
-    height: target.height,
-    form: "target",
-    figure: { x: 0, y: 0, width, height: target.height },
+    height,
+    form: alone === null ? "target" : "alone",
+    figure: { x: 0, y: 0, width, height },
     places: [],
     lines: [],
     tags: [],
@@ -896,6 +902,7 @@ export function panelLayout(scene: Scene, width: number, hidden: readonly string
     type: SIZES[on].type,
     figures: [],
     target,
+    alone: alone?.picture ?? null,
   };
 }
 

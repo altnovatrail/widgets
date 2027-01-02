@@ -36,6 +36,7 @@ const folder = new URL("../../kinds/sums/vectors/", import.meta.url);
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) => {
     const l = panelLayout(view.scene, 640, hiddenOf(view));
+    if (l.alone !== null) return l.alone.parts({ state: view.state, lang: "en" });
     return l.target === null
       ? partsOf(l, view.scene, view.state, "en")
       : targetParts(l.target, view.scene, view.state, "en");
@@ -56,6 +57,9 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const [op, more] = Object.keys(m);
   if (more !== undefined) return { name: "", args: {} };
   if (op === "fill" || op === "take" || op === "suppose" || op === "throw") {
+    return { name: op, args: m[op] as Json };
+  }
+  if (op === "weights" || op === "window" || op === "tally") {
     return { name: op, args: m[op] as Json };
   }
   if (op === "choose") return { name: op, args: { number: m.choose as Json } };
@@ -104,7 +108,17 @@ describe("the arguments of the handles of sums", () => {
     });
   });
 
-  test("are six moves and three showings, all of the class solve", () => {
+  test("are of a picture of its own the kind's very moves of it", () => {
+    const specs = file.handles as readonly {
+      readonly name: string;
+      readonly inputSchema: unknown;
+    }[];
+    for (const name of ["weights", "window", "tally"]) {
+      expect(specs.find((one) => one.name === name)?.inputSchema, name).toEqual(move(name));
+    }
+  });
+
+  test("are nine moves and three showings, all of the class solve", () => {
     expect(sumsHandles.map((h) => [h.name, h.class])).toEqual([
       ["fill", "solve"],
       ["take", "solve"],
@@ -112,6 +126,9 @@ describe("the arguments of the handles of sums", () => {
       ["suppose", "solve"],
       ["take_apart", "solve"],
       ["throw", "solve"],
+      ["weights", "solve"],
+      ["window", "solve"],
+      ["tally", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
       ["show_totals", "solve"],
@@ -138,6 +155,9 @@ describe("the handles of sums through the shell", () => {
       choose: { number: 17 },
       suppose: { at: "brick-3-1", number: 17 },
       throw: { board: "a", ring: 1 },
+      weights: { take: "A" },
+      window: { slide: "on" },
+      tally: { count: 1 },
     };
     for (const handle of sumsHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

@@ -414,3 +414,164 @@ body {
     animation: none;
   }
 }
+
+/* The pictures that take the whole panel: digits with their weights, a frame along a row and a tally
+   of sums. A place is dashed while it is empty, a number the learner put there is in violet, a
+   supposition's faded, the solver's green; the frame is a band, and what it swaps has a bar of amber. */
+.pic-place {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5;
+}
+.pic-place.empty {
+  stroke: var(--track);
+  stroke-dasharray: 4 3;
+}
+.pic-place.given {
+  fill: var(--brick);
+  stroke: var(--brick-edge);
+}
+.pic-place.laid {
+  stroke: var(--violet);
+}
+.pic-place.chosen {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+.pic-number,
+.pic-card-number,
+.pic-sum-number,
+.pic-sign,
+.pic-name,
+.pic-line,
+.pic-index {
+  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pic-number,
+.pic-card-number,
+.pic-sum-number,
+.pic-name {
+  font-weight: 600;
+}
+.pic-number:is(.laid, .asked) {
+  fill: var(--violet);
+}
+.pic-number.supposed {
+  fill: var(--violet);
+  opacity: 0.65;
+}
+.pic-number.shown {
+  fill: var(--green);
+}
+.pic-index,
+.pic-sign {
+  fill: var(--muted);
+}
+.pic-line.makes {
+  font-weight: 600;
+}
+.pic-line.holds {
+  fill: var(--green);
+  font-weight: 600;
+}
+.pic-line.breaks {
+  fill: var(--red);
+  font-weight: 600;
+}
+.pic-tile {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+.pic-tile.chosen {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.pic-card {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5;
+}
+.pic-card.spent,
+.pic-card-number.spent {
+  opacity: 0.35;
+}
+.pic-frame {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+  stroke-width: 2;
+}
+.pic-swapped {
+  fill: var(--amber);
+}
+.pic-side {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 2;
+}
+.pic-side.lit {
+  stroke: var(--violet);
+  stroke-width: 5;
+}
+.pic-sum {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5;
+}
+.pic-sum.lit {
+  fill: var(--violet);
+  stroke: var(--violet);
+}
+.pic-sum-number.lit {
+  fill: var(--surface);
+}
+.pic-dot {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+.pic-dot.full {
+  fill: var(--amber);
+  stroke: var(--amber);
+}
+.pic-dot.lit {
+  stroke: var(--surface);
+}
+.pic-dot.full.lit {
+  fill: var(--surface);
+}
+.pic-tick {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.pic-button {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5;
+}
+.pic-button.chosen {
+  fill: var(--violet);
+  stroke: var(--violet);
+}
+.pic-button-words {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.pic-button-words.chosen {
+  fill: var(--surface);
+  stroke: none;
+}
+.pic-button.off,
+.pic-button-words.off {
+  opacity: 0.35;
+}
+/* Where the host takes every touch, the buttons of a picture are not the learner's: hidden, their
+   room kept, so that no part moves under the host's marks. */
+.sums[data-host-moves] :is(.pic-button, .pic-button-words) {
+  visibility: hidden;
+}
