@@ -3,7 +3,7 @@
 // acts on, and Enter or Space at the cursor; a tile among the options a lesson's step hides takes none.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Scene, State } from "../../kinds/cards/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";

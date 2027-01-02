@@ -3,7 +3,7 @@
 // lines, and the look's classes and tokens they name, in both themes.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Card, Scene } from "../../kinds/cards/scene.ts";
 import {
   advance,

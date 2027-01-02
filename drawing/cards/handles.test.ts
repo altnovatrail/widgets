@@ -10,6 +10,7 @@ import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/cards/kind.ts";
+import type { AnyMove, AnyScene, AnyState, ModeMove, ModeScene } from "../../kinds/cards/modes.ts";
 import { Handles } from "../../shell/handles.ts";
 import type {
   Drawing,
@@ -22,8 +23,13 @@ import type {
 import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
 import { cardsHandles, spec } from "./handles.ts";
+import { heapsPanel } from "./heaps.ts";
 import { layout } from "./layout.ts";
+import type { ModePanel } from "./modePanel.ts";
+import { modeText } from "./modeText.ts";
+import { placesPanel } from "./places.ts";
 import { isDrawn } from "./sample.ts";
+import { setPanel } from "./set.ts";
 import { type AnswerShown, panelParts, type Showings } from "./showing.ts";
 import { cardsWidget } from "./widget.ts";
 
@@ -33,21 +39,35 @@ const kindSchema = JSON.parse(
 ) as Node;
 const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 
+/** The parts a mode's own panel lays at the test host's width. */
+function modeParts(view: View<AnyScene, AnyState, AnyMove>): readonly DrawnPart[] {
+  const { scene, state } = view as unknown as View<ModeScene, AnyState, AnyMove>;
+  const panel = { heaps: heapsPanel, set: setPanel, places: placesPanel }[
+    scene.mode
+  ] as unknown as ModePanel<ModeScene, AnyState>;
+  const look = { says: modeText("en"), hidden: hiddenOf(view), hosted: false };
+  return panel.laid(scene, state, 640, look, { taken: null, answered: false })
+    .parts as readonly DrawnPart[];
+}
+
 // A panel that lays nothing: its parts are the layout's at the test host's width, with the parts
 // a lesson's step hides left out, and it records the highlights and the answers shown.
-class Stand implements Drawing<Scene, State, Move>, Showings {
-  view?: View<Scene, State, Move>;
+class Stand implements Drawing<AnyScene, AnyState, AnyMove>, Showings {
+  view?: View<AnyScene, AnyState, AnyMove>;
+  answered = 0;
   readonly highlighted: (readonly string[])[] = [];
   readonly shown: AnswerShown[] = [];
-  start(view: View<Scene, State, Move>): void {
+  start(view: View<AnyScene, AnyState, AnyMove>): void {
     this.view = view;
   }
-  show(view: View<Scene, State, Move>): void {
+  show(view: View<AnyScene, AnyState, AnyMove>): void {
     this.view = view;
   }
   settings(_settings: Settings): void {}
   parts(): readonly DrawnPart[] {
-    const view = this.view as View<Scene, State, Move>;
+    const any = this.view as View<AnyScene, AnyState, AnyMove>;
+    if ("mode" in any.scene) return modeParts(any);
+    const view = any as unknown as View<Scene, State, Move>;
     const laid = layout(view.scene, 640, hiddenOf(view));
     return panelParts(view.scene, view.state, laid, "en").map((part) => ({
       id: part.id,
@@ -67,12 +87,15 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   answer(shown: AnswerShown): void {
     this.shown.push(shown);
   }
+  shows(): void {
+    this.answered++;
+  }
 }
 
 async function opened(params: Record<string, unknown>) {
   let stand: Stand | undefined;
   const widget = await openShell(
-    cardsWidget((_surface: Surface<Move>) => {
+    cardsWidget((_surface: Surface<AnyMove>) => {
       stand = new Stand();
       return stand;
     }),
@@ -90,13 +113,37 @@ function keyOf(value: unknown): string | undefined {
   }
 }
 
+// The handle that plays a move of a mode with a root member of its own, with the move's own
+// arguments by the names a call gives them; none for any other move.
+function modeHandleOf(move: ModeMove): { readonly name: string; readonly args: Json } | null {
+  if (typeof move !== "object") return null;
+  if ("write" in move) return { name: "write", args: { card: move.write } };
+  if ("put" in move) {
+    // A move of no form names no heap, or none to a call.
+    const { card, to } = Object(move.put) as { card?: number; to?: number };
+    return card === undefined || to === undefined
+      ? { name: "", args: {} }
+      : { name: "put", args: { card, heap: to } };
+  }
+  if ("aside" in move) return { name: "aside", args: { card: move.aside } };
+  if ("pick" in move) return { name: "pick", args: { digit: move.pick } };
+  if ("orders" in move) return { name: "orders", args: { digits: move.orders } };
+  if ("without" in move) return { name: "without", args: { digit: move.without } };
+  if ("lay" in move) return { name: "lay", args: move.lay };
+  if ("back" in move) return { name: "back", args: { at: move.back } };
+  if ("guess" in move) return { name: "guess", args: { digits: move.guess } };
+  return "keep" in move ? { name: "keep", args: { what: move.keep } } : null;
+}
+
 // The handle that plays a tap: choose, its part the move's; count, its part the scene's option
 // that names the move's count; place, turn, try and fill, their arguments the move's own; miss,
 // the circle; suppose, the move's counts as one argument.
 // A move that is no tap, or a count no option names, no handle makes.
-function handleOf(move: Move, scene: Json): { readonly name: string; readonly args: Json } {
+function handleOf(move: AnyMove, scene: Json): { readonly name: string; readonly args: Json } {
   const none = { name: "", args: {} };
   if (Object.keys(move).length !== 1) return none;
+  const ofMode = modeHandleOf(move as ModeMove);
+  if (ofMode !== null) return ofMode;
   const { choose, count } = move as { readonly choose?: unknown; readonly count?: unknown };
   if (typeof choose === "string") return { name: "choose", args: { part: choose } };
   const { miss, suppose } = move as { readonly miss?: Json; readonly suppose?: Json };
@@ -114,7 +161,7 @@ function handleOf(move: Move, scene: Json): { readonly name: string; readonly ar
   return option === undefined ? none : { name: "count", args: { part: option.id } };
 }
 
-const vectors = vectorsWithStart<Scene, State, Move>(
+const vectors = vectorsWithStart<AnyScene, AnyState, AnyMove>(
   new URL("../../kinds/cards/vectors/", import.meta.url),
 ).filter(({ vector }) => isDrawn(vector));
 const scene = (name: string): Json => {
@@ -148,7 +195,7 @@ describe("the arguments of the handles of cards", () => {
     }
   });
 
-  test("are a tap, a count, a tile laid, turned and tried, a number filled, those outside a circle written, the parts supposed, and the answer shown, all of the class solve", () => {
+  test("are a tap, a count, a tile laid, turned and tried, a number filled, those outside a circle written, the parts supposed, the modes' moves, and the answer shown, all of the class solve", () => {
     expect(cardsHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["count", "solve"],
@@ -158,6 +205,16 @@ describe("the arguments of the handles of cards", () => {
       ["fill", "solve"],
       ["miss", "solve"],
       ["suppose", "solve"],
+      ["write", "solve"],
+      ["put", "solve"],
+      ["aside", "solve"],
+      ["pick", "solve"],
+      ["orders", "solve"],
+      ["without", "solve"],
+      ["lay", "solve"],
+      ["back", "solve"],
+      ["guess", "solve"],
+      ["keep", "solve"],
       ["show_answer", "solve"],
     ]);
   });
@@ -302,7 +359,7 @@ describe("the handles of cards through the shell", () => {
     timeout: 60_000,
   }, async () => {
     const made = new Map<string, number>();
-    const counting = (move: Move, scene: Json) => {
+    const counting = (move: AnyMove, scene: Json) => {
       const handle = handleOf(move, scene);
       made.set(handle.name, (made.get(handle.name) ?? 0) + 1);
       return handle;
@@ -315,6 +372,8 @@ describe("the handles of cards through the shell", () => {
     for (const name of ["place", "turn", "try", "fill", "suppose"]) {
       expect(made.get(name), name).toBeGreaterThanOrEqual(3);
     }
+    const modes = ["write", "put", "aside", "pick", "orders", "without", "lay", "back", "guess"];
+    for (const name of [...modes, "keep"]) expect(made.get(name), name).toBeGreaterThanOrEqual(2);
   });
 
   test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
@@ -327,6 +386,16 @@ describe("the handles of cards through the shell", () => {
       fill: { at: "in-1", number: 5 },
       miss: { circle: "circle-1" },
       suppose: { counts: { "in-1": 5 } },
+      write: { card: 18 },
+      put: { card: 18, heap: 1 },
+      aside: { card: 0 },
+      pick: { digit: 1 },
+      orders: { digits: [1, 2] },
+      without: { digit: 0 },
+      lay: { digit: 1, at: "day-1" },
+      back: { at: "day-1" },
+      guess: { digits: [1, 2, 3, 4] },
+      keep: { what: "one" },
     };
     for (const handle of cardsHandles) {
       const args = argsOf[handle.name] ?? { part: "C" };
@@ -628,6 +697,71 @@ describe("the handles of cards through the shell", () => {
       outcome: "done",
       version: 2,
       state: { chosen: [] },
+    });
+  });
+});
+
+describe("the handles of cards on the modes with a member of their own", () => {
+  const segmentOf = (name: string, hidden: readonly string[]) => ({
+    segment: { scenes: { one: scene(name) }, steps: [{ scene: "one", moves: [], hidden }] },
+  });
+
+  test("lay a card in a heap and take it back, and refuse one of no card", async () => {
+    const widget = await opened({ scene: scene("primes-and-factors-6-key-heaps.json") });
+    expect(await widget.call("put", { card: 18, heap: 2 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { chosen: [], heaps: [[], [18]] },
+    });
+    expect(await widget.call("put", { card: 18, heap: 0 }, 1)).toMatchObject({
+      outcome: "done",
+      state: { chosen: [] },
+    });
+    expect(await widget.call("put", { card: 7, heap: 1 }, 2)).toMatchObject({ reason: "no-part" });
+    expect(await widget.call("count", { part: "card-18" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "op-not-in-scene",
+    });
+  });
+
+  test("show the answer where it has where to stand, and refuse it where it has not", async () => {
+    const shows = async (params: Record<string, unknown>) => {
+      const widget = await opened(params);
+      const answer = (await widget.call("show_answer", {}, 0)) as { reason?: string };
+      return answer.reason ?? widget.stand().answered;
+    };
+    for (const name of [
+      "primes-and-factors-6-key.json",
+      "primes-and-factors-6-key-heaps.json",
+      "enumeration-6-key.json",
+      "where-to-start-6-key.json",
+    ]) {
+      expect(await shows({ scene: scene(name) }), name).toBe(1);
+    }
+    expect(await shows({ scene: scene("primes-and-factors-6-key-primes.json") })).toBe("no-goal");
+    expect(await shows({ scene: scene("set-told.json") })).toBe("no-answer");
+    expect(await shows(segmentOf("enumeration-6-key.json", ["list"]))).toBe("no-answer");
+    const heaps = ["heap-1", "heap-2"];
+    expect(await shows(segmentOf("primes-and-factors-6-key-heaps.json", heaps))).toBe("no-answer");
+    expect(await shows(segmentOf("primes-and-factors-6-key.json", heaps))).toBe(1);
+  });
+
+  test("refuse a call that lays what the lesson's step hides", async () => {
+    const list = await opened(segmentOf("enumeration-6-key.json", ["list"]));
+    expect(await list.call("pick", { digit: 3 }, 0)).toMatchObject({ outcome: "done" });
+    expect(await list.call("keep", { what: "all" }, 1)).toMatchObject({ reason: "bad-arguments" });
+    const heaps = await opened(segmentOf("heaps-pool-product.json", ["heap-1", "heap-2"]));
+    expect(await heaps.call("put", { card: 4, heap: 1 }, 0)).toMatchObject({
+      reason: "bad-arguments",
+    });
+    // So is a supposition that would show in what the step hides alone.
+    const fork = await opened(segmentOf("enumeration-6-fork.json", ["list"]));
+    expect(await fork.call("without", { digit: 0 }, 0)).toMatchObject({ reason: "bad-arguments" });
+    const aside = await opened(segmentOf("primes-and-factors-6-fork.json", ["heap-1", "heap-2"]));
+    expect(await aside.call("aside", { card: 6 }, 0)).toMatchObject({ reason: "bad-arguments" });
+    // A list the scene has not at all is the rules' to refuse.
+    const none = await opened({ scene: scene("set-only-orders.json") });
+    expect(await none.call("keep", { what: "one" }, 0)).toMatchObject({
+      reason: "op-not-in-scene",
     });
   });
 });

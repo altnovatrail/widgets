@@ -1,0 +1,29 @@
+{
+  "description": "Cards that make no date.",
+  "scene": {
+    "places": {
+      "digits": [6, 7, 8, 9],
+      "of": "date"
+    },
+    "operations": {
+      "lay": {},
+      "keep": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1064",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/places/digits",
+        "message": "digits that make a date"
+      }
+    ]
+  }
+}

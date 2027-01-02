@@ -1,0 +1,29 @@
+{
+  "description": "A heap named where the goal asks what goes.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 11, 12],
+      "by": "product"
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left",
+        "heap": 1
+      }
+    }
+  },
+  "seed": "1044",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/heaps_value/heap",
+        "message": "left out where the goal asks what goes"
+      }
+    ]
+  }
+}

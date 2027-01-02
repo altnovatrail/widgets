@@ -1,0 +1,52 @@
+{
+  "description": "Digits and a goal with no tap: the count is the key.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4, 5, 6, 7],
+      "pick": 2,
+      "order": "falling"
+    },
+    "goal": {
+      "set_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1049",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "found": [
+        "76",
+        "75",
+        "74",
+        "73",
+        "72",
+        "71",
+        "65",
+        "64",
+        "63",
+        "62",
+        "61",
+        "54",
+        "53",
+        "52",
+        "51",
+        "43",
+        "42",
+        "41",
+        "32",
+        "31",
+        "21"
+      ]
+    }
+  }
+}

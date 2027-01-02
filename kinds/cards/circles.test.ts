@@ -12,7 +12,7 @@ import {
   regionOf,
   wayOf,
 } from "./circles.ts";
-import { cards } from "./index.ts";
+import { things as cards } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { hiddenNumbers, parts } from "./parts.ts";
 import type { Circles } from "./scene.ts";

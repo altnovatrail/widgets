@@ -1,0 +1,47 @@
+{
+  "description": "Places refused for their form.",
+  "scene": {
+    "places": {
+      "digits": [1, 2, 30],
+      "of": "date",
+      "only": "hours",
+      "given": "3"
+    },
+    "operations": {
+      "lay": {},
+      "put": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "all"
+      }
+    }
+  },
+  "seed": "1060",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/places/digits",
+        "message": "an array of exactly 4 items"
+      },
+      {
+        "path": "/places/only",
+        "message": "one of day, month"
+      },
+      {
+        "path": "/places/given",
+        "message": "two digits of the cards"
+      },
+      {
+        "path": "/operations/put",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/places_value/of",
+        "message": "one of count"
+      }
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "description": "The days that some month goes with, of the cards 0, 2, 2 and 9: 29 and no 29 February.",
+  "scene": {
+    "places": {
+      "digits": [0, 2, 2, 9],
+      "of": "date",
+      "only": "day"
+    },
+    "operations": {
+      "lay": {},
+      "keep": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1056",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "day-1"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "day-1": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 9,
+            "at": "day-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "day-1": 2,
+            "day-2": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "refused": "no-way"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "day-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "day-1": 2,
+            "day-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["22"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "found": ["22"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["22"]
+        }
+      ]
+    }
+  }
+}

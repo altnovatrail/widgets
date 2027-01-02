@@ -283,8 +283,235 @@
       "class": "solve"
     },
     {
+      "name": "write",
+      "description": "On a scene of heaps, write under a card the primes of its number, or what is left of it over the number of all shares, as the learner's tap on the card does; written already, it stays. Refused where the scene has no such card or lets no tap write. The learner can undo it.",
+      "inputSchema": {
+        "description": "The card to write under.",
+        "type": "object",
+        "properties": {
+          "card": {
+            "description": "The card, by its number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          }
+        },
+        "required": ["card"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "put",
+      "description": "On a scene of heaps, lay a card in a heap, out of the heap it lay in, or take it back to its place, as the learner's taps on the card and the heap do. Refused where the scene has no such card or heap, or lets no tap lay one, or where the lesson's step hides the heaps. The learner can undo it.",
+      "inputSchema": {
+        "description": "The card and the heap.",
+        "type": "object",
+        "properties": {
+          "card": {
+            "description": "The card, by its number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "heap": {
+            "description": "The heap, from 1, or 0 to take the card back.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": ["card", "heap"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "aside",
+      "description": "On a scene of heaps whose fork supposes which card goes, suppose it, or that none goes: where the other cards fall into the heaps they lie there, and where they do not, what stands in the way is ringed. The same again takes it back. It answers nothing. Refused where the scene has no such card or supposes none. The learner can undo it.",
+      "inputSchema": {
+        "description": "The card supposed to go.",
+        "type": "object",
+        "properties": {
+          "card": {
+            "description": "The card, by its number, or 0 for none.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          }
+        },
+        "required": ["card"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pick",
+      "description": "On a scene of digits to pick, pick a digit or let it go, as the learner's tap does; the number stands in its order by itself. Refused where the row has no such digit, where the number would begin with 0, and where as many are picked as it takes. The learner can undo it.",
+      "inputSchema": {
+        "description": "The digit to pick or let go.",
+        "type": "object",
+        "properties": {
+          "digit": {
+            "description": "The digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          }
+        },
+        "required": ["digit"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "orders",
+      "description": "On a scene of digits to pick whose fork shows it, show one picking in every order of its digits, the one that stands as the rule says marked; the same again takes it back. It answers nothing. Refused for digits that make no number of the scene. The learner can undo it.",
+      "inputSchema": {
+        "description": "The picking.",
+        "type": "object",
+        "properties": {
+          "digits": {
+            "description": "The digits of the picking, in any order.",
+            "type": "array",
+            "items": {
+              "description": "A digit.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            },
+            "minItems": 2,
+            "maxItems": 3,
+            "uniqueItems": true
+          }
+        },
+        "required": ["digits"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "without",
+      "description": "On a scene of digits to pick whose fork shows it, show the whole list with the numbers that hold a digit marked as forgotten; the same again takes it back. It answers nothing. Refused where the row has no such digit or the scene shows no such list. The learner can undo it.",
+      "inputSchema": {
+        "description": "The digit forgotten.",
+        "type": "object",
+        "properties": {
+          "digit": {
+            "description": "The digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          }
+        },
+        "required": ["digit"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lay",
+      "description": "On a scene of a date or a time, lay a digit's card in a place, as the learner's taps on the card and the place do: laid from another place, it changes places with the card there. Refused where there is no such card or place, and with its reason where no date or time begins so. The learner can undo it.",
+      "inputSchema": {
+        "description": "The digit and the place.",
+        "type": "object",
+        "properties": {
+          "digit": {
+            "description": "The digit of the card.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "at": {
+            "description": "The place, as the widget's parts give it.",
+            "enum": [
+              "day-1",
+              "day-2",
+              "month-1",
+              "month-2",
+              "hours-1",
+              "hours-2",
+              "minutes-1",
+              "minutes-2"
+            ]
+          }
+        },
+        "required": ["digit", "at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "back",
+      "description": "On a scene of a date or a time, take the card of a place back, as the learner's tap on the place does. Refused where no card lies there. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, as the widget's parts give it.",
+            "enum": [
+              "day-1",
+              "day-2",
+              "month-1",
+              "month-2",
+              "hours-1",
+              "hours-2",
+              "minutes-1",
+              "minutes-2"
+            ]
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "guess",
+      "description": "On a scene of a date or a time whose fork shows it, lay the four cards in any order and ring the pair that is no day, month, hour or minute; the same again takes it back. It answers nothing. Refused for digits other than the cards'. The learner can undo it.",
+      "inputSchema": {
+        "description": "The order of the cards.",
+        "type": "object",
+        "properties": {
+          "digits": {
+            "description": "The digits, from the first place to the last.",
+            "type": "array",
+            "items": {
+              "description": "A digit.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": ["digits"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "keep",
+      "description": "On a scene of digits to pick, of a date or of a time, write what stands into the list, as the learner's tap on the button does, or every one there is. Refused where a place is empty, where it is in the list already, where the cards left fit nothing beside it, and where the lesson's step hides the list. The learner can undo it.",
+      "inputSchema": {
+        "description": "What to write.",
+        "type": "object",
+        "properties": {
+          "what": {
+            "description": "one, what stands, or all, everything there is.",
+            "enum": ["one", "all"]
+          }
+        },
+        "required": ["what"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; on a goal of tiles, lay in green the tile that fills the gap the right way round, or write in green the dots of a hidden half or under each cloud, and ring the answer's tiles or the option of its number; on a goal of parts of the circles, write in green the count of each part, each circle's total and each total of some parts together the scene does not tell, where the givens tell it, or, on a goal of those outside some circles, how many are outside each, and ring the option of the answer; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, number in green the cards it counts, afresh in each group or kind, and ring the option that names the answer; on a goal of tiles, lay in green the tile that fills the gap, or write a hidden half's or a cloud's dots, and ring the option of the number; on a goal of the circles, write in green the count of each part and total the givens tell, or how many are outside each circle, and ring the option of the answer; tick and cross the table's cells. On a scene of heaps, lay in green the cards in their heaps, or write what each makes, and ring the card that goes; on one of digits to pick, a date or a time, fill the list in green. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal, and where the lesson's step hides what would show the answer.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

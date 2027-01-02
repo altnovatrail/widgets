@@ -1,0 +1,157 @@
+{
+  "description": "Three heaps of 180: 22 goes.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 5, 9, 15, 20, 22, 36],
+      "by": "product",
+      "shares": [1, 1, 1],
+      "written": true
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap"
+      }
+    }
+  },
+  "seed": "1025",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 3,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[3], [], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 4,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[3, 4], [], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 15,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[3, 4, 15], [], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 5,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[3, 4, 15], [5], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 36,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[3, 4, 15], [5, 36], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[3, 4, 15], [5, 36], [9]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 20,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[3, 4, 15], [5, 36], [9, 20]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 180,
+    "asks": "value",
+    "witness": {
+      "left": [22],
+      "heaps": [[3, 4, 15], [5, 36], [9, 20]],
+      "made": [180, 180, 180],
+      "ways": 6,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[3, 4, 15], [5, 36], [9, 20]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[3, 4, 15], [9, 20], [5, 36]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[5, 36], [3, 4, 15], [9, 20]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[9, 20], [3, 4, 15], [5, 36]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[5, 36], [9, 20], [3, 4, 15]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[9, 20], [5, 36], [3, 4, 15]]
+        }
+      ]
+    }
+  }
+}

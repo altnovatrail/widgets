@@ -2,7 +2,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import { stateGraph } from "../../cores/search.ts";
-import { cards } from "./index.ts";
+import { things as cards } from "./index.ts";
 import { lying, type Move, type Scene, type State, shows, tried } from "./kind.ts";
 import { hiddenBox, parts } from "./parts.ts";
 import { cardsSchema, schemaId, version } from "./schema.ts";

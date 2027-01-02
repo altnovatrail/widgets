@@ -5,7 +5,7 @@
 // fork's two ways played out with the circles the first breaks. Every state is held to what the
 // kind's rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
-import { cards } from "../kinds/cards/index.ts";
+import { things as cards } from "../kinds/cards/index.ts";
 import type { Move } from "../kinds/cards/kind.ts";
 import { engines, parts, played } from "./harness.ts";
 import { at, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";

@@ -1,0 +1,57 @@
+{
+  "description": "A tap writes under the cards named alone; the others are written from the start.",
+  "scene": {
+    "heaps": {
+      "cards": [9, 14, 16, 20],
+      "by": "sum",
+      "leave": 0
+    },
+    "operations": {
+      "write": {
+        "of": [14, 16]
+      }
+    }
+  },
+  "seed": "1032",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 9.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "write": 7
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "write": 9
+        },
+        "refused": "shown-already"
+      },
+      {
+        "move": {
+          "write": 16
+        },
+        "state": {
+          "chosen": [],
+          "written": [16]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -6,10 +6,12 @@
 // are in `drawing/play.engines.ts`. The panel has no motion, so each vector is played once, at
 // once.
 import { canonicalKey } from "../../cores/key.ts";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards, cards as kind } from "../../kinds/cards/index.ts";
 import type { Move } from "../../kinds/cards/kind.ts";
+import type { AnyMove, AnyScene, ModeMove, ModeScene } from "../../kinds/cards/modes.ts";
+import { standsOf, trayOf } from "../../kinds/cards/places.ts";
 import { circleIds, missId, numberId } from "../../kinds/cards/scene.ts";
-import { parts as partsOf, widgetFrame } from "../../template/harness.ts";
+import { parts as partsOf, statesSent, widgetFrame } from "../../template/harness.ts";
 import {
   byHandle,
   click,
@@ -19,9 +21,13 @@ import {
   stillPlays,
   type Tab,
 } from "../play.engines.ts";
+import { heapsPanel } from "./heaps.ts";
+import type { ModePanel } from "./modePanel.ts";
+import { placesPanel } from "./places.ts";
 import { isDrawn, SAMPLE } from "./sample.ts";
+import { setPanel } from "./set.ts";
 
-export type Vector = Played<unknown, Move>;
+export type Vector = Played<unknown, AnyMove>;
 
 /**
  * The scene vectors of cards with a start, which a learner plays, by their files' names, but those
@@ -83,7 +89,13 @@ async function tap(page: Tab, id: string): Promise<void> {
  * two circles has no gesture — a lesson's fork plays it by its option, the tutor by its handle —,
  * so it is its handle's call.
  */
-export async function touch(page: Tab, scene: unknown, move: Move): Promise<void> {
+export async function touch(page: Tab, scene: unknown, move: AnyMove): Promise<void> {
+  const read = kind.read(scene);
+  if (read.ok && "mode" in read.scene) return touchMode(page, read.scene, move as ModeMove);
+  return touchThing(page, scene, move as Move);
+}
+
+async function touchThing(page: Tab, scene: unknown, move: Move): Promise<void> {
   if ("suppose" in move) return byHandle(page, "suppose", { counts: move.suppose });
   const id = tapped(scene, move);
   if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
@@ -100,6 +112,37 @@ export async function touch(page: Tab, scene: unknown, move: Move): Promise<void
     await picked.waitFor();
   }
   return tap(page, id);
+}
+
+/** The handle a fork's option of a mode is played by, which no tap makes, with its arguments. */
+function supposed(move: ModeMove): readonly [string, unknown] | null {
+  if ("aside" in move) return ["aside", { card: move.aside }];
+  if ("orders" in move) return ["orders", { digits: move.orders }];
+  if ("without" in move) return ["without", { digit: move.without }];
+  if ("guess" in move) return ["guess", { digits: move.guess }];
+  return "keep" in move && move.keep === "all" ? ["keep", { what: "all" }] : null;
+}
+
+/**
+ * A move of a mode with a root member of its own as the learner makes it: a tap, or a card tapped
+ * and then where it goes; a card that stands in a place already has no tap of its own, so moving it
+ * to another place is its handle's call, as is a fork's supposition.
+ */
+async function touchMode(page: Tab, scene: ModeScene, move: ModeMove): Promise<void> {
+  const call = supposed(move);
+  if (call !== null) return byHandle(page, ...call);
+  const panel = { heaps: heapsPanel, set: setPanel, places: placesPanel }[
+    scene.mode
+  ] as unknown as ModePanel<AnyScene, unknown>;
+  const state = (await statesSent(page)).at(-1)?.params?.state;
+  const [first, second] = panel.tapped(scene, move, state);
+  if ("lay" in move && scene.mode === "places") {
+    if (!trayOf(scene, standsOf(scene, state)).includes(move.lay.digit)) {
+      return byHandle(page, "lay", move.lay);
+    }
+  }
+  await click(page, (await partsOf(page)).get(first as string));
+  if (second !== undefined) await click(page, (await partsOf(page)).get(second));
 }
 
 /**

@@ -2,7 +2,7 @@
 // clear of one another and of what they name; the paths of the parts; the totals of some parts
 // together, their numbers under one another; and the words of a part and what the answer writes.
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Scene } from "../../kinds/cards/kind.ts";
 import { circleIds, type RegionId, regionIds } from "../../kinds/cards/scene.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";

@@ -4,7 +4,7 @@
 // a phone's; and what a touch chooses.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Scene } from "../../kinds/cards/kind.ts";
 import { parts, rowId } from "../../kinds/cards/parts.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";

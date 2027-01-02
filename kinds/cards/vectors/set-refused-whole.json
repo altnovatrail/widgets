@@ -1,0 +1,21 @@
+{
+  "description": "As many picked as there are.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4],
+      "pick": 4,
+      "order": "rising"
+    }
+  },
+  "seed": "1054",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/set/pick",
+        "message": "fewer than the digits"
+      }
+    ]
+  }
+}

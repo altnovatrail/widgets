@@ -1,0 +1,30 @@
+{
+  "description": "Cards that fall into heaps more ways than a proof lists.",
+  "scene": {
+    "heaps": {
+      "cards": [1, 2, 3, 4, 5, 6, 7, 8, 9, 12],
+      "by": "sum",
+      "shares": [1, 1, 1],
+      "leave": 0
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap"
+      }
+    }
+  },
+  "seed": "1039",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heaps/cards",
+        "message": "cards that fall into the heaps 64 ways at most"
+      }
+    ]
+  }
+}

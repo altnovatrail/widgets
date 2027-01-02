@@ -1,0 +1,161 @@
+{
+  "description": "The key problem of enumeration, a part: of the numbers of three of the digits 1 to 6 that rise, three begin with 3.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4, 5, 6],
+      "pick": 3,
+      "order": "rising"
+    },
+    "operations": {
+      "pick": {},
+      "keep": {}
+    },
+    "goal": {
+      "set_value": {
+        "of": "first",
+        "digit": 3
+      }
+    }
+  },
+  "seed": "1017",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "kept": [],
+          "picked": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "kept": [],
+          "picked": [3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "state": {
+          "kept": [],
+          "picked": [3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["345"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "kept": ["345"],
+          "picked": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "state": {
+          "kept": ["345"],
+          "picked": [3, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 6
+        },
+        "state": {
+          "kept": ["345"],
+          "picked": [3, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["345", "356"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "kept": ["345", "356"],
+          "picked": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "kept": ["345", "356"],
+          "picked": [3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 6
+        },
+        "state": {
+          "kept": ["345", "356"],
+          "picked": [3, 4, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["345", "346", "356"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "found": ["345", "346", "356"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["345", "346", "356"]
+        }
+      ]
+    }
+  }
+}

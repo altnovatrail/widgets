@@ -2,9 +2,18 @@
 // the form of a scene's key, with the parts they share. It follows the conventions of the module
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
 // kind's reading refuses for a reason a schema cannot say — an ID given twice, a sign or a value
-// the scene does not name, a card that leaves a sign out — may still match it.
+// the scene does not name, a card that leaves a sign out — may still match it. The modes with a root
+// member of their own are said in modesSchema.ts.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
+import {
+  modeGoals,
+  modeMembers,
+  modeMoves,
+  modeOperations,
+  modeStateMembers,
+  modeUses,
+} from "./modesSchema.js";
 import {
   circleIds,
   countForms,
@@ -38,7 +47,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.6";
+export const version = "1.7";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -224,13 +233,35 @@ const countGoals: Readonly<Record<(typeof countForms)[number], string>> = {
     "A condition: the key is the option that names the groups of the range with exactly number cards that meet it, none where no group has.",
 };
 
+const modeNames = Object.keys(modeUses) as readonly (keyof typeof modeUses)[];
+
+/** A scene of a mode with a root member of its own: what it plays and asks. */
+const ofMode = (mode: keyof typeof modeUses): Schema => ({
+  description: `A scene that gives ${mode}, with its operations and its goal.`,
+  properties: {
+    [mode]: { description: "The mode." },
+    operations: {
+      description: "Its operations.",
+      ...has(...modeUses[mode].operations),
+      required: [],
+      unevaluatedProperties: false,
+    },
+    goal: {
+      description: "Its goal.",
+      ...has(modeUses[mode].goal),
+      unevaluatedProperties: false,
+    },
+  },
+  required: [mode],
+});
+
 export function cardsSchema(): Schema {
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: schemaId(version),
     title: "A scene of the widget kind cards",
     description:
-      "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; two or three circles that overlap, the cards of a group laid in their parts by their signs; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them, what the tiles' dots tell or the count in parts of the circles. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; two or three circles that overlap, the cards of a group laid in their parts by their signs; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them, what the tiles' dots tell or the count in parts of the circles. Or a mode with a member of its own: number cards laid in heaps, digits picked with no order, or digits laid in the places of a date or a time, with what a tap does and a goal. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       signs: {
@@ -467,10 +498,18 @@ export function cardsSchema(): Schema {
           among: groupIds(
             "The groups whose cards the goal ranges over; where left out, every group but the one it learns from, and for a goal of tiles every group, or for fits every row of tiles.",
           ),
+          ...modeGoals,
         },
-        oneOf: (
-          ["signs", "like", "differs", ...countForms, "domino", "regions", "misses"] as const
-        ).map((form) => ({
+        oneOf: [
+          "signs",
+          "like",
+          "differs",
+          ...countForms,
+          "domino",
+          "regions",
+          "misses",
+          ...Object.keys(modeGoals),
+        ].map((form) => ({
           description: `A goal of the form ${form}.`,
           properties: { [form]: { description: `The goal's ${form}.` } },
           required: [form],
@@ -688,10 +727,24 @@ export function cardsSchema(): Schema {
         dependentRequired: { miss: ["outside"] },
         unevaluatedProperties: false,
       },
+      ...modeMembers,
+      operations: {
+        description:
+          "What a tap does on a scene of heaps, of digits picked with no order or of places, and what a fork's option supposes there; only there.",
+        type: "object",
+        properties: modeOperations,
+        unevaluatedProperties: false,
+      },
     },
-    anyOf: [
-      { description: "Groups of cards.", ...has("groups") },
-      { description: "Circles, which may hold no group.", ...has("circles") },
+    oneOf: [
+      {
+        description: "Groups of cards, circles, or both.",
+        anyOf: [
+          { description: "Groups of cards.", ...has("groups") },
+          { description: "Circles, which may hold no group.", ...has("circles") },
+        ],
+      },
+      ...modeNames.map(ofMode),
     ],
     not: {
       description: "No tile tried where a tap lays tiles.",
@@ -889,7 +942,7 @@ export function cardsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; a tap on a circle's name, which writes how many are outside it; or the circles' parts supposed.",
+          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; a tap on a circle's name, which writes how many are outside it; or the circles' parts supposed. Or a move of a mode with a member of its own.",
         type: "object",
         properties: {
           choose: { description: "The card or the option, by its ID.", $ref: "#/$defs/id" },
@@ -956,11 +1009,12 @@ export function cardsSchema(): Schema {
           { description: "A tap that fills a slot.", ...has("fill") },
           { description: "A tap on a circle's name.", ...has("miss") },
           { description: "A fork's option that supposes.", ...has("suppose") },
+          ...modeMoves,
         ],
       },
       state: {
         description:
-          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; the circles beside which how many are outside them is written, where any is; and the way their parts are supposed where one is.",
+          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; the circles beside which how many are outside them is written, where any is; and the way their parts are supposed where one is. On digits picked with no order and on places, the list in place of what is chosen; and of every mode with a member of its own, its members.",
         type: "object",
         properties: {
           chosen: {
@@ -1023,12 +1077,16 @@ export function cardsSchema(): Schema {
           supposed: way(
             "The way the parts of the circles are supposed, as the scene names it; left out where none is.",
           ),
+          ...modeStateMembers,
         },
-        required: ["chosen"],
+        oneOf: [
+          { description: "Of groups, circles or heaps.", ...has("chosen") },
+          { description: "Of digits picked with no order or of places.", ...has("kept") },
+        ],
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold; for a goal of those outside some circles, their count.",
+          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold; for a goal of those outside some circles, their count; for a goal of a mode with a member of its own, a whole number.",
         oneOf: [
           {
             description: "The cards that meet the goal, or the option that names the answer.",

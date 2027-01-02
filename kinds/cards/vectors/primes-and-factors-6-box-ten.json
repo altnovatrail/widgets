@@ -1,0 +1,52 @@
+{
+  "description": "The cards 1 to 10: 7 goes, and the rest make two heaps of 720, in twelve ways.",
+  "scene": {
+    "heaps": {
+      "cards": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "by": "product"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1006",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "card-7"
+        },
+        "state": {
+          "chosen": ["card-7"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "left": [7],
+      "heaps": [[1, 2, 3, 4, 5, 6], [8, 9, 10]],
+      "made": [720, 720],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": ["card-7"]
+        }
+      ]
+    }
+  }
+}

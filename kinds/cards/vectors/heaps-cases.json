@@ -1,0 +1,175 @@
+{
+  "description": "The moves of heaps and what they refuse: a card of none, a heap of none, a move of no form; a card in a heap goes to another, or back.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 11, 12],
+      "by": "product"
+    },
+    "operations": {
+      "put": {},
+      "aside": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1031",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 12,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[], [12]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 12,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[12], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 12,
+            "to": 0
+          }
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 5,
+            "to": 1
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "put": {
+            "card": 3,
+            "to": 3
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "put": {
+            "card": 3
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "put": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "aside": 5
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "aside": "3"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "aside": 0
+        },
+        "state": {
+          "chosen": [],
+          "aside": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 3,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "aside": 11
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[], [3]],
+          "aside": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "aside": 11
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[], [3]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "left": [11],
+      "heaps": [[3, 4], [12]],
+      "made": [12, 12],
+      "ways": 2,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[3, 4], [12]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[12], [3, 4]]
+        }
+      ]
+    }
+  }
+}

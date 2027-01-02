@@ -1,0 +1,28 @@
+{
+  "description": "Cards that fall into no two heaps of one product, whichever goes.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 5, 7],
+      "by": "product"
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1037",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heaps/cards",
+        "message": "cards that fall into the heaps once those that go are gone"
+      }
+    ]
+  }
+}

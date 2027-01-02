@@ -1,0 +1,93 @@
+{
+  "description": "Four of seven digits would be 35 numbers, four of six 15: one begins with 3.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4, 5, 6],
+      "pick": 4,
+      "order": "rising"
+    },
+    "operations": {
+      "pick": {},
+      "keep": {}
+    },
+    "goal": {
+      "set_value": {
+        "of": "first",
+        "digit": 3
+      }
+    }
+  },
+  "seed": "1047",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "kept": [],
+          "picked": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "kept": [],
+          "picked": [3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 5
+        },
+        "state": {
+          "kept": [],
+          "picked": [3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 6
+        },
+        "state": {
+          "kept": [],
+          "picked": [3, 4, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["3456"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "found": ["3456"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["3456"]
+        }
+      ]
+    }
+  }
+}

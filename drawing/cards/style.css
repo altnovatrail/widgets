@@ -383,6 +383,165 @@ body {
 .option.chosen .option {
   fill: var(--accent-ink);
 }
+/* The modes of heaps, of digits picked with no order and of the places of a date or a time: a number
+   on a white card, blue once it is picked or laid, on the marks' violet while it waits for the next
+   tap, pale where it lies elsewhere, green in the tutor's answer, struck out where it is supposed to
+   go; a place for a card dashed; under a card its primes and what is left of it on violet chips, of
+   another shape than a card's, a prime with no partner ringed in red; the heaps and the list on a
+   light sheet. */
+.play-card {
+  fill: var(--pill);
+  stroke: var(--card-line);
+  stroke-width: 1.5;
+}
+.play-card.on {
+  fill: var(--accent-tint);
+  stroke: var(--accent);
+}
+.play-card.taken {
+  fill: var(--pill);
+  stroke: var(--violet);
+  stroke-width: 3;
+}
+.play-card.right {
+  fill: var(--green);
+  stroke: var(--green);
+}
+.play-card:is(.away, .off) {
+  fill: none;
+  stroke-dasharray: 3 3;
+}
+.play-number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.play-number.on {
+  fill: var(--accent-ink);
+}
+.play-number.taken {
+  fill: var(--violet);
+}
+.play-number.right {
+  fill: var(--on-green);
+}
+.play-number:is(.away, .off) {
+  fill: var(--muted);
+}
+.play-strike {
+  fill: var(--break);
+}
+.play-place {
+  fill: var(--pill);
+  stroke: var(--tile-ask);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.play-place.aim {
+  fill: var(--violet-tint);
+  stroke: var(--violet);
+}
+.play-place.off {
+  fill: none;
+  opacity: 0.5;
+}
+.play-ask {
+  fill: var(--pill);
+  stroke: var(--violet);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.play-asked {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.play-chip {
+  fill: var(--violet-tint);
+}
+.play-chip.lone {
+  fill: none;
+  stroke: var(--break);
+  stroke-width: 2.5;
+}
+.play-chip-number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.play-chip-number.lone {
+  fill: var(--break);
+}
+.play-words,
+.play-head {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.play-head.off {
+  opacity: 0.6;
+}
+.play-words.lone {
+  fill: var(--break);
+}
+.play-sum {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.play-heap,
+.play-sheet {
+  fill: var(--sheet);
+  stroke: var(--card-line);
+  stroke-width: 1;
+}
+.play-heap.aim {
+  stroke: var(--violet);
+  stroke-width: 2;
+}
+.play-made {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.play-made.right {
+  fill: var(--green);
+}
+.play-sign {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.play-button {
+  fill: var(--pill);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+.play-button-words {
+  fill: var(--accent-ink);
+  font-weight: 600;
+}
+.play-entry {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.play-entry.right {
+  fill: var(--green);
+}
+.play-entry.missed {
+  fill: var(--break);
+}
+.play-missed,
+.play-wrong {
+  fill: none;
+  stroke: var(--break);
+  stroke-width: 1.5;
+}
+.play-wrong {
+  stroke-width: 2.5;
+}
+[data-host-moves] :is(.play-button, .play-button-words) {
+  visibility: hidden;
+}
 /* The table of signs: its cells empty, for the pen. */
 .table .sheet {
   fill: var(--sheet);

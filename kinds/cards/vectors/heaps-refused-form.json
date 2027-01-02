@@ -1,0 +1,61 @@
+{
+  "description": "A scene of heaps refused for its form: a number twice, no kind of heap, a share of 0, a name too long.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 2, 3, 500],
+      "by": "product",
+      "shares": [1, 0],
+      "leave": 3,
+      "names": ["A name far too long", "B"],
+      "written": 1
+    },
+    "operations": {
+      "put": {},
+      "fly": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "all"
+      }
+    }
+  },
+  "seed": "1034",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heaps/cards/1",
+        "message": "each number once"
+      },
+      {
+        "path": "/heaps/cards/3",
+        "message": "a whole number from 1 to 100"
+      },
+      {
+        "path": "/heaps/shares/1",
+        "message": "a whole number from 1 to 9"
+      },
+      {
+        "path": "/heaps/leave",
+        "message": "a whole number from 0 to 2"
+      },
+      {
+        "path": "/heaps/names",
+        "message": "an array of exactly 1 items"
+      },
+      {
+        "path": "/heaps/written",
+        "message": "true or false"
+      },
+      {
+        "path": "/operations/fly",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/heaps_value/of",
+        "message": "one of left, heap"
+      }
+    ]
+  }
+}

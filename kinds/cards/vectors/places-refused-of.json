@@ -1,0 +1,20 @@
+{
+  "description": "Places of neither a date nor a time.",
+  "scene": {
+    "places": {
+      "digits": [1, 2, 3, 4],
+      "of": "year"
+    }
+  },
+  "seed": "1061",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/places/of",
+        "message": "one of date, time"
+      }
+    ]
+  }
+}

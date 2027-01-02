@@ -1,0 +1,51 @@
+{
+  "description": "Digits refused for their form: one twice, one past 9, no order.",
+  "scene": {
+    "set": {
+      "digits": [1, 1, 12, 3],
+      "pick": 1,
+      "order": "level"
+    },
+    "operations": {
+      "pick": {},
+      "put": {}
+    },
+    "goal": {
+      "set_value": {
+        "of": "count",
+        "digit": 1
+      }
+    }
+  },
+  "seed": "1050",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/set/digits/1",
+        "message": "each digit once"
+      },
+      {
+        "path": "/set/digits/2",
+        "message": "a whole number from 0 to 9"
+      },
+      {
+        "path": "/set/pick",
+        "message": "a whole number from 2 to 4"
+      },
+      {
+        "path": "/set/order",
+        "message": "one of rising, falling"
+      },
+      {
+        "path": "/operations/put",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/set_value/digit",
+        "message": "left out where the goal asks them all"
+      }
+    ]
+  }
+}

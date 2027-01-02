@@ -1,0 +1,195 @@
+{
+  "description": "The key problem of enumeration: 20 numbers of three of the digits 1 to 6 that rise.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4, 5, 6],
+      "pick": 3,
+      "order": "rising"
+    },
+    "operations": {
+      "pick": {},
+      "keep": {}
+    },
+    "goal": {
+      "set_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1018",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "kept": [],
+          "picked": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "kept": [],
+          "picked": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "kept": [],
+          "picked": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["123"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "kept": ["123"],
+          "picked": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "kept": ["123"],
+          "picked": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "kept": ["123"],
+          "picked": [1, 2, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["123", "124"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "keep": "all"
+        },
+        "state": {
+          "kept": [
+            "123",
+            "124",
+            "125",
+            "126",
+            "134",
+            "135",
+            "136",
+            "145",
+            "146",
+            "156",
+            "234",
+            "235",
+            "236",
+            "245",
+            "246",
+            "256",
+            "345",
+            "346",
+            "356",
+            "456"
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "found": [
+        "123",
+        "124",
+        "125",
+        "126",
+        "134",
+        "135",
+        "136",
+        "145",
+        "146",
+        "156",
+        "234",
+        "235",
+        "236",
+        "245",
+        "246",
+        "256",
+        "345",
+        "346",
+        "356",
+        "456"
+      ],
+      "ways": 1,
+      "right": [
+        {
+          "kept": [
+            "123",
+            "124",
+            "125",
+            "126",
+            "134",
+            "135",
+            "136",
+            "145",
+            "146",
+            "156",
+            "234",
+            "235",
+            "236",
+            "245",
+            "246",
+            "256",
+            "345",
+            "346",
+            "356",
+            "456"
+          ]
+        }
+      ]
+    }
+  }
+}

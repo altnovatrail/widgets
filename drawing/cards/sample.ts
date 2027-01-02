@@ -7,9 +7,15 @@
 import { brokenBy, wayOf } from "../../kinds/cards/circles.js";
 import { cards } from "../../kinds/cards/index.js";
 import { laid } from "../../kinds/cards/kind.js";
+import type { AnyState, ModeScene } from "../../kinds/cards/modes.js";
 import { isGap, regionIds } from "../../kinds/cards/scene.js";
+import { heapsPanel } from "./heaps.js";
 import { examples, layout } from "./layout.js";
+import type { ModePanel } from "./modePanel.js";
+import { modeText } from "./modeText.js";
 import { creature } from "./picture.js";
+import { placesPanel } from "./places.js";
+import { setPanel } from "./set.js";
 import { isThings } from "./things.js";
 import { isTiles } from "./tiles.js";
 
@@ -31,14 +37,23 @@ export const SAMPLE: readonly string[] = [
   "circles-key-fill.json",
   "dominoes-four-upright-nineteen.json",
   "dominoes-ring-closes.json",
+  "enumeration-6-fork.json",
+  "enumeration-6-riddle.json",
   "key.json",
   "lesson-dominoes-fork.json",
   "lesson-dominoes-key.json",
   "lesson-count-fork.json",
   "lesson-count-key.json",
   "limit.json",
+  "places-cases.json",
+  "primes-and-factors-6-key-heaps.json",
+  "primes-and-factors-6-key-primes.json",
   "recog.json",
+  "remainders-6-fork.json",
+  "remainders-6-key.json",
   "riddle.json",
+  "where-to-start-6-fork.json",
+  "where-to-start-6-key-months.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -96,6 +111,34 @@ const chosenCount = (state: unknown): number => {
   return Array.isArray(chosen) ? chosen.length : 0;
 };
 
+const panels = {
+  heaps: heapsPanel,
+  set: setPanel,
+  places: placesPanel,
+} as unknown as Readonly<Record<ModeScene["mode"], ModePanel<ModeScene, AnyState>>>;
+
+/**
+ * What a vector of a mode with a root member of its own draws and plays: its mode, each look of a
+ * figure it lays at any of its states, and each move, one that takes back told apart.
+ */
+function modeThings(scene: ModeScene, vector: Sampled): ReadonlySet<string> {
+  const found = new Set<string>([scene.mode]);
+  const look = { says: modeText("en"), hidden: [], hosted: false };
+  const now = { taken: null, answered: false };
+  const draw = (state: unknown): void => {
+    const { figures } = panels[scene.mode].laid(scene, state as AnyState, PLAYED_AT, look, now);
+    for (const figure of figures) found.add(figure.look);
+  };
+  draw((vector.start as { readonly state: unknown }).state);
+  for (const step of vector.sequences.flat()) {
+    if (step.state === undefined) continue;
+    draw(step.state);
+    const [name] = Object.keys(step.move as object);
+    found.add(`${scene.mode}: ${name}`);
+  }
+  return found;
+}
+
 /**
  * What a vector draws and plays, each thing a few words: creatures and their words, cards of
  * tasks, things, holders side by side, a band of groups that only show, the group a goal learns
@@ -115,6 +158,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = cards.read(vector.scene);
   if (!read.ok) return found;
+  if ("mode" in read.scene) return modeThings(read.scene, vector);
   const scene = read.scene;
   const l = layout(scene, PLAYED_AT);
   const tiled = scene.groups.filter(isTiles);

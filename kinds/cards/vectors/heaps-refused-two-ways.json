@@ -1,0 +1,28 @@
+{
+  "description": "Cards of which one goes or another.",
+  "scene": {
+    "heaps": {
+      "cards": [1, 2, 3, 4, 5, 6],
+      "by": "sum"
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1038",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heaps/cards",
+        "message": "cards that answer the goal in one way alone"
+      }
+    ]
+  }
+}

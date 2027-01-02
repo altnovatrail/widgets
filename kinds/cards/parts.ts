@@ -10,9 +10,13 @@
 // hidden; the row of options, the group of tiles a tap lays in a gap, by its group's ID or by every
 // tile of it, with its tiles and their halves, or a tile of it alone, with its halves; a total of
 // some parts of the circles; and the box of numbers of the circles, whole or a number of it.
-// Nothing else of the kind hides.
+// Nothing else of the kind hides. The parts of a scene of heaps are heapsParts.ts's, those of digits
+// picked with no order setParts.ts's, those of digits laid in places placesParts.ts's.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { partsOf } from "./circles.js";
+import { type HeapsPart, heapsParts } from "./heapsParts.js";
+import type { AnyScene } from "./modes.js";
+import { type PlacesPart, placesParts } from "./placesParts.js";
 import {
   circleIds,
   missIds,
@@ -23,6 +27,7 @@ import {
   type Scene,
   totalId,
 } from "./scene.js";
+import { type SetPart, setParts } from "./setParts.js";
 import { halfId, joinId, joints } from "./tiles.js";
 
 export type Part =
@@ -47,6 +52,9 @@ export type Part =
       readonly card: string;
       readonly column: string;
     };
+
+/** A part of a scene of any mode. */
+export type AnyPart = Part | HeapsPart | SetPart | PlacesPart;
 
 export const rowId = (card: string): string => `row:${card}`;
 export const columnId = (column: string): string => `col:${column}`;
@@ -140,7 +148,7 @@ export function hiddenColumns(scene: Scene, hidden: readonly string[]): Readonly
  * a number of it named alone; an ID of any other part, or of none, is left out of the reckoning,
  * and that part stays. With nothing hidden it is every part of the scene.
  */
-export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+function thingsParts(scene: Scene, hidden: readonly string[]): Part[] {
   const all: Part[] = [];
   const box = hiddenBox(scene, hidden);
   const circles = scene.circles;
@@ -204,6 +212,21 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   return all;
 }
 
+/** Every part of a scene that a step shows, in the order the panel reports them. */
+export function parts(scene: Scene, hidden?: readonly string[]): Part[];
+export function parts(scene: AnyScene, hidden?: readonly string[]): AnyPart[];
+export function parts(scene: AnyScene | Scene, hidden: readonly string[] = []): AnyPart[] {
+  if (!("mode" in scene)) return thingsParts(scene, hidden);
+  switch (scene.mode) {
+    case "heaps":
+      return heapsParts(scene, hidden);
+    case "set":
+      return setParts(scene, hidden);
+    case "places":
+      return placesParts(scene, hidden);
+  }
+}
+
 /** The options in words, that a task's own buttons say already, by their parts; never a card or a tile to choose, which only the panel shows. */
-export const offered = (scene: Pick<Scene, "options">): readonly string[] =>
-  scene.options.map((option) => option.id);
+export const offered = (scene: AnyScene | Pick<Scene, "options">): readonly string[] =>
+  "options" in scene ? scene.options.map((option) => option.id) : [];

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.6/cards.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.7/cards.schema.json",
   "title": "A scene of the widget kind cards",
-  "description": "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; two or three circles that overlap, the cards of a group laid in their parts by their signs; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them, what the tiles' dots tell or the count in parts of the circles. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; two or three circles that overlap, the cards of a group laid in their parts by their signs; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them, what the tiles' dots tell or the count in parts of the circles. Or a mode with a member of its own: number cards laid in heaps, digits picked with no order, or digits laid in the places of a date or a time, with what a tap does and a goal. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "signs": {
@@ -552,6 +552,66 @@
           "minItems": 1,
           "maxItems": 6,
           "uniqueItems": true
+        },
+        "heaps_value": {
+          "description": "On heaps: left, the number of the card that goes, of two their sum; or heap, what a heap makes. A state meets it where that card is chosen, or the cards are laid right.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked.",
+              "enum": [
+                "left",
+                "heap"
+              ]
+            },
+            "heap": {
+              "description": "The heap asked, from 1, the first where left out; only for heap.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "set_value": {
+          "description": "On digits picked with no order: count, how many numbers there are, or first, how many begin with a digit. A state meets it where the list holds them all and no other.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked.",
+              "enum": [
+                "count",
+                "first"
+              ]
+            },
+            "digit": {
+              "description": "The first digit; only for first.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "places_value": {
+          "description": "On places: count, how many dates or times there are, or ways to fill the pair asked alone. A state meets it where the list holds them all.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked.",
+              "const": "count"
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "oneOf": [
@@ -707,6 +767,39 @@
           },
           "required": [
             "misses"
+          ]
+        },
+        {
+          "description": "A goal of the form heaps_value.",
+          "properties": {
+            "heaps_value": {
+              "description": "The goal's heaps_value."
+            }
+          },
+          "required": [
+            "heaps_value"
+          ]
+        },
+        {
+          "description": "A goal of the form set_value.",
+          "properties": {
+            "set_value": {
+              "description": "The goal's set_value."
+            }
+          },
+          "required": [
+            "set_value"
+          ]
+        },
+        {
+          "description": "A goal of the form places_value.",
+          "properties": {
+            "places_value": {
+              "description": "The goal's places_value."
+            }
+          },
+          "required": [
+            "places_value"
           ]
         }
       ],
@@ -1299,29 +1392,385 @@
         ]
       },
       "unevaluatedProperties": false
-    }
-  },
-  "anyOf": [
-    {
-      "description": "Groups of cards.",
+    },
+    "heaps": {
+      "description": "The mode of heaps: number cards, of which one or two go, and the rest fall into two or three heaps that make one product, or sums in the shares told.",
+      "type": "object",
       "properties": {
-        "groups": {
-          "description": "The member groups."
+        "cards": {
+          "description": "The numbers of the cards, in the order they are laid; of a product 100 at most.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "minItems": 4,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "by": {
+          "description": "What a heap makes of its cards: their product or their sum.",
+          "enum": [
+            "product",
+            "sum"
+          ]
+        },
+        "shares": {
+          "description": "How many equal shares each heap is, from the first, with no number above 1 that goes into them all; two heaps of one share each where left out, and of a product one share every heap.",
+          "type": "array",
+          "items": {
+            "description": "The shares of a heap.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "leave": {
+          "description": "How many cards go; one where left out.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "names": {
+          "description": "The names of the heaps, from the first, written over them; numbered where left out.",
+          "type": "array",
+          "items": {
+            "description": "A name.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "written": {
+          "description": "Whether what settles each card stands under it from the start: the primes of its number, or what is left of it over the number of all shares. False where left out; not beside write.",
+          "type": "boolean"
         }
       },
       "required": [
-        "groups"
+        "cards",
+        "by"
+      ],
+      "unevaluatedProperties": false
+    },
+    "set": {
+      "description": "The mode of digits picked with no order: a few digits of a row, each once, which stand in a number rising or falling, so that every picking is one number.",
+      "type": "object",
+      "properties": {
+        "digits": {
+          "description": "The digits of the row, in its order.",
+          "type": "array",
+          "items": {
+            "description": "A digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minItems": 4,
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "pick": {
+          "description": "How many of them a number takes, fewer than there are.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        },
+        "order": {
+          "description": "How they stand in the number.",
+          "enum": [
+            "rising",
+            "falling"
+          ]
+        }
+      },
+      "required": [
+        "digits",
+        "pick",
+        "order"
+      ],
+      "unevaluatedProperties": false
+    },
+    "places": {
+      "description": "The mode of digits laid in places: four digit cards, each laid once, and the places of a date, the day and then the month of a year of 365 days, or of a time of day, the hours from 00 to 23 and then the minutes.",
+      "type": "object",
+      "properties": {
+        "digits": {
+          "description": "The digits of the cards, in the order they are laid; a digit as often as it has cards.",
+          "type": "array",
+          "items": {
+            "description": "A digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "of": {
+          "description": "What the places make.",
+          "enum": [
+            "date",
+            "time"
+          ]
+        },
+        "only": {
+          "description": "The pair of places asked alone: each way to fill it that the other cards can complete.",
+          "enum": [
+            "day",
+            "month",
+            "hours",
+            "minutes"
+          ]
+        },
+        "given": {
+          "description": "How the other pair stands already, in two digits; only beside only.",
+          "type": "string",
+          "pattern": "^[0-9]{2}$"
+        }
+      },
+      "required": [
+        "digits",
+        "of"
+      ],
+      "unevaluatedProperties": false
+    },
+    "operations": {
+      "description": "What a tap does on a scene of heaps, of digits picked with no order or of places, and what a fork's option supposes there; only there.",
+      "type": "object",
+      "properties": {
+        "write": {
+          "description": "On heaps: a tap on a card writes under it the primes of its number, for a product, or what is left of it over the number of all shares, for a sum. Not beside put or choose.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "The cards a tap writes under, every other written from the start; every card where left out.",
+              "type": "array",
+              "items": {
+                "description": "A card, by its number.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "put": {
+          "description": "On heaps: a tap on a card and then on a heap lays it there, or takes it back.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "On heaps: a tap chooses the card that goes, or lets it go.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "aside": {
+          "description": "On heaps: a fork's option supposes which card goes, or that none does; no tap.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "pick": {
+          "description": "On digits picked with no order: a tap on a digit picks it, or lets it go.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "orders": {
+          "description": "On digits picked with no order, 3 at most: a fork's option shows one picking in every order; no tap.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "without": {
+          "description": "On digits picked with no order: a fork's option shows the list with a digit forgotten; no tap.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "lay": {
+          "description": "On places: a tap on a card and then on a place lays it there, or takes it back.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "guess": {
+          "description": "On places: a fork's option lays the cards in any order; no tap.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "keep": {
+          "description": "On digits picked with no order and on places: a button writes the number, the date or the time that stands into a list.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "description": "Groups of cards, circles, or both.",
+      "anyOf": [
+        {
+          "description": "Groups of cards.",
+          "properties": {
+            "groups": {
+              "description": "The member groups."
+            }
+          },
+          "required": [
+            "groups"
+          ]
+        },
+        {
+          "description": "Circles, which may hold no group.",
+          "properties": {
+            "circles": {
+              "description": "The member circles."
+            }
+          },
+          "required": [
+            "circles"
+          ]
+        }
       ]
     },
     {
-      "description": "Circles, which may hold no group.",
+      "description": "A scene that gives heaps, with its operations and its goal.",
       "properties": {
-        "circles": {
-          "description": "The member circles."
+        "heaps": {
+          "description": "The mode."
+        },
+        "operations": {
+          "description": "Its operations.",
+          "properties": {
+            "write": {
+              "description": "The member write."
+            },
+            "put": {
+              "description": "The member put."
+            },
+            "choose": {
+              "description": "The member choose."
+            },
+            "aside": {
+              "description": "The member aside."
+            }
+          },
+          "required": [],
+          "unevaluatedProperties": false
+        },
+        "goal": {
+          "description": "Its goal.",
+          "properties": {
+            "heaps_value": {
+              "description": "The member heaps_value."
+            }
+          },
+          "required": [
+            "heaps_value"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
-        "circles"
+        "heaps"
+      ]
+    },
+    {
+      "description": "A scene that gives set, with its operations and its goal.",
+      "properties": {
+        "set": {
+          "description": "The mode."
+        },
+        "operations": {
+          "description": "Its operations.",
+          "properties": {
+            "pick": {
+              "description": "The member pick."
+            },
+            "orders": {
+              "description": "The member orders."
+            },
+            "without": {
+              "description": "The member without."
+            },
+            "keep": {
+              "description": "The member keep."
+            }
+          },
+          "required": [],
+          "unevaluatedProperties": false
+        },
+        "goal": {
+          "description": "Its goal.",
+          "properties": {
+            "set_value": {
+              "description": "The member set_value."
+            }
+          },
+          "required": [
+            "set_value"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "set"
+      ]
+    },
+    {
+      "description": "A scene that gives places, with its operations and its goal.",
+      "properties": {
+        "places": {
+          "description": "The mode."
+        },
+        "operations": {
+          "description": "Its operations.",
+          "properties": {
+            "lay": {
+              "description": "The member lay."
+            },
+            "guess": {
+              "description": "The member guess."
+            },
+            "keep": {
+              "description": "The member keep."
+            }
+          },
+          "required": [],
+          "unevaluatedProperties": false
+        },
+        "goal": {
+          "description": "Its goal.",
+          "properties": {
+            "places_value": {
+              "description": "The member places_value."
+            }
+          },
+          "required": [
+            "places_value"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "places"
       ]
     }
   ],
@@ -1941,7 +2390,7 @@
       ]
     },
     "move": {
-      "description": "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; a tap on a circle's name, which writes how many are outside it; or the circles' parts supposed.",
+      "description": "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of the circles; a tap on a circle's name, which writes how many are outside it; or the circles' parts supposed. Or a move of a mode with a member of its own.",
       "type": "object",
       "properties": {
         "choose": {
@@ -2154,11 +2603,223 @@
           "required": [
             "suppose"
           ]
+        },
+        {
+          "description": "What stands under a card written there; written already, it stays.",
+          "type": "object",
+          "properties": {
+            "write": {
+              "description": "The card, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            }
+          },
+          "required": [
+            "write"
+          ]
+        },
+        {
+          "description": "A card laid in a heap, or taken back.",
+          "type": "object",
+          "properties": {
+            "put": {
+              "description": "The card and the heap.",
+              "type": "object",
+              "properties": {
+                "card": {
+                  "description": "The card, by its number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                "to": {
+                  "description": "The heap, from 1, or 0 back to its place.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "card",
+                "to"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "put"
+          ]
+        },
+        {
+          "description": "Which card goes, supposed: where the rest fall into the heaps they lie there, and where they do not, what stands in the way is ringed. The same again takes it back.",
+          "type": "object",
+          "properties": {
+            "aside": {
+              "description": "The card, by its number, or 0 for none.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            }
+          },
+          "required": [
+            "aside"
+          ]
+        },
+        {
+          "description": "A digit picked, or let go.",
+          "type": "object",
+          "properties": {
+            "pick": {
+              "description": "The digit.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          },
+          "required": [
+            "pick"
+          ]
+        },
+        {
+          "description": "What stands written into the list, or everything there is, as a fork's option.",
+          "type": "object",
+          "properties": {
+            "keep": {
+              "description": "What stands, or all.",
+              "enum": [
+                "one",
+                "all"
+              ]
+            }
+          },
+          "required": [
+            "keep"
+          ]
+        },
+        {
+          "description": "One picking shown in every order of its digits; the same again takes it back.",
+          "type": "object",
+          "properties": {
+            "orders": {
+              "description": "The digits of the picking, in any order.",
+              "type": "array",
+              "items": {
+                "description": "A digit.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9
+              },
+              "minItems": 2,
+              "maxItems": 3,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "orders"
+          ]
+        },
+        {
+          "description": "The list shown with a digit forgotten; the same again takes it back.",
+          "type": "object",
+          "properties": {
+            "without": {
+              "description": "The digit.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          },
+          "required": [
+            "without"
+          ]
+        },
+        {
+          "description": "A digit's card laid in a place: the card there goes to the place this one leaves, or back.",
+          "type": "object",
+          "properties": {
+            "lay": {
+              "description": "The digit and the place.",
+              "type": "object",
+              "properties": {
+                "digit": {
+                  "description": "The digit.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                "at": {
+                  "description": "The place.",
+                  "enum": [
+                    "day-1",
+                    "day-2",
+                    "month-1",
+                    "month-2",
+                    "hours-1",
+                    "hours-2",
+                    "minutes-1",
+                    "minutes-2"
+                  ]
+                }
+              },
+              "required": [
+                "digit",
+                "at"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "lay"
+          ]
+        },
+        {
+          "description": "The card of a place taken back.",
+          "type": "object",
+          "properties": {
+            "back": {
+              "description": "The place.",
+              "enum": [
+                "day-1",
+                "day-2",
+                "month-1",
+                "month-2",
+                "hours-1",
+                "hours-2",
+                "minutes-1",
+                "minutes-2"
+              ]
+            }
+          },
+          "required": [
+            "back"
+          ]
+        },
+        {
+          "description": "The cards laid in any order, what is wrong in it ringed; the same again takes it back.",
+          "type": "object",
+          "properties": {
+            "guess": {
+              "description": "The digits, from the first place.",
+              "type": "array",
+              "items": {
+                "description": "A digit.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "guess"
+          ]
         }
       ]
     },
     "state": {
-      "description": "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; the circles beside which how many are outside them is written, where any is; and the way their parts are supposed where one is.",
+      "description": "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in the circles where any is; the circles beside which how many are outside them is written, where any is; and the way their parts are supposed where one is. On digits picked with no order and on places, the list in place of what is chosen; and of every mode with a member of its own, its members.",
       "type": "object",
       "properties": {
         "chosen": {
@@ -2272,14 +2933,150 @@
             "maximum": 1000
           },
           "minProperties": 1
+        },
+        "written": {
+          "description": "On heaps: the cards written under by a tap; left out where none is.",
+          "type": "array",
+          "items": {
+            "description": "A card, by its number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "heaps": {
+          "description": "On heaps: of each heap, from the first, the cards laid in it; left out where none is.",
+          "type": "array",
+          "items": {
+            "description": "The cards of a heap, in the order of the scene's.",
+            "type": "array",
+            "items": {
+              "description": "A card, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            },
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "aside": {
+          "description": "On heaps: the card supposed to go, 0 for none.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "kept": {
+          "description": "On digits picked with no order and on places: what the list holds, in the list's order.",
+          "type": "array",
+          "items": {
+            "description": "A number, a date or a time, or the two digits of a pair.",
+            "type": "string",
+            "pattern": "^[0-9]{2,4}$|^[0-9]{2}[.:][0-9]{2}$"
+          },
+          "uniqueItems": true
+        },
+        "picked": {
+          "description": "On digits picked with no order: those picked, as the number has them; left out where none is.",
+          "type": "array",
+          "items": {
+            "description": "A digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "orders": {
+          "description": "On digits picked with no order: a picking shown in every order.",
+          "type": "array",
+          "items": {
+            "description": "A digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minItems": 2,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "without": {
+          "description": "On digits picked with no order: the digit forgotten.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "stands": {
+          "description": "On places: the digit laid in each place that holds one; left out where none is.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A place.",
+            "enum": [
+              "day-1",
+              "day-2",
+              "month-1",
+              "month-2",
+              "hours-1",
+              "hours-2",
+              "minutes-1",
+              "minutes-2"
+            ]
+          },
+          "additionalProperties": {
+            "description": "The digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minProperties": 1
+        },
+        "guess": {
+          "description": "On places: the cards as a fork's option lays them, from the first place.",
+          "type": "array",
+          "items": {
+            "description": "A digit.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minItems": 4,
+          "maxItems": 4
         }
       },
-      "required": [
-        "chosen"
+      "oneOf": [
+        {
+          "description": "Of groups, circles or heaps.",
+          "properties": {
+            "chosen": {
+              "description": "The member chosen."
+            }
+          },
+          "required": [
+            "chosen"
+          ]
+        },
+        {
+          "description": "Of digits picked with no order or of places.",
+          "properties": {
+            "kept": {
+              "description": "The member kept."
+            }
+          },
+          "required": [
+            "kept"
+          ]
+        }
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold; for a goal of those outside some circles, their count.",
+      "description": "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of the circles, their count, or untold; for a goal of those outside some circles, their count; for a goal of a mode with a member of its own, a whole number.",
       "oneOf": [
         {
           "description": "The cards that meet the goal, or the option that names the answer.",

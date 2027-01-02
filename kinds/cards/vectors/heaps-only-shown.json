@@ -1,0 +1,64 @@
+{
+  "description": "Heaps with no operation and no goal: only shown, with the names of the heaps.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 4, 6],
+      "by": "product",
+      "leave": 0,
+      "names": ["A", "B"]
+    }
+  },
+  "seed": "1030",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 2,
+            "to": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "write": 2
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "card-2"
+        },
+        "refused": "not-choosable"
+      },
+      {
+        "move": {
+          "aside": 0
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fly": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

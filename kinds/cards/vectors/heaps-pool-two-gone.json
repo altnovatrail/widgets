@@ -1,0 +1,115 @@
+{
+  "description": "Two cards go, 10 and 35, and the rest make two heaps of 216; the goal asks the two together.",
+  "scene": {
+    "heaps": {
+      "cards": [4, 6, 9, 10, 12, 18, 35],
+      "by": "product",
+      "leave": 2,
+      "written": true
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1026",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 12,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[12], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 18,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[12, 18], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 4,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[12, 18], [4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 6,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[12, 18], [4, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[12, 18], [4, 6, 9]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 45,
+    "asks": "value",
+    "witness": {
+      "left": [10, 35],
+      "heaps": [[4, 6, 9], [12, 18]],
+      "made": [216, 216],
+      "ways": 2,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[4, 6, 9], [12, 18]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[12, 18], [4, 6, 9]]
+        }
+      ]
+    }
+  }
+}

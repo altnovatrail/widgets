@@ -1,0 +1,62 @@
+{
+  "description": "The key problem of primes-and-factors: of 2, 5, 8, 9, 10, 18 and 22 the card with a prime no other has goes, 22.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 5, 8, 9, 10, 18, 22],
+      "by": "product",
+      "written": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1003",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "card-18"
+        },
+        "state": {
+          "chosen": ["card-18"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "card-22"
+        },
+        "state": {
+          "chosen": ["card-22"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "left": [22],
+      "heaps": [[2, 10, 18], [5, 8, 9]],
+      "made": [360, 360],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": ["card-22"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "description": "Two operations of one tap.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 11, 12],
+      "by": "product",
+      "written": true
+    },
+    "operations": {
+      "write": {},
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap"
+      }
+    }
+  },
+  "seed": "1041",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations",
+        "message": "one of write, put and choose: a tap on a card does one thing"
+      },
+      {
+        "path": "/heaps/written",
+        "message": "left out beside write"
+      },
+      {
+        "path": "/operations/choose",
+        "message": "a goal that asks the card left"
+      }
+    ]
+  }
+}

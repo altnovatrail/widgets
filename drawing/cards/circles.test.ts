@@ -4,7 +4,7 @@
 // and the counts the tutor's answer writes.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Scene } from "../../kinds/cards/kind.ts";
 import { parts } from "../../kinds/cards/parts.ts";
 import { regionIn } from "../../kinds/cards/scene.ts";

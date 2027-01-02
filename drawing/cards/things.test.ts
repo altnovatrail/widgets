@@ -5,7 +5,7 @@
 // backdrop, a thing's picture and label, and the numbers and the faded things a state lays.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Scene, State } from "../../kinds/cards/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { examples, type Layout, layout, ROOM, TARGET } from "./layout.ts";

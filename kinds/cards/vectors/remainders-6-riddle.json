@@ -1,0 +1,52 @@
+{
+  "description": "The riddle of the lesson remainders of grade 6: of 2, 3, 5 and 9 one card goes and the rest make two heaps of one sum; 9 goes.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 5, 9],
+      "by": "sum"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1008",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "card-9"
+        },
+        "state": {
+          "chosen": ["card-9"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "left": [9],
+      "heaps": [[2, 3], [5]],
+      "made": [5, 5],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": ["card-9"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "A goal that asks the card left where none is.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 4, 6],
+      "by": "product",
+      "leave": 0
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1043",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/heaps_value/of",
+        "message": "a card at least that goes"
+      }
+    ]
+  }
+}

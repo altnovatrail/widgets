@@ -1,0 +1,23 @@
+{
+  "description": "A list with no laying.",
+  "scene": {
+    "places": {
+      "digits": [0, 1, 2, 3],
+      "of": "date"
+    },
+    "operations": {
+      "keep": {}
+    }
+  },
+  "seed": "1065",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/keep",
+        "message": "lay beside it"
+      }
+    ]
+  }
+}

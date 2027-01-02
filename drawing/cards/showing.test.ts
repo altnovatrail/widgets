@@ -4,7 +4,7 @@
 // and crosses, and the solver's lines a lesson's step asks, in both languages.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Move, Scene, State } from "../../kinds/cards/kind.ts";
 import { parts } from "../../kinds/cards/parts.ts";
 import type { Answers, Lesson } from "../../shell/widget.ts";

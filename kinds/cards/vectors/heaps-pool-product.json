@@ -1,0 +1,113 @@
+{
+  "description": "Cards of two heaps of 360: 21 goes, for 7 stands in it alone.",
+  "scene": {
+    "heaps": {
+      "cards": [4, 9, 10, 12, 21, 30],
+      "by": "product"
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1024",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 4,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[4], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[4, 9], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 10,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[4, 9, 10], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 12,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[4, 9, 10], [12]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 30,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[4, 9, 10], [12, 30]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "left": [21],
+      "heaps": [[4, 9, 10], [12, 30]],
+      "made": [360, 360],
+      "ways": 2,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[4, 9, 10], [12, 30]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[12, 30], [4, 9, 10]]
+        }
+      ]
+    }
+  }
+}

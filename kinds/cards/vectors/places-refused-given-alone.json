@@ -1,0 +1,21 @@
+{
+  "description": "A pair laid with no pair asked.",
+  "scene": {
+    "places": {
+      "digits": [0, 1, 2, 3],
+      "of": "date",
+      "given": "03"
+    }
+  },
+  "seed": "1063",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/places/given",
+        "message": "only beside it"
+      }
+    ]
+  }
+}

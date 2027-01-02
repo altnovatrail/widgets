@@ -1,0 +1,144 @@
+{
+  "description": "Three heaps of one sum of 7, 8, 11, 13, 16, 19 and 20: 13 goes, and each heap is 27.",
+  "scene": {
+    "heaps": {
+      "cards": [7, 8, 11, 13, 16, 19, 20],
+      "by": "sum",
+      "shares": [1, 1, 1],
+      "written": true
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1013",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 7,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[7], [], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 20,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[7, 20], [], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 8,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[7, 20], [8], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 19,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[7, 20], [8, 19], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 11,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[7, 20], [8, 19], [11]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 16,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[7, 20], [8, 19], [11, 16]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "left": [13],
+      "heaps": [[7, 20], [8, 19], [11, 16]],
+      "made": [27, 27, 27],
+      "ways": 6,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[7, 20], [8, 19], [11, 16]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[7, 20], [11, 16], [8, 19]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[8, 19], [7, 20], [11, 16]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[11, 16], [7, 20], [8, 19]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[8, 19], [11, 16], [7, 20]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[11, 16], [8, 19], [7, 20]]
+        }
+      ]
+    }
+  }
+}

@@ -6,7 +6,7 @@ import type { Json } from "../../cores/kind.ts";
 import { stateGraph } from "../../cores/search.ts";
 import { brokenBy, circlesAnswer, laidIn, mostIn, partsOf } from "./circles.ts";
 import { boundOf, PastLimit } from "./corners.ts";
-import { cards } from "./index.ts";
+import { things as cards } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { hiddenTotals, parts } from "./parts.ts";
 import { type Circles, type RegionId, regionIds, regionsOf } from "./scene.ts";

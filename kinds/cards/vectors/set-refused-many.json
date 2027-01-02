@@ -1,0 +1,21 @@
+{
+  "description": "Digits that make 35 numbers.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4, 5, 6, 7],
+      "pick": 3,
+      "order": "rising"
+    }
+  },
+  "seed": "1051",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/set",
+        "message": "digits that make 21 numbers at most"
+      }
+    ]
+  }
+}

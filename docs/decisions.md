@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R328.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R329.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7574,3 +7574,31 @@
 - a scale of weights by powers of ten alone — the lesson's weight is 111, not 100.
 
 — *Consequence:* `kinds/sums/` — `alone.ts`, `weights.ts`, `window.ts`, `tally.ts`, `lines.ts`, `pictures.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `showings.ts`, `sums.schema.json`, `sums.handles.json`, the vectors `digits-6-*`, `number-puzzles-6-*`, `impossible-6-*`, `sums-weights-*`, `sums-window-*` and `sums-tally-*`; `drawing/sums/` — `alone.ts`, `alonePicture.ts`, `aloneText.ts`, `aloneWeights.ts`, `aloneWindow.ts`, `aloneTally.ts`, `layout.ts`, `gesture.ts`, `marks.ts`, `showings.ts`, `handles.ts`, `sumsDrawing.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/sums-pictures-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Cards in heaps, picked and laid in a date, of `cards`
+
+**R328. Three lessons' ideas of grade 6 and a fourth are three modes of `cards` with a root member of their own: `heaps`, number cards in heaps of one product or of sums in shares told; `set`, digits picked with no order; `places`, digits laid in a date or a time. The schema is 1.7.**
+
+- **What settles a card stands under it**: its primes, or what is left of it over all the shares, from the start or by a tap on the card.
+- **One scene, one act of a tap on a card**: it writes, lays or chooses. A step that asks another lays another scene with the same cards, in the same places.
+- **The card that goes is found by the rule first**, primes that pair off or a sum that divides, and only then are heaps laid; more than 64 right layings refuse the scene.
+- **Digits stand in order by themselves**, whatever the order of the taps, and the button writes what stands into the list.
+- **A digit that no date and no time has in that place is refused as it is laid**, with the reason, and not once all four lie.
+- **The list keeps a place for every entry from the start** and shows none of them; its words say only how many are in it.
+- **A fork's option is a move of its own**, no tap, and draws the thought as if it were so: the card set aside, the orders of one picking, a digit forgotten, cards laid in an order that is no time.
+- **The graph walks a list and a laying by one order**, while the learner plays in any.
+
+— *Why:* spec's map of the lessons of grade 6 builds each on one thing to see: a prime with no partner names the card, what is left of a sum names the crate, a picking is one number, the month leaves the fewest choices. Primes and rests under the cards are what the child counts; the refusal at the first wrong digit is the idea of beginning at the narrowest place. With every order of finding, twenty numbers would take a million states and ten cards in heaps sixty thousand, all telling the same.
+
+— *Rejected:*
+- these as groups of cards with signs — a card there is chosen or marked, and never lies in a heap nor makes a number;
+- two heaps of `bars` or trays of `cells` — their things are lengths and squares, and what counts here is the number on the card;
+- one scene where a tap writes the primes first and lays the card next — a child who wants to lay a card would write under it;
+- a place for the card that goes — the tray is it, and a second would tell that one card alone goes;
+- the heaps as a set with no first and second — the shares of a sum are told by their places, so both right ways are listed instead;
+- a refusal only when the day and the month are whole — the child would mend four cards, not one;
+- cards that close up in the tray and entries that close up in the list — what was seen would move;
+- the count of a list still to find — it is the step's answer;
+- the twenty-ninth of February — the lesson's year is of 365 days.
+
+— *Consequence:* `kinds/cards/` — `heaps.ts`, `set.ts`, `places.ts`, the `…Parts.ts` of each, `modeForms.ts`, `modes.ts`, `modesSchema.ts`, `parts.ts`, `schema.ts`, `index.ts`, `cards.schema.json`, `cards.handles.json`, the vectors `primes-and-factors-6-*`, `remainders-6-*`, `enumeration-6-*`, `where-to-start-6-*`, `heaps-*`, `set-*`, `places-*`; `drawing/cards/` — `heaps.ts`, `set.ts`, `places.ts`, `modePanel.ts`, `modeText.ts`, `modeHandles.ts`, `modeDrawing.ts`, `modesDrawing.ts`, `main.ts`, `widget.ts`, `handles.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/cards-*-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

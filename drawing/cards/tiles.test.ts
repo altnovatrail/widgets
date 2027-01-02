@@ -6,7 +6,7 @@
 // breaks — in the parts' labels and looks.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { cards } from "../../kinds/cards/index.ts";
+import { things as cards } from "../../kinds/cards/index.ts";
 import type { Scene, State } from "../../kinds/cards/kind.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";

@@ -1,0 +1,76 @@
+{
+  "description": "The fork of primes-and-factors: of 2, 3, 6, 8, 9 and 24 none goes, 6 goes or 3 goes; what stands without a partner is ringed, and with 3 gone the rest make 144 and 144.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 6, 8, 9, 24],
+      "by": "product"
+    },
+    "operations": {
+      "aside": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1005",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "aside": 0
+        },
+        "state": {
+          "chosen": [],
+          "aside": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "aside": 6
+        },
+        "state": {
+          "chosen": [],
+          "aside": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "aside": 3
+        },
+        "state": {
+          "chosen": [],
+          "aside": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "aside": 3
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "left": [3],
+      "heaps": [[2, 8, 9], [6, 24]],
+      "made": [144, 144]
+    }
+  }
+}

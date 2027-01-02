@@ -10,7 +10,7 @@
 // sheet.
 import { describe, expect, test } from "vitest";
 import { frameWidth } from "../drawing/play.engines.ts";
-import { cards } from "../kinds/cards/index.ts";
+import { things as cards } from "../kinds/cards/index.ts";
 import type { Move, State } from "../kinds/cards/kind.ts";
 import type { CircleId, RegionId, Scene } from "../kinds/cards/scene.ts";
 import { engines, parts, played, quiet } from "./harness.ts";

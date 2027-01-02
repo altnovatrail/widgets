@@ -5,7 +5,7 @@ import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { pictures } from "../line/things.ts";
 import { countJson, lay, tally } from "./counts.ts";
-import { cards } from "./index.ts";
+import { things as cards } from "./index.ts";
 import { laid, type Move, type Scene, type State } from "./kind.ts";
 import { cardsSchema, schemaId, version } from "./schema.ts";
 

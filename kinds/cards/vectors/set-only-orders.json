@@ -1,0 +1,97 @@
+{
+  "description": "A scene whose option alone shows the orders, with no tap.",
+  "scene": {
+    "set": {
+      "digits": [2, 5, 7, 9],
+      "pick": 3,
+      "order": "falling"
+    },
+    "operations": {
+      "orders": {},
+      "without": {}
+    }
+  },
+  "seed": "1048",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "orders": [2, 9, 5]
+        },
+        "state": {
+          "kept": [],
+          "orders": [9, 5, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "orders": [9, 5, 2]
+        },
+        "state": {
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "without": 9
+        },
+        "state": {
+          "kept": [],
+          "without": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "without": 3
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "without": "9"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "orders": [2, 2, 5]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "orders": 5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

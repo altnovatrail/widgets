@@ -1,0 +1,20 @@
+{
+  "description": "A scene of heaps that make neither a product nor a sum.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 4, 6],
+      "by": "half"
+    }
+  },
+  "seed": "1035",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heaps/by",
+        "message": "one of product, sum"
+      }
+    ]
+  }
+}

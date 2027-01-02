@@ -1,0 +1,93 @@
+{
+  "description": "The minutes beside the hours 12 laid already.",
+  "scene": {
+    "places": {
+      "digits": [1, 2, 3, 6],
+      "of": "time",
+      "only": "minutes",
+      "given": "12"
+    },
+    "operations": {
+      "lay": {},
+      "keep": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1058",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": {
+            "digit": 6,
+            "at": "minutes-1"
+          }
+        },
+        "refused": "no-minute"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 3,
+            "at": "minutes-1"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "minutes-1": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 6,
+            "at": "minutes-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "minutes-1": 3,
+            "minutes-2": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["36"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "found": ["36"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["36"]
+        }
+      ]
+    }
+  }
+}

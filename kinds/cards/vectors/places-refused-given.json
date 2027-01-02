@@ -1,0 +1,21 @@
+{
+  "description": "A pair laid of cards the scene has not, and one with no pair asked.",
+  "scene": {
+    "places": {
+      "digits": [1, 2, 3, 4],
+      "of": "date",
+      "given": "11"
+    }
+  },
+  "seed": "1062",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/places/given",
+        "message": "two digits of the cards"
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "description": "Heaps of 1, 2 and 4 shares: of eight cards 14 goes, and they are 37, 74 and 148.",
+  "scene": {
+    "heaps": {
+      "cards": [14, 17, 21, 32, 37, 39, 53, 60],
+      "by": "sum",
+      "shares": [1, 2, 4],
+      "written": true
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1027",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 37,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[37], [], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 21,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[37], [21], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 53,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[37], [21, 53], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 17,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[37], [21, 53], [17]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 32,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[37], [21, 53], [17, 32]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 39,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[37], [21, 53], [17, 32, 39]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 60,
+            "to": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[37], [21, 53], [17, 32, 39, 60]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "left": [14],
+      "heaps": [[37], [21, 53], [17, 32, 39, 60]],
+      "made": [37, 74, 148],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[37], [21, 53], [17, 32, 39, 60]]
+        }
+      ]
+    }
+  }
+}

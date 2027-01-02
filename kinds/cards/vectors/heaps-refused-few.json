@@ -1,0 +1,22 @@
+{
+  "description": "Fewer cards than heaps once those that go are gone.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 11, 12],
+      "by": "product",
+      "shares": [1, 1, 1],
+      "leave": 2
+    }
+  },
+  "seed": "1045",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heaps/cards",
+        "message": "a card at least for every heap"
+      }
+    ]
+  }
+}

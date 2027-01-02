@@ -1,0 +1,269 @@
+{
+  "description": "The key problem of the lesson where-to-start of grade 6, its months: of the cards 0, 1, 2 and 3 five months can be laid that the two cards left fit with a day.",
+  "scene": {
+    "places": {
+      "digits": [0, 1, 2, 3],
+      "of": "date",
+      "only": "month"
+    },
+    "operations": {
+      "lay": {},
+      "keep": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1020",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": {
+            "digit": 0,
+            "at": "month-1"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "month-1": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "month-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "month-1": 0,
+            "month-2": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["01"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 0,
+            "at": "month-1"
+          }
+        },
+        "state": {
+          "kept": ["01"],
+          "stands": {
+            "month-1": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "month-2"
+          }
+        },
+        "state": {
+          "kept": ["01"],
+          "stands": {
+            "month-1": 0,
+            "month-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["01", "02"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 0,
+            "at": "month-1"
+          }
+        },
+        "state": {
+          "kept": ["01", "02"],
+          "stands": {
+            "month-1": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 3,
+            "at": "month-2"
+          }
+        },
+        "state": {
+          "kept": ["01", "02"],
+          "stands": {
+            "month-1": 0,
+            "month-2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["01", "02", "03"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "month-1"
+          }
+        },
+        "state": {
+          "kept": ["01", "02", "03"],
+          "stands": {
+            "month-1": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 0,
+            "at": "month-2"
+          }
+        },
+        "state": {
+          "kept": ["01", "02", "03"],
+          "stands": {
+            "month-1": 1,
+            "month-2": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["01", "02", "03", "10"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "month-1"
+          }
+        },
+        "state": {
+          "kept": ["01", "02", "03", "10"],
+          "stands": {
+            "month-1": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "month-2"
+          }
+        },
+        "state": {
+          "kept": ["01", "02", "03", "10"],
+          "stands": {
+            "month-1": 1,
+            "month-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["01", "02", "03", "10", "12"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "month-1"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "month-1": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 3,
+            "at": "month-2"
+          }
+        },
+        "refused": "no-month"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "found": ["01", "02", "03", "10", "12"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["01", "02", "03", "10", "12"]
+        }
+      ]
+    }
+  }
+}

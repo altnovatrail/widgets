@@ -1,0 +1,144 @@
+{
+  "description": "The key problem of where-to-start, a step: with the month 03 laid, the days 12 and 21 are left.",
+  "scene": {
+    "places": {
+      "digits": [0, 1, 2, 3],
+      "of": "date",
+      "only": "day",
+      "given": "03"
+    },
+    "operations": {
+      "lay": {},
+      "keep": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1021",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "day-1"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "day-1": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "day-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "day-1": 1,
+            "day-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["12"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "day-1"
+          }
+        },
+        "state": {
+          "kept": ["12"],
+          "stands": {
+            "day-1": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "day-2"
+          }
+        },
+        "state": {
+          "kept": ["12"],
+          "stands": {
+            "day-1": 2,
+            "day-2": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["12", "21"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": {
+            "digit": 0,
+            "at": "day-1"
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "month-1"
+          }
+        },
+        "refused": "not-open"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "found": ["12", "21"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["12", "21"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "description": "The cards 1 to 10 laid: twelve layings are right, and each is led to.",
+  "scene": {
+    "heaps": {
+      "cards": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "by": "product",
+      "written": true
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1007",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 8,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 10,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9, 10], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 1,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9, 10], [1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 2,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9, 10], [1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 3,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9, 10], [1, 2, 3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 4,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9, 10], [1, 2, 3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 5,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9, 10], [1, 2, 3, 4, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 6,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9, 10], [1, 2, 3, 4, 5, 6]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "left": [7],
+      "heaps": [[1, 2, 3, 4, 5, 6], [8, 9, 10]],
+      "made": [720, 720],
+      "ways": 12,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[1, 2, 3, 4, 5, 6], [8, 9, 10]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[1, 2, 4, 9, 10], [3, 5, 6, 8]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[1, 2, 5, 8, 9], [3, 4, 6, 10]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[1, 3, 4, 6, 10], [2, 5, 8, 9]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[1, 3, 5, 6, 8], [2, 4, 9, 10]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[1, 8, 9, 10], [2, 3, 4, 5, 6]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[2, 3, 4, 5, 6], [1, 8, 9, 10]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[2, 4, 9, 10], [1, 3, 5, 6, 8]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[2, 5, 8, 9], [1, 3, 4, 6, 10]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[3, 4, 6, 10], [1, 2, 5, 8, 9]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[3, 5, 6, 8], [1, 2, 4, 9, 10]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[8, 9, 10], [1, 2, 3, 4, 5, 6]]
+        }
+      ]
+    }
+  }
+}

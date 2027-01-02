@@ -1,0 +1,87 @@
+{
+  "description": "The key problem of remainders, its first step: one heap is twice the other, and a tap writes under each card what is left of it by 3.",
+  "scene": {
+    "heaps": {
+      "cards": [9, 14, 16, 20, 21, 26],
+      "by": "sum",
+      "shares": [1, 2]
+    },
+    "operations": {
+      "write": {}
+    }
+  },
+  "seed": "1009",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 9
+        },
+        "state": {
+          "chosen": [],
+          "written": [9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 14
+        },
+        "state": {
+          "chosen": [],
+          "written": [9, 14]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 16
+        },
+        "state": {
+          "chosen": [],
+          "written": [9, 14, 16]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 20
+        },
+        "state": {
+          "chosen": [],
+          "written": [9, 14, 16, 20]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 21
+        },
+        "state": {
+          "chosen": [],
+          "written": [9, 14, 16, 20, 21]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 26
+        },
+        "state": {
+          "chosen": [],
+          "written": [9, 14, 16, 20, 21, 26]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

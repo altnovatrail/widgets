@@ -1,0 +1,68 @@
+{
+  "description": "The fork of remainders: one heap is four times the other, and 23, 28 or 12 goes; only with 12 gone the rest is whole fives, 19 and 76.",
+  "scene": {
+    "heaps": {
+      "cards": [9, 10, 12, 23, 25, 28],
+      "by": "sum",
+      "shares": [1, 4]
+    },
+    "operations": {
+      "aside": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1012",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "aside": 23
+        },
+        "state": {
+          "chosen": [],
+          "aside": 23
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "aside": 28
+        },
+        "state": {
+          "chosen": [],
+          "aside": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "aside": 12
+        },
+        "state": {
+          "chosen": [],
+          "aside": 12
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "left": [12],
+      "heaps": [[9, 10], [23, 25, 28]],
+      "made": [19, 76]
+    }
+  }
+}

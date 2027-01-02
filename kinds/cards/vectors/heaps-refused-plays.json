@@ -1,0 +1,38 @@
+{
+  "description": "Operations of one tap together, and written beside write.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 11, 12],
+      "by": "product",
+      "written": true
+    },
+    "operations": {
+      "put": {},
+      "write": {
+        "of": [5]
+      },
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap",
+        "heap": 3
+      }
+    }
+  },
+  "seed": "1040",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/write/of/0",
+        "message": "a card's number, once"
+      },
+      {
+        "path": "/goal/heaps_value/heap",
+        "message": "a whole number from 1 to 2"
+      }
+    ]
+  }
+}

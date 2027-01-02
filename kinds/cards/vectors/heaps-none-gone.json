@@ -1,0 +1,101 @@
+{
+  "description": "No card goes, and a heap is asked.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 4, 6],
+      "by": "product",
+      "leave": 0
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap"
+      }
+    }
+  },
+  "seed": "1029",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 2,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 6,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 6], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 3,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 6], [3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 4,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 6], [3, 4]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "left": [],
+      "heaps": [[2, 6], [3, 4]],
+      "made": [12, 12],
+      "ways": 2,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[2, 6], [3, 4]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[3, 4], [2, 6]]
+        }
+      ]
+    }
+  }
+}

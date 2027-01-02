@@ -3,21 +3,36 @@
 // a gap, turned there or tried, a number of the box of the circles written in a part, how many
 // are outside a circle written beside it, as the learner's taps make them; the parts of the circles
 // supposed, as a lesson's fork does; and the answer the solver reads off the scene, shown on the
-// panel. The kind has no handle of the class show of its own: the shell's highlight shows a part.
+// panel. The kind has no handle of the class show of its own: the shell's highlight shows a part. The
+// moves of the modes with a root member of their own are modeHandles.ts's; choose and show_answer are
+// both's, by the scene, and every other one of these is refused on a scene of a mode.
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
+import type { AnyScene } from "../../kinds/cards/modes.js";
 import { type CircleId, numberId, type Way } from "../../kinds/cards/scene.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, specIn } from "../handles.js";
+import { type AnyHandle, chooseCard, modeAnswer, modeHandles } from "./modeHandles.js";
 import { answerShown, type Showings } from "./showing.js";
 
-/** A handle of cards, which acts with a panel that lays the kind's showings. */
-export type CardsHandle = Handle<Scene, State, Move, Showings>;
+/** A handle of cards in groups and circles, which acts with a panel that lays their showings. */
+type ThingsHandle = Handle<Scene, State, Move, Showings>;
 
 /** The handle of a name, as the file of cards' handles lists it. */
 export const spec = specIn("cards", file);
 
-type Hand = Parameters<CardsHandle["run"]>[1];
+type Hand = Parameters<ThingsHandle["run"]>[1];
+
+const isThings = (scene: AnyScene): scene is Scene => !("mode" in scene);
+
+/** A handle of cards in groups as the kind's: on a scene of a mode what the mode does, or a refusal. */
+const either = (things: ThingsHandle, ofMode?: AnyHandle["run"]): AnyHandle => ({
+  ...things,
+  run: (args, hand) =>
+    isThings(hand.scene)
+      ? things.run(args, hand as unknown as Hand)
+      : (ofMode?.(args, hand) ?? { ok: false, reason: "op-not-in-scene" }),
+});
 
 /**
  * Whether an ID names an option the lesson's step hides, which is none of the widget's parts while
@@ -42,7 +57,7 @@ const hiddenPart = (hand: Hand, id: string): boolean =>
  * Chooses a card or an option as the learner's tap does; refused as `bad-arguments` on an option
  * or a tile among the options the step hides.
  */
-const choose: CardsHandle = {
+const choose: ThingsHandle = {
   ...spec("choose"),
   run(args, hand) {
     // Its schema holds the argument to a string.
@@ -59,7 +74,7 @@ const choose: CardsHandle = {
  * Refused as `bad-arguments` on an option or a tile among the options the step hides, though its
  * move stays the scene's, so a fork of the lesson still plays it.
  */
-const count: CardsHandle = {
+const count: ThingsHandle = {
   ...spec("count"),
   run(args, hand) {
     // Its schema holds the argument to a string.
@@ -83,7 +98,7 @@ const count: CardsHandle = {
  * `bad-arguments` where every option that names the tile is one the step hides. A scene that tries
  * tiles lays none from a box, so no tile of a box hidden is tried.
  */
-const tryTile: CardsHandle = {
+const tryTile: ThingsHandle = {
   ...spec("try"),
   run(args, hand) {
     // Its schema holds the argument to a string.
@@ -102,7 +117,7 @@ const tryTile: CardsHandle = {
  * option of its answer, or lays the tile that fills the gap or writes a hidden half's dots, and
  * fills the table's cells, as a showing, not a state.
  */
-const showAnswer: CardsHandle = {
+const showAnswer: ThingsHandle = {
   ...spec("show_answer"),
   run(_args, hand) {
     const shown = answerShown(hand.scene);
@@ -116,7 +131,7 @@ const showAnswer: CardsHandle = {
  * Lays a tile among the options in a gap, as the learner's taps do; refused as `bad-arguments` on a
  * tile the step hides. The rules refuse a gap or a tile amiss.
  */
-const place: CardsHandle = {
+const place: ThingsHandle = {
   ...spec("place"),
   run(args, hand) {
     // Its schema holds the arguments to strings.
@@ -132,7 +147,7 @@ const place: CardsHandle = {
  * do; refused as `bad-arguments` on a number the step hides, the box whole or the number alone.
  * The rules refuse a part or a number amiss.
  */
-const fill: CardsHandle = {
+const fill: ThingsHandle = {
   ...spec("fill"),
   run(args, hand) {
     // Its schema holds the arguments to a string and an integer.
@@ -148,18 +163,19 @@ const fill: CardsHandle = {
 };
 
 /** The handles of cards beside the shell's, in the order of their file. */
-export const cardsHandles: readonly CardsHandle[] = [
-  choose,
-  count,
-  place,
+export const cardsHandles: readonly AnyHandle[] = [
+  either(choose, chooseCard),
+  either(count),
+  either(place),
   // Its schema holds the argument to a string; the rules refuse a gap amiss.
-  moveHandle(spec("turn"), (args) => ({ turn: { at: args.at as string } })),
-  tryTile,
-  fill,
+  either(moveHandle(spec("turn"), (args) => ({ turn: { at: args.at as string } }))),
+  either(tryTile),
+  either(fill),
   // Its schema holds the argument to a circle; the rules refuse one the scene lacks.
-  moveHandle(spec("miss"), (args) => ({ miss: args.circle as CircleId })),
+  either(moveHandle(spec("miss"), (args) => ({ miss: args.circle as CircleId }))),
   // Its schema holds the arguments to counts of parts; the rules refuse what is no way of the
   // scene.
-  moveHandle(spec("suppose"), (args) => ({ suppose: args.counts as Way })),
-  showAnswer,
+  either(moveHandle(spec("suppose"), (args) => ({ suppose: args.counts as Way }))),
+  ...modeHandles(spec),
+  either(showAnswer, modeAnswer),
 ];

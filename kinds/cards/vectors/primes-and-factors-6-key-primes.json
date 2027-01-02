@@ -1,0 +1,48 @@
+{
+  "description": "The key problem of primes-and-factors, its first step: a tap writes the primes under 18, and every other card shows its own.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 5, 8, 9, 10, 18, 22],
+      "by": "product"
+    },
+    "operations": {
+      "write": {
+        "of": [18]
+      }
+    }
+  },
+  "seed": "1002",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 18
+        },
+        "state": {
+          "chosen": [],
+          "written": [18]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 18
+        },
+        "state": {
+          "chosen": [],
+          "written": [18]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

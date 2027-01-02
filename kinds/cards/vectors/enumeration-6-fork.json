@@ -1,0 +1,137 @@
+{
+  "description": "The fork of enumeration: of the digits 0 to 5 three are picked to stand falling; 10 forgets those with 0, 100 counts the orders, and there are 20.",
+  "scene": {
+    "set": {
+      "digits": [0, 1, 2, 3, 4, 5],
+      "pick": 3,
+      "order": "falling"
+    },
+    "operations": {
+      "pick": {},
+      "keep": {},
+      "orders": {},
+      "without": {}
+    },
+    "goal": {
+      "set_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1019",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "without": 0
+        },
+        "state": {
+          "kept": [],
+          "without": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "orders": [5, 3, 0]
+        },
+        "state": {
+          "kept": [],
+          "orders": [5, 3, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "all"
+        },
+        "state": {
+          "kept": [
+            "543",
+            "542",
+            "541",
+            "540",
+            "532",
+            "531",
+            "530",
+            "521",
+            "520",
+            "510",
+            "432",
+            "431",
+            "430",
+            "421",
+            "420",
+            "410",
+            "321",
+            "320",
+            "310",
+            "210"
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "found": [
+        "543",
+        "542",
+        "541",
+        "540",
+        "532",
+        "531",
+        "530",
+        "521",
+        "520",
+        "510",
+        "432",
+        "431",
+        "430",
+        "421",
+        "420",
+        "410",
+        "321",
+        "320",
+        "310",
+        "210"
+      ],
+      "ways": 1,
+      "right": [
+        {
+          "kept": [
+            "543",
+            "542",
+            "541",
+            "540",
+            "532",
+            "531",
+            "530",
+            "521",
+            "520",
+            "510",
+            "432",
+            "431",
+            "430",
+            "421",
+            "420",
+            "410",
+            "321",
+            "320",
+            "310",
+            "210"
+          ]
+        }
+      ]
+    }
+  }
+}

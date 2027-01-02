@@ -1,0 +1,37 @@
+{
+  "description": "Heaps of 2 and 3 shares with names: 54 goes, and they are 212 and 318.",
+  "scene": {
+    "heaps": {
+      "cards": [40, 54, 57, 129, 132, 172],
+      "by": "sum",
+      "shares": [2, 3],
+      "names": ["Anna", "Boris"]
+    },
+    "operations": {
+      "write": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap",
+        "heap": 2
+      }
+    }
+  },
+  "seed": "1028",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 318,
+    "asks": "value",
+    "witness": {
+      "left": [54],
+      "heaps": [[40, 172], [57, 129, 132]],
+      "made": [212, 318]
+    }
+  }
+}

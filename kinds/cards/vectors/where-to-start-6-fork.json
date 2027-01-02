@@ -1,0 +1,72 @@
+{
+  "description": "The fork of where-to-start: of the cards 1, 2, 3 and 6 every order is no time, for 63 is no hour; six are.",
+  "scene": {
+    "places": {
+      "digits": [1, 2, 3, 6],
+      "of": "time"
+    },
+    "operations": {
+      "lay": {},
+      "keep": {},
+      "guess": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1023",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "guess": [6, 3, 2, 1]
+        },
+        "state": {
+          "kept": [],
+          "guess": [6, 3, 2, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "guess": [2, 1, 6, 3]
+        },
+        "state": {
+          "kept": [],
+          "guess": [2, 1, 6, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "all"
+        },
+        "state": {
+          "kept": ["12:36", "13:26", "16:23", "16:32", "21:36", "23:16"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "found": ["12:36", "13:26", "16:23", "16:32", "21:36", "23:16"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["12:36", "13:26", "16:23", "16:32", "21:36", "23:16"]
+        }
+      ]
+    }
+  }
+}

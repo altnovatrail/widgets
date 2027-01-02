@@ -1,0 +1,25 @@
+{
+  "description": "Heaps refused for their shares: of a product other than 1, and with 2 going into them all.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 3, 4, 6],
+      "by": "product",
+      "shares": [2, 4]
+    }
+  },
+  "seed": "1036",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/heaps/shares",
+        "message": "1 for every heap of a product"
+      },
+      {
+        "path": "/heaps/shares",
+        "message": "shares that no number above 1 goes into"
+      }
+    ]
+  }
+}

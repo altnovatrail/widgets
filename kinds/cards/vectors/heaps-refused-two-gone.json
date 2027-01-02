@@ -1,0 +1,29 @@
+{
+  "description": "A choice and a supposition of one card where two go.",
+  "scene": {
+    "heaps": {
+      "cards": [4, 6, 9, 10, 12, 18, 35],
+      "by": "product",
+      "leave": 2
+    },
+    "operations": {
+      "choose": {},
+      "aside": {}
+    }
+  },
+  "seed": "1042",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/choose",
+        "message": "one card that goes"
+      },
+      {
+        "path": "/operations/aside",
+        "message": "one card that goes"
+      }
+    ]
+  }
+}

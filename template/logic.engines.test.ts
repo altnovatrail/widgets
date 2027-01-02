@@ -8,7 +8,7 @@
 // Узнай, the lesson's one stage of another kind, on the panel of cards. Every state is held to
 // what the kind's rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
-import { cards } from "../kinds/cards/index.ts";
+import { things as cards } from "../kinds/cards/index.ts";
 import { logic } from "../kinds/logic/index.ts";
 import type { Move, Scene, State } from "../kinds/logic/kind.ts";
 import { engines, parts, played } from "./harness.ts";

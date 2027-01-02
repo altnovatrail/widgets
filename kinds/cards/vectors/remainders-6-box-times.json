@@ -1,0 +1,53 @@
+{
+  "description": "One heap is three times the other: of 6, 11, 13, 17, 22 and 24, 17 goes.",
+  "scene": {
+    "heaps": {
+      "cards": [6, 11, 13, 17, 22, 24],
+      "by": "sum",
+      "shares": [1, 3]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1014",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "card-17"
+        },
+        "state": {
+          "chosen": ["card-17"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "left": [17],
+      "heaps": [[6, 13], [11, 22, 24]],
+      "made": [19, 57],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": ["card-17"]
+        }
+      ]
+    }
+  }
+}

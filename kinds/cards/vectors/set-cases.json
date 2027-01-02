@@ -1,0 +1,187 @@
+{
+  "description": "The moves of digits and what they refuse: 0 that would come first, a digit past the picking, a list not full, and a number found already.",
+  "scene": {
+    "set": {
+      "digits": [0, 1, 2, 3, 4],
+      "pick": 2,
+      "order": "rising"
+    },
+    "operations": {
+      "pick": {},
+      "keep": {}
+    },
+    "goal": {
+      "set_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1046",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 0
+        },
+        "refused": "zero-first"
+      },
+      {
+        "move": {
+          "pick": 7
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "pick": "1"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "kept": [],
+          "picked": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "kept": [],
+          "picked": [1, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "refused": "set-full"
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "kept": [],
+          "picked": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "refused": "not-full"
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "kept": [],
+          "picked": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "state": {
+          "kept": ["12"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "kept": ["12"],
+          "picked": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "kept": ["12"],
+          "picked": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "refused": "kept-already"
+      },
+      {
+        "move": {
+          "keep": "some"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "orders": [1, 2]
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "without": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "keep": "all"
+        },
+        "state": {
+          "kept": ["12", "13", "14", "23", "24", "34"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "refused": "all-kept"
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "refused": "all-kept"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "found": ["12", "13", "14", "23", "24", "34"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["12", "13", "14", "23", "24", "34"]
+        }
+      ]
+    }
+  }
+}

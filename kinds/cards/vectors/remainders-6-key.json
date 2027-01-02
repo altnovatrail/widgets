@@ -1,0 +1,63 @@
+{
+  "description": "The key problem of remainders: the sum is 106, one more than threes, and of the two cards with 1 or 2 left, 16 goes.",
+  "scene": {
+    "heaps": {
+      "cards": [9, 14, 16, 20, 21, 26],
+      "by": "sum",
+      "shares": [1, 2],
+      "written": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1010",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "card-14"
+        },
+        "state": {
+          "chosen": ["card-14"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "card-16"
+        },
+        "state": {
+          "chosen": ["card-16"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "left": [16],
+      "heaps": [[9, 21], [14, 20, 26]],
+      "made": [30, 60],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": ["card-16"]
+        }
+      ]
+    }
+  }
+}

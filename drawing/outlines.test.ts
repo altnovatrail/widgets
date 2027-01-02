@@ -6,7 +6,7 @@
 // the host takes the parts whole; on the stage, and again on the screen, the stage framed by a
 // camera and the panel at an origin of the page off the pixels' grid.
 import { describe, expect, test } from "vitest";
-import { cards } from "../kinds/cards/index.ts";
+import { things as cards } from "../kinds/cards/index.ts";
 import { columnId } from "../kinds/cards/parts.ts";
 import { cells } from "../kinds/cells/index.ts";
 import type { Scene as CellsScene } from "../kinds/cells/kind.ts";

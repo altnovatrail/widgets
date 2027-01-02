@@ -1,0 +1,82 @@
+{
+  "description": "A choice takes the place of the one before, and a name of no card is refused.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 11, 12],
+      "by": "product"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1033",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "card-3"
+        },
+        "state": {
+          "chosen": ["card-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "card-4"
+        },
+        "state": {
+          "chosen": ["card-4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "card-4"
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "card-5"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "left": [11],
+      "heaps": [[3, 4], [12]],
+      "made": [12, 12],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": ["card-11"]
+        }
+      ]
+    }
+  }
+}

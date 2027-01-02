@@ -1,0 +1,207 @@
+{
+  "description": "The key problem of primes-and-factors, its last step: the six cards left are laid in two heaps of 360, either heap the first.",
+  "scene": {
+    "heaps": {
+      "cards": [2, 5, 8, 9, 10, 18, 22],
+      "by": "product",
+      "written": true
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap"
+      }
+    }
+  },
+  "seed": "1004",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 2,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 10,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 10], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 18,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 10, 18], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 5,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 10, 18], [5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 8,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 10, 18], [5, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[2, 10, 18], [5, 8, 9]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[9], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 8,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[8, 9], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 5,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[5, 8, 9], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 18,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[5, 8, 9], [18]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 10,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[5, 8, 9], [10, 18]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 2,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[5, 8, 9], [2, 10, 18]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 360,
+    "asks": "value",
+    "witness": {
+      "left": [22],
+      "heaps": [[2, 10, 18], [5, 8, 9]],
+      "made": [360, 360],
+      "ways": 2,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[2, 10, 18], [5, 8, 9]]
+        },
+        {
+          "chosen": [],
+          "heaps": [[5, 8, 9], [2, 10, 18]]
+        }
+      ]
+    }
+  }
+}

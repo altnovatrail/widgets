@@ -1,0 +1,27 @@
+{
+  "description": "A first digit outside the row, and as many picked as there are.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4],
+      "pick": 4,
+      "order": "rising"
+    },
+    "goal": {
+      "set_value": {
+        "of": "first",
+        "digit": 7
+      }
+    }
+  },
+  "seed": "1053",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/set_value/digit",
+        "message": "a digit of the row"
+      }
+    ]
+  }
+}

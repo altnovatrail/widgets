@@ -1,0 +1,248 @@
+{
+  "description": "The moves of places and what they refuse: a card of none, a place of none, what no clock has; a card laid in another's place swaps with it.",
+  "scene": {
+    "places": {
+      "digits": [1, 2, 2, 6],
+      "of": "time"
+    },
+    "operations": {
+      "lay": {},
+      "keep": {}
+    },
+    "goal": {
+      "places_value": {
+        "of": "count"
+      }
+    }
+  },
+  "seed": "1055",
+  "start": {
+    "state": {
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": {
+            "digit": 6,
+            "at": "hours-1"
+          }
+        },
+        "refused": "no-hour"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "hours-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "hours-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 2,
+            "at": "minutes-1"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "hours-2": 2,
+            "minutes-1": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": "one"
+        },
+        "refused": "not-full"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "minutes-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "hours-2": 2,
+            "minutes-1": 2,
+            "minutes-2": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 6,
+            "at": "minutes-1"
+          }
+        },
+        "refused": "no-minute"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "hours-1"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "hours-1": 1,
+            "hours-2": 2,
+            "minutes-1": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "back": "hours-2"
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "hours-1": 1,
+            "minutes-1": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 6,
+            "at": "hours-2"
+          }
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "hours-1": 1,
+            "hours-2": 6,
+            "minutes-1": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 6
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lay": 6
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 9,
+            "at": "hours-1"
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "day-1"
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "back": "day-1"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "back": "minutes-1"
+        },
+        "state": {
+          "kept": [],
+          "stands": {
+            "hours-1": 1,
+            "hours-2": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "back": "minutes-1"
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "back": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "guess": [1, 2, 2, 6]
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "keep": "all"
+        },
+        "state": {
+          "kept": ["12:26", "16:22", "21:26", "22:16"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lay": {
+            "digit": 1,
+            "at": "hours-1"
+          }
+        },
+        "refused": "all-kept"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "found": ["12:26", "16:22", "21:26", "22:16"],
+      "ways": 1,
+      "right": [
+        {
+          "kept": ["12:26", "16:22", "21:26", "22:16"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "description": "The key problem of remainders, its last step: 30 in the first heap and 60 in the second.",
+  "scene": {
+    "heaps": {
+      "cards": [9, 14, 16, 20, 21, 26],
+      "by": "sum",
+      "shares": [1, 2],
+      "written": true
+    },
+    "operations": {
+      "put": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "heap",
+        "heap": 2
+      }
+    }
+  },
+  "seed": "1011",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[9], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 21,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[9, 21], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 14,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[9, 21], [14]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 20,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[9, 21], [14, 20]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 26,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[9, 21], [14, 20, 26]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "put": {
+            "card": 14,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[14], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 20,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[14, 20], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 26,
+            "to": 1
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[14, 20, 26], []]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 9,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[14, 20, 26], [9]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "card": 21,
+            "to": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "heaps": [[14, 20, 26], [9, 21]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "left": [16],
+      "heaps": [[9, 21], [14, 20, 26]],
+      "made": [30, 60],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": [],
+          "heaps": [[9, 21], [14, 20, 26]]
+        }
+      ]
+    }
+  }
+}

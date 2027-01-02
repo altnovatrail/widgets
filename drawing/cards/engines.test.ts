@@ -99,10 +99,12 @@ bundleInEngines("cards", (on) => {
     async (part) => {
       const played = playedIn(on.engine, vectors, SAMPLE);
       for (const { file, vector } of played.filter((_, i) => i % SWEEPS === part - 1)) {
-        const ready = await open(vector.scene, { seed: vector.seed });
-        expect(ready.result, file).toMatchObject({ kind: "cards", version: 0 });
         const read = cards.read(vector.scene);
         if (!read.ok) throw new Error(`${file} is no scene`);
+        // The targets of a mode with a root member of its own are held in Node, at every state.
+        if ("mode" in read.scene) continue;
+        const ready = await open(vector.scene, { seed: vector.seed });
+        expect(ready.result, file).toMatchObject({ kind: "cards", version: 0 });
         const at = await parts();
         for (const id of acted(read.scene)) {
           const box = at.get(id);

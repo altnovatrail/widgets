@@ -1,0 +1,70 @@
+{
+  "description": "The riddle of the lesson primes-and-factors of grade 6: of 3, 4, 11 and 12 one card goes and the rest make two heaps of one product; 11 goes, for nothing pairs with it.",
+  "scene": {
+    "heaps": {
+      "cards": [3, 4, 11, 12],
+      "by": "product"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "heaps_value": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "1001",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "card-3"
+        },
+        "state": {
+          "chosen": ["card-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "card-11"
+        },
+        "state": {
+          "chosen": ["card-11"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "card-11"
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "left": [11],
+      "heaps": [[3, 4], [12]],
+      "made": [12, 12],
+      "ways": 1,
+      "right": [
+        {
+          "chosen": ["card-11"]
+        }
+      ]
+    }
+  }
+}

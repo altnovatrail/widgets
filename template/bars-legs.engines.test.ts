@@ -13,7 +13,7 @@
 import { describe, expect, test } from "vitest";
 import { things as bars } from "../kinds/bars/index.ts";
 import type { Move, Scene, State } from "../kinds/bars/kind.ts";
-import { cards } from "../kinds/cards/index.ts";
+import { things as cards } from "../kinds/cards/index.ts";
 import { engines, parts, played } from "./harness.ts";
 import { at, reports, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";
 

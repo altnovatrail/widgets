@@ -1,0 +1,39 @@
+{
+  "description": "A list with no picking, orders of four digits, a first digit no number has.",
+  "scene": {
+    "set": {
+      "digits": [1, 2, 3, 4, 5],
+      "pick": 4,
+      "order": "rising"
+    },
+    "operations": {
+      "keep": {},
+      "orders": {}
+    },
+    "goal": {
+      "set_value": {
+        "of": "first",
+        "digit": 5
+      }
+    }
+  },
+  "seed": "1052",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/keep",
+        "message": "pick beside it"
+      },
+      {
+        "path": "/operations/orders",
+        "message": "3 digits picked at most"
+      },
+      {
+        "path": "/goal/set_value/digit",
+        "message": "a digit some number begins with"
+      }
+    ]
+  }
+}
