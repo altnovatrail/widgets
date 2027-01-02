@@ -1,0 +1,98 @@
+{
+  "description": "The key's fourth step: 6 pumps empty the pit in 8 hours, 9 in 4; what runs in is cut off both strips, 3 an hour, and one store stays.",
+  "scene": {
+    "store": {
+      "label": "Pumps",
+      "unit": "hour",
+      "stories": [
+        {
+          "who": 6,
+          "days": 8
+        },
+        {
+          "who": 9,
+          "days": 4
+        }
+      ]
+    },
+    "operations": {
+      "growth": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "growth"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "growth": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": -1
+        },
+        "state": {
+          "growth": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "taken": [48, 36],
+      "growth": 3,
+      "store": 24,
+      "ways": 1,
+      "right": [
+        {
+          "growth": 3
+        }
+      ]
+    }
+  }
+}

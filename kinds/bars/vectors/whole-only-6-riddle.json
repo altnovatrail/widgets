@@ -1,0 +1,76 @@
+{
+  "description": "The riddle: 8 fish, at least 2 of them blue and more than twice as many red, 6.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Blue",
+          "from": 2
+        },
+        {
+          "label": "Red",
+          "times": 2
+        }
+      ],
+      "total": 8,
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        }
+      ]
+    },
+    "goal": {
+      "bound": {
+        "of": "row",
+        "row": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "least": [2, 5],
+      "together": 7,
+      "left": 1
+    }
+  }
+}

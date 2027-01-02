@@ -1,0 +1,48 @@
+{
+  "description": "A scene refused for numbers to write none of which is a share, options none of which is the answer, and a supposition where shares are asked.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 1,
+      "gap": 306,
+      "options": [
+        {
+          "id": "10"
+        },
+        {
+          "id": "11"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [30, 306]
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "shifted": {
+        "of": "shares"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "a goal that asks one share or the long strip beside it"
+      },
+      {
+        "path": "/operations/write/numbers",
+        "message": "the number of a share among them"
+      },
+      {
+        "path": "/tenfold/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

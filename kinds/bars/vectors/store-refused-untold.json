@@ -1,0 +1,29 @@
+{
+  "description": "A scene refused for a store and a growth no one tells.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "who": 3
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/growth",
+        "message": "told, where one story at most tells it"
+      },
+      {
+        "path": "/store/first",
+        "message": "told, where no story tells it"
+      }
+    ]
+  }
+}

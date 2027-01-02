@@ -1,0 +1,25 @@
+{
+  "description": "A scene refused for a last piece over 5000.",
+  "scene": {
+    "doubling": {
+      "first": 10,
+      "count": 10
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/doubling/count",
+        "message": "a last piece of 5000 at most"
+      }
+    ]
+  }
+}

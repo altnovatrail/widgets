@@ -1,0 +1,109 @@
+{
+  "description": "The store the two stories leave once what runs in is off, 24.",
+  "scene": {
+    "store": {
+      "label": "Pumps",
+      "unit": "hour",
+      "stories": [
+        {
+          "who": 6,
+          "days": 8
+        },
+        {
+          "who": 9,
+          "days": 4
+        }
+      ],
+      "options": [
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        }
+      ]
+    },
+    "operations": {
+      "growth": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "store"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "growth": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 3,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "growth": 3,
+          "chosen": "24"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "taken": [48, 36],
+      "growth": 3,
+      "store": 24,
+      "ways": 1,
+      "right": [
+        {
+          "growth": 3,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

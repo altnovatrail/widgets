@@ -224,7 +224,7 @@ export const stripsOperations: { readonly [name: string]: Schema } = {
     {},
   ),
   write: closed(
-    "On strips whose unit is not told: numbers laid under them, one of them the unit's; a tap on one writes it in every unit, another tap lets it go.",
+    "On strips whose unit is not told, and on a point moved: numbers laid under them, one of them the unit's, or the share's in whole tenths or hundredths, 2 to 6 of them from the least up; a tap on one writes it in every unit, another tap lets it go.",
     {
       numbers: {
         description: `The numbers, 1 to ${maxNumbers}.`,
@@ -237,7 +237,7 @@ export const stripsOperations: { readonly [name: string]: Schema } = {
     },
   ),
   suppose: closed(
-    'On strips, on percents, on two plans and on a job: a fork\'s option may suppose a number of the unit, where it is not told, or of the "?".',
+    'On strips, on percents, on two plans, on a job, on pieces that double, on a point moved and on a store that is refilled: a fork\'s option may suppose a number of the unit, where it is not told, or of the "?".',
     {},
   ),
 };
@@ -332,12 +332,11 @@ export const stripsStateMembers: { readonly [name: string]: Schema } = {
   },
   written: {
     description:
-      "On strips that play write, the number written in the units, or null where none is.",
+      "On strips and on a point moved that play write, the number written in the units, or null where none is.",
     oneOf: [whole("The number.", 1, maxNumber), { description: "None.", type: "null" }],
   },
   supposed: {
-    description:
-      "On strips, on percents, on two plans and on a job that play suppose, the number supposed, or null where none is.",
+    description: "On a scene that plays suppose, the number supposed, or null where none is.",
     oneOf: [
       member("Of the unit.", "unit", whole("The number.", 1, maxNumber)),
       member('Of the "?".', "asked", whole("The number.", 1, maxNumber)),

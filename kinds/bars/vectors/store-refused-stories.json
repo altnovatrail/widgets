@@ -1,0 +1,34 @@
+{
+  "description": "A scene refused for two stories of no one whole growth.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "stories": [
+        {
+          "who": 9,
+          "days": 8
+        },
+        {
+          "who": 12,
+          "days": 3
+        }
+      ]
+    },
+    "goal": {
+      "supply": {
+        "of": "growth"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/stories",
+        "message": "two stories of which the longer takes 1 to 12 pieces more a day of the days more"
+      }
+    ]
+  }
+}

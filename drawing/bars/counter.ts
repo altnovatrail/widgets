@@ -1,4 +1,4 @@
-// What the panels of two plans and of a job of bars lay alike, worked out with no DOM: a line that
+// What the panels of bars that ask under their strips lay alike, worked out with no DOM: a line that
 // asks a number, its words and the "?"; the line of a count between two buttons that make it one
 // less and one more, with the words of what is counted before it, and the "?" where the goal asks
 // that very number; the figures of both and the parts they report. They stand at the sizes of the
@@ -47,9 +47,12 @@ export interface LaidCounter {
   readonly steps: readonly LaidStep[];
 }
 
+/** How a number of a scene is written: as it is, or as the decimal or the fraction it counts. */
+export type Writes = (n: number) => string;
+
 /** What stands at a "?": the mark, or the number supposed there. */
-const atAsked = (supposed: number | null): Pick<LaidNumber, "text" | "is"> =>
-  supposed === null ? { text: "?", is: "asked" } : { text: String(supposed), is: "trying" };
+const atAsked = (supposed: number | null, writes: Writes): Pick<LaidNumber, "text" | "is"> =>
+  supposed === null ? { text: "?", is: "asked" } : { text: writes(supposed), is: "trying" };
 
 /** A line that asks: the words, then the number, from the left end of its room. */
 export function askLine(
@@ -58,8 +61,9 @@ export function askLine(
   answer: number | null,
   { x, y, width }: { readonly x: number; readonly y: number; readonly width: number },
   { line }: Sizes,
+  writes: Writes = String,
 ): LaidAsk {
-  const figures = Math.max(2, String(answer ?? 0).length, String(supposed ?? 0).length);
+  const figures = Math.max(2, writes(answer ?? 0).length, writes(supposed ?? 0).length);
   const room = FIGURE * line.number * figures;
   const middle = y + line.room / 2;
   const said = lineBeside(text, x, middle, width - room - 6, line.size);
@@ -67,7 +71,7 @@ export function askLine(
   return {
     words: said,
     number: {
-      ...atAsked(supposed),
+      ...atAsked(supposed, writes),
       place: { x: end + 4 + room / 2, y: middle, size: line.number, room },
       box: { x: end + 2, y, width: room + 4, height: line.room },
     },
@@ -123,6 +127,7 @@ export function counterLine(
 export const askFigures = (
   { words, number }: LaidAsk,
   showing: ModeShowing | undefined,
+  writes: Writes = String,
 ): Figure[] => {
   const answer = showing?.number ?? null;
   return [
@@ -130,7 +135,7 @@ export const askFigures = (
     plain(
       answer === null
         ? placeFigure(number.place, number.is, number.text)
-        : placeFigure(number.place, "answer", String(answer)),
+        : placeFigure(number.place, "answer", writes(answer)),
     ),
   ];
 };
@@ -155,6 +160,7 @@ export function askPart(
   { words, number, box }: LaidAsk,
   showing: ModeShowing | undefined,
   lang: Language,
+  writes: Writes = String,
 ): StagePart {
   const answer = showing?.number ?? null;
   return {
@@ -162,7 +168,7 @@ export function askPart(
     label: words.text,
     look: looked(
       number.is === "trying" ? tryingLook(number.text, lang) : lookOf("asked", lang),
-      answer !== null && answerLook(answer, lang),
+      answer !== null && answerLook(writes(answer), lang),
     ),
     box,
   };

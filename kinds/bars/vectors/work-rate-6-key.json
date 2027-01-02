@@ -1,0 +1,151 @@
+{
+  "description": "The key's last step: of 11 pumps 3 take what runs in, and the other 8 empty the store of 24 in 3 hours.",
+  "scene": {
+    "store": {
+      "label": "Pumps",
+      "unit": "hour",
+      "stories": [
+        {
+          "who": 6,
+          "days": 8
+        },
+        {
+          "who": 9,
+          "days": 4
+        }
+      ],
+      "who": 11,
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        }
+      ]
+    },
+    "operations": {
+      "growth": {},
+      "takers": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "growth": 0,
+      "apart": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 1,
+          "apart": 0,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 2,
+          "apart": 0,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "state": {
+          "growth": 3,
+          "apart": 0,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "growth": 3,
+          "apart": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "growth": 3,
+          "apart": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "growth": 3,
+          "apart": 3,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "growth": 3,
+          "apart": 3,
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "taken": [48, 36],
+      "growth": 3,
+      "store": 24,
+      "days": 3,
+      "ways": 1,
+      "right": [
+        {
+          "growth": 3,
+          "apart": 3,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

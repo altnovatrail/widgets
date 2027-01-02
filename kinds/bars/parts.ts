@@ -15,18 +15,35 @@
 // grows a fence's heads or passes a year, "year-back" with it; nothing else of the kind hides. The
 // parts of a scene of strips are stripsParts.ts's, those of one of points pointsParts.ts's, of a
 // ratio ratioParts.ts's, of percents percentParts.ts's, of two plans plansParts.ts's, of a job
-// jobParts.ts's.
+// jobParts.ts's, of pieces that double doublingParts.ts's, of a point moved tenfoldParts.ts's, of the
+// least there can be leastParts.ts's, of a store that is refilled storeParts.ts's.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
+import { type DoublingPart, doublingParts } from "./doublingParts.js";
 import { type JobPart, jobParts } from "./jobParts.js";
 import type { Scene } from "./kind.js";
-import { type AnyScene, isJob, isPercent, isPlans, isPoints, isRatio, isStrips } from "./modes.js";
+import { type LeastPart, leastParts } from "./leastParts.js";
+import {
+  type AnyScene,
+  isDoubling,
+  isJob,
+  isLeast,
+  isPercent,
+  isPlans,
+  isPoints,
+  isRatio,
+  isStore,
+  isStrips,
+  isTenfold,
+} from "./modes.js";
 import { type PercentPart, percentParts } from "./percentParts.js";
 import { type PlansPart, plansParts } from "./plansParts.js";
 import { type PointsPart, pointsParts } from "./pointsParts.js";
 import { type RatioPart, ratioParts } from "./ratioParts.js";
 import { type Group, maxHeld, maxItems, packOf, packPart, thingPart } from "./scene.js";
+import { type StorePart, storeParts } from "./storeParts.js";
 import { type StripsPart, stripsParts } from "./stripsParts.js";
+import { type TenfoldPart, tenfoldParts } from "./tenfoldParts.js";
 
 export type Part =
   | { readonly id: string; readonly of: "group"; readonly group: string }
@@ -43,7 +60,17 @@ export type Part =
 
 /** A part of a scene of any mode. */
 export type AnyPart =
-  Part | StripsPart | PointsPart | RatioPart | PercentPart | PlansPart | JobPart;
+  | Part
+  | StripsPart
+  | PointsPart
+  | RatioPart
+  | PercentPart
+  | PlansPart
+  | JobPart
+  | DoublingPart
+  | TenfoldPart
+  | LeastPart
+  | StorePart;
 
 /** The part of the button that puts a thing into a group, and of the one that grows its heads. */
 export const addPart = (to: string, thing: string): string => `add-${to}-${thing}`;
@@ -207,6 +234,10 @@ export function parts(scene: AnyScene, hidden: readonly string[] = []): AnyPart[
   if (isPercent(scene)) return percentParts(scene, hidden);
   if (isPlans(scene)) return plansParts(scene, hidden);
   if (isJob(scene)) return jobParts(scene, hidden);
+  if (isDoubling(scene)) return doublingParts(scene, hidden);
+  if (isTenfold(scene)) return tenfoldParts(scene, hidden);
+  if (isLeast(scene)) return leastParts(scene, hidden);
+  if (isStore(scene)) return storeParts(scene, hidden);
   return isPoints(scene) ? pointsParts(scene, hidden) : thingsParts(scene, hidden);
 }
 

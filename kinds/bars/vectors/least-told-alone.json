@@ -1,0 +1,62 @@
+{
+  "description": "Strips no one makes longer: the moves it does not play are refused.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Cats",
+          "from": 3
+        },
+        {
+          "label": "Dogs",
+          "times": 2
+        }
+      ],
+      "total": 14
+    },
+    "goal": {
+      "bound": {
+        "of": "least"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lengthen": {
+            "row": 1,
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lay": [3, 7]
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "least": [3, 7],
+      "together": 10,
+      "left": 4
+    }
+  }
+}

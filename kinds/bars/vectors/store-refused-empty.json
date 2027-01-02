@@ -1,0 +1,32 @@
+{
+  "description": "A scene refused for takers who take no more than comes in.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "growth": 5,
+      "stories": [
+        {
+          "who": 5,
+          "days": 8
+        }
+      ],
+      "who": 9
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/stories",
+        "message": "takers who take more than comes in"
+      }
+    ]
+  }
+}

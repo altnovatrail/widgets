@@ -1,0 +1,69 @@
+{
+  "description": "Strips that are at least so long with no goal, the options a guess of who is most.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Cats",
+          "from": 2
+        },
+        {
+          "label": "Dogs",
+          "times": 3
+        }
+      ],
+      "total": 12,
+      "options": [
+        {
+          "id": "cats",
+          "label": "Cats"
+        },
+        {
+          "id": "dogs",
+          "label": "Dogs"
+        }
+      ]
+    },
+    "operations": {
+      "lengthen": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lengths": [2, 6],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lengthen": {
+            "row": 1,
+            "count": 1
+          }
+        },
+        "state": {
+          "lengths": [3, 6],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dogs"
+        },
+        "state": {
+          "lengths": [3, 6],
+          "chosen": "dogs"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

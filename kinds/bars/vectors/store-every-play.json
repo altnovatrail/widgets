@@ -1,0 +1,152 @@
+{
+  "description": "Every play of a store at once: what comes in, those set apart, a time supposed and options.",
+  "scene": {
+    "store": {
+      "label": "Goats",
+      "stories": [
+        {
+          "who": 6,
+          "days": 12
+        },
+        {
+          "who": 7,
+          "days": 9
+        }
+      ],
+      "who": 9,
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        }
+      ]
+    },
+    "operations": {
+      "growth": {},
+      "takers": {},
+      "suppose": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "growth": 0,
+      "apart": 0,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "growth": 3
+        },
+        "state": {
+          "growth": 3,
+          "apart": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 3
+        },
+        "state": {
+          "growth": 3,
+          "apart": 3,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 7
+          }
+        },
+        "state": {
+          "growth": 3,
+          "apart": 3,
+          "supposed": {
+            "asked": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": -1
+        },
+        "state": {
+          "growth": 2,
+          "apart": 3,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "growth": 2,
+          "apart": 3,
+          "supposed": null,
+          "chosen": "6"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "growth": 2,
+          "apart": 3,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "taken": [72, 63],
+      "growth": 3,
+      "store": 36,
+      "days": 6,
+      "ways": 1,
+      "right": [
+        {
+          "growth": 3,
+          "apart": 3,
+          "supposed": null,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

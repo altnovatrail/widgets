@@ -1,0 +1,99 @@
+{
+  "description": "The most the first strip can be, by every way to place the total: 6, and the three ways that reach it.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Blue",
+          "from": 1
+        },
+        {
+          "label": "Red",
+          "times": 2
+        }
+      ],
+      "total": 20,
+      "options": [
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        }
+      ]
+    },
+    "operations": {
+      "lengthen": {}
+    },
+    "goal": {
+      "bound": {
+        "of": "most",
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lengths": [1, 2],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": [6, 14]
+        },
+        "state": {
+          "lengths": [6, 14],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lay": [7, 13]
+        },
+        "state": {
+          "lengths": [7, 13],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "lengths": [7, 13],
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "least": [1, 3],
+      "together": 4,
+      "left": 16,
+      "ways": 1,
+      "right": [
+        {
+          "lengths": [6, 14],
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

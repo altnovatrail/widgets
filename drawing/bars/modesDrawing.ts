@@ -15,7 +15,9 @@ import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
 import type { SceneShowings } from "../handles.js";
 import { BarsDrawing } from "./barsDrawing.js";
+import { doublingPanel } from "./doublingShown.js";
 import { jobPanel } from "./jobShown.js";
+import { leastPanel } from "./leastShown.js";
 import { ModeDrawing } from "./modeDrawing.js";
 import type { ModePanel } from "./modePanel.js";
 import { percentPanel } from "./percentShown.js";
@@ -23,7 +25,9 @@ import { plansPanel } from "./plansShown.js";
 import { PointsDrawing } from "./pointsDrawing.js";
 import { ratioPanel } from "./ratioShown.js";
 import type { AnyShowing } from "./show.js";
+import { storePanel } from "./storeShown.js";
 import { StripsDrawing } from "./stripsDrawing.js";
+import { tenfoldPanel } from "./tenfoldShown.js";
 
 type Seen = View<AnyScene, AnyState, AnyMove>;
 
@@ -64,6 +68,10 @@ const drawings: Readonly<Record<ModeName | "things", Makes>> = {
   percent: panelled(percentPanel),
   plans: panelled(plansPanel),
   job: panelled(jobPanel),
+  doubling: panelled(doublingPanel),
+  tenfold: panelled(tenfoldPanel),
+  least: panelled(leastPanel),
+  store: panelled(storePanel),
 };
 
 export class ModesDrawing

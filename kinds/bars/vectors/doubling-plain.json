@@ -1,0 +1,60 @@
+{
+  "description": "A strip of pieces with no goal: the helper and the closing alone.",
+  "scene": {
+    "doubling": {
+      "first": 2,
+      "count": 4
+    },
+    "operations": {
+      "help": {
+        "numbers": [1, 2]
+      },
+      "close": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "helper": null,
+      "closed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "help": 2
+        },
+        "state": {
+          "helper": 2,
+          "closed": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 1
+        },
+        "state": {
+          "helper": 2,
+          "closed": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 2
+        },
+        "state": {
+          "helper": 2,
+          "closed": 2
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

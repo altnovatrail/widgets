@@ -449,6 +449,22 @@ body {
 .strip-unit.job-3 {
   fill: var(--tint-5);
 }
+/* The units of a strip, its days' ends, and the flag at the least a strip can be. */
+.strip-unit.first {
+  fill: var(--tint-2);
+}
+.unit-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.75px;
+  opacity: 0.55;
+}
+.least-flag {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
 .strip-whole.trying {
   fill: var(--strip);
   stroke-dasharray: 5 3;

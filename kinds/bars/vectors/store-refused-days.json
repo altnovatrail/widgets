@@ -1,0 +1,35 @@
+{
+  "description": "A scene refused for a last story of no whole number of days.",
+  "scene": {
+    "store": {
+      "label": "Goats",
+      "stories": [
+        {
+          "who": 6,
+          "days": 12
+        },
+        {
+          "who": 7,
+          "days": 9
+        }
+      ],
+      "who": 10
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/who",
+        "message": "more takers than pieces that come in, who empty the store in a whole time, 30 at most, with 240 pieces at most"
+      }
+    ]
+  }
+}

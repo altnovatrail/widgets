@@ -1,0 +1,30 @@
+{
+  "description": "A scene refused for helpers none of which is as large as the first piece.",
+  "scene": {
+    "doubling": {
+      "first": 5,
+      "count": 4
+    },
+    "operations": {
+      "help": {
+        "numbers": [1, 10]
+      }
+    },
+    "goal": {
+      "doubled": {
+        "of": "helper"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/help/numbers",
+        "message": "one as large as the first piece"
+      }
+    ]
+  }
+}

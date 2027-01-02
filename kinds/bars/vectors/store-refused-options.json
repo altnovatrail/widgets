@@ -1,0 +1,45 @@
+{
+  "description": "A scene refused for options none of which is the answer.",
+  "scene": {
+    "store": {
+      "label": "Goats",
+      "stories": [
+        {
+          "who": 6,
+          "days": 12
+        },
+        {
+          "who": 7,
+          "days": 9
+        }
+      ],
+      "who": 9,
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        }
+      ]
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

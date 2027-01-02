@@ -1,0 +1,62 @@
+{
+  "description": "What comes in asked with no count, beside options.",
+  "scene": {
+    "store": {
+      "label": "Goats",
+      "stories": [
+        {
+          "who": 6,
+          "days": 12
+        },
+        {
+          "who": 7,
+          "days": 9
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "9",
+          "label": "9"
+        }
+      ]
+    },
+    "goal": {
+      "supply": {
+        "of": "growth"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "taken": [72, 63],
+      "growth": 3,
+      "store": 36
+    }
+  }
+}

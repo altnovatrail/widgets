@@ -1,0 +1,52 @@
+{
+  "description": "A scene refused for its form: a unit of no such name, three stories, a goal of no such name.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "unit": "week",
+      "stories": [
+        {
+          "who": 1,
+          "days": 1
+        },
+        {
+          "who": 2,
+          "days": 2
+        },
+        {
+          "who": 3,
+          "days": 3
+        }
+      ],
+      "who": 31
+    },
+    "goal": {
+      "supply": {
+        "of": "takers"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/unit",
+        "message": "one of hour, minute, day"
+      },
+      {
+        "path": "/store/stories",
+        "message": "an array of 1 to 2 items"
+      },
+      {
+        "path": "/store/who",
+        "message": "a whole number from 1 to 30"
+      },
+      {
+        "path": "/goal/supply/of",
+        "message": "one of growth, store, days"
+      }
+    ]
+  }
+}

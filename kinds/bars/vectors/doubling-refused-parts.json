@@ -1,0 +1,30 @@
+{
+  "description": "A scene refused for parts of one whole whose first is not the least, and for more of them than a phone writes.",
+  "scene": {
+    "doubling": {
+      "first": 2,
+      "count": 9,
+      "parts": true
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/doubling/first",
+        "message": "1, the least part, beside parts"
+      },
+      {
+        "path": "/doubling/count",
+        "message": "8 at most beside parts"
+      }
+    ]
+  }
+}

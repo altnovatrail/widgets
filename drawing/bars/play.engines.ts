@@ -8,8 +8,10 @@
 // with its motion.
 
 import { countsOf, standing } from "../../kinds/bars/counts.ts";
+import type { DoublingMove } from "../../kinds/bars/doubling.ts";
 import { things as bars, bars as whole } from "../../kinds/bars/index.ts";
 import type { Move } from "../../kinds/bars/kind.ts";
+import type { LeastMove } from "../../kinds/bars/least.ts";
 import type { AnyMove } from "../../kinds/bars/modes.ts";
 import {
   type PointsMove,
@@ -19,8 +21,10 @@ import {
 } from "../../kinds/bars/points.ts";
 import { headPart } from "../../kinds/bars/pointsParts.ts";
 import { headsGroup, packOf } from "../../kinds/bars/scene.ts";
+import type { StoreMove } from "../../kinds/bars/store.ts";
 import type { StripsMove, StripsState } from "../../kinds/bars/stripsKind.ts";
 import { cutButton, cutPiece, numberPart } from "../../kinds/bars/stripsParts.ts";
+import type { TenfoldMove, TenfoldScene } from "../../kinds/bars/tenfold.ts";
 import { parts as partsOf, messages as sentBy, widgetFrame } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
@@ -33,13 +37,17 @@ import {
   stillPlays,
   type Tab,
 } from "../play.engines.ts";
+import { doublingPanel } from "./doublingShown.ts";
 import { movedParts } from "./gesture.ts";
 import { jobPanel } from "./jobShown.ts";
+import { leastPanel } from "./leastShown.ts";
 import { CELL_MS } from "./motion.ts";
 import { percentPanel } from "./percentShown.ts";
 import { plansPanel } from "./plansShown.ts";
 import { ratioPanel } from "./ratioShown.ts";
 import { SAMPLE } from "./sample.ts";
+import { storePanel } from "./storeShown.ts";
+import { markPart } from "./tenfoldShown.ts";
 
 export type Vector = Played<unknown, AnyMove>;
 
@@ -60,6 +68,9 @@ export const taps = (move: AnyMove, scene?: unknown): number => {
   if ("shift" in move) return move.shift;
   if ("group" in move) return Math.abs(move.group);
   if ("hour" in move) return Math.abs(move.hour);
+  if ("lengthen" in move) return Math.abs(move.lengthen.count);
+  if ("growth" in move) return Math.abs(move.growth);
+  if ("takers" in move) return Math.abs(move.takers);
   if ("add" in move) return move.add.count;
   if ("take" in move) return move.take.count;
   if ("grow" in move) return Math.abs(move.grow.count);
@@ -236,6 +247,13 @@ export async function touch(page: Tab, vector: Vector, move: AnyMove): Promise<v
   if ("slice" in move || "hour" in move) {
     return touchPart(page, vector, move, jobPanel.tapped(move)[0]);
   }
+  if ("help" in move || "close" in move || "mark" in move || "lay" in move) {
+    return touchLaid(page, vector, move);
+  }
+  if ("lengthen" in move) return touchPart(page, vector, move, leastPanel.tapped(move)[0]);
+  if ("growth" in move || "takers" in move) {
+    return touchPart(page, vector, move, storePanel.tapped(move)[0]);
+  }
   if ("move" in move) return moveBy(page, vector, move);
   if ("pair" in move) return pairBy(page, move);
   if ("take" in move) return takeBy(page, vector, move.take);
@@ -247,6 +265,22 @@ export async function touch(page: Tab, vector: Vector, move: AnyMove): Promise<v
     return takeBy(page, vector, { from, thing: heads.grown, count: -count });
   }
   return touchPart(page, vector, move, movedParts({ move })[0]);
+}
+
+/** A helper, two closed or shares painted by a tap; every strip laid at once, no tap, by its handle. */
+async function touchLaid(
+  page: Tab,
+  vector: Vector,
+  move: Extract<
+    DoublingMove | TenfoldMove | LeastMove | StoreMove,
+    { help: number } | { close: number } | { mark: number } | { lay: readonly number[] }
+  >,
+): Promise<void> {
+  if ("lay" in move) return byHandle(page, "lay", { lengths: [...move.lay] });
+  if (!("mark" in move)) return touchPart(page, vector, move, doublingPanel.tapped(move)[0]);
+  const read = whole.read(vector.scene);
+  if (!read.ok) throw new Error("a scene the kind does not take");
+  return touchPart(page, vector, move, markPart(read.scene as TenfoldScene, move.mark));
 }
 
 /** A tap on a part for each time the move takes one, each after the parts of the tap before. */

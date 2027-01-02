@@ -1,0 +1,119 @@
+{
+  "description": "The key's third step: one share of the nine that make 30.6, written in every share, 3.4.",
+  "scene": {
+    "tenfold": {
+      "names": ["Right weight", "On the scales"],
+      "places": 1,
+      "gap": 306
+    },
+    "operations": {
+      "mark": {},
+      "write": {
+        "numbers": [3, 34, 306, 340]
+      }
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marked": 0,
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 9
+        },
+        "state": {
+          "marked": 9,
+          "written": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 340
+        },
+        "state": {
+          "marked": 9,
+          "written": 340
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 34
+        },
+        "state": {
+          "marked": 9,
+          "written": 34
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 34,
+    "asks": "value",
+    "witness": {
+      "shares": 9,
+      "one": 34,
+      "ten": 340,
+      "ways": 11,
+      "right": [
+        {
+          "marked": 0,
+          "written": 34
+        },
+        {
+          "marked": 1,
+          "written": 34
+        },
+        {
+          "marked": 2,
+          "written": 34
+        },
+        {
+          "marked": 3,
+          "written": 34
+        },
+        {
+          "marked": 4,
+          "written": 34
+        },
+        {
+          "marked": 5,
+          "written": 34
+        },
+        {
+          "marked": 6,
+          "written": 34
+        },
+        {
+          "marked": 7,
+          "written": 34
+        },
+        {
+          "marked": 8,
+          "written": 34
+        },
+        {
+          "marked": 9,
+          "written": 34
+        },
+        {
+          "marked": 10,
+          "written": 34
+        }
+      ]
+    }
+  }
+}

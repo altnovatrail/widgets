@@ -10,24 +10,32 @@ import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/bars/bars.handles.json" with { type: "json" };
 import schema from "../../kinds/bars/bars.schema.json" with { type: "json" };
 import { countsOf } from "../../kinds/bars/counts.ts";
+import type { DoublingState } from "../../kinds/bars/doubling.ts";
 import type { JobState } from "../../kinds/bars/job.ts";
 import { chosenOf, type Move, type State } from "../../kinds/bars/kind.ts";
+import type { LeastState } from "../../kinds/bars/least.ts";
 import {
   type AnyMove,
   type AnyScene,
   type AnyState,
+  isDoubling,
   isJob,
+  isLeast,
   isPercent,
   isPlans,
   isPoints,
   isRatio,
+  isStore,
   isStrips,
+  isTenfold,
 } from "../../kinds/bars/modes.ts";
 import type { PercentState } from "../../kinds/bars/percent.ts";
 import type { PlansState } from "../../kinds/bars/plans.ts";
 import type { PointsState } from "../../kinds/bars/points.ts";
 import type { RatioState } from "../../kinds/bars/ratio.ts";
+import type { StoreState } from "../../kinds/bars/store.ts";
 import type { StripsState } from "../../kinds/bars/stripsKind.ts";
+import type { TenfoldState } from "../../kinds/bars/tenfold.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
 import {
@@ -38,8 +46,10 @@ import {
   vectorsWithStart,
 } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
+import { doublingPanel } from "./doublingShown.ts";
 import { barsHandles } from "./handles.ts";
 import { jobPanel } from "./jobShown.ts";
+import { leastPanel } from "./leastShown.ts";
 import type { ModeShowing } from "./modePanel.ts";
 import { percentLayout } from "./percent.ts";
 import { percentReported } from "./percentShown.ts";
@@ -52,8 +62,10 @@ import { panelLayout } from "./rows.ts";
 import * as show from "./show.ts";
 import { answerShown, pairsShown, type Showing, stepsShown } from "./showings.ts";
 import { partsOf as shownParts } from "./shown.ts";
+import { storePanel } from "./storeShown.ts";
 import { stripsLayout } from "./strips.ts";
 import { type StripsShowing, stripsReported } from "./stripsShown.ts";
+import { tenfoldPanel } from "./tenfoldShown.ts";
 import { named, namedRows, rowVectors, stripsVectors, vectors } from "./vectors.fixture.ts";
 import { barsWidget } from "./widget.ts";
 
@@ -86,6 +98,22 @@ const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) 
   if (isJob(scene)) {
     const laid = jobPanel.layout(scene, of as JobState, 640, { lang: "en", hidden });
     return jobPanel.reported(laid, scene, undefined, "en");
+  }
+  if (isDoubling(scene)) {
+    const laid = doublingPanel.layout(scene, of as DoublingState, 640, { lang: "en", hidden });
+    return doublingPanel.reported(laid, scene, undefined, "en");
+  }
+  if (isTenfold(scene)) {
+    const laid = tenfoldPanel.layout(scene, of as TenfoldState, 640, { lang: "en", hidden });
+    return tenfoldPanel.reported(laid, scene, undefined, "en");
+  }
+  if (isLeast(scene)) {
+    const laid = leastPanel.layout(scene, of as LeastState, 640, { lang: "en", hidden });
+    return leastPanel.reported(laid, scene, undefined, "en");
+  }
+  if (isStore(scene)) {
+    const laid = storePanel.layout(scene, of as StoreState, 640, { lang: "en", hidden });
+    return storePanel.reported(laid, scene, undefined, "en");
   }
   const state = of as State;
   return shownParts(
@@ -126,6 +154,13 @@ function handleOf(move: AnyMove): { readonly name: string; readonly args: Json }
   if ("group" in move) return { name: "group", args: { count: move.group } };
   if ("slice" in move) return { name: "slice", args: { into: move.slice } };
   if ("hour" in move) return { name: "hour", args: { count: move.hour } };
+  if ("help" in move) return { name: "help", args: { number: move.help } };
+  if ("close" in move) return { name: "close", args: { piece: move.close } };
+  if ("mark" in move) return { name: "mark", args: { count: move.mark } };
+  if ("lengthen" in move) return { name: "lengthen", args: move.lengthen as unknown as Json };
+  if ("lay" in move) return { name: "lay", args: { lengths: move.lay as unknown as Json } };
+  if ("growth" in move) return { name: "growth", args: { count: move.growth } };
+  if ("takers" in move) return { name: "takers", args: { count: move.takers } };
   if ("cut" in move) return { name: "cut", args: move.cut as unknown as Json };
   if ("write" in move) return { name: "write", args: { number: move.write } };
   if ("suppose" in move) {
@@ -321,7 +356,7 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are twenty moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are twenty-seven moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
@@ -342,6 +377,13 @@ describe("the arguments of the handles of bars", () => {
       ["group", "solve"],
       ["slice", "solve"],
       ["hour", "solve"],
+      ["help", "solve"],
+      ["close", "solve"],
+      ["mark", "solve"],
+      ["lengthen", "solve"],
+      ["lay", "solve"],
+      ["growth", "solve"],
+      ["takers", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -537,6 +579,13 @@ describe("the handles of bars through the shell", () => {
       group: { count: 1 },
       slice: { into: 12 },
       hour: { count: 1 },
+      help: { number: 1 },
+      close: { piece: 1 },
+      mark: { count: 3 },
+      lengthen: { row: 1, count: 1 },
+      lay: { lengths: [1, 2] },
+      growth: { count: 1 },
+      takers: { count: 1 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {

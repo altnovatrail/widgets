@@ -6,20 +6,29 @@
 // search, of the class solve too; on strips a strip cut, its parts taken, a number written or
 // supposed, on points heads swapped, on a ratio every part of a row cut, on percents a strip cut and
 // its parts moved, on two plans one more who gets laid, on a job its strip cut and its hours played,
-// of the same class; and a row's things numbered, of the class show, from the
+// on pieces that double a helper put in front and two closed, on a point moved shares painted, on the
+// least there can be a strip longer or shorter or all laid, on a store that is refilled what comes in
+// and who is set apart, of the same class; and a row's things numbered, of the class show, from the
 // module of show handles. The shell's highlight shows a part.
+import { closedOf } from "../../kinds/bars/doubling.js";
+import { closePart, helpPart } from "../../kinds/bars/doublingParts.js";
 import { HOUR_BACK_PART, HOUR_PART, slicePart } from "../../kinds/bars/jobParts.js";
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
+import { longerPart, shorterPart } from "../../kinds/bars/leastParts.js";
 import {
   type AnyMove,
   type AnyScene,
   type AnyState,
+  isDoubling,
   isJob,
+  isLeast,
   isPercent,
   isPlans,
   isPoints,
   isRatio,
+  isStore,
   isStrips,
+  isTenfold,
   isThings,
 } from "../../kinds/bars/modes.js";
 import { DEAL_PART, growPart, optionPart, PACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
@@ -28,6 +37,7 @@ import { FEWER_PART, MORE_PART } from "../../kinds/bars/plansParts.js";
 import { type Row, splitsOf } from "../../kinds/bars/ratio.js";
 import { ASKED_PART, splitPart } from "../../kinds/bars/ratioParts.js";
 import { headsGroup } from "../../kinds/bars/scene.js";
+import { APART_PARTS, GROWTH_PARTS } from "../../kinds/bars/storeParts.js";
 import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.js";
 import { cutButton, numberPart } from "../../kinds/bars/stripsParts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
@@ -65,13 +75,15 @@ const choose: BarsHandle = {
  */
 const byButton = (
   plays: BarsHandle,
-  scenePlays: (scene: AnyScene, args: Parameters<BarsHandle["run"]>[0]) => boolean,
+  scenePlays: (scene: AnyScene, args: Parameters<BarsHandle["run"]>[0], state: AnyState) => boolean,
   button: (args: Parameters<BarsHandle["run"]>[0]) => string,
 ): BarsHandle => ({
   ...plays,
   run(args, hand) {
     const hidden =
-      hand.parts.length > 0 && scenePlays(hand.scene, args) && !hand.parts.includes(button(args));
+      hand.parts.length > 0 &&
+      scenePlays(hand.scene, args, hand.state) &&
+      !hand.parts.includes(button(args));
     return hidden ? { ok: false, reason: "bad-arguments" } : plays.run(args, hand);
   },
 });
@@ -95,13 +107,11 @@ const showAnswer: BarsHandle = {
   run: (args, hand) =>
     sceneHandle(spec("show_answer"), (scene: AnyScene, _args, state: AnyState) => {
       if (isPoints(scene)) return pointsAnswer(scene, hand.parts);
-      if (isRatio(scene) || isPlans(scene) || isJob(scene)) {
-        return modeAnswer(scene, ASKED_PART, hand.parts);
-      }
       if (isPercent(scene)) return modeAnswer(scene, askedPart(scene), hand.parts);
-      return isStrips(scene)
-        ? stripsAnswer(scene, state as StripsState, hand.parts)
-        : answerShown(scene, state as State);
+      if (isStrips(scene)) return stripsAnswer(scene, state as StripsState, hand.parts);
+      return isThings(scene)
+        ? answerShown(scene, state as State)
+        : modeAnswer(scene, ASKED_PART, hand.parts);
     }).run(args, hand),
 };
 
@@ -187,7 +197,9 @@ export const barsHandles: readonly BarsHandle[] = [
   ),
   byButton(
     moveHandle(spec("write"), (args): AnyMove => ({ write: args.number as number })),
-    eachMode(never, (scene, args) => scene.numbers?.includes(args.number as number) === true),
+    (scene, args) =>
+      (isStrips(scene) || isTenfold(scene)) &&
+      scene.numbers?.includes(args.number as number) === true,
     (args) => numberPart(args.number as number),
   ),
   moveHandle(spec("suppose"), (args): AnyMove => {
@@ -230,6 +242,44 @@ export const barsHandles: readonly BarsHandle[] = [
     moveHandle(spec("hour"), (args): AnyMove => ({ hour: args.count as number })),
     (scene) => isJob(scene) && scene.hours,
     (args) => ((args.count as number) > 0 ? HOUR_PART : HOUR_BACK_PART),
+  ),
+  byButton(
+    moveHandle(spec("help"), (args): AnyMove => ({ help: args.number as number })),
+    (scene, args) => isDoubling(scene) && scene.helpers?.includes(args.number as number) === true,
+    (args) => helpPart(args.number as number),
+  ),
+  // Of two already closed, whose button is gone, the rules refuse in their own words.
+  byButton(
+    moveHandle(spec("close"), (args): AnyMove => ({ close: args.piece as number })),
+    (scene, args, state) =>
+      isDoubling(scene) &&
+      scene.closes &&
+      (args.piece as number) <= scene.doubles.length &&
+      (args.piece as number) > closedOf(scene, state),
+    (args) => closePart(args.piece as number),
+  ),
+  moveHandle(spec("mark"), (args): AnyMove => ({ mark: args.count as number })),
+  byButton(
+    moveHandle(
+      spec("lengthen"),
+      (args): AnyMove => ({
+        lengthen: { row: args.row as number, count: args.count as number },
+      }),
+    ),
+    (scene, args) =>
+      isLeast(scene) && scene.lengthens && (args.row as number) <= scene.lines.length,
+    (args) => ((args.count as number) > 0 ? longerPart : shorterPart)(args.row as number),
+  ),
+  moveHandle(spec("lay"), (args): AnyMove => ({ lay: args.lengths as readonly number[] })),
+  byButton(
+    moveHandle(spec("growth"), (args): AnyMove => ({ growth: args.count as number })),
+    (scene) => isStore(scene) && scene.grows,
+    (args) => GROWTH_PARTS[(args.count as number) > 0 ? 2 : 0],
+  ),
+  byButton(
+    moveHandle(spec("takers"), (args): AnyMove => ({ takers: args.count as number })),
+    (scene) => isStore(scene) && scene.sets,
+    (args) => APART_PARTS[(args.count as number) > 0 ? 2 : 0],
   ),
   choose,
   sceneHandle(spec("show_steps"), (scene: AnyScene): AnyShowing | string =>

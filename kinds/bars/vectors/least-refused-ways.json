@@ -1,0 +1,42 @@
+{
+  "description": "A scene refused for strips that may be laid in more ways than the solver walks.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Ships",
+          "from": 1
+        },
+        {
+          "label": "Birds",
+          "times": 2
+        },
+        {
+          "label": "Flowers",
+          "times": 2
+        }
+      ],
+      "total": 50
+    },
+    "operations": {
+      "lengthen": {}
+    },
+    "goal": {
+      "bound": {
+        "of": "most",
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/lengthen",
+        "message": "strips that may be laid in 5000 ways at most, the options counted"
+      }
+    ]
+  }
+}

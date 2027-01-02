@@ -1,0 +1,35 @@
+{
+  "description": "A scene refused for a total that leaves the strip asked more than one length.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Owls",
+          "from": 3
+        },
+        {
+          "label": "Crows",
+          "times": 2
+        }
+      ],
+      "total": 14
+    },
+    "goal": {
+      "bound": {
+        "of": "row",
+        "row": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/least/total",
+        "message": "a total that leaves the strip asked one length"
+      }
+    ]
+  }
+}

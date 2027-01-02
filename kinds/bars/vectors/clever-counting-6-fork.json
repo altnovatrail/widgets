@@ -1,0 +1,80 @@
+{
+  "description": "The fork: the row from 6 to 96. 192 leaves the helper in, 191 puts a helper of 1 in front, which is not alike with 6, and 186 is right.",
+  "scene": {
+    "doubling": {
+      "first": 6,
+      "count": 5
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 192
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 192
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 191
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 191
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 186
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 186
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 186,
+    "asks": "value",
+    "witness": {
+      "helper": 6,
+      "piece": 192,
+      "sum": 186
+    }
+  }
+}

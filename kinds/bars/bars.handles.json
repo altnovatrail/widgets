@@ -376,7 +376,7 @@
     },
     {
       "name": "write",
-      "description": "On a scene of strips, write a number in every equal part of every strip at once, as the learner does by a tap on one of the numbers under them: the number of one part, which all of them have. The same number again lets it go, another takes its place. Refused as no-number for a number the scene does not lay, on a lesson's step that hides it, and on a scene that does not play write. The learner can undo it.",
+      "description": "On a scene of strips, write a number in every equal part of every strip at once, as the learner does by a tap on one of the numbers under them: the number of one part, which all of them have. The same number again lets it go, another takes its place. Refused as no-number for a number the scene does not lay, on a lesson's step that hides it, and on a scene that does not play write. On a scene of a point moved, write the number of one share in every share of both strips, whole, in the tenths or hundredths the scene counts: 34 is 3.4 where it counts tenths. The learner can undo it.",
       "inputSchema": {
         "description": "The number.",
         "type": "object",
@@ -395,7 +395,7 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a number and see whether it fits, as a fork's option does. On strips: of the equal part, written faded in every one — the \"?\" then keeps asking —, or of the \"?\", written faded in its place with the equal part it makes; the brace whose number it breaks is ringed in red. Else of the \"?\" alone. On percents the strip is drawn as long as it says, and the strip its percent was taken of, or the number told that does not come out, is ringed. On two plans, of who get: both strips are laid for so many, 12 at most; what lies between their ends is ringed with how many things it is. On a job, of time: what runs past the strip's end, or is not done, is ringed. A number written and an option chosen are let go; the next move, or another supposition, takes this one away, and it meets no goal. It gives the answer away where it fits, so try the learner's own number. Refused where no such number is asked or it is told already, and on a scene that does not play suppose. The learner can undo it.",
+      "description": "Suppose a number and see whether it fits, as a fork's option does. On strips: of the equal part, or of the \"?\" with the part it makes; the brace whose number it breaks is ringed in red. Else of the \"?\" alone, and what does not come out is ringed: on percents, the strip its percent was taken of or the number told; on two plans, what lies between the ends; on a job, what runs past the strip's end or is not done; on pieces that double, a sum that is no helper that closes; on a point moved, of a strip, whole, in the tenths or hundredths the scene counts, the number told; on a store that is refilled, what the last takers take and there is not. A number written and an option chosen are let go; the next move, or another supposition, takes this one away, and it meets no goal. It gives the answer away where it fits, so try the learner's own number. Refused where no such number is asked or it is told already, and on a scene that does not play suppose. The learner can undo it.",
       "inputSchema": {
         "description": "What the number is of, and the number.",
         "type": "object",
@@ -564,6 +564,163 @@
       "class": "solve"
     },
     {
+      "name": "help",
+      "description": "On a scene of pieces that double, put a piece of so many in front of the first as a helper, as the learner does by a tap on a number under the strip: another number takes its place, and the same again takes it back. The pieces closed into it stand anew. Only a helper as large as the first piece closes the row. Refused as not-offered for a number the scene does not offer, on a lesson's step that hides it, and on a scene that does not play help. The learner can undo it.",
+      "inputSchema": {
+        "description": "The helper.",
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "How much the helper is, one of the numbers the scene offers; where the pieces are parts of one whole, in the least of them.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        },
+        "required": ["number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "close",
+      "description": "On a scene of pieces that double, close two neighbours that are alike into one, as the learner does by a tap on the button between them: the helper with the first piece, then the piece they make with the second, and on, until the whole strip is one piece, twice the last. Refused as no-helper before a helper stands in front, as not-alike-1-5, with the two numbers, where the two are not alike, as closed-so where they are closed already, on a lesson's step that hides the button, and on a scene that does not play close. The learner can undo it.",
+      "inputSchema": {
+        "description": "Which two.",
+        "type": "object",
+        "properties": {
+          "piece": {
+            "description": "The piece at the right of the two, by its place from 1: 1 closes the helper with the first piece.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": ["piece"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "mark",
+      "description": "On a scene of a point moved, paint the shares the number told covers, as the learner does by a tap on a share: of a gap so many from the end of the long strip, of both together so many from the short strip on. The same number again paints none. Ten shares are the long strip, and its gap to the short one is nine. Refused as no-share where no tap paints so many, and on a scene that does not play mark. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many shares.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many shares are painted.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 101
+          }
+        },
+        "required": ["count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lengthen",
+      "description": "On a scene of the least there can be, make a strip so many units longer, or, below 0, shorter, as the learner does by the buttons + and − beside its count, one at a tap. A strip begins at exactly so many times the one before, which is not more yet; the flag under it stands at the least it can be as the one before it stands now. Refused as too-few where it would be more than a unit under where it began, as no-room where there would be over 6 more than in all, on a lesson's step that hides the button, and on a scene that does not play lengthen. The learner can undo it.",
+      "inputSchema": {
+        "description": "The strip and how many.",
+        "type": "object",
+        "properties": {
+          "row": {
+            "description": "The strip, by its place from 1, the top one first.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "count": {
+            "description": "How many units, or fewer below 0; never 0.",
+            "type": "integer",
+            "minimum": -50,
+            "maximum": 50,
+            "not": {
+              "description": "No unit.",
+              "const": 0
+            }
+          }
+        },
+        "required": ["row", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lay",
+      "description": "On a scene of the least there can be, lay every strip at once, as a fork's option does and no tap: how many are left, or are too many, is written under them, and what a strip lacks to the least it can be stands dashed. It gives the answer away where the strips are right, so lay the learner's own numbers. Refused as too-few and as no-room as lengthen is, for another number of strips than the scene has, and on a scene that does not play lengthen. The learner can undo it.",
+      "inputSchema": {
+        "description": "How long each strip is.",
+        "type": "object",
+        "properties": {
+          "lengths": {
+            "description": "How many units each strip has, the top one first.",
+            "type": "array",
+            "items": {
+              "description": "How many units.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 56
+            },
+            "minItems": 2,
+            "maxItems": 3
+          }
+        },
+        "required": ["lengths"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "growth",
+      "description": "On a scene of a store that is refilled, set so many pieces more that come in a day, or, below 0, so many fewer, as the learner does by the buttons + and − beside the count, one at a tap; the scene may count hours or minutes in their place. The pieces of all its days are laid off the end of every story's strip, and what stays is the store: where it is one in both stories, a line goes down both. Refused as too-few below none, as no-store where as many would come in as the fewest takers take, on a lesson's step that hides the button, and on a scene that does not play growth. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many more, or fewer.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many, or fewer below 0; never 0.",
+            "type": "integer",
+            "minimum": -30,
+            "maximum": 30,
+            "not": {
+              "description": "None.",
+              "const": 0
+            }
+          }
+        },
+        "required": ["count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "takers",
+      "description": "On a scene of a store that is refilled, set so many takers more of the last story apart, or, below 0, so many fewer, as the learner does by the buttons + and − beside the count, one at a tap: those apart take what comes in, one piece each, and the others take the store, whose strip is cut by days once it is known. Refused as too-few below none, as no-one-left where no one would take the store, on a lesson's step that hides the button, and on a scene that does not play takers. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many more, or fewer.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many, or fewer below 0; never 0.",
+            "type": "integer",
+            "minimum": -30,
+            "maximum": 30,
+            "not": {
+              "description": "No one.",
+              "const": 0
+            }
+          }
+        },
+        "required": ["count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "choose",
       "description": "Choose an option, as the learner does by a tap on its pill — the guess of a riddle, the answer of a task: another option moves the choice, and the one chosen, chosen again, is let go. Refused for an option the scene does not lay and on a scene with no options. The learner can undo it.",
       "inputSchema": {
@@ -584,7 +741,7 @@
     },
     {
       "name": "show_steps",
-      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, on a scene of strips, of points, of a ratio, of percents, of two plans or of a job, and on a scene of rows or a goal that compares rows.",
+      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, on a scene of strips, of points, of a ratio, of percents, of two plans, of a job, of pieces that double, of a point moved, of the least there can be or of a store that is refilled, and on a scene of rows or a goal that compares rows.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -594,7 +751,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; of how to make two rows hold as many, the things the fewest moves still put into a row laid faded at its end, and those they still take from the end of the other ringed; the group a goal names ringed; the option that answers ringed; and on a scene of strips the number written at the \"?\" beside the option's ring; and of points how many heads are of the kind asked, written after its name, beside the ring; and of a ratio, of percents, of two plans or of a job the number in the place of the \"?\", beside the ring. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where it would lay nothing.",
+      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; of how to make two rows hold as many, the things the fewest moves still put into a row laid faded at its end, and those they still take from the end of the other ringed; the group a goal names ringed; the option that answers ringed; and on a scene of strips the number written at the \"?\" beside the option's ring; and of points how many heads are of the kind asked, written after its name, beside the ring; and of every other mode the number in the place of the \"?\", beside the ring. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where it would lay nothing.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -604,7 +761,7 @@
     },
     {
       "name": "show_pairs",
-      "description": "Pair the things of two rows one to one, in green, as the learner does with a finger: the first thing of one with the first of the other and on, in the order they stand, a line between each thing and its pair, and the things of the longer row left over ringed. The rows named, or else the two the scene's goal compares, or the scene's two rows. On three or four rows name the two; a second call of the same reply lays its pairs beside the first's. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, of strips, of points, of a ratio, of percents, of two plans or of a job, for a row of a kind in packs of ten, for a row the scene does not lay, and with no rows named on one row, or on three or four rows the goal does not name.",
+      "description": "Pair the things of two rows one to one, in green, as the learner does with a finger: the first thing of one with the first of the other and on, in the order they stand, a line between each thing and its pair, and the things of the longer row left over ringed. The rows named, or else the two the scene's goal compares, or the scene's two rows. On three or four rows name the two; a second call of the same reply lays its pairs beside the first's. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, of strips, of points, of a ratio, of percents, of two plans, of a job, of pieces that double, of a point moved, of the least there can be or of a store that is refilled, for a row of a kind in packs of ten, for a row the scene does not lay, and with no rows named on one row, or on three or four rows the goal does not name.",
       "inputSchema": {
         "description": "The two rows to pair; none for those the goal compares.",
         "type": "object",

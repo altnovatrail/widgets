@@ -1,0 +1,41 @@
+{
+  "description": "A scene refused for one option twice and one past 10 000.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 1,
+      "gap": 306,
+      "options": [
+        {
+          "id": "34"
+        },
+        {
+          "id": "34"
+        },
+        {
+          "id": "10001"
+        }
+      ]
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tenfold/options/1/id",
+        "message": "an option's ID of its own"
+      },
+      {
+        "path": "/tenfold/options/2/id",
+        "message": "a whole number from 1 to 10000 in figures, with no point"
+      }
+    ]
+  }
+}

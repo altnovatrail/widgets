@@ -1,0 +1,67 @@
+{
+  "description": "The point two places on and a number supposed: 2.7 takes a hundred shares for the ninety-nine.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 1,
+      "by": 2,
+      "gap": 2475
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 27
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 27
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 25
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 25
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "shares": 99,
+      "one": 25,
+      "ten": 2500
+    }
+  }
+}

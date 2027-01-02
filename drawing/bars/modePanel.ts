@@ -48,8 +48,8 @@ export interface ModePanel<Scene, State, Move, Layout extends Size> {
   ringed?(l: Layout): ReadonlyMap<string, Box>;
   /** The figures back to front, a text in a room of its own beside the room. */
   figures(l: Layout, showing: ModeShowing | undefined): readonly Figure[];
-  /** The parts a move's tap lands on; none, for a move no tap makes. */
-  tapped(move: Move): readonly string[];
+  /** The parts a move's tap lands on, on the panel as it is laid; none, for a move no tap makes. */
+  tapped(move: Move, l?: Layout): readonly string[];
   /** The part whose look says what a tap did. */
   echoed(target: ModeTarget<Move>, l: Layout): string;
   /** The buttons that make a move, by their parts. */
@@ -82,7 +82,7 @@ export interface Line {
  * How much of the width a text is reckoned at, by the widest face, its type is chosen by: a wider
  * face is squeezed into the room, by a sixth at most, and every other keeps a type a child reads.
  */
-const LOOSE = 0.85;
+export const LOOSE = 0.85;
 
 /** A line of text no wider than its room, its type smaller where the panel's would pass it. */
 export const lineIn = (text: string, x: number, y: number, room: number, size: number): Line => ({
@@ -137,19 +137,21 @@ export interface NumberPlace {
 export const placeFigure = ({ x, y, size, room }: NumberPlace, look: string, text: string): Drawn =>
   words(`brace-number ${look}`, x, y, Math.min(size, room / (FIGURE * text.length)), text);
 
-/** A number a tap takes, as a card: into how many a strip or a part is cut. */
+/** A number a tap takes, as a card: into how many a strip or a part is cut, or one to lay. */
 export interface LaidCard {
   readonly id: string;
   readonly n: number;
+  /** How the number is written, where not as it is. */
+  readonly text?: string;
   readonly box: Box;
-  /** Whether the cut stands. */
+  /** Whether what the card lays stands. */
   readonly on: boolean;
 }
 
-/** A card with its number, filled where its cut stands. */
-export const cardFigures = ({ n, box, on }: LaidCard, size: number): Drawn[] => [
+/** A card with its number, filled where what it lays stands. */
+export const cardFigures = ({ n, text, box, on }: LaidCard, size: number): Drawn[] => [
   boxed(on ? "number-card written" : "number-card", box, 8),
-  inBoxed("option-face number-face", box, size, String(n)),
+  inBoxed("option-face number-face", box, size, text ?? String(n)),
 ];
 
 /** The options as pills, the one chosen ringed. */

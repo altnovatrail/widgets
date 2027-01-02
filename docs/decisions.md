@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R326.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R327.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7518,3 +7518,31 @@
 - cards in two rows — the lines between cards of one row would run through those between them.
 
 — *Consequence:* `kinds/line/` — `alone.ts`, `aloneParts.ts`, `zero.ts`, `axes.ts`, `stack.ts`, `beside.ts`, `registry.ts`, `kind.ts`, `operation.ts`, `parts.ts`, `schema.ts`, `line.schema.json`, `line.handles.json`, the vectors `below-zero-6-*`, `coordinates-6-*`, `weighings-6-*`, `paths-6-*`, `line-zero-*`, `line-axes-*`, `line-stack-*` and `line-beside-*`; `drawing/line/` — `alone.ts`, `alonePicture.ts`, `aloneText.ts`, `aloneZero.ts`, `aloneAxes.ts`, `aloneStack.ts`, `aloneBeside.ts`, `aloneDrawing.ts`, `kindDrawing.ts`, `lineDrawing.ts`, `bar.ts`, `main.ts`, `handles.ts`, `shapes.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/line-pictures-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The strips of grade 6, of `bars`
+
+**R326. Four lessons of grade 6 are four modes of `bars` more, each with one picture and its own moves: `doubling`, pieces that double and a helper that closes them; `tenfold`, a point moved as ten shares; `least`, strips that are at least so long; `store`, a store that is refilled. The schema is 1.21. A decimal is written by one function of the widgets, from a whole count.**
+
+- **The helper closes the row by taps, from the left**: a helper as large as the first piece closes with it, what they make with the second, and on to one piece, twice the last. Another helper stops at the first two, which are not alike, and the refusal says both numbers.
+- **The pieces are to no scale**, each wider than the one before, and the panel says so.
+- **Every number of a point moved is a whole count of tenths or hundredths**, in the scene, a move, a state and the key; the panel alone writes the decimal, with the language's own point.
+- **A tap on a share paints all the shares the told number covers**: of a difference from the long strip's end, so nine are left and the short strip is the tenth.
+- **A strip begins at exactly so many times the one before**, which is not "more than" yet, and the flag at its least moves as the one before it does.
+- **The right states are settled by the scene**, and all are listed where there are 64 at most.
+- **What comes in is set for both stories at once**, and a line goes down both stores where they are one; takers set apart then take just what comes in, and only then is the store cut by days.
+- **A number supposed is drawn as if it were so**, and what does not come out is ringed.
+
+— *Why:* spec's map of the lessons of grade 6 builds four lessons on them, each on one thing to see: a sum is the last piece twice less the helper; a point moved is nine shares more; "more than twice" is one unit past twice; two stories differ by what came in. A move that is the idea itself shows it, and a refusal that says what does not hold names the mistake. A decimal kept as a fraction of the machine's would make 1.1 + 2.2 no 3.3; a count of tenths is exact, and one function keeps the comma and the point right everywhere.
+
+— *Rejected:*
+- these as strips of `strips` with more members — a strip there has its length from the start, and here the length is what the learner finds;
+- pieces to one scale — beside 2,560 a piece of 5 is half a pixel;
+- a doubling longer than 10, or fractions of more than 8 pieces — their numbers pass under 9 px on a phone;
+- decimals in the scene, as 30.6 — a float, and a second way to write one number;
+- a share painted one at a time — nine taps for one thought, and eight states between that say nothing;
+- strips that begin empty — twenty taps before the question, which is the unit past the multiple;
+- a flag that says how many are missing — the dashed piece shows it, and the number is the step's answer;
+- a growth of its own for each story — two counts would let one meadow grow in two ways;
+- the takers set apart by a tap on each — thirty tokens on a phone are less than a finger wide.
+
+— *Consequence:* `kinds/bars/` — `asking.ts`, `modeParts.ts`, `doubling.ts`, `tenfold.ts`, `least.ts`, `store.ts`, the `…Parts.ts` and `…Schema.ts` of each, `modes.ts`, `parts.ts`, `schema.ts`, `index.ts`, `bars.schema.json`, `bars.handles.json`, the vectors `clever-counting-6-*`, `decimals-6-*`, `whole-only-6-*`, `work-rate-6-*`, `doubling-*`, `tenfold-*`, `least-*`, `store-*`; `drawing/decimal.ts`; `drawing/bars/` — `laidNumbers.ts`, `doubling.ts`, `tenfold.ts`, `least.ts`, `store.ts`, the `…Shown.ts` and `…Text.ts` of each, `counter.ts`, `modePanel.ts`, `modesDrawing.ts`, `handles.ts`, `sample.ts`, `style.css`; `drawing/cells/aloneText.ts`; their tests; `template/bars-*-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

@@ -1,0 +1,37 @@
+{
+  "description": "A task of the learner's own: food for 5 people for 12 days is food for 6 for 10.",
+  "scene": {
+    "store": {
+      "label": "People",
+      "stories": [
+        {
+          "who": 5,
+          "days": 12
+        }
+      ],
+      "growth": 0,
+      "who": 6
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "taken": [60],
+      "growth": 0,
+      "store": 60,
+      "days": 10
+    }
+  }
+}

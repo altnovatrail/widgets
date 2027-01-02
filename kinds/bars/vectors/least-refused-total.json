@@ -1,0 +1,38 @@
+{
+  "description": "A scene refused for a total short of the least of every strip.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Owls",
+          "from": 3
+        },
+        {
+          "label": "Crows",
+          "times": 2
+        },
+        {
+          "label": "Sparrows",
+          "times": 2
+        }
+      ],
+      "total": 24
+    },
+    "goal": {
+      "bound": {
+        "of": "least"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/least/total",
+        "message": "room for the least of every strip, 25 in all"
+      }
+    ]
+  }
+}

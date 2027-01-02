@@ -1,0 +1,91 @@
+{
+  "description": "The fork: 6 goats eat a meadow bare in 12 days and 7 in 9. 7 days for 9 goats forget what grows, 4 share the store among all nine, and 6 is right.",
+  "scene": {
+    "store": {
+      "label": "Goats",
+      "stories": [
+        {
+          "who": 6,
+          "days": 12
+        },
+        {
+          "who": 7,
+          "days": 9
+        }
+      ],
+      "who": 9
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 7
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 7
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 4
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 6
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 6
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "taken": [72, 63],
+      "growth": 3,
+      "store": 36,
+      "days": 6
+    }
+  }
+}

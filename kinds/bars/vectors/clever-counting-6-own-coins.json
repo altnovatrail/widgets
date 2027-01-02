@@ -1,0 +1,159 @@
+{
+  "description": "A task of the learner's own: 3 coins on the first day and twice as many each day, ten days, 3069 in all.",
+  "scene": {
+    "doubling": {
+      "label": "Coins",
+      "first": 3,
+      "count": 10
+    },
+    "operations": {
+      "help": {
+        "numbers": [1, 3]
+      },
+      "close": {}
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "helper": null,
+      "closed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "help": 3
+        },
+        "state": {
+          "helper": 3,
+          "closed": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 1
+        },
+        "state": {
+          "helper": 3,
+          "closed": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 2
+        },
+        "state": {
+          "helper": 3,
+          "closed": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 3
+        },
+        "state": {
+          "helper": 3,
+          "closed": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 4
+        },
+        "state": {
+          "helper": 3,
+          "closed": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 5
+        },
+        "state": {
+          "helper": 3,
+          "closed": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 6
+        },
+        "state": {
+          "helper": 3,
+          "closed": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 7
+        },
+        "state": {
+          "helper": 3,
+          "closed": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 8
+        },
+        "state": {
+          "helper": 3,
+          "closed": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 9
+        },
+        "state": {
+          "helper": 3,
+          "closed": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 10
+        },
+        "state": {
+          "helper": 3,
+          "closed": 10
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3069,
+    "asks": "value",
+    "witness": {
+      "helper": 3,
+      "piece": 3072,
+      "sum": 3069,
+      "ways": 1,
+      "right": [
+        {
+          "helper": 3,
+          "closed": 10
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "description": "The riddle: 1, 2, 4, 8 and 16 as one strip, and the sum chosen, 31.",
+  "scene": {
+    "doubling": {
+      "first": 1,
+      "count": 5,
+      "options": [
+        {
+          "id": "30",
+          "label": "30"
+        },
+        {
+          "id": "31",
+          "label": "31"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        }
+      ]
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "chosen": "32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "31"
+        },
+        "state": {
+          "chosen": "31"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 31,
+    "asks": "value",
+    "witness": {
+      "helper": 1,
+      "piece": 32,
+      "sum": 31
+    }
+  }
+}

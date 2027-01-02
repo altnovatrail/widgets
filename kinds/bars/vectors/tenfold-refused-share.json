@@ -1,0 +1,26 @@
+{
+  "description": "A scene refused for a gap that is no whole number of nine shares.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 1,
+      "gap": 305
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tenfold/gap",
+        "message": "9 times a whole number, which 10 times is 10000 at most"
+      }
+    ]
+  }
+}

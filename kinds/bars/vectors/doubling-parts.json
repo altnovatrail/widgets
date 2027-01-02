@@ -1,0 +1,239 @@
+{
+  "description": "Eight parts of one whole, from 1/256 to 1/2, the most a phone writes, and a sum supposed in them.",
+  "scene": {
+    "doubling": {
+      "label": "Cake",
+      "first": 1,
+      "count": 8,
+      "parts": true,
+      "options": [
+        {
+          "id": "255",
+          "label": "255/256"
+        },
+        {
+          "id": "256",
+          "label": "1"
+        }
+      ]
+    },
+    "operations": {
+      "help": {
+        "numbers": [1, 2]
+      },
+      "close": {},
+      "suppose": {}
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "helper": null,
+      "closed": 0,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "help": 1
+        },
+        "state": {
+          "helper": 1,
+          "closed": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 1
+        },
+        "state": {
+          "helper": 1,
+          "closed": 1,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 2
+        },
+        "state": {
+          "helper": 1,
+          "closed": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 3
+        },
+        "state": {
+          "helper": 1,
+          "closed": 3,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 4
+        },
+        "state": {
+          "helper": 1,
+          "closed": 4,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 5
+        },
+        "state": {
+          "helper": 1,
+          "closed": 5,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 6
+        },
+        "state": {
+          "helper": 1,
+          "closed": 6,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 7
+        },
+        "state": {
+          "helper": 1,
+          "closed": 7,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 8
+        },
+        "state": {
+          "helper": 1,
+          "closed": 8,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "255"
+        },
+        "state": {
+          "helper": 1,
+          "closed": 8,
+          "supposed": null,
+          "chosen": "255"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 256
+          }
+        },
+        "state": {
+          "helper": null,
+          "closed": 0,
+          "supposed": {
+            "asked": 256
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 254
+          }
+        },
+        "state": {
+          "helper": null,
+          "closed": 0,
+          "supposed": {
+            "asked": 254
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 255
+          }
+        },
+        "state": {
+          "helper": null,
+          "closed": 0,
+          "supposed": {
+            "asked": 255
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 255,
+    "asks": "value",
+    "witness": {
+      "helper": 1,
+      "piece": 256,
+      "sum": 255,
+      "ways": 1,
+      "right": [
+        {
+          "helper": 1,
+          "closed": 8,
+          "supposed": null,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

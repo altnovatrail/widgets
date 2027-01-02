@@ -1,0 +1,69 @@
+{
+  "description": "The riddle: 12 litres at first, 1 runs in a day and 3 are taken, enough for 6 days.",
+  "scene": {
+    "store": {
+      "label": "Litres taken",
+      "first": 12,
+      "growth": 1,
+      "who": 3,
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "taken": [],
+      "growth": 1,
+      "store": 12,
+      "days": 6
+    }
+  }
+}

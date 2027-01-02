@@ -1,0 +1,135 @@
+{
+  "description": "A task of the learner's own: 1/2, 1/4 and so on to 1/64, told in the least part, 63 of 64.",
+  "scene": {
+    "doubling": {
+      "first": 1,
+      "count": 6,
+      "parts": true
+    },
+    "operations": {
+      "help": {
+        "numbers": [1, 2]
+      },
+      "close": {}
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "helper": null,
+      "closed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "help": 2
+        },
+        "state": {
+          "helper": 2,
+          "closed": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 1
+        },
+        "refused": "not-alike-2-1"
+      },
+      {
+        "move": {
+          "help": 1
+        },
+        "state": {
+          "helper": 1,
+          "closed": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 1
+        },
+        "state": {
+          "helper": 1,
+          "closed": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 2
+        },
+        "state": {
+          "helper": 1,
+          "closed": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 3
+        },
+        "state": {
+          "helper": 1,
+          "closed": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 4
+        },
+        "state": {
+          "helper": 1,
+          "closed": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 5
+        },
+        "state": {
+          "helper": 1,
+          "closed": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "close": 6
+        },
+        "state": {
+          "helper": 1,
+          "closed": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 63,
+    "asks": "value",
+    "witness": {
+      "helper": 1,
+      "piece": 64,
+      "sum": 63,
+      "ways": 1,
+      "right": [
+        {
+          "helper": 1,
+          "closed": 6
+        }
+      ]
+    }
+  }
+}

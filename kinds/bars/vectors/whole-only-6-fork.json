@@ -1,0 +1,95 @@
+{
+  "description": "The fork: at least 5 lemons and more than four times as many limes, 29 in all. 21 limes leave three fruits over, 25 stand beside 4 lemons alone, and 24 is right; a sixth lemon asks for 25 limes, 31 in all.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Lemons",
+          "from": 5
+        },
+        {
+          "label": "Limes",
+          "times": 4
+        }
+      ],
+      "total": 29
+    },
+    "operations": {
+      "lengthen": {}
+    },
+    "goal": {
+      "bound": {
+        "of": "row",
+        "row": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lengths": [5, 20]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": [5, 21]
+        },
+        "state": {
+          "lengths": [5, 21]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": [4, 25]
+        },
+        "state": {
+          "lengths": [4, 25]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": [5, 24]
+        },
+        "state": {
+          "lengths": [5, 24]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": [6, 25]
+        },
+        "state": {
+          "lengths": [6, 25]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "least": [5, 21],
+      "together": 26,
+      "left": 3,
+      "ways": 1,
+      "right": [
+        {
+          "lengths": [5, 24]
+        }
+      ]
+    }
+  }
+}

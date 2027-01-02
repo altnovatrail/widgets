@@ -1,0 +1,92 @@
+{
+  "description": "What is left once each strip stands at its least, 1 of 26, with the strips to lay and options.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Owls",
+          "from": 3
+        },
+        {
+          "label": "Crows",
+          "times": 2
+        },
+        {
+          "label": "Sparrows",
+          "times": 2
+        }
+      ],
+      "total": 26,
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        }
+      ]
+    },
+    "operations": {
+      "lengthen": {}
+    },
+    "goal": {
+      "bound": {
+        "of": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lengths": [3, 6, 12],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": [3, 7, 15]
+        },
+        "state": {
+          "lengths": [3, 7, 15],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "lengths": [3, 7, 15],
+          "chosen": "1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "least": [3, 7, 15],
+      "together": 25,
+      "left": 1,
+      "ways": 1,
+      "right": [
+        {
+          "lengths": [3, 7, 15],
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

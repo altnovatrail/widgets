@@ -1,0 +1,39 @@
+{
+  "description": "A scene refused for a strip named where what is left is asked, and for none to spare.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Owls",
+          "from": 3
+        },
+        {
+          "label": "Crows",
+          "times": 2
+        }
+      ],
+      "total": 10
+    },
+    "goal": {
+      "bound": {
+        "of": "left",
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/bound/row",
+        "message": "no row of what is left"
+      },
+      {
+        "path": "/least/total",
+        "message": "more than the least in all"
+      }
+    ]
+  }
+}

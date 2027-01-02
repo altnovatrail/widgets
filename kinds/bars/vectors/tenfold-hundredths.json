@@ -1,0 +1,201 @@
+{
+  "description": "Hundredths: a gap of 29.25 over nine shares, 3.25 each, every play beside options.",
+  "scene": {
+    "tenfold": {
+      "names": ["The price", "On the screen"],
+      "places": 2,
+      "gap": 2925,
+      "options": [
+        {
+          "id": "325"
+        },
+        {
+          "id": "2925"
+        },
+        {
+          "id": "3250"
+        }
+      ]
+    },
+    "operations": {
+      "mark": {},
+      "write": {
+        "numbers": [30, 325, 3250]
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marked": 0,
+      "written": null,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 9
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 325
+        },
+        "state": {
+          "marked": 9,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 2925
+          }
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": {
+            "asked": 2925
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "325"
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": null,
+          "chosen": "325"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "325"
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 325
+        },
+        "state": {
+          "marked": 9,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 325,
+    "asks": "value",
+    "witness": {
+      "shares": 9,
+      "one": 325,
+      "ten": 3250,
+      "ways": 11,
+      "right": [
+        {
+          "marked": 0,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 1,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 2,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 3,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 4,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 5,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 6,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 7,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 8,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 9,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 10,
+          "written": 325,
+          "supposed": null,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

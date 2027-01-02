@@ -1,0 +1,31 @@
+{
+  "description": "A scene refused for a story of over 240 pieces.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "growth": 1,
+      "stories": [
+        {
+          "who": 30,
+          "days": 9
+        }
+      ]
+    },
+    "goal": {
+      "supply": {
+        "of": "store"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/stories/0",
+        "message": "a story of 240 pieces at most"
+      }
+    ]
+  }
+}

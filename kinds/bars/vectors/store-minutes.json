@@ -1,0 +1,205 @@
+{
+  "description": "The most a phone holds: thirty takers, one story beside a growth told, minutes, and a count of those set apart.",
+  "scene": {
+    "store": {
+      "label": "Visitors",
+      "unit": "minute",
+      "stories": [
+        {
+          "who": 20,
+          "days": 12
+        }
+      ],
+      "growth": 10,
+      "who": 30,
+      "options": [
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        }
+      ]
+    },
+    "operations": {
+      "takers": {},
+      "suppose": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": 0,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 1,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 3,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 4,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 5,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 6,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 7,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 8,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 9,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 10,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "apart": 10,
+          "supposed": null,
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 8
+          }
+        },
+        "state": {
+          "apart": 0,
+          "supposed": {
+            "asked": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "taken": [240],
+      "growth": 10,
+      "store": 120,
+      "days": 6,
+      "ways": 1,
+      "right": [
+        {
+          "apart": 10,
+          "supposed": null,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

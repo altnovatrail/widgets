@@ -3,19 +3,14 @@
 // Numbers are written by the language: a point or a comma before the hundredths.
 import type { AloneName } from "../../kinds/cells/alone.js";
 import type { PullSide } from "../../kinds/cells/pull.js";
+import { decimalText } from "../decimal.js";
 import type { Language } from "./text.js";
 
 /** A sum of a picture as its line writes it, its numbers and signs the same in every language. */
 export const sum = (said: string, makes: number): string => `${said} = ${makes}`;
 
 /** A whole number of hundredths, its point a comma in Russian and no zero left at the end. */
-export function hundredths(count: number, lang: Language): string {
-  const rest = count % 100;
-  const whole = String((count - rest) / 100);
-  if (rest === 0) return whole;
-  const digits = String(rest).padStart(2, "0").replace(/0$/, "");
-  return `${whole}${lang === "ru" ? "," : "."}${digits}`;
-}
+export const hundredths = (count: number, lang: Language): string => decimalText(count, 2, lang);
 
 /** So many percents, the sign apart by a space that holds the line; signed where it is a change. */
 export const percents = (n: number): string => `${n}\u00a0%`;

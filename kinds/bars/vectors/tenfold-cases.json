@@ -1,0 +1,369 @@
+{
+  "description": "The moves on a point moved and their refusals: shares painted and let go, no such share, a number written, changed and let go, one supposed, an option, and the moves of other modes.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 1,
+      "gap": 306,
+      "options": [
+        {
+          "id": "34"
+        },
+        {
+          "id": "306"
+        }
+      ]
+    },
+    "operations": {
+      "mark": {},
+      "write": {
+        "numbers": [34, 306]
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marked": 0,
+      "written": null,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 9
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 9
+        },
+        "state": {
+          "marked": 0,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 11
+        },
+        "refused": "no-share"
+      },
+      {
+        "move": {
+          "mark": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "marked": 3,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 10
+        },
+        "state": {
+          "marked": 10,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 306
+        },
+        "state": {
+          "marked": 10,
+          "written": 306,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 34
+        },
+        "state": {
+          "marked": 10,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 34
+        },
+        "state": {
+          "marked": 10,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 7
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "write": "34"
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 306
+          }
+        },
+        "state": {
+          "marked": 0,
+          "written": null,
+          "supposed": {
+            "asked": 306
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 9
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 34
+          }
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": {
+            "asked": 34
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 34
+        },
+        "state": {
+          "marked": 9,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 1
+          }
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": {
+            "asked": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "34"
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": null,
+          "chosen": "34"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "34"
+        },
+        "state": {
+          "marked": 9,
+          "written": null,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 3
+          }
+        },
+        "refused": "not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "close": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "mark": 9,
+          "write": 34
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 34,
+    "asks": "value",
+    "witness": {
+      "shares": 9,
+      "one": 34,
+      "ten": 340,
+      "ways": 11,
+      "right": [
+        {
+          "marked": 0,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 1,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 2,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 3,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 4,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 5,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 6,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 7,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 8,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 9,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        },
+        {
+          "marked": 10,
+          "written": 34,
+          "supposed": null,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

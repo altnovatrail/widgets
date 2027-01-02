@@ -1,0 +1,271 @@
+{
+  "description": "The moves on a store that is refilled and their refusals: none to take back, a growth that leaves no store, no one left to take it, a time supposed, an option, and the moves of other modes.",
+  "scene": {
+    "store": {
+      "label": "Goats",
+      "stories": [
+        {
+          "who": 4,
+          "days": 6
+        },
+        {
+          "who": 5,
+          "days": 4
+        }
+      ],
+      "who": 6,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        }
+      ]
+    },
+    "operations": {
+      "growth": {},
+      "takers": {},
+      "suppose": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "growth": 0,
+      "apart": 0,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "growth": -1
+        },
+        "refused": "too-few"
+      },
+      {
+        "move": {
+          "growth": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "growth": 31
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "growth": 3
+        },
+        "state": {
+          "growth": 3,
+          "apart": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "growth": 1
+        },
+        "refused": "no-store"
+      },
+      {
+        "move": {
+          "growth": -1
+        },
+        "state": {
+          "growth": 2,
+          "apart": 0,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": -1
+        },
+        "refused": "too-few"
+      },
+      {
+        "move": {
+          "takers": 5
+        },
+        "state": {
+          "growth": 2,
+          "apart": 5,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "refused": "no-one-left"
+      },
+      {
+        "move": {
+          "takers": -3
+        },
+        "state": {
+          "growth": 2,
+          "apart": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "takers": "1"
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 4
+          }
+        },
+        "state": {
+          "growth": 0,
+          "apart": 0,
+          "supposed": {
+            "asked": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 2
+        },
+        "state": {
+          "growth": 0,
+          "apart": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 3
+          }
+        },
+        "state": {
+          "growth": 0,
+          "apart": 2,
+          "supposed": {
+            "asked": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 3
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "growth": 0,
+          "apart": 2,
+          "supposed": null,
+          "chosen": "3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "growth": 0,
+          "apart": 2,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "refused": "no-option"
+      }
+    ],
+    [
+      {
+        "move": {
+          "hour": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "growth": 1,
+          "takers": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lay": [1, 2]
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "taken": [24, 20],
+      "growth": 2,
+      "store": 12,
+      "days": 3,
+      "ways": 1,
+      "right": [
+        {
+          "growth": 2,
+          "apart": 2,
+          "supposed": null,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

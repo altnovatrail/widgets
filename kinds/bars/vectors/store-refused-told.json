@@ -1,0 +1,35 @@
+{
+  "description": "A scene refused for a growth told beside the two stories that tell it.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "growth": 4,
+      "stories": [
+        {
+          "who": 9,
+          "days": 8
+        },
+        {
+          "who": 12,
+          "days": 5
+        }
+      ]
+    },
+    "goal": {
+      "supply": {
+        "of": "store"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/store/growth",
+        "message": "not told beside the stories that tell it"
+      }
+    ]
+  }
+}

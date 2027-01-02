@@ -101,7 +101,7 @@ export class ModeDrawing<
       ...this.shown(view, l).map((part) => [part.id, part.box] as const),
       ...(this.#panel.ringed?.(l) ?? []),
     ]);
-    const tapped = (move: Move) => this.#panel.tapped(move);
+    const tapped = (move: Move) => this.#panel.tapped(move, l);
     const marks = modeMarks(tapped, showing, view.lesson, this.highlights, cursor);
     return {
       label: panel,

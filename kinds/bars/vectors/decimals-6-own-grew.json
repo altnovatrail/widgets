@@ -1,0 +1,30 @@
+{
+  "description": "A task of the learner's own: with its point moved a number grew by 41.4, and it is 4.6.",
+  "scene": {
+    "tenfold": {
+      "names": ["The number", "Its point moved"],
+      "places": 1,
+      "gap": 414
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 46,
+    "asks": "value",
+    "witness": {
+      "shares": 9,
+      "one": 46,
+      "ten": 460
+    }
+  }
+}

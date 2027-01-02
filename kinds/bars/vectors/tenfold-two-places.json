@@ -1,0 +1,98 @@
+{
+  "description": "The point two places on and both numbers told together: a share and ninety-nine more, and the short strip painted first.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 2,
+      "by": 2,
+      "both": 2525,
+      "options": [
+        {
+          "id": "99"
+        },
+        {
+          "id": "100"
+        },
+        {
+          "id": "101"
+        }
+      ]
+    },
+    "operations": {
+      "mark": {}
+    },
+    "goal": {
+      "shifted": {
+        "of": "shares"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marked": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 1
+        },
+        "state": {
+          "marked": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 2
+        },
+        "state": {
+          "marked": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 101
+        },
+        "state": {
+          "marked": 101,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "101"
+        },
+        "state": {
+          "marked": 101,
+          "chosen": "101"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 101,
+    "asks": "value",
+    "witness": {
+      "shares": 101,
+      "one": 25,
+      "ten": 2500,
+      "ways": 1,
+      "right": [
+        {
+          "marked": 101,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

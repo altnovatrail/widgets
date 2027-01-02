@@ -1,0 +1,134 @@
+{
+  "description": "The key's fourth step: what the scales show, ten shares of 3.4, 34.",
+  "scene": {
+    "tenfold": {
+      "names": ["Right weight", "On the scales"],
+      "places": 1,
+      "gap": 306,
+      "options": [
+        {
+          "id": "340"
+        },
+        {
+          "id": "306"
+        },
+        {
+          "id": "34"
+        }
+      ]
+    },
+    "operations": {
+      "mark": {},
+      "write": {
+        "numbers": [3, 34, 340]
+      }
+    },
+    "goal": {
+      "shifted": {
+        "of": "ten"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marked": 0,
+      "written": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 34
+        },
+        "state": {
+          "marked": 0,
+          "written": 34,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "340"
+        },
+        "state": {
+          "marked": 0,
+          "written": 34,
+          "chosen": "340"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 340,
+    "asks": "value",
+    "witness": {
+      "shares": 9,
+      "one": 34,
+      "ten": 340,
+      "ways": 11,
+      "right": [
+        {
+          "marked": 0,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 1,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 2,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 3,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 4,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 5,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 6,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 7,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 8,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 9,
+          "written": 34,
+          "chosen": null
+        },
+        {
+          "marked": 10,
+          "written": 34,
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "description": "The moves on strips that are at least so long and their refusals: one and several, too few, past the total by more than six, all laid at once, an option, and the moves of other modes.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Cats",
+          "from": 3
+        },
+        {
+          "label": "Dogs",
+          "times": 2
+        }
+      ],
+      "total": 14,
+      "options": [
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        }
+      ]
+    },
+    "operations": {
+      "lengthen": {}
+    },
+    "goal": {
+      "bound": {
+        "of": "least"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lengths": [3, 6],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lengthen": {
+            "row": 1,
+            "count": -1
+          }
+        },
+        "state": {
+          "lengths": [2, 6],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 1,
+            "count": -1
+          }
+        },
+        "refused": "too-few"
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 2,
+            "count": 12
+          }
+        },
+        "state": {
+          "lengths": [2, 18],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 2,
+            "count": 1
+          }
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 3,
+            "count": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 0,
+            "count": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 1,
+            "count": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 1,
+            "count": 51
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lengthen": {
+            "row": 1,
+            "count": 1,
+            "more": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lengthen": 3
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": [3, 7]
+        },
+        "state": {
+          "lengths": [3, 7],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lay": [1, 7]
+        },
+        "refused": "too-few"
+      },
+      {
+        "move": {
+          "lay": [3, 18]
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "lay": [3]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lay": [3, 7.5]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "lay": "3"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "lengths": [3, 7],
+          "chosen": "11"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "lengths": [3, 7],
+          "chosen": "10"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "lengths": [3, 7],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "refused": "no-option"
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 10
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lay": [3, 7],
+          "lengthen": {
+            "row": 1,
+            "count": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "least": [3, 7],
+      "together": 10,
+      "left": 4,
+      "ways": 1,
+      "right": [
+        {
+          "lengths": [3, 7],
+          "chosen": null
+        }
+      ]
+    }
+  }
+}

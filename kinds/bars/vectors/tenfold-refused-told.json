@@ -1,0 +1,27 @@
+{
+  "description": "A scene refused for the gap and both told at once.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 1,
+      "gap": 306,
+      "both": 374
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tenfold",
+        "message": "one number told, gap or both"
+      }
+    ]
+  }
+}

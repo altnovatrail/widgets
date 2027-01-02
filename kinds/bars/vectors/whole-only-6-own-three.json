@@ -1,0 +1,43 @@
+{
+  "description": "A task of the learner's own: at least 2, more than three times and more than three times as many, 32 in all: 2, 7 and 23.",
+  "scene": {
+    "least": {
+      "rows": [
+        {
+          "label": "Foxes",
+          "from": 2
+        },
+        {
+          "label": "Hares",
+          "times": 3
+        },
+        {
+          "label": "Mice",
+          "times": 3
+        }
+      ],
+      "total": 32
+    },
+    "goal": {
+      "bound": {
+        "of": "row",
+        "row": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 23,
+    "asks": "value",
+    "witness": {
+      "least": [2, 7, 22],
+      "together": 31,
+      "left": 1
+    }
+  }
+}

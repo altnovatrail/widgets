@@ -1,0 +1,52 @@
+{
+  "description": "A scene refused for a growth set where it is told and asked, takers set apart with no last story, and a supposition where no time is asked.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "growth": 0,
+      "stories": [
+        {
+          "who": 5,
+          "days": 8
+        }
+      ]
+    },
+    "operations": {
+      "growth": {},
+      "takers": {},
+      "suppose": {}
+    },
+    "goal": {
+      "supply": {
+        "of": "growth"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/growth",
+        "message": "a growth that is not told"
+      },
+      {
+        "path": "/operations/takers",
+        "message": "who beside it"
+      },
+      {
+        "path": "/operations/takers",
+        "message": "a piece at least that comes in"
+      },
+      {
+        "path": "/operations/suppose",
+        "message": "a goal that asks the days beside it"
+      },
+      {
+        "path": "/goal/supply/of",
+        "message": "a growth that is not told"
+      }
+    ]
+  }
+}

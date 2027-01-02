@@ -1,0 +1,44 @@
+{
+  "description": "A scene refused for its form: parts that is false, helpers out of order, a goal and an operation of no such name.",
+  "scene": {
+    "doubling": {
+      "first": 1,
+      "count": 4,
+      "parts": false
+    },
+    "operations": {
+      "help": {
+        "numbers": [10, 1]
+      },
+      "cut": {}
+    },
+    "goal": {
+      "doubled": {
+        "of": "all"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/doubling/parts",
+        "message": "true, or no such member"
+      },
+      {
+        "path": "/goal/doubled/of",
+        "message": "one of helper, piece, sum"
+      },
+      {
+        "path": "/operations/cut",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/operations/help/numbers/1",
+        "message": "numbers from the least up"
+      }
+    ]
+  }
+}

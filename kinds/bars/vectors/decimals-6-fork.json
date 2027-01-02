@@ -1,0 +1,81 @@
+{
+  "description": "The fork: the right number and the wrong one are 19.8 together. 2.2 takes nine shares and comes to 24.2, 1.98 takes ten and comes to 21.78, and 1.8 is right.",
+  "scene": {
+    "tenfold": {
+      "names": ["Right", "Wrong"],
+      "places": 2,
+      "both": 1980
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 220
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 220
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 198
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 198
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 180
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 180
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 180,
+    "asks": "value",
+    "witness": {
+      "shares": 11,
+      "one": 180,
+      "ten": 1800
+    }
+  }
+}

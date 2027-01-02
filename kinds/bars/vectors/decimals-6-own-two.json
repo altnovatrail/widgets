@@ -1,0 +1,78 @@
+{
+  "description": "A task of the learner's own: the point two places on, 247.5 more, 2.5.",
+  "scene": {
+    "tenfold": {
+      "names": ["The number", "Its point moved"],
+      "places": 1,
+      "by": 2,
+      "gap": 2475
+    },
+    "operations": {
+      "mark": {},
+      "write": {
+        "numbers": [25, 275]
+      }
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marked": 0,
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 99
+        },
+        "state": {
+          "marked": 99,
+          "written": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 25
+        },
+        "state": {
+          "marked": 99,
+          "written": 25
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 25,
+    "asks": "value",
+    "witness": {
+      "shares": 99,
+      "one": 25,
+      "ten": 2500,
+      "ways": 3,
+      "right": [
+        {
+          "marked": 0,
+          "written": 25
+        },
+        {
+          "marked": 99,
+          "written": 25
+        },
+        {
+          "marked": 100,
+          "written": 25
+        }
+      ]
+    }
+  }
+}

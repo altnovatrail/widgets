@@ -1,0 +1,46 @@
+{
+  "description": "A store told with no goal: what takes it and those set apart alone.",
+  "scene": {
+    "store": {
+      "label": "Cows",
+      "first": 20,
+      "growth": 2,
+      "who": 7
+    },
+    "operations": {
+      "takers": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "apart": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "takers": 1
+        },
+        "state": {
+          "apart": 2
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

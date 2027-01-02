@@ -1,0 +1,25 @@
+{
+  "description": "A scene refused for no number told.",
+  "scene": {
+    "tenfold": {
+      "names": ["Short", "Long"],
+      "places": 1
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tenfold",
+        "message": "one number told, gap or both"
+      }
+    ]
+  }
+}

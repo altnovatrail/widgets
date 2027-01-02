@@ -1,0 +1,55 @@
+{
+  "description": "A scene refused for its form: three names, three places, a number to write twice, an option with a point.",
+  "scene": {
+    "tenfold": {
+      "names": ["A", "B", "C"],
+      "places": 3,
+      "gap": 306,
+      "options": [
+        {
+          "id": "3.4"
+        },
+        {
+          "id": "34"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [34, 34]
+      }
+    },
+    "goal": {
+      "shifted": {
+        "of": "two"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tenfold/names",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/tenfold/places",
+        "message": "a whole number from 1 to 2"
+      },
+      {
+        "path": "/tenfold/options/0/id",
+        "message": "a whole number from 1 to 10000 in figures, with no point"
+      },
+      {
+        "path": "/goal/shifted/of",
+        "message": "one of shares, one, ten"
+      },
+      {
+        "path": "/operations/write/numbers/1",
+        "message": "numbers from the least up"
+      }
+    ]
+  }
+}

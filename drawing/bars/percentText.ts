@@ -149,7 +149,8 @@ export const lookOf = (
   lang: Language,
 ): string => words[lang][look];
 export const tryingLook = (n: string, lang: Language): string => filled(words[lang].trying, { n });
-export const answerLook = (n: number, lang: Language): string => filled(words[lang].answer, { n });
+export const answerLook = (n: number | string, lang: Language): string =>
+  filled(words[lang].answer, { n });
 
 export const optionLooks = (
   lang: Language,

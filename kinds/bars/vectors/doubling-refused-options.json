@@ -1,0 +1,35 @@
+{
+  "description": "A scene refused for options none of which is the answer.",
+  "scene": {
+    "doubling": {
+      "first": 2,
+      "count": 4,
+      "options": [
+        {
+          "id": "32",
+          "label": "32"
+        },
+        {
+          "id": "28",
+          "label": "28"
+        }
+      ]
+    },
+    "goal": {
+      "doubled": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/doubling/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

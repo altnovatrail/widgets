@@ -1,0 +1,33 @@
+{
+  "description": "A scene refused for closing with no helper, and for a supposition where the piece is asked.",
+  "scene": {
+    "doubling": {
+      "first": 2,
+      "count": 4
+    },
+    "operations": {
+      "close": {},
+      "suppose": {}
+    },
+    "goal": {
+      "doubled": {
+        "of": "piece"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/close",
+        "message": "help beside it"
+      },
+      {
+        "path": "/operations/suppose",
+        "message": "a goal that asks the sum beside it"
+      }
+    ]
+  }
+}

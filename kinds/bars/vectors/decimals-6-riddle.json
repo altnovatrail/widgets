@@ -1,0 +1,64 @@
+{
+  "description": "The riddle: a number and the same digits with the point one place to the right make 16.5 together, 1.5.",
+  "scene": {
+    "tenfold": {
+      "names": ["The number", "Its point moved"],
+      "places": 1,
+      "both": 165,
+      "options": [
+        {
+          "id": "15"
+        },
+        {
+          "id": "165"
+        },
+        {
+          "id": "10"
+        }
+      ]
+    },
+    "goal": {
+      "shifted": {
+        "of": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "chosen": "15"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "shares": 11,
+      "one": 15,
+      "ten": 150
+    }
+  }
+}

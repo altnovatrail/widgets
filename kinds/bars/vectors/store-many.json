@@ -1,0 +1,56 @@
+{
+  "description": "Thirty takers in one row, the most a story has: on a phone each is a small square, and all of them stand within the panel.",
+  "scene": {
+    "store": {
+      "label": "Ants",
+      "first": 60,
+      "growth": 0,
+      "who": 30,
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        }
+      ]
+    },
+    "goal": {
+      "supply": {
+        "of": "days"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "taken": [],
+      "growth": 0,
+      "store": 60,
+      "days": 2
+    }
+  }
+}
