@@ -1,0 +1,33 @@
+{
+  "description": "Groups no whole numbers level: 31 children cannot be 2 girls for each boy.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "girls",
+        "mean": 14
+      },
+      "right": {
+        "name": "boys",
+        "mean": 20
+      },
+      "mean": 16,
+      "total": 31,
+      "moves": ["distance", "shift"],
+      "numbers": [2, 3, 4, 6]
+    },
+    "goal": {
+      "group": "left"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/lever/total",
+        "message": "groups that level the beam in whole numbers"
+      }
+    ]
+  }
+}

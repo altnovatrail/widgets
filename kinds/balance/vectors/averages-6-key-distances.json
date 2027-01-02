@@ -1,0 +1,246 @@
+{
+  "description": "The key's first step: how far each group's mean is from the mean of all, 2 below and 4 above. A wrong number stays as it is written; the same number again is taken back.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "girls",
+        "mean": 14
+      },
+      "right": {
+        "name": "boys",
+        "mean": 20
+      },
+      "mean": 16,
+      "total": 30,
+      "moves": ["distance", "shift"],
+      "numbers": [2, 3, 4, 6]
+    },
+    "goal": {
+      "distances": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "distances": {
+        "left": null,
+        "right": null
+      },
+      "groups": {
+        "left": 15,
+        "right": 15
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 2
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": null
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 4
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 6
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 6,
+            "right": null
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 6
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 6,
+            "right": 6
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 6
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 6,
+            "right": null
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 2
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": null
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 4
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 4
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 4,
+            "right": null
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 2
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 4,
+            "right": 2
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "distance": {
+            "group": "left",
+            "number": 2
+          }
+        },
+        {
+          "distance": {
+            "group": "right",
+            "number": 4
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "distances": {
+          "left": 2,
+          "right": 4
+        },
+        "groups": {
+          "left": 15,
+          "right": 15
+        }
+      }
+    ]
+  }
+}

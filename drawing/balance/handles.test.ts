@@ -9,6 +9,7 @@ import type { Json } from "../../cores/kind.ts";
 import { maxAlike } from "../../kinds/balance/alike.ts";
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.ts";
+import { ends, maxGroup, maxMean } from "../../kinds/balance/lever.ts";
 import { maxBalances, maxCount, maxPlaces, maxRowNumber } from "../../kinds/balance/scene.ts";
 import { places } from "../../kinds/balance/trial.ts";
 import { idPattern, maxIdLength } from "../../kinds/line/things.ts";
@@ -42,7 +43,7 @@ const stand = () =>
 const opened = (params: Record<string, unknown>) => openStand(balanceWidget, stand, params);
 
 // The handle that plays a tap or a move of the box or the balances: choose, order, swap, take,
-// suppose, off, share, join or halve, its arguments the move's. A move on the rows of moves no handle makes.
+// suppose, off, share, join or halve, or on a beam distance, shift or place, its arguments the move's. A move on the rows of moves no handle makes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as Readonly<Record<string, unknown>>;
   if (typeof m.off === "string") {
@@ -60,10 +61,11 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if (typeof m.join === "number") return { name: "join", args: { row: m.join } };
   if (m.halve === true) return { name: "halve", args: {} };
   if (m.share === true) return { name: "share", args: {} };
+  if (typeof m.place === "number") return { name: "place", args: { at: m.place } };
   if ("weigh" in m) return { name: "weigh", args: m.weigh === true ? {} : (m.weigh as Json) };
   if (typeof m.choose === "string") return { name: "choose", args: { option: m.choose } };
   if (typeof m.choose === "number") return { name: "choose", args: { number: m.choose } };
-  for (const name of ["order", "swap", "take", "suppose"]) {
+  for (const name of ["order", "swap", "take", "suppose", "distance", "shift"]) {
     if (name in m && typeof m[name] === "object") return { name, args: m[name] as Json };
   }
   return { name: "", args: {} };
@@ -125,7 +127,17 @@ describe("the arguments of the handles of balance", () => {
     }
   });
 
-  test("are eleven moves and three showings, all of the class solve", () => {
+  test("name a group, a number and a mean of a beam within the kind's", () => {
+    const number = { type: "integer", minimum: 1, maximum: maxMean };
+    expect(props("distance").group).toMatchObject({ enum: [...ends] });
+    expect(props("distance").number).toMatchObject(number);
+    expect(props("shift").group).toMatchObject({ enum: [...ends] });
+    expect(props("shift").by).toMatchObject({ minimum: -maxGroup, maximum: maxGroup });
+    expect(props("shift").to).toMatchObject({ minimum: 0, maximum: maxGroup });
+    expect(props("place").at).toMatchObject({ minimum: 1, maximum: maxMean - 1 });
+  });
+
+  test("are fourteen moves and three showings, all of the class solve", () => {
     expect(balanceHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["order", "solve"],
@@ -138,6 +150,9 @@ describe("the arguments of the handles of balance", () => {
       ["suppose", "solve"],
       ["put", "solve"],
       ["weigh", "solve"],
+      ["distance", "solve"],
+      ["shift", "solve"],
+      ["place", "solve"],
       ["show_steps", "solve"],
       ["show_values", "solve"],
       ["show_answer", "solve"],
@@ -156,6 +171,37 @@ describe("the handles of balance through the shell", () => {
     expect(played).toBeGreaterThan(60);
   });
 
+  test("on a beam, play what the step shows alone, and lay no showing of what it hides", async () => {
+    const beam = async (name: string, hidden: readonly string[]) => {
+      const steps = [{ scene: "beam", moves: [], hidden }];
+      const segment = { scenes: { beam: scene(name) }, steps };
+      const widget = await opened({ segment, mode: "grown_up" });
+      return (handle: string, args: Json) => widget.call(handle, args, 0);
+    };
+    const refused = { outcome: "refused", reason: "bad-arguments" };
+    const sizes = ["size-left", "size-right"];
+    const first = await beam("averages-6-key-distances", [...sizes, "number-3"]);
+    expect(await first("shift", { group: "left", by: 5 })).toMatchObject(refused);
+    expect(await first("distance", { group: "left", number: 3 })).toMatchObject(refused);
+    expect(await first("distance", { group: "left", number: 5 })).toMatchObject({
+      reason: "not-in-box",
+    });
+    expect(await first("shift", { group: "left", by: 1, to: 2 })).toMatchObject(refused);
+    expect(await first("show_answer", {})).toMatchObject({ outcome: "done" });
+    const hides = await beam("averages-6-key", [...sizes, "distance-left"]);
+    expect(await hides("distance", { group: "left", number: 2 })).toMatchObject(refused);
+    expect(await hides("show_answer", {})).toMatchObject(refused);
+    expect(await hides("show_values", {})).toMatchObject(refused);
+    // A fork's step hides the buttons, and its option's move is played all the same.
+    const fork = await beam("averages-6-fork", ["to-left-5", "to-left-1", "to-right-1"]);
+    expect(await fork("distance", { group: "left", number: 2 })).toMatchObject({
+      reason: "op-not-in-scene",
+    });
+    expect(await fork("place", { at: 9 })).toMatchObject({ reason: "op-not-in-scene" });
+    expect(await fork("show_steps", {})).toMatchObject({ reason: "no-steps" });
+    expect(await fork("shift", { group: "right", to: 8 })).toMatchObject({ outcome: "done" });
+  });
+
   test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
     const widget = await opened({ scene: scene("balance-lesson-own"), mode: "child" });
     const args: Record<string, Json> = {
@@ -168,6 +214,9 @@ describe("the handles of balance through the shell", () => {
       share: { into: 2, balance: 1 },
       join: { row: 1 },
       put: { thing: 1, on: "left" },
+      distance: { group: "left", number: 2 },
+      shift: { group: "left", by: 1 },
+      place: { at: 2 },
     };
     for (const handle of balanceHandles) {
       expect(await widget.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject(

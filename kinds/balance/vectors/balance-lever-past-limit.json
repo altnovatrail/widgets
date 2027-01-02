@@ -1,0 +1,40 @@
+{
+  "description": "Six numbers beside ninety-nine in all are more states than the solver lays: every pair of distances beside every pair of groups.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "light",
+        "mean": 1
+      },
+      "right": {
+        "name": "heavy",
+        "mean": 100
+      },
+      "mean": 2,
+      "total": 99,
+      "moves": ["distance", "shift"],
+      "numbers": [1, 2, 50, 97, 98, 99]
+    },
+    "goal": {
+      "group": "left"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "distances": {
+        "left": null,
+        "right": null
+      },
+      "groups": {
+        "left": 50,
+        "right": 49
+      }
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "limit"
+  }
+}

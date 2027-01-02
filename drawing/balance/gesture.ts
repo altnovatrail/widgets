@@ -8,13 +8,15 @@
 // nothing while a lesson's step hides the row. A thing on a pan, a pan and a balance take no tap:
 // they are the pen's to mark. On rows of shapes and numbers the targets and taps are
 // rowGesture.ts's, on a scene of moves on the balances weighGesture.ts's, and
-// where the learner weighs things alike trialGesture.ts's; a number beside
+// where the learner weighs things alike trialGesture.ts's, and on a beam at the mean leverGesture.ts's; a number beside
 // balances with no moves is chosen as one beside rows. The arrows move a cursor along the targets,
 // in order, and Enter or Space taps there. Nothing here names the DOM.
 import type { Move, Scene } from "../../kinds/balance/kind.js";
+import { isLever } from "../../kinds/balance/leverKind.js";
 import type { Box, Point } from "../frame.js";
 import { hitIn, tapIn } from "../panel.js";
 import type { Layout } from "./layout.js";
+import { type LeverTarget, leverTargets } from "./leverGesture.js";
 import { type RowTarget, rowTapOn, rowTargets } from "./rowGesture.js";
 import { type TrialTarget, trialTargets } from "./trialGesture.js";
 import { type WeighTarget, weighs, weighTargets } from "./weighGesture.js";
@@ -30,16 +32,19 @@ export type Target =
     ))
   | RowTarget
   | WeighTarget
-  | TrialTarget;
+  | TrialTarget
+  | LeverTarget;
 
 /**
  * What a tap may land on, in the keys' order: the options, then the places of the row; on rows, the
  * shapes, then the numbers of the box; on a scene of moves on the balances, the things on the pans,
- * then the share pills; where the learner weighs, the things and the button; beside balances with no moves, the numbers that answer their count.
+ * then the share pills; where the learner weighs, the things and the button; on a beam, the distances, the
+ * buttons and the numbers; beside balances with no moves, the numbers that answer their count.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   if (l.rows !== null) return rowTargets(scene, l.rows);
   if (l.trial !== null) return trialTargets(l.trial);
+  if (isLever(scene) && l.lever !== null) return leverTargets(l.lever);
   if (weighs(scene, l)) return weighTargets(l);
   return [
     ...l.numbers.map((n) => ({ id: n.id, box: n.box, number: n.n })),
@@ -70,7 +75,7 @@ export interface Tap {
  */
 export function tapOn(
   scene: Scene,
-  target: Exclude<Target, WeighTarget | TrialTarget>,
+  target: Exclude<Target, WeighTarget | TrialTarget | LeverTarget>,
   place: number | null,
   shape: string | null = null,
   laid = true,
@@ -103,5 +108,6 @@ export function tap(
   const target = tapIn(targets(scene, l), from, to);
   if (target === undefined || "held" in target || "share" in target) return undefined;
   if ("alike" in target || "weigh" in target) return undefined;
+  if ("written" in target || "writes" in target || "to" in target) return undefined;
   return tapOn(scene, target, place, shape, l.row !== null);
 }

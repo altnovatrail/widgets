@@ -11,12 +11,13 @@
 // pan and moves no balance; the "?" a goal of a count asks stands last, a balance of its own where
 // a swap lays on it; a balance the learner may share has a pill under its foot that shares it; and
 // what a fork supposes taken off a pan is faded, what it supposes put on it drawn there, the
-// balance tipped. Where the learner weighs things alike trialLayout.ts lays the panel. What a lesson's step hides moves no part shown either: an option hidden leaves
+// balance tipped. Where the learner weighs things alike trialLayout.ts lays the panel, and a beam at the mean leverLayout.ts. What a lesson's step hides moves no part shown either: an option hidden leaves
 // its room empty, and what is hidden at the bottom with nothing shown under it — the row, the last
 // lines of options, every option and the row — takes none, so the panel grows at its bottom alone.
 // Nothing here names the DOM.
 
 import { isWeighed, lowerOf } from "../../kinds/balance/level.js";
+import { isLever } from "../../kinds/balance/leverKind.js";
 import {
   ASKED,
   askedHidden,
@@ -46,6 +47,8 @@ import {
   panCount,
   type Shape,
 } from "./hang.js";
+import { type LaidLever, layLever, leverNow } from "./leverLayout.js";
+import { leverFigures, leverShownParts } from "./leverShown.js";
 import type { Shown } from "./picture.js";
 import {
   type LaidNumber,
@@ -123,6 +126,8 @@ export interface Layout {
   readonly rows: LaidRows | null;
   /** The learner's own weighing, where the scene lays it in place of all the rest; none elsewhere. */
   readonly trial: LaidTrial | null;
+  /** The two groups on a beam at the mean, where the scene lays them in place of the rest. */
+  readonly lever: LaidLever | null;
   /**
    * What the panel draws beside the things and the options' words, back to front, in the stage's
    * pixels: each balance's stand, beam, strings and dishes, the hairline above the options, the
@@ -489,7 +494,26 @@ export function layout(
       row: null,
       rows: null,
       trial,
+      lever: null,
       figures: trial.figures,
+    };
+  }
+  if (isLever(scene)) {
+    const now = leverNow(scene, state, hidden, hosted);
+    const lever = layLever(scene, width, on, now, hidden, hosted);
+    return {
+      device: on,
+      width,
+      height: lever.height,
+      beside: false,
+      balances: [],
+      options: [],
+      numbers: [],
+      row: null,
+      rows: null,
+      trial: null,
+      lever,
+      figures: leverFigures(scene, lever, lang),
     };
   }
   if (isRows(scene)) {
@@ -505,6 +529,7 @@ export function layout(
       row: null,
       rows,
       trial: null,
+      lever: null,
       figures: rows.figures,
     };
   }
@@ -522,6 +547,7 @@ export function layout(
       row: null,
       rows: null,
       trial: null,
+      lever: null,
       figures: [...laid.balances.flatMap((b) => b.figures), ...laid.figures],
     };
   }
@@ -561,6 +587,7 @@ export function layout(
     row,
     rows: null,
     trial: null,
+    lever: null,
     figures,
   };
 }
@@ -576,11 +603,12 @@ export const placed = (l: Layout): Placed[] => [
  * pan and its things, its right pan and its things, and its share's pill where it has one; the
  * numbers beside the balances and the "?" after them; the options; the places of the row, each
  * followed by the gap after it. Rows of shapes and numbers are their own parts, as `rowParts` lays
- * them, and so is the learner's weighing.
+ * them, and so are the learner's weighing and a beam.
  */
 export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
   if (l.rows !== null) return rowParts(scene, l.rows, lang);
   if (l.trial !== null) return trialPanelParts(l.trial, lang);
+  if (isLever(scene) && l.lever !== null) return leverShownParts(scene, l.lever, lang, null);
   const word = (shown: Shown) => thingWord(shown, lang);
   const partsOf = (b: LaidBalance): PanelPart[] => {
     const pan = (p: LaidPan) =>

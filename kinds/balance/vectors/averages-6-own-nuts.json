@@ -1,0 +1,42 @@
+{
+  "description": "A task of the lesson: nuts at 12 and at 15 a kilogram make 24 kg at 14; 8 kg of the cheaper.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "cheaper",
+        "mean": 12
+      },
+      "right": {
+        "name": "dearer",
+        "mean": 15
+      },
+      "mean": 14,
+      "total": 24,
+      "amount": "kg"
+    },
+    "goal": {
+      "group": "left"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 2,
+        "right": 1
+      },
+      "groups": {
+        "left": 8,
+        "right": 16
+      },
+      "turns": 16
+    }
+  }
+}

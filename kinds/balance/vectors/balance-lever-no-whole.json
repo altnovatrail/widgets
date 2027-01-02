@@ -1,0 +1,31 @@
+{
+  "description": "For one of the cheaper there is no whole number of the dearer: 2 of it for each 1 the other way.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "cheaper",
+        "mean": 12
+      },
+      "right": {
+        "name": "dearer",
+        "mean": 15
+      },
+      "mean": 13,
+      "total": 24
+    },
+    "goal": {
+      "per": "left"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/per",
+        "message": "so many whole ones for one of the group named"
+      }
+    ]
+  }
+}

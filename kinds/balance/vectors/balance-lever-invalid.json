@@ -1,0 +1,58 @@
+{
+  "description": "What a beam refuses to read: means the wrong way round, a name of spaces, a move it does not know, a number twice, and balances beside it.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": " ",
+        "mean": 20
+      },
+      "right": {
+        "name": "boys",
+        "mean": 101
+      },
+      "mean": 16,
+      "total": 1,
+      "moves": ["distance", "throw"],
+      "numbers": [2, 2]
+    },
+    "things": {},
+    "goal": {
+      "count": "apple"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/things",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/lever/left/name",
+        "message": "1 to 14 characters, not only spaces"
+      },
+      {
+        "path": "/lever/right/mean",
+        "message": "a whole number from 0 to 100"
+      },
+      {
+        "path": "/lever/total",
+        "message": "a whole number from 2 to 100"
+      },
+      {
+        "path": "/lever/moves/1",
+        "message": "one of distance, shift, place"
+      },
+      {
+        "path": "/lever/numbers/1",
+        "message": "a number once"
+      },
+      {
+        "path": "/goal",
+        "message": "a goal group, per, mean, distances: the beam's own"
+      }
+    ]
+  }
+}

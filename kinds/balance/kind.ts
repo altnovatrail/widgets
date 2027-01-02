@@ -12,7 +12,8 @@
 // by a tap; that of the moves is every way the balances can be changed, its fewest moves a hint;
 // that of the box every number chosen and written, and what is taken off and supposed, or the new
 // row the rows are joined into. Or things alike, one of them heavier or lighter, that the learner lays on
-// the pans and weighs, the balance answering against them: trial.ts.
+// the pans and weighs, the balance answering against them: trial.ts. Or two groups on a beam whose
+// pivot is at the mean of all, which the learner moves until it is level: leverKind.ts.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import { type AlikeGoal, maxAlike } from "./alike.js";
@@ -31,6 +32,16 @@ import {
 import { chainOf, holdsChain, paramsOf, type Row, rowOf, supposedOf } from "./chain.js";
 import { type Joining, toldTogether } from "./join.js";
 import { measureOf, startOf, type Weigh, type Weighed, weigh, weighsFrom } from "./level.js";
+import {
+  isLever,
+  type LeverMove,
+  type LeverState,
+  leverAsks,
+  leverMeets,
+  leverMoves,
+  leverPlay,
+  leverStart,
+} from "./leverKind.js";
 import { oddOf } from "./odd.js";
 import {
   askedOf,
@@ -90,13 +101,14 @@ export type Picked = { readonly chosen: number | null };
  * The option chosen, in a scene of options; the balances as moved, in a scene of moves; the number
  * chosen and the numbers written, in a scene of the box beside rows, or the number chosen and the
  * new row where the scene joins them; the number chosen alone, beside
- * balances; or the things on the pans and the log of the learner's own weighings.
+ * balances; the things on the pans and the log of the learner's own weighings; or what the moves on a
+ * beam have made.
  */
-export type State = Chosen | Weighed | Boxed | Joining | Picked | Trial;
+export type State = Chosen | Weighed | Boxed | Joining | Picked | Trial | LeverState;
 
 /**
  * A tap on an option, by its ID, a thing put on a place of the row, a thing supposed, a move on the
- * balances, a move of the box, or a move of the learner's own weighing.
+ * balances, a move of the box, a move of the learner's own weighing, or one on a beam.
  */
 export type Move =
   | { readonly choose: string }
@@ -104,7 +116,8 @@ export type Move =
   | { readonly suppose: { readonly thing: string } }
   | Weigh
   | BoxMove
-  | TrialMove;
+  | TrialMove
+  | LeverMove;
 
 /** The option a state holds chosen; one no option of the scene names counts as none. */
 function chosenOf(scene: Scene, state: unknown): string | null {
@@ -290,7 +303,7 @@ function tap(scene: Scene, state: State, move: unknown): Played<State> {
  * lacks, no-thing; a supposition, a scene that is no fork, op-not-in-scene, and a thing the scene
  * lacks, no-thing. A number beside balances refuses one no number of the box, not-in-box. A move on
  * the balances refuses as weigh of ./level.ts says, one of the learner's own weighing as trialPlay of
- * ./trial.ts.
+ * ./trial.ts, one on a beam as leverPlay of ./leverKind.ts.
  */
 export function balanceKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   const weighs = (scene: Scene) => scene.moves.length > 0;
@@ -311,6 +324,10 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
         const none = { answer: null, chain: null, found: null, value: null, weights: null };
         return { ok: true, scene: { ...scene, ...none } };
       }
+      if (isLever(scene)) {
+        const none = { answer: null, chain: null, found: null, value: null, weights: null };
+        return { ok: true, scene: { ...scene, ...none } };
+      }
       const answer = answerFor(scene);
       if (answer !== null && "path" in answer) return { ok: false, errors: [answer] };
       const chain = chainFor(scene);
@@ -328,6 +345,7 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
 
     start(scene: Scene): State {
       if (isTrial(scene)) return trialStart(scene);
+      if (isLever(scene)) return leverStart(scene);
       if (boxes(scene)) return boxStart(scene);
       if (picks(scene)) return { chosen: null };
       return weighs(scene) ? startOf(scene) : tapped(scene, null, {}, null);
@@ -336,6 +354,7 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play(scene: Scene, state: State, move: Move): Played<State> {
       if (isTrial(scene)) return trialPlay(scene, state, move);
+      if (isLever(scene)) return leverPlay(scene, state, move);
       if (boxes(scene)) return boxPlay(scene, state, move);
       if (picks(scene)) return pick(scene, state, move);
       return weighs(scene) ? weigh(scene, state, move) : tap(scene, state, move);
@@ -347,6 +366,7 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
     // after either.
     moves(scene: Scene, state: State): readonly Move[] {
       if (isTrial(scene)) return trialMoves(scene, state);
+      if (isLever(scene)) return leverMoves(scene, state);
       if (boxes(scene)) return boxMoves(scene, state);
       if (picks(scene)) return scene.box.map((n) => ({ choose: n }));
       if (weighs(scene)) return weighsFrom(scene, state);
@@ -365,6 +385,7 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
       if (isTrial(scene)) {
         return scene.goal !== null && trialMeets(scene, state, scene.goal as AlikeGoal);
       }
+      if (isLever(scene)) return leverMeets(scene, state);
       if (boxes(scene)) return boxMeets(scene, state, scene.found ?? [], scene.value);
       if (picks(scene)) return pickedOf(scene, state) === scene.value;
       if (weighs(scene)) return measureOf(scene, state) !== undefined;
@@ -374,8 +395,9 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
 
     asks(scene: Scene): Ask<State> {
       const { answer, goal } = scene;
-      // The core asks a scene with a goal alone, and a scene of things alike has its own.
+      // The core asks a scene with a goal alone, and a scene of things alike, or of a beam, has its own.
       if (isTrial(scene)) return trialAsks(scene, goal as AlikeGoal);
+      if (isLever(scene)) return leverAsks(scene);
       if (boxes(scene)) {
         // A number is a tap on the box, read off the rows; the shapes' numbers are written, and the
         // new row filled, by moves.

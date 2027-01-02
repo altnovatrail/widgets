@@ -1,0 +1,90 @@
+{
+  "description": "A beam to explore, with no goal: both distances told and the groups moved as the learner likes, down to none of one.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "small",
+        "mean": 3
+      },
+      "right": {
+        "name": "large",
+        "mean": 8
+      },
+      "mean": 5,
+      "total": 10,
+      "distances": true,
+      "moves": ["shift"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "groups": {
+        "left": 5,
+        "right": 5
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 5
+          }
+        },
+        "state": {
+          "groups": {
+            "left": 10,
+            "right": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "right",
+            "by": 4
+          }
+        },
+        "state": {
+          "groups": {
+            "left": 6,
+            "right": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "right",
+            "to": 0
+          }
+        },
+        "state": {
+          "groups": {
+            "left": 10,
+            "right": 0
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

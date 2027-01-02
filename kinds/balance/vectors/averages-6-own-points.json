@@ -1,0 +1,41 @@
+{
+  "description": "A task of the lesson: two groups of 30 and 60 points on average, all 18 people 40; 6 of them have 60. The scene plays nothing, so that the answer is read off it.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "first group",
+        "mean": 30
+      },
+      "right": {
+        "name": "second group",
+        "mean": 60
+      },
+      "mean": 40,
+      "total": 18
+    },
+    "goal": {
+      "group": "right"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 10,
+        "right": 20
+      },
+      "groups": {
+        "left": 12,
+        "right": 6
+      },
+      "turns": 120
+    }
+  }
+}

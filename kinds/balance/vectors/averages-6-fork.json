@@ -1,0 +1,106 @@
+{
+  "description": "The fork of the lesson: juices of 5 % and 30 % make 20 litres of 15 %, the distances told. Each option is a number of litres of the strong one set at once: 12 turn the beam by 180 against 80, 10 by 150 against 100, and 8 level it, 120 each way.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "weak",
+        "mean": 5
+      },
+      "right": {
+        "name": "strong",
+        "mean": 30
+      },
+      "mean": 15,
+      "total": 20,
+      "distances": true,
+      "moves": ["shift"],
+      "unit": "%",
+      "amount": "l"
+    },
+    "goal": {
+      "group": "right"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "groups": {
+        "left": 10,
+        "right": 10
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shift": {
+            "group": "right",
+            "to": 12
+          }
+        },
+        "state": {
+          "groups": {
+            "left": 8,
+            "right": 12
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "right",
+            "to": 10
+          }
+        },
+        "state": {
+          "groups": {
+            "left": 10,
+            "right": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "right",
+            "to": 8
+          }
+        },
+        "state": {
+          "groups": {
+            "left": 12,
+            "right": 8
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 10,
+        "right": 15
+      },
+      "groups": {
+        "left": 12,
+        "right": 8
+      },
+      "turns": 120,
+      "right": [
+        {
+          "groups": {
+            "left": 12,
+            "right": 8
+          }
+        }
+      ]
+    }
+  }
+}

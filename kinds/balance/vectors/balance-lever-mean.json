@@ -1,0 +1,88 @@
+{
+  "description": "The mean of all asked of two groups told: 6 of mean 4 and 3 of mean 10. The pivot begins in the middle, at 7, as if the groups were alike, and levels the beam at 6; it stands at neither end.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "red",
+        "mean": 4,
+        "count": 6
+      },
+      "right": {
+        "name": "blue",
+        "mean": 10,
+        "count": 3
+      },
+      "moves": ["place"]
+    },
+    "goal": {
+      "mean": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pivot": 7
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "place": 8
+        },
+        "state": {
+          "pivot": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "place": 4
+        },
+        "refused": "off-the-beam"
+      },
+      {
+        "move": {
+          "place": 10
+        },
+        "refused": "off-the-beam"
+      },
+      {
+        "move": {
+          "place": 6.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "place": 6
+        },
+        "state": {
+          "pivot": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 2,
+        "right": 4
+      },
+      "groups": {
+        "left": 6,
+        "right": 3
+      },
+      "turns": 12,
+      "right": [
+        {
+          "pivot": 6
+        }
+      ]
+    }
+  }
+}

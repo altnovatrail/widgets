@@ -1,0 +1,73 @@
+{
+  "description": "Groups that are level as halves begin elsewhere: 7 in all, 4 and 3 level the beam, so that it begins at 3 and 4.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "tin",
+        "mean": 7
+      },
+      "right": {
+        "name": "lead",
+        "mean": 14
+      },
+      "mean": 10,
+      "total": 7,
+      "moves": ["shift"]
+    },
+    "goal": {
+      "group": "right"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "groups": {
+        "left": 3,
+        "right": 4
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "groups": {
+            "left": 4,
+            "right": 3
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 3,
+        "right": 4
+      },
+      "groups": {
+        "left": 4,
+        "right": 3
+      },
+      "turns": 12,
+      "right": [
+        {
+          "groups": {
+            "left": 4,
+            "right": 3
+          }
+        }
+      ]
+    }
+  }
+}

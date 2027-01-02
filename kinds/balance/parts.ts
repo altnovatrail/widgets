@@ -16,19 +16,23 @@
 // balances are "number-4" as beside rows. Where the learner weighs things alike, each is "thing-3", by
 // its place among the letters, wherever it lies; those off the balance lie in "beside"; the balance is
 // "b1" with its pans, the button that weighs "weigh", a row of the log "log-2", and, where the scene
-// lays them, the words of what each thing can still be "marks".
+// lays them, the words of what each thing can still be "marks". The parts of a beam at the mean of all
+// are those of leverParts.ts.
 //
 // A lesson's step may hide the row of the chain, whole, by naming any of its places or gaps, so that
 // the row comes on one scene from a later step with every part above it where it stood; the balance
 // of the "?" a swap lays on, whole, by naming it or either pan, its room kept; an option,
 // by its ID, and every option once each is named; and a number among the options, by its ID, and
 // the box whole once each is named — the box has no part of its own to name; and the button "halve",
-// "share" or "weigh", or the words "marks", by its ID, its room kept. Nothing else of the kind hides.
+// "share" or "weigh", or the words "marks", by its ID, its room kept; and of a beam what leverParts.ts
+// names. Nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
 import { type Alike, trialPart } from "./alike.js";
 import { type Holds, heldIn, heldInAll, joinedOf, sharesSum } from "./join.js";
 import type { Scene } from "./kind.js";
 import { isWeighed, type Pan } from "./level.js";
+import { isLever } from "./leverKind.js";
+import { type LeverPart, leverParts } from "./leverParts.js";
 import {
   askedNumbersOf,
   askedOf,
@@ -56,7 +60,8 @@ export type Part =
   | { readonly id: string; readonly of: "eq"; readonly n: number }
   | { readonly id: string; readonly of: "alike" | "log"; readonly n: number }
   | { readonly id: string; readonly of: "sum" | "button" | "beside" | "marks" }
-  | { readonly id: string; readonly of: "number"; readonly number: number };
+  | { readonly id: string; readonly of: "number"; readonly number: number }
+  | LeverPart;
 
 /** The part of the pill under a balance's foot that shares both its pans, the balance from 1. */
 export const sharePart = (n: number): string => `b${n}-share`;
@@ -369,6 +374,7 @@ export const ASKED = "asked";
  */
 export function parts(scene: Scene, hidden: readonly string[] = [], state?: unknown): Part[] {
   if (isTrial(scene)) return trialParts(scene.alike, hidden);
+  if (isLever(scene)) return leverParts(scene.lever, hidden);
   if (isRows(scene)) return rowsParts(scene, hidden, state);
   const held = pansOf(scene, state);
   const shares = scene.moves.includes("share");

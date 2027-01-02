@@ -1,0 +1,252 @@
+{
+  "description": "The box of the lesson: the riddle again, on the key's kind. Beside one large one the small ones grow until the beam is level, at 4; as many of each leave it tilted.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "small ones",
+        "mean": 10
+      },
+      "right": {
+        "name": "large ones",
+        "mean": 20,
+        "count": 1
+      },
+      "mean": 12,
+      "moves": ["distance", "shift"],
+      "numbers": [2, 8, 10, 12],
+      "unit": "kg"
+    },
+    "goal": {
+      "per": "right"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "distances": {
+        "left": null,
+        "right": null
+      },
+      "groups": {
+        "left": 0,
+        "right": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 2
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": null
+          },
+          "groups": {
+            "left": 0,
+            "right": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 8
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 8
+          },
+          "groups": {
+            "left": 0,
+            "right": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 8
+          },
+          "groups": {
+            "left": 1,
+            "right": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 8
+          },
+          "groups": {
+            "left": 2,
+            "right": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 8
+          },
+          "groups": {
+            "left": 3,
+            "right": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 8
+          },
+          "groups": {
+            "left": 4,
+            "right": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "to": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 1,
+            "right": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "to": 4
+          }
+        },
+        "state": {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 4,
+            "right": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 2,
+        "right": 8
+      },
+      "groups": {
+        "left": 4,
+        "right": 1
+      },
+      "turns": 8,
+      "right": [
+        {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 4,
+            "right": 1
+          }
+        },
+        {
+          "distances": {
+            "left": null,
+            "right": 8
+          },
+          "groups": {
+            "left": 4,
+            "right": 1
+          }
+        },
+        {
+          "distances": {
+            "left": 2,
+            "right": null
+          },
+          "groups": {
+            "left": 4,
+            "right": 1
+          }
+        },
+        {
+          "distances": {
+            "left": 2,
+            "right": 8
+          },
+          "groups": {
+            "left": 4,
+            "right": 1
+          }
+        }
+      ]
+    }
+  }
+}

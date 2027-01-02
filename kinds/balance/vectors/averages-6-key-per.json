@@ -1,0 +1,116 @@
+{
+  "description": "The key's third step: 2 girls for each boy, the distances the other way round.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "girls",
+        "mean": 14
+      },
+      "right": {
+        "name": "boys",
+        "mean": 20
+      },
+      "mean": 16,
+      "total": 30,
+      "moves": ["distance", "shift"],
+      "numbers": [2, 3, 4, 6]
+    },
+    "goal": {
+      "per": "right"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "distances": {
+        "left": null,
+        "right": null
+      },
+      "groups": {
+        "left": 15,
+        "right": 15
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 5
+          }
+        },
+        "state": {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 2,
+        "right": 4
+      },
+      "groups": {
+        "left": 20,
+        "right": 10
+      },
+      "turns": 40,
+      "right": [
+        {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        {
+          "distances": {
+            "left": null,
+            "right": 4
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        {
+          "distances": {
+            "left": 2,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        }
+      ]
+    }
+  }
+}

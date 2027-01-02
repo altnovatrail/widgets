@@ -21,7 +21,8 @@
 // adds rows into it, shares it by how often each shape stands there, and takes a row off the share.
 // Where every shape stands on the rows equally often, a goal may ask one of each together, and a
 // supposition what they come to. A thing of such rows may be a small letter, as "x + y = 14" reads.
-// In place of all of it, a scene may lay things alike that the learner weighs, alike, read by alike.ts.
+// In place of all of it, a scene may lay things alike that the learner weighs, alike, read by alike.ts,
+// or two groups on a beam whose pivot is at the mean of all, lever, read by lever.ts.
 // The reading never reaches the core of constraints: that some
 // weights fit the balances, and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
@@ -46,6 +47,7 @@ import {
   type Tilt,
   tilts,
 } from "./alike.js";
+import { type Lever, type LeverGoal, readLever, readLeverGoal } from "./lever.js";
 
 export { type Odd, odds, type Tilt, tilts };
 
@@ -195,7 +197,7 @@ export interface Balance {
  * numbers beside them, as "a star + 5", on a pan of their own, together where they are one of each
  * thing of the scene, told by the sum of every row at once; the shapes' numbers written; which
  * shapes the new row holds, so many of each and no other, as "one of each"; or what the learner's own
- * weighing of things alike asks.
+ * weighing of things alike asks, or a beam at the mean of all.
  */
 export type Goal =
   | { readonly which: Extreme }
@@ -209,7 +211,8 @@ export type Goal =
     }
   | { readonly values: readonly Item[]; readonly numbers: readonly number[] }
   | { readonly joined: readonly Item[] }
-  | AlikeGoal;
+  | AlikeGoal
+  | LeverGoal;
 
 /**
  * The things asked, on the pan of the "?", where the goal asks a count or a number, or the shapes'
@@ -286,6 +289,8 @@ export interface Scene {
   readonly joinShare: boolean;
   /** The things alike the learner weighs, in place of things and balances; null for most scenes. */
   readonly alike: Alike | null;
+  /** The two groups on a beam at the mean of all, in place of it all; null for most scenes. */
+  readonly lever: Lever | null;
 }
 
 /** Whether the goal asks how many of one thing weigh as much as some things. */
@@ -987,6 +992,36 @@ function laysNumbers(value: unknown): boolean {
   );
 }
 
+/** What a scene lays that stands in place of things and balances: none of their members. */
+const alone = {
+  things: new Map(),
+  balances: [],
+  options: [],
+  moves: [],
+  fixed: false,
+  box: [],
+  words: {},
+  places: 0,
+  suppose: false,
+  supposeNumber: false,
+  supposeTogether: false,
+  join: false,
+  joinLess: false,
+  joinShare: false,
+  alike: null,
+  lever: null,
+} as const;
+
+/** A scene of two groups on a beam at the mean of all: nothing beside them but what it asks. */
+function readBeam(input: unknown): Read<Scene> {
+  const errors: SceneError[] = [];
+  const o = object(input, "", errors, ["lever"], ["goal"]) as Readonly<Record<string, unknown>>;
+  const lever = readLever(o.lever, errors);
+  const goal = readLeverGoal(o.goal, errors, lever);
+  if (lever === undefined || errors.length > 0) return { ok: false, errors };
+  return { ok: true, scene: { ...alone, goal, lever } };
+}
+
 /** A scene of things alike that the learner weighs: nothing beside them but what it asks. */
 function readTrial(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -994,27 +1029,7 @@ function readTrial(input: unknown): Read<Scene> {
   const alike = readAlike(o.alike, errors);
   const goal = readAlikeGoal(o.goal, errors, alike);
   if (alike === undefined || errors.length > 0) return { ok: false, errors };
-  return {
-    ok: true,
-    scene: {
-      things: new Map(),
-      balances: [],
-      options: [],
-      moves: [],
-      fixed: false,
-      box: [],
-      goal,
-      words: {},
-      places: 0,
-      suppose: false,
-      supposeNumber: false,
-      supposeTogether: false,
-      join: false,
-      joinLess: false,
-      joinShare: false,
-      alike,
-    },
-  };
+  return { ok: true, scene: { ...alone, goal, alike } };
 }
 
 /**
@@ -1025,10 +1040,12 @@ function readTrial(input: unknown): Read<Scene> {
  * balances hold things alone. A goal of a count or a number needs moves or a box, of the shapes'
  * numbers a box, and any other goal options; a row beside a box is level. Rows beside a box may be
  * joined into a new one, or one taken off another there, which a goal may ask, and then no number is
- * written, and nothing supposed but what one of each comes to. Things alike that the learner weighs stand in place of it all.
+ * written, and nothing supposed but what one of each comes to. Things alike that the learner weighs, or
+ * two groups on a beam, stand in place of it all.
  */
 export function readScene(input: unknown): Read<Scene> {
   if (isObject(input) && Object.hasOwn(input, "alike")) return readTrial(input);
+  if (isObject(input) && Object.hasOwn(input, "lever")) return readBeam(input);
   const errors: SceneError[] = [];
   const o = object(
     input,
@@ -1110,6 +1127,7 @@ export function readScene(input: unknown): Read<Scene> {
       joinLess: join && o.join === "less",
       joinShare,
       alike: null,
+      lever: null,
     },
   };
 }

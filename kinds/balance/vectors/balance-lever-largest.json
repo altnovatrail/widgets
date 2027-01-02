@@ -1,0 +1,182 @@
+{
+  "description": "The longest arm and nearly the most in all: 98 at mean 1 against one at 100, all 99 at 2. A hundred is past what there is.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "light",
+        "mean": 1
+      },
+      "right": {
+        "name": "heavy",
+        "mean": 100
+      },
+      "mean": 2,
+      "total": 99,
+      "moves": ["distance", "shift"],
+      "numbers": [1, 2, 49, 98]
+    },
+    "goal": {
+      "group": "left"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "distances": {
+        "left": null,
+        "right": null
+      },
+      "groups": {
+        "left": 50,
+        "right": 49
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 1,
+            "right": null
+          },
+          "groups": {
+            "left": 50,
+            "right": 49
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 98
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 1,
+            "right": 98
+          },
+          "groups": {
+            "left": 50,
+            "right": 49
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "to": 98
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 1,
+            "right": 98
+          },
+          "groups": {
+            "left": 98,
+            "right": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 2
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 1,
+            "right": 98
+          },
+          "groups": {
+            "left": 99,
+            "right": 0
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 98,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 1,
+        "right": 98
+      },
+      "groups": {
+        "left": 98,
+        "right": 1
+      },
+      "turns": 98,
+      "right": [
+        {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 98,
+            "right": 1
+          }
+        },
+        {
+          "distances": {
+            "left": null,
+            "right": 98
+          },
+          "groups": {
+            "left": 98,
+            "right": 1
+          }
+        },
+        {
+          "distances": {
+            "left": 1,
+            "right": null
+          },
+          "groups": {
+            "left": 98,
+            "right": 1
+          }
+        },
+        {
+          "distances": {
+            "left": 1,
+            "right": 98
+          },
+          "groups": {
+            "left": 98,
+            "right": 1
+          }
+        }
+      ]
+    }
+  }
+}

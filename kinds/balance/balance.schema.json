@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.22/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.23/balance.schema.json",
   "title": "A scene of the widget kind balance",
-  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, where a thing may be a small letter, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or one of each of them together, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, where a thing may be a small letter, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or one of each of them together, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own; or things alike that the learner weighs, or two groups on a beam whose pivot is at the mean of all, in place of things and balances. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "things": {
@@ -515,6 +515,135 @@
         "log"
       ],
       "unevaluatedProperties": false
+    },
+    "lever": {
+      "description": "Two groups, each at its own mean, standing on the ends of a beam whose pivot is at the mean of all, in place of the scene's things and balances: an arm is as long as its group's mean is far from the mean of all, and a group turns the beam by how many are in it times that distance, so that the groups as they are level it. How many there are is told in one way of four: \"total\", in all; \"count\" of one group; \"count\" of both, with no \"mean\", which \"place\" then asks; or not at all, where a goal per alone is asked. Groups that no whole numbers level are refused. With \"total\" the learner begins with the two groups alike, or as near as levels nothing; beside one group told the other begins empty; the pivot begins in the middle. A group is the part \"group-left\" or \"group-right\", how many are in it \"size-left\", \"size-right\", the distances \"distance-left\", \"distance-right\", what a side turns the beam by \"turning-left\", \"turning-right\", the pivot with the mean of all \"pivot\", how many in all \"total\".",
+      "type": "object",
+      "properties": {
+        "left": {
+          "description": "The group of the lower mean, on the left.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Its name as its block says it under its number, in the lesson's language, as \"girls\", 1 to 14 characters, not only spaces.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 14,
+              "pattern": "\\S"
+            },
+            "mean": {
+              "description": "Its mean.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "count": {
+              "description": "How many are in it, where the scene tells it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "name",
+            "mean"
+          ],
+          "unevaluatedProperties": false
+        },
+        "right": {
+          "description": "The group of the higher mean, on the right.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Its name as its block says it under its number, in the lesson's language, as \"girls\", 1 to 14 characters, not only spaces.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 14,
+              "pattern": "\\S"
+            },
+            "mean": {
+              "description": "Its mean.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "count": {
+              "description": "How many are in it, where the scene tells it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "name",
+            "mean"
+          ],
+          "unevaluatedProperties": false
+        },
+        "mean": {
+          "description": "The mean of all, between the two groups' means. Left out where both groups are told how many.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "total": {
+          "description": "How many are in all. Left out where a group is told how many, or nothing is.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100
+        },
+        "distances": {
+          "description": "Whether the panel tells how far each group's mean is from the mean of all, and what each side turns the beam by; no move distance then. False where left out.",
+          "type": "boolean"
+        },
+        "moves": {
+          "description": "What the learner does, each once: \"distance\", one of the numbers written as how far a group's mean is from the mean of all, right or wrong, the beam turning by the true one; \"shift\", one or more moved from a group to the other where \"total\" is told, or put into the group not told and taken out of it; \"place\", the pivot put at another mean, where the mean of all is not told, and only there. None where left out: the beam stands as told.",
+          "type": "array",
+          "items": {
+            "description": "What the learner does.",
+            "enum": [
+              "distance",
+              "shift",
+              "place"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "numbers": {
+          "description": "The numbers a distance is written from, beside the move \"distance\" and only there, in the order shown, each once, both distances among them: 2 to 6 numbers, each the part \"number-<number>\".",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "unit": {
+          "description": "What a mean is measured in, written after it, as \"%\" or \"kg\", 1 to 4 characters, not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4,
+          "pattern": "\\S"
+        },
+        "amount": {
+          "description": "What a group is measured in, written after how many, as \"l\", 1 to 4 characters, not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "unevaluatedProperties": false
     }
   },
   "dependentRequired": {
@@ -527,7 +656,7 @@
   },
   "allOf": [
     {
-      "description": "Things and balances with what stands beside them, or things alike with what their weighing is asked.",
+      "description": "Things and balances with what stands beside them, things alike with what their weighing is asked, or a beam with what it is asked.",
       "anyOf": [
         {
           "description": "Things and balances.",
@@ -544,7 +673,7 @@
             "balances"
           ],
           "not": {
-            "description": "What a weighing of the learner's own takes.",
+            "description": "What a weighing of the learner's own takes, or a beam.",
             "anyOf": [
               {
                 "description": "Things alike.",
@@ -558,9 +687,20 @@
                 ]
               },
               {
+                "description": "A beam.",
+                "properties": {
+                  "lever": {
+                    "description": "A beam."
+                  }
+                },
+                "required": [
+                  "lever"
+                ]
+              },
+              {
                 "properties": {
                   "goal": {
-                    "description": "A goal of such a weighing.",
+                    "description": "A goal of either.",
                     "anyOf": [
                       {
                         "description": "A goal laid-goal.",
@@ -589,6 +729,22 @@
                       {
                         "description": "A goal most-goal.",
                         "$ref": "#/$defs/most-goal"
+                      },
+                      {
+                        "description": "A goal group-goal.",
+                        "$ref": "#/$defs/group-goal"
+                      },
+                      {
+                        "description": "A goal per-goal.",
+                        "$ref": "#/$defs/per-goal"
+                      },
+                      {
+                        "description": "A goal mean-goal.",
+                        "$ref": "#/$defs/mean-goal"
+                      },
+                      {
+                        "description": "A goal distances-goal.",
+                        "$ref": "#/$defs/distances-goal"
                       }
                     ],
                     "unevaluatedProperties": false
@@ -731,7 +887,7 @@
               }
             },
             {
-              "description": "A goal of their weighing, or none.",
+              "description": "A goal of its own, or none.",
               "anyOf": [
                 {
                   "description": "No goal.",
@@ -749,7 +905,7 @@
                 {
                   "properties": {
                     "goal": {
-                      "description": "A goal of theirs.",
+                      "description": "Such a goal.",
                       "anyOf": [
                         {
                           "description": "A goal laid-goal.",
@@ -778,6 +934,184 @@
                         {
                           "description": "A goal most-goal.",
                           "$ref": "#/$defs/most-goal"
+                        }
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  },
+                  "required": [
+                    "goal"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "A beam alone.",
+          "properties": {
+            "lever": {
+              "description": "A beam alone."
+            }
+          },
+          "required": [
+            "lever"
+          ],
+          "allOf": [
+            {
+              "description": "No member of balances the scene lays.",
+              "not": {
+                "description": "One of them.",
+                "anyOf": [
+                  {
+                    "description": "The member things.",
+                    "properties": {
+                      "things": {
+                        "description": "The member things."
+                      }
+                    },
+                    "required": [
+                      "things"
+                    ]
+                  },
+                  {
+                    "description": "The member balances.",
+                    "properties": {
+                      "balances": {
+                        "description": "The member balances."
+                      }
+                    },
+                    "required": [
+                      "balances"
+                    ]
+                  },
+                  {
+                    "description": "The member options.",
+                    "properties": {
+                      "options": {
+                        "description": "The member options."
+                      }
+                    },
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "description": "The member moves.",
+                    "properties": {
+                      "moves": {
+                        "description": "The member moves."
+                      }
+                    },
+                    "required": [
+                      "moves"
+                    ]
+                  },
+                  {
+                    "description": "The member fixed.",
+                    "properties": {
+                      "fixed": {
+                        "description": "The member fixed."
+                      }
+                    },
+                    "required": [
+                      "fixed"
+                    ]
+                  },
+                  {
+                    "description": "The member box.",
+                    "properties": {
+                      "box": {
+                        "description": "The member box."
+                      }
+                    },
+                    "required": [
+                      "box"
+                    ]
+                  },
+                  {
+                    "description": "The member words.",
+                    "properties": {
+                      "words": {
+                        "description": "The member words."
+                      }
+                    },
+                    "required": [
+                      "words"
+                    ]
+                  },
+                  {
+                    "description": "The member order.",
+                    "properties": {
+                      "order": {
+                        "description": "The member order."
+                      }
+                    },
+                    "required": [
+                      "order"
+                    ]
+                  },
+                  {
+                    "description": "The member suppose.",
+                    "properties": {
+                      "suppose": {
+                        "description": "The member suppose."
+                      }
+                    },
+                    "required": [
+                      "suppose"
+                    ]
+                  },
+                  {
+                    "description": "The member join.",
+                    "properties": {
+                      "join": {
+                        "description": "The member join."
+                      }
+                    },
+                    "required": [
+                      "join"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "description": "A goal of its own, or none.",
+              "anyOf": [
+                {
+                  "description": "No goal.",
+                  "not": {
+                    "properties": {
+                      "goal": {
+                        "description": "No goal."
+                      }
+                    },
+                    "required": [
+                      "goal"
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "goal": {
+                      "description": "Such a goal.",
+                      "anyOf": [
+                        {
+                          "description": "A goal group-goal.",
+                          "$ref": "#/$defs/group-goal"
+                        },
+                        {
+                          "description": "A goal per-goal.",
+                          "$ref": "#/$defs/per-goal"
+                        },
+                        {
+                          "description": "A goal mean-goal.",
+                          "$ref": "#/$defs/mean-goal"
+                        },
+                        {
+                          "description": "A goal distances-goal.",
+                          "$ref": "#/$defs/distances-goal"
                         }
                       ],
                       "unevaluatedProperties": false
@@ -2454,7 +2788,7 @@
         {
           "properties": {
             "goal": {
-              "description": "A goal of a count, a number, the shapes' numbers, the new row or things alike.",
+              "description": "A goal of a count, a number, the shapes' numbers, the new row, things alike or a beam.",
               "anyOf": [
                 {
                   "description": "A goal count-goal.",
@@ -2503,6 +2837,22 @@
                 {
                   "description": "A goal most-goal.",
                   "$ref": "#/$defs/most-goal"
+                },
+                {
+                  "description": "A goal group-goal.",
+                  "$ref": "#/$defs/group-goal"
+                },
+                {
+                  "description": "A goal per-goal.",
+                  "$ref": "#/$defs/per-goal"
+                },
+                {
+                  "description": "A goal mean-goal.",
+                  "$ref": "#/$defs/mean-goal"
+                },
+                {
+                  "description": "A goal distances-goal.",
+                  "$ref": "#/$defs/distances-goal"
                 }
               ],
               "unevaluatedProperties": false
@@ -2511,7 +2861,7 @@
           "required": [
             "goal"
           ],
-          "description": "A goal of a count, a number, the shapes' numbers, the new row or things alike."
+          "description": "A goal of a count, a number, the shapes' numbers, the new row, things alike or a beam."
         },
         {
           "description": "Options.",
@@ -3248,8 +3598,66 @@
         "most"
       ]
     },
+    "group-goal": {
+      "description": "How many are in a group that the scene does not tell, beside \"total\" or the other group's \"count\". The key is that number, read off the scene with no search. A state meets it where the learner's groups level the beam and no distance stands written wrong.",
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "The group.",
+          "enum": [
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "group"
+      ]
+    },
+    "per-goal": {
+      "description": "How many of the other group there are for one of the group named, a whole number. The key is that number, read off the scene with no search, whether or not the scene tells how many there are. A state meets it where the learner's groups level the beam and no distance stands written wrong, which only a scene that plays \"shift\" has.",
+      "type": "object",
+      "properties": {
+        "per": {
+          "description": "The group of the one.",
+          "enum": [
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "per"
+      ]
+    },
+    "mean-goal": {
+      "description": "The mean of all of two groups whose sizes are told. The key is that number, read off the scene with no search. A state meets it where the pivot stands at it, the beam level.",
+      "type": "object",
+      "properties": {
+        "mean": {
+          "description": "The mean of all.",
+          "const": true
+        }
+      },
+      "required": [
+        "mean"
+      ]
+    },
+    "distances-goal": {
+      "description": "Both distances written. A state meets it where each group's is how far its mean is from the mean of all; the key is the fewest moves to it.",
+      "type": "object",
+      "properties": {
+        "distances": {
+          "description": "Both distances.",
+          "const": true
+        }
+      },
+      "required": [
+        "distances"
+      ]
+    },
     "goal": {
-      "description": "A goal, one of fourteen.",
+      "description": "A goal, one of nineteen.",
       "oneOf": [
         {
           "description": "The heaviest or the lightest thing.",
@@ -3310,6 +3718,22 @@
         {
           "description": "How many things weighings serve.",
           "$ref": "#/$defs/most-goal"
+        },
+        {
+          "description": "How many are in a group on a beam.",
+          "$ref": "#/$defs/group-goal"
+        },
+        {
+          "description": "How many for one of a group on a beam.",
+          "$ref": "#/$defs/per-goal"
+        },
+        {
+          "description": "The mean of all.",
+          "$ref": "#/$defs/mean-goal"
+        },
+        {
+          "description": "The distances on a beam.",
+          "$ref": "#/$defs/distances-goal"
         }
       ]
     },
@@ -3354,7 +3778,7 @@
       "maxItems": 5
     },
     "move": {
-      "description": "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; a move of the box; or a move of the learner's own weighing.",
+      "description": "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; a move of the box; a move of the learner's own weighing; or a move on a beam.",
       "oneOf": [
         {
           "description": "One of the things alike put on a pan, or beside the balance, from wherever it lies; after a weighing the pans are emptied first.",
@@ -3433,6 +3857,119 @@
           },
           "required": [
             "weigh"
+          ]
+        },
+        {
+          "description": "One of the scene's numbers written as a group's distance, in place of the one there; the same number again is taken back.",
+          "type": "object",
+          "properties": {
+            "distance": {
+              "description": "The group and the number.",
+              "type": "object",
+              "properties": {
+                "group": {
+                  "description": "The group.",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "number": {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "group",
+                "number"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "distance"
+          ]
+        },
+        {
+          "description": "A group grown or shrunk, or set at once, as a fork sets it. Where the scene gives \"total\" the other group is the rest of it; else only the group not told changes.",
+          "type": "object",
+          "properties": {
+            "shift": {
+              "description": "The group, and by how many it grows or to how many it is set.",
+              "oneOf": [
+                {
+                  "description": "Grown by so many, or shrunk.",
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "description": "The group.",
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    "by": {
+                      "description": "How many come in; below 0, how many go out.",
+                      "type": "integer",
+                      "minimum": -100,
+                      "maximum": 100,
+                      "not": {
+                        "description": "No move.",
+                        "const": 0
+                      }
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "by"
+                  ]
+                },
+                {
+                  "description": "Set to so many.",
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "description": "The group.",
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    },
+                    "to": {
+                      "description": "How many there are then.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "to"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "shift"
+          ]
+        },
+        {
+          "description": "The pivot put at a mean between the two groups'.",
+          "type": "object",
+          "properties": {
+            "place": {
+              "description": "The mean.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            }
+          },
+          "required": [
+            "place"
           ]
         },
         {
@@ -3768,7 +4305,7 @@
       ]
     },
     "state": {
-      "description": "The option chosen, the balances as the learner's moves leave them, or the learner's own weighings.",
+      "description": "The option chosen, the balances as the learner's moves leave them, the learner's own weighings, or what the moves on a beam have made.",
       "oneOf": [
         {
           "description": "Where the learner weighs things alike, those on each pan, in the order of their letters, and the weighings made.",
@@ -3862,6 +4399,90 @@
             "weighed",
             "log"
           ]
+        },
+        {
+          "description": "Where two groups stand on a beam, what the scene's moves have made: the distances written, how many are in each group, and the mean at which the pivot stands, each only where the scene plays its move.",
+          "type": "object",
+          "properties": {
+            "distances": {
+              "description": "The distances written.",
+              "type": "object",
+              "properties": {
+                "left": {
+                  "description": "The left group's.",
+                  "anyOf": [
+                    {
+                      "description": "The number written.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    {
+                      "description": "None.",
+                      "type": "null"
+                    }
+                  ]
+                },
+                "right": {
+                  "description": "The right group's.",
+                  "anyOf": [
+                    {
+                      "description": "The number written.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    {
+                      "description": "None.",
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "left",
+                "right"
+              ],
+              "unevaluatedProperties": false
+            },
+            "groups": {
+              "description": "How many are in each group.",
+              "type": "object",
+              "properties": {
+                "left": {
+                  "description": "In the left one.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "right": {
+                  "description": "In the right one.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "left",
+                "right"
+              ],
+              "unevaluatedProperties": false
+            },
+            "pivot": {
+              "description": "The mean at which the pivot stands.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            }
+          },
+          "propertyNames": {
+            "description": "What a beam's moves make.",
+            "enum": [
+              "distances",
+              "groups",
+              "pivot"
+            ]
+          }
         },
         {
           "description": "The new row, where the rows are joined.",
@@ -4320,7 +4941,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; of things alike the learner weighs, the fewest moves that lay so many on each pan, how many can still be the one after a weighing, the fewest weighings that are sure whatever the balance answers, how many things so many weighings serve, or the parts of those that can still be the one; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; of things alike the learner weighs, the fewest moves that lay so many on each pan, how many can still be the one after a weighing, the fewest weighings that are sure whatever the balance answers, how many things so many weighings serve, or the parts of those that can still be the one; of a beam, how many are in a group, how many of one for one of the other, or the mean of all, read off the scene, and the fewest moves to the distances written; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",

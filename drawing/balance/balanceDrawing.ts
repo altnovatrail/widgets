@@ -5,15 +5,18 @@
 // the number and the shape chosen, and the "=" of a tipped row, marked over the panel; on a scene
 // of moves the balances as the moves leave them, the thing chosen marked, what a fork supposes off
 // a pan or on it; where the learner weighs, the things with their letters, the balance's answer and the
-// log; and the line under the panel saying why the rules refused a move; the learner's
+// log; or two groups on a beam at the mean with their distances, buttons and numbers; and the line under the panel saying why the rules refused a move; the learner's
 // taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and the keys'
 // cursor; and the solver's showings the tutor asks for — the lower pans and the option that answers
 // ringed, the chain laid faded on the row, on rows the shapes' numbers and the number asked written
 // in the solver's colour. What lies where and what a touch means is worked out in layout.ts,
-// rows.ts, trialLayout.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts, rowShowing.ts and answer.ts; the
+// rows.ts, trialLayout.ts, leverLayout.ts, leverShown.ts, leverGesture.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts, rowShowing.ts and answer.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
+import type { End } from "../../kinds/balance/lever.js";
+import { isLever, type LeverScene } from "../../kinds/balance/leverKind.js";
+import { distancePart } from "../../kinds/balance/leverParts.js";
 import { isRows, parts } from "../../kinds/balance/parts.js";
 import { isTrial, type TrialScene } from "../../kinds/balance/trial.js";
 import type { Surface, View } from "../../shell/widget.js";
@@ -22,6 +25,7 @@ import type { Drawn } from "../line/shapes.js";
 import { placed as placedAt } from "../line/thing.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
+import { allMarks, type Mark } from "../solver.js";
 import {
   joined,
   type Showing,
@@ -32,6 +36,10 @@ import {
 } from "./answer.js";
 import { type Target, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, placed } from "./layout.js";
+import { chosenEnd, type LeverTarget, leverTapOn } from "./leverGesture.js";
+import { type LaidLever, layLever } from "./leverLayout.js";
+import { leverFigures, toldNow } from "./leverShown.js";
+import { leverRefused, leverWords } from "./leverText.js";
 import { letteredFigures, rowFigures, type Shown, shownFigures } from "./picture.js";
 import {
   drawnItems,
@@ -53,6 +61,7 @@ import {
   partBoxes,
   rowThings,
   shownParts,
+  tapped,
 } from "./showing.js";
 import { refusedSaid, said, tapSaid, trialWords, weighSaid, weighWords } from "./text.js";
 import { type TrialTarget, trialTapOn } from "./trialGesture.js";
@@ -64,12 +73,13 @@ type Seen = View<Scene, State, Move>;
 
 /**
  * The place of the row chosen, from 1, or on rows of shapes the shape chosen, every copy of it, or
- * on a scene of moves the thing chosen on its pan.
+ * on a scene of moves the thing chosen on its pan, or on a beam the distance chosen.
  */
 type Chosen = {
   readonly place: number | null;
   readonly shape: string | null;
   readonly held?: Held | null;
+  readonly end?: End;
 };
 
 /** Whether a scene is of moves on the balances of things, laid at the pans its state holds. */
@@ -78,8 +88,9 @@ const weighing = (scene: Scene): boolean => scene.moves.length > 0 && !isRows(sc
 /** Whether the learner tries moves on a balance: those of the scene, or a weighing of things alike. */
 const tries = (scene: Scene): boolean => weighing(scene) || isTrial(scene);
 
-/** Whether what a scene's state holds changes the parts laid: on the pans, or in the new row. */
-const laidByState = (scene: Scene): boolean => tries(scene) || scene.join;
+/** Whether what a scene's state holds changes the parts laid: on the pans, in the new row, or on
+ * a beam. */
+const laidByState = (scene: Scene): boolean => tries(scene) || scene.join || isLever(scene);
 
 export class BalanceDrawing
   extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
@@ -103,7 +114,8 @@ export class BalanceDrawing
   }
 
   protected override buttons(scene: Scene): readonly string[] {
-    return parts(scene).flatMap(({ id, of }) => (of === "share" || of === "button" ? [id] : []));
+    const made = isLever(scene) ? ["step", "number"] : ["share", "button"];
+    return parts(scene).flatMap(({ id, of }) => (made.includes(of) ? [id] : []));
   }
 
   // A move on the balances the rules refuse is said under the panel, and its undo and reset lie
@@ -121,7 +133,8 @@ export class BalanceDrawing
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
-    return shownParts(view.scene, view.state, l, this.lang, this.chosen?.held ?? null);
+    const { held = null, end = null } = this.chosen ?? {};
+    return shownParts(view.scene, view.state, l, this.lang, held, end);
   }
 
   protected override boxes(view: Seen, l: Layout): ReadonlyMap<string, Box> {
@@ -150,6 +163,10 @@ export class BalanceDrawing
   protected entered(view: Seen, l: Layout, target: Target): void {
     if ("alike" in target || "weigh" in target) {
       this.#weighed(view, target);
+      return;
+    }
+    if ("written" in target || "writes" in target || "to" in target) {
+      this.#levered(view.scene as LeverScene, l.lever as LaidLever, target);
       return;
     }
     if ("held" in target || "share" in target) {
@@ -188,8 +205,55 @@ export class BalanceDrawing
     this.lay();
   }
 
+  // A tap on a beam: its move played, which lays another state, or the distance it chooses.
+  #levered(scene: LeverScene, laid: LaidLever, target: LeverTarget): void {
+    const tap = leverTapOn(scene, laid, target, this.chosen?.end ?? null);
+    this.chosen = "chosen" in tap ? { place: null, shape: null, end: tap.chosen } : undefined;
+    const taken = "move" in tap ? this.surface.play(tap.move) : undefined;
+    const why = taken?.ok === false ? leverRefused(taken.reason, this.lang) : "";
+    this.say("said" in tap ? leverWords(this.lang).first : why);
+    this.lay();
+  }
+
+  // The panel of a beam, what the solver tells laid in place of the learner's.
+  #beam(
+    scene: Scene & LeverScene,
+    laid: LaidLever,
+    showing: Showing | undefined,
+    marks: Mark[],
+  ): Laid {
+    const told = showing?.lever ?? {};
+    const now = toldNow(laid.now, told);
+    const shown = layLever(scene, laid.width, laid.device, now, laid.hidden, laid.hosted);
+    const figures = leverFigures(scene, shown, this.lang, told).map((f) =>
+      f.room === undefined ? this.figure(f) : this.roomed(f, f.room),
+    );
+    const boxes = partBoxes(scene, { ...(this.layout as Layout), lever: shown }, this.lang);
+    const w = leverWords(this.lang);
+    return {
+      label: w.panel,
+      keys: laid.numbers.length > 0 ? w.keys.distance : w.keys.shift,
+      figures: [
+        ...figures,
+        ...this.marked(marks, boxes, (mark, box) => markBox(mark.id, box, mark.kind, true)),
+      ],
+    };
+  }
+
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
     const scene = view.scene;
+    if (isLever(scene) && l.lever !== null) {
+      const end = chosenEnd(l.lever, this.chosen?.end ?? null);
+      const marks = allMarks(
+        tapped(scene, l.lever.now.pivot),
+        view.lesson,
+        undefined,
+        this.highlights,
+        cursor,
+      );
+      const picked = end === null ? [] : [{ id: distancePart(end), kind: "picked" }];
+      return this.#beam(scene, l.lever, this.showing(view), [...picked, ...marks]);
+    }
     const held = heldOf(scene, view.state);
     const showing = this.showing(view);
     const rowsHeld =

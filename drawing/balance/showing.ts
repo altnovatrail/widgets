@@ -8,6 +8,8 @@
 import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import { isWeighed } from "../../kinds/balance/level.js";
+import type { End } from "../../kinds/balance/lever.js";
+import { isLever } from "../../kinds/balance/leverKind.js";
 import {
   ASKED,
   HALVE,
@@ -22,6 +24,8 @@ import type { Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, type Mark } from "../solver.js";
 import { type Layout, type PanelPart, panelParts } from "./layout.js";
+import { chosenEnd, leverTapped } from "./leverGesture.js";
+import { leverShownParts } from "./leverShown.js";
 import type { Shown } from "./picture.js";
 import { rowLooks, rowsHeldOf } from "./rowShowing.js";
 import { type Language, said, thingWord } from "./text.js";
@@ -78,7 +82,11 @@ export function shownParts(
   l: Layout,
   lang: Language,
   picked: Picked | null = null,
+  end: End | null = null,
 ): readonly ShownPart[] {
+  if (isLever(scene) && l.lever !== null) {
+    return leverShownParts(scene, l.lever, lang, chosenEnd(l.lever, end));
+  }
   if (l.rows !== null) {
     const looks = rowLooks(scene, l.rows, rowsHeldOf(scene, state), lang);
     return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
@@ -114,11 +122,13 @@ export function shownParts(
  * the balance the thing lies on, or the "?", and the balance that weighs it, and a share its
  * balance's pill: which copy a tap takes is the state's, and a step marks where to tap. On the new row,
  * the row added, taken off or taken out, and its button. Where the learner weighs, the thing put or the
- * button; the pans a fork's option lays and weighs at once are no tap's.
+ * button; the pans a fork's option lays and weighs at once are no tap's. On a beam, as leverTapped
+ * says, by where the pivot stands.
  */
 export const tapped =
-  (scene: Scene) =>
+  (scene: Scene, pivot?: number) =>
   (stage: { readonly move: Move }): readonly string[] => {
+    if (isLever(scene)) return leverTapped(scene, stage.move, pivot);
     const move = stage.move as Readonly<Record<string, unknown>>;
     if (typeof move.choose === "number") return [numberPart(move.choose)];
     if (typeof move.join === "number") return [`row-${move.join}`];
@@ -212,7 +222,7 @@ const OUT_ON_ROWS: Readonly<Record<string, number>> = { supposed: -1, break: 1 }
 
 /**
  * How far out a mark lies on a whole row, and on the button, where the scene joins its rows, and on every
- * part where the learner weighs things alike, which lie so close that a mark farther out would cross the items of the next.
+ * part where the learner weighs things alike or of a beam, which lie so close that a mark farther out would cross the items of the next.
  */
 const OUT_WHERE_JOINED: Readonly<Record<string, number>> = {
   cursor: 0,
@@ -224,7 +234,7 @@ const OUT_WHERE_JOINED: Readonly<Record<string, number>> = {
 /**
  * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's
  * and a number's of the box a pill's, round at its ends, and the button's of the new row, every other
- * part's a rounded box. `joins` says the panel lays the new row, or things alike to weigh.
+ * part's a rounded box. `joins` says the panel lays the new row, things alike to weigh or a beam.
  */
 export function markBox(
   id: string,
@@ -236,7 +246,8 @@ export function markBox(
   const onRow = id.startsWith("row-") || id.startsWith("sum-") ? OUT_ON_ROWS[kind] : undefined;
   const out = close ?? onRow ?? OUT[kind] ?? 6;
   const pill =
-    id.startsWith("option-") || id.startsWith("number-") || [HALVE, SHARE, WEIGH].includes(id);
+    ["option-", "number-", "distance-", "to-"].some((name) => id.startsWith(name)) ||
+    [HALVE, SHARE, WEIGH].includes(id);
   const r = (pill ? box.height / 2 : 6) + out;
   return {
     x: box.x - out,

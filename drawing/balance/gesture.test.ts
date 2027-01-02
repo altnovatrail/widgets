@@ -8,6 +8,7 @@ import { balance } from "../../kinds/balance/index.ts";
 import type { Scene } from "../../kinds/balance/kind.ts";
 import { hit, type Target, tap, tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
+import type { LeverTarget } from "./leverGesture.ts";
 import type { TrialTarget } from "./trialGesture.ts";
 import type { WeighTarget } from "./weighGesture.ts";
 
@@ -39,11 +40,12 @@ const chain = read({
   order: { places: 3 },
   goal: { order: "heaviest-first" },
 });
-type Tapped = Exclude<Target, WeighTarget | TrialTarget>;
+type Tapped = Exclude<Target, WeighTarget | TrialTarget | LeverTarget>;
 const target = (scene: Scene, id: string): Tapped => {
   const found = targets(scene, layout(scene, 306, "en")).find((t) => t.id === id);
   if (found === undefined || "held" in found || "share" in found) throw new Error(id);
   if ("alike" in found || "weigh" in found) throw new Error(id);
+  if ("written" in found || "writes" in found || "to" in found) throw new Error(id);
   return found;
 };
 const centre = (t: Target) => ({ x: t.box.x + t.box.width / 2, y: t.box.y + t.box.height / 2 });

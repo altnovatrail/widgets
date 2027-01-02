@@ -3,16 +3,18 @@
 // tell laid on the row's places, heaviest first; on rows of shapes and numbers, each shape's number
 // written in every copy of it and the number asked written at the "?" and ringed in the row of options. A
 // showing is the scene's, so it shows on a scene past the kind's limits; it covers what the learner
-// put on the row or wrote in a shape, so the drawing lets it go once it lays another version.
+// put on the row or wrote in a shape, or moved on a beam, so the drawing lets it go once it lays another version.
 import { askedValueOf, foundOf, type Values } from "../../kinds/balance/box.js";
 import { chainOf } from "../../kinds/balance/chain.js";
 import type { Scene } from "../../kinds/balance/kind.js";
+import { isLever } from "../../kinds/balance/leverKind.js";
 import { isRows } from "../../kinds/balance/parts.js";
 import { asksCount, type Item, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import { stepsOf } from "../../kinds/balance/weights.js";
 import type { Box } from "../frame.js";
 import type { Mark } from "../solver.js";
 import type { Layout } from "./layout.js";
+import { answerTold, distancesTold, type LeverTold } from "./leverShown.js";
 import type { RowShown, Shown } from "./picture.js";
 import { drawnItems, type RowsHeld } from "./rowShowing.js";
 import { type LaidRows, rowsLaid } from "./rows.js";
@@ -29,6 +31,8 @@ export interface Showing {
   readonly row: readonly string[];
   readonly values?: Values;
   readonly asked?: number;
+  /** What the solver tells of a beam at the mean. */
+  readonly lever?: LeverTold;
 }
 
 /** A panel that lays the solver's showings. */
@@ -64,25 +68,32 @@ function heavierPans(scene: Scene): readonly string[] {
  * What the balances tell: the pan of each balance that holds the heavier side, and the chain the
  * steps tell on the row where the scene lays one with a place for each thing. Refused where no
  * balance tips or tells, and on a scene of moves or asked a count, whose
- * answer is a number.
+ * answer is a number, and on a beam, which no pan tells.
  */
 export function stepsShown(scene: Scene): Showing | "no-steps" {
   if (scene.moves.length > 0 || isRows(scene) || asksCount(scene.goal)) return "no-steps";
+  if (isLever(scene)) return "no-steps";
   const pans = heavierPans(scene);
   if (pans.length === 0) return "no-steps";
   const chain = scene.places > 0 ? chainOf(scene) : undefined;
   return { pans, options: [], row: chain?.length === scene.places ? chain : [] };
 }
 
+/** A showing of a beam alone, or why it is refused. */
+const ofLever = <Why extends string>(told: LeverTold | Why): Showing | Why =>
+  typeof told === "string" ? told : { pans: [], options: [], row: [], lever: told };
+
 /** The shapes' numbers of rows of shapes and numbers, as the kind found them beside a box. */
 const foundIn = (scene: Scene) => scene.found ?? foundOf(scene);
 
 /**
  * Each shape's number on rows of shapes and numbers, in the order the rows tell them, one at a time
- * or added and shared, as `foundOf` of the kind reads them. Refused where the scene is no rows, and
- * where the rows tell no shape.
+ * or added and shared, as `foundOf` of the kind reads them. On a beam, both
+ * distances. Refused where the scene is neither, where the rows tell no shape, and where the panel of a
+ * beam lays no distances.
  */
 export function valuesShown(scene: Scene): Showing | "no-values" {
+  if (isLever(scene)) return ofLever(distancesTold(scene));
   if (!isRows(scene)) return "no-values";
   const found = foundIn(scene);
   if (found.length === 0) return "no-values";
@@ -97,13 +108,15 @@ export function valuesShown(scene: Scene): Showing | "no-values" {
 /**
  * The answer of the scene's goal: the chain on the row where the goal asks it, else the option that
  * answers; on rows of shapes and numbers, the number the "?" asks, ringed in the box where a tap on
- * it answers, a goal of a number; beside balances, the number of the count, ringed. Refused where
+ * it answers, a goal of a number; beside balances, the number of the count, ringed; on a beam
+ * the distances, the groups or the mean. Refused where
  * the scene has no goal, where the rows do not tell the number asked, or the goal asks what the new
  * row holds, which no option answers, and where
  * its answer is a count that moves on the balances reach and no number beside them gives.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" | "no-option" | "no-value" {
   const goal = scene.goal;
+  if (isLever(scene)) return ofLever(answerTold(scene));
   if (goal === null) return "no-goal";
   if (scene.chain !== null) return { pans: [], options: [], row: scene.chain };
   if (isRows(scene) && ("weight" in goal || "values" in goal)) {
@@ -122,17 +135,20 @@ export function answerShown(scene: Scene): Showing | "no-goal" | "no-option" | "
 
 /**
  * Two showings of one version as one: what either lays, each part once, the row of either, the
- * shapes' numbers of either and the number at the "?" of either.
+ * shapes' numbers of either and the number at the "?" of either, and what either tells of a beam.
  */
 export function joined(a: Showing, b: Showing): Showing {
   const values = b.values ?? a.values;
   const asked = b.asked ?? a.asked;
+  const both = { ...a.lever, ...b.lever };
+  const lever = Object.keys(both).length > 0 ? both : undefined;
   return {
     pans: [...new Set([...a.pans, ...b.pans])],
     options: [...new Set([...a.options, ...b.options])],
     row: b.row.length > 0 ? b.row : a.row,
     ...(values === undefined ? {} : { values }),
     ...(asked === undefined ? {} : { asked }),
+    ...(lever === undefined ? {} : { lever }),
   };
 }
 

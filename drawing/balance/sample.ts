@@ -7,10 +7,12 @@
 import { isObject } from "../../cores/json.js";
 import { breaksOf } from "../../kinds/balance/chain.js";
 import { balance } from "../../kinds/balance/index.js";
+import { isLever, type LeverScene } from "../../kinds/balance/leverKind.js";
 import { isRows } from "../../kinds/balance/parts.js";
 import { type Goal, letterOf, type Scene } from "../../kinds/balance/scene.js";
 import { isTrial, type TrialScene } from "../../kinds/balance/trial.js";
 import { layout } from "./layout.js";
+import { leverTapped } from "./leverGesture.js";
 import type { LaidRows } from "./rows.js";
 import { layTrial } from "./trialLayout.js";
 
@@ -23,12 +25,15 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/balance/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "averages-6-fork.json",
+  "averages-6-key.json",
   "balance-2-fork.json",
   "balance-2-key.json",
   "balance-2-riddle.json",
   "balance-cases.json",
   "balance-four-red-balls.json",
   "balance-lesson-key.json",
+  "balance-lever-mean.json",
   "balance-potato-onions.json",
   "cases.json",
   "shape-sums-3-key-one-of-each.json",
@@ -80,6 +85,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (!read.ok) return found;
   const scene = read.scene;
   if (isTrial(scene)) return trialThings(vector, scene, found);
+  if (isLever(scene)) return leverThings(vector, scene, found);
   const l = layout(scene, PLAYED_AT, "en");
   if (l.rows !== null) return rowThings(vector, l.rows, scene, found);
   found.add(l.beside ? "balances side by side" : "balances one under another");
@@ -164,6 +170,32 @@ function trialThings(vector: Sampled, scene: TrialScene, found: Set<string>): Re
         found.add(last.tilt === "level" ? "weighed, level" : "weighed, tipped");
         if (isObject(move.weigh)) found.add("laid and weighed at once");
       }
+    }
+  }
+  return found;
+}
+
+/**
+ * What a vector of a beam at the mean draws and plays, its panel alike whatever the goal asks: how
+ * many are in a group told or not, the distances told or written, the beam level or leaning to
+ * either side, and each move it plays, by a tap or by its handle.
+ */
+function leverThings(vector: Sampled, scene: LeverScene, found: Set<string>): ReadonlySet<string> {
+  const see = (state: unknown) => {
+    const laid = layout(scene, PLAYED_AT, "en", [], state).lever;
+    found.add(`a beam, lower: ${laid?.beam.tilt}`);
+  };
+  found.add("two groups on a beam");
+  if (scene.lever.tells) found.add("distances told");
+  if (scene.lever.total !== null) found.add("how many in all");
+  if (scene.lever.plays.has("shift") || scene.lever.plays.has("place")) see(vector.start);
+  for (const sequence of vector.sequences) {
+    for (const step of sequence) {
+      if (!isObject(step.state) || !isObject(step.move)) continue;
+      const [move] = Object.keys(step.move);
+      const taps = move === "place" || leverTapped(scene, step.move).length > 0;
+      found.add(`on a beam: ${move}${taps ? "" : " by its handle"}`);
+      see(step.state);
     }
   }
   return found;

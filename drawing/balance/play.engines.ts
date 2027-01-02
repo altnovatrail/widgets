@@ -4,6 +4,8 @@
 // vector is played once, at once.
 
 import { balance } from "../../kinds/balance/index.ts";
+import type { End } from "../../kinds/balance/lever.ts";
+import { isLever, leverStanding } from "../../kinds/balance/leverKind.ts";
 import { rowItemsOf } from "../../kinds/balance/parts.ts";
 import { isTrial } from "../../kinds/balance/trial.ts";
 import { parts as partsOf, statesSent } from "../../template/harness.ts";
@@ -16,6 +18,7 @@ import {
   stillPlays,
   type Tab,
 } from "../play.engines.ts";
+import { leverTapped } from "./leverGesture.ts";
 import { isDrawn, SAMPLE } from "./sample.ts";
 import { trialTapOn } from "./trialGesture.ts";
 
@@ -26,6 +29,10 @@ type WeighMove =
 type PanSupposition =
   | { take: string; from: string; balance: number; count?: number }
   | { put: string; on: string; balance: number; count?: number };
+type BeamMove =
+  | { distance: { group: End; number: number } }
+  | { shift: { group: End; by?: number; to?: number } }
+  | { place: number };
 type Move =
   | WeighMove
   | { suppose: PanSupposition }
@@ -41,7 +48,8 @@ type Move =
   | { halve: true }
   | { share: true }
   | { put: number; on: "left" | "right" | "beside" }
-  | { weigh: true | { left: number[]; right: number[] } };
+  | { weigh: true | { left: number[]; right: number[] } }
+  | BeamMove;
 export type Vector = Played<unknown, Move>;
 
 /**
@@ -154,6 +162,22 @@ async function trialTouch(
   return byHandle(page, "put", { thing: move.put, on: move.on });
 }
 
+/**
+ * A move on a beam: a tap on the distance and then on its number, or on the button that makes it; a
+ * group set at once, or moved by what no button moves, is its handle's call.
+ */
+async function beamTouch(page: Tab, vector: Vector, move: BeamMove): Promise<void> {
+  const read = balance.read(vector.scene);
+  if (!read.ok || !isLever(read.scene)) throw new Error("the vector's scene is no beam");
+  const scene = read.scene;
+  const sent = (await statesSent(page)).at(-1)?.params as { readonly state?: unknown } | undefined;
+  const ids = leverTapped(scene, move, leverStanding(scene, sent?.state).pivot);
+  for (const id of ids) await click(page, (await partsOf(page)).get(id));
+  if (ids.length > 0) return;
+  if ("shift" in move) return byHandle(page, "shift", move.shift);
+  if ("place" in move) return byHandle(page, "place", { at: move.place });
+}
+
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
 
@@ -171,6 +195,9 @@ export const named = namedIn(vectors);
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   const scene = vector.scene as { suppose?: unknown; things?: Record<string, unknown> };
   if ("put" in move || "weigh" in move) return trialTouch(page, vector, move);
+  if ("distance" in move || "shift" in move || "place" in move) {
+    return beamTouch(page, vector, move);
+  }
   if (isWeigh(move)) return weighTouch(page, Object.keys(scene.things ?? {}), move);
   if ("join" in move || "halve" in move || "share" in move) {
     const button = "halve" in move ? "halve" : "share";

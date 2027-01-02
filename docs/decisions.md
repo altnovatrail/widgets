@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R333.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R334.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7708,3 +7708,31 @@
 - a third walker who marks the middle of two, and a round track — only tasks of On your own ask them.
 
 — *Consequence:* `kinds/moves/` — `state.ts`, `counters.ts`, `countersScene.ts`, `countersKind.ts`, `countersSchema.ts`, `clock.ts`, `days.ts`, `daysScene.ts`, `daysKind.ts`, `daysSchema.ts`, `movers.ts`, `stream.ts`, `streamScene.ts`, `streamKind.ts`, `streamSchema.ts`, `boat.ts`, `boatScene.ts`, `boatSchema.ts`, `jugs.ts`, `kind.ts`, `parts.ts`, `reading.ts`, `scene.ts`, `schema.ts`, `moves.schema.json`, `moves.handles.json`, the vectors `invariants-6-*`, `pouring-6-*`, `motion-6-*`, `chases-6-*`, `moves-counters-*`, `moves-days-*`, `moves-stream-*` and `moves-boat-timed-*`; `drawing/moves/` — `own.ts`, `ownPanel.ts`, `foot.ts`, `moment.ts`, `beads.ts`, `counters*.ts`, `days*.ts`, `stream*.ts`, the files of a river, `layout.ts`, `showings.ts`, `style.css`; their tests; `template/moves-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Two groups on a beam at the mean of all, of `balance`
+
+**R333. Two groups on a beam whose pivot stands at the mean of all are a form of the scene of `balance` of its own, the member `lever`. A group's size is its weight and how far its mean lies from the mean of all is its arm; the learner writes the distances, moves the groups, or puts the pivot, until the beam is level. The goals are how many are in a group, how many go with one of the other, the mean of all, and the two distances. Whole numbers alone. The schema is 1.23.**
+
+- **The beam leans by the truth, never by what is written**: by each group times its true distance. A wrong distance is called wrong nowhere; it gives a product that the beam belies, and a level beam beside it does not meet the goal.
+- **The groups begin alike**, the trap of the lesson, and the beam leans at once; an answer that is alike is refused.
+- **The mean of all asked is a move of its own**, `place`, where both groups are told: the pivot is then the thing not known.
+- **A group set at once is a form of `shift`**, `to` in place of `by`, for the fork's options; no tap plays it.
+- **The graph lists the wrong distances too**, so that a hint and the best way are found from every state the learner comes to; a scene of more numbers than the limit bears enters no module.
+- **A panel that hides a size lays the beam level**, and a task whose touches the host takes shows "?" for the sizes the scene only begins with: a lean would tell what the step asks.
+- **With the unit `%` the word "mean" is left out**: "5 %", "together 15 %".
+
+— *Why:* spec's map of the lessons of grade 6 builds the topic of averages on one picture, and the child has to see that the group farther from the mean is the smaller. The product on each side says why, and the beam shows it before anything is reckoned. A balance already stands for "the same on both sides" in the lessons before, so the new thing is the arm alone.
+
+— *Rejected:*
+- a kind of its own — the goal of a count, the numbers, the drawing's shell and the solver's showings are those of `balance`;
+- a mode of `line` — the means lie on a line, but nothing there has a weight or leans;
+- pans hanging from the beam — at 288 px they leave no room for a name, a mean and a size, and a block on the beam grows with its group;
+- weights on the pans, one for each child — thirty are no picture on a phone;
+- a separate move that sets a group — one action in two forms is one handle for the tutor;
+- the distances judged in red — the step checks them, and the beam answers the rest;
+- the beam leaning by the distances written — a wrong one would make a wrong pair of groups look level;
+- an animation of the lean — each state is a picture of its own, which the pen's marks lie on;
+- decimals of a mean — the lesson asks none, and a step of the pivot would be no longer one unit;
+- the distances written left out of the graph, or only the right ones kept — the states after a wrong one would have no hint.
+
+— *Consequence:* `kinds/balance/` — `lever.ts`, `leverKind.ts`, `leverParts.ts`, `leverSchema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `balance.schema.json`, `balance.handles.json`, the vectors `averages-6-*` and `balance-lever-*`; `drawing/balance/` — `leverLayout.ts`, `leverShown.ts`, `leverGesture.ts`, `leverText.ts`, `layout.ts`, `showing.ts`, `gesture.ts`, `answer.ts`, `balanceDrawing.ts`, `handles.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/balance-averages-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

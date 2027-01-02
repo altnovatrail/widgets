@@ -1,0 +1,310 @@
+{
+  "description": "The key of the lesson: girls at 14, boys at 20, all 30 children at 16. Both distances written, then the girls 20 and the boys 10, 40 turning the beam each way; the groups swapped, 10 and 20, and alike, 15 and 15, leave it tilted.",
+  "scene": {
+    "lever": {
+      "left": {
+        "name": "girls",
+        "mean": 14
+      },
+      "right": {
+        "name": "boys",
+        "mean": 20
+      },
+      "mean": 16,
+      "total": 30,
+      "moves": ["distance", "shift"],
+      "numbers": [2, 3, 4, 6]
+    },
+    "goal": {
+      "group": "left"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "distances": {
+        "left": null,
+        "right": null
+      },
+      "groups": {
+        "left": 15,
+        "right": 15
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 2
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": null
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "right",
+            "number": 4
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 15,
+            "right": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 16,
+            "right": 14
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 17,
+            "right": 13
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 18,
+            "right": 12
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 19,
+            "right": 11
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 1
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "shift": {
+            "group": "left",
+            "by": 5
+          }
+        },
+        "state": {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 4
+          }
+        },
+        "state": {
+          "distances": {
+            "left": 4,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "distance": {
+            "group": "left",
+            "number": 4
+          }
+        },
+        "state": {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "shift": {
+            "group": "right",
+            "by": 5
+          }
+        },
+        "state": {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 10,
+            "right": 20
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "distances": {
+        "left": 2,
+        "right": 4
+      },
+      "groups": {
+        "left": 20,
+        "right": 10
+      },
+      "turns": 40,
+      "right": [
+        {
+          "distances": {
+            "left": null,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        {
+          "distances": {
+            "left": null,
+            "right": 4
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        {
+          "distances": {
+            "left": 2,
+            "right": null
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        },
+        {
+          "distances": {
+            "left": 2,
+            "right": 4
+          },
+          "groups": {
+            "left": 20,
+            "right": 10
+          }
+        }
+      ]
+    }
+  }
+}

@@ -6,11 +6,15 @@
 // new row or taken off it, and half of it taken, or it shared; the moves on the
 // balances, a thing or several of it off both pans, put by what weighs
 // it or the pans shared, as the learner makes them by taps; a thing put on a pan or beside the balance
-// and the pans weighed, where the learner weighs; and
+// and the pans weighed, where the learner weighs; on a beam at the mean a distance written, the groups
+// moved and the pivot put; and
 // the solver's showings read off the scene: what the balances tell, the shapes' numbers and the
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
+import { type End, ends } from "../../kinds/balance/lever.js";
+import { isLever, type LeverMove } from "../../kinds/balance/leverKind.js";
+import { distancePart, sizePart } from "../../kinds/balance/leverParts.js";
 import {
   ASKED,
   buttonPart,
@@ -99,6 +103,7 @@ const showing = (name: string, of: (scene: Scene) => Showing | string): BalanceH
   run(_args, hand) {
     const laid = of(hand.scene);
     if (typeof laid === "string") return { ok: false, reason: laid };
+    if (toldHidden(hand, laid)) return { ok: false, reason: "bad-arguments" };
     if (!rowHidden(hand) || laid.row.length === 0) {
       hand.drawing.shows(laid, hand.version);
       return { ok: true };
@@ -150,6 +155,41 @@ function supposed(args: Arguments): Move {
     : { suppose: { put: args.put as string, on: args.on as "left" | "right", balance, count } };
 }
 
+/** Whether the lesson's step hides what a move on a beam changes: a distance, its number, or the groups. */
+function beamHidden(hand: Hand<Scene, State, Move, Showings>, move: LeverMove): boolean {
+  const { scene } = hand;
+  if (!isLever(scene) || hand.parts.length === 0) return false;
+  const hides = (id: string) => !hand.parts.includes(id);
+  if ("shift" in move) return ends.some((end) => hides(sizePart(end)));
+  if (!("distance" in move) || !scene.lever.plays.has("distance")) return false;
+  const { group, number } = move.distance;
+  return (
+    hides(distancePart(group)) ||
+    (scene.lever.numbers.includes(number) && hides(numberPart(number)))
+  );
+}
+
+/** A move on a beam as its handle plays it, refused as `bad-arguments` where the step hides what it changes. */
+const beamHandle = (name: string, made: (args: Arguments) => LeverMove): BalanceHandle => ({
+  ...spec(name),
+  run(args, hand) {
+    const move = made(args);
+    if (beamHidden(hand, move)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play(move);
+    return taken.ok ? { ok: true } : taken;
+  },
+});
+
+/** Whether a showing of a beam would show what the lesson's step hides: a distance, or how many are in a group. */
+const toldHidden = (hand: Hand<Scene, State, Move, Showings>, { lever }: Showing): boolean =>
+  lever !== undefined &&
+  hand.parts.length > 0 &&
+  ends.some(
+    (end) =>
+      (lever.groups !== undefined && !hand.parts.includes(sizePart(end))) ||
+      (lever.distances !== undefined && !hand.parts.includes(distancePart(end))),
+  );
+
 /** The handles of balance beside the shell's, in the order of their file. */
 export const balanceHandles: readonly BalanceHandle[] = [
   // Their schemas hold each argument to its type, and each of two forms to its members.
@@ -199,6 +239,16 @@ export const balanceHandles: readonly BalanceHandle[] = [
         ? { weigh: true }
         : { weigh: { left: args.left as number[], right: args.right as number[] } },
   ),
+  beamHandle("distance", (args) => ({
+    distance: { group: args.group as End, number: args.number as number },
+  })),
+  beamHandle("shift", (args) => {
+    const group = args.group as End;
+    return args.to === undefined
+      ? { shift: { group, by: args.by as number } }
+      : { shift: { group, to: args.to as number } };
+  }),
+  beamHandle("place", (args) => ({ place: args.at as number })),
   showing("show_steps", stepsShown),
   showing("show_values", valuesShown),
   showing("show_answer", answerShown),

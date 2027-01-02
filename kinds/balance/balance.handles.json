@@ -312,7 +312,9 @@
           },
           {
             "description": "The new row.",
-            "not": { "minProperties": 1 }
+            "not": {
+              "minProperties": 1
+            }
           }
         ],
         "unevaluatedProperties": false
@@ -580,8 +582,101 @@
       "class": "solve"
     },
     {
+      "name": "distance",
+      "description": "On a beam with its pivot at the mean of all, write one of the scene's numbers as how far a group's mean is from the mean of all, as the learner would by a tap on the distance, part \"distance-left\" or \"distance-right\", and then on the number: in place of one written before, right or wrong; the same number again is taken back. The beam turns by the true distances, so a wrong one written changes nothing else but what its side is said to turn by. Refused on a number the scene lacks, while the lesson's step hides the distance or the number, where the scene writes no distances, and on any other scene. The learner can undo it.",
+      "inputSchema": {
+        "description": "The group and the number.",
+        "type": "object",
+        "properties": {
+          "group": {
+            "description": "The group at that end of the beam.",
+            "type": "string",
+            "enum": ["left", "right"]
+          },
+          "number": {
+            "description": "The number, one of the scene's: its part is \"number-<number>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["group", "number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "shift",
+      "description": "On a beam with its pivot at the mean of all, change how many are in a group: with by, let so many more in, or below 0 out, as the learner would by the buttons; with to, set it at once, as a lesson's fork does by its option. Where the scene tells how many there are in all, the other group is the rest of it; else only the group not told changes. The beam leans to the group whose size times its distance is the greater, and lies level where they are the same. Refused on the group the scene tells, past none left or a hundred, while the lesson's step hides how many are in the groups, where the scene moves no groups, and on any other scene. The learner can undo it.",
+      "inputSchema": {
+        "description": "The group, and by how many it grows or to how many it is set.",
+        "type": "object",
+        "properties": {
+          "group": {
+            "description": "The group at that end of the beam.",
+            "type": "string",
+            "enum": ["left", "right"]
+          },
+          "by": {
+            "description": "How many come in; below 0, how many go out.",
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "to": {
+            "description": "How many there are then.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": ["group"],
+        "oneOf": [
+          {
+            "description": "Grown by so many.",
+            "properties": {
+              "by": {
+                "description": "By how many."
+              }
+            },
+            "required": ["by"]
+          },
+          {
+            "description": "Set to so many.",
+            "properties": {
+              "to": {
+                "description": "To how many."
+              }
+            },
+            "required": ["to"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "place",
+      "description": "On a beam whose two groups are told and whose mean of all is asked, put the pivot at a mean, as the learner would by the buttons: a whole number between the groups' means, neither of them. The beam is level at the mean of all alone. Refused outside the two means, and on any other scene. The learner can undo it.",
+      "inputSchema": {
+        "description": "The mean.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The mean at which the pivot stands.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_steps",
-      "description": "Show what the balances tell, read off the scene: the pan that holds the heavier side of each balance ringed — the lower pan where it tips, and on a level balance the pan of a thing that outweighs each thing of the other, as a boot against a hat and a scarf —, and, where the scene lays the row of the chain and the balances put every thing in one chain, that chain laid faded on the row's places, heaviest first, but while the lesson's step hides the row; a place that holds its thing already is left as it is. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where no balance tips or tells, and on a scene of moves on the balances, of a count, of rows of shapes and numbers or of things the learner weighs.",
+      "description": "Show what the balances tell, read off the scene: the pan that holds the heavier side of each balance ringed — the lower pan where it tips, and on a level balance the pan of a thing that outweighs each thing of the other, as a boot against a hat and a scarf —, and, where the scene lays the row of the chain and the balances put every thing in one chain, that chain laid faded on the row's places, heaviest first, but while the lesson's step hides the row; a place that holds its thing already is left as it is. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where no balance tips or tells, and on a scene of moves on the balances, of a count, of rows of shapes and numbers, of things the learner weighs or of a beam at the mean.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -591,7 +686,7 @@
     },
     {
       "name": "show_values",
-      "description": "On rows of shapes and numbers, show each shape's number, read off the rows: written in the solver's colour inside every copy of the shape, the shapes those the rows tell, in the order a solution finds them, from the row with one shape unknown, or, where no row has one, from rows added and shared; a shape that holds its number already is left as it is. It writes nothing into the state, and stays while the state is this one, until clear or your next reply. Refused where the scene lays no rows of shapes and numbers, or they tell no shape's number.",
+      "description": "On rows of shapes and numbers, show each shape's number, read off the rows: written in the solver's colour inside every copy of the shape, the shapes those the rows tell, in the order a solution finds them, from the row with one shape unknown, or, where no row has one, from rows added and shared; a shape that holds its number already is left as it is. On a beam at the mean, both distances, in the solver's colour in place of what the learner wrote. It writes nothing into the state, and stays while the state is this one, until clear or your next reply. Refused where the scene lays neither, where the rows tell no shape's number, where the panel of a beam lays no distances, and while the lesson's step hides one.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -601,7 +696,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed — the heaviest or the lightest thing, or \"It cannot be told\" —; the chain, where the question asks it, laid faded on the row's places, heaviest first, a place that holds its thing left as it is; on rows, the number asked written at the \"?\", and ringed in the row of options where a tap on it answers; beside balances asked a count, its number ringed. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where the question asks the chain while the lesson's step hides its row, where the rows do not tell the number, where the question asks what the new row holds, where the answer is a count with no numbers beside the balances, and where the learner weighs things alike.",
+      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed; the chain, where the question asks it, laid faded on the row's places, heaviest first, a place that holds its thing left as it is; on rows, the number asked written at the \"?\", and ringed in the row of options where a tap on it answers; beside balances asked a count, its number ringed; on a beam, the distances, the mean of all, or the groups on the level beam, in the solver's colour. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where the question asks the chain while the lesson's step hides its row, where the rows do not tell the number, where the question asks what the new row holds, where the answer is a count with no numbers beside the balances, where the learner weighs things alike, and on a beam while the step hides what answers.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
