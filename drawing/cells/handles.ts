@@ -13,6 +13,7 @@
 // thing of the row of options, an option or a piece that a lesson's step hides is refused as
 // `bad-arguments`, as the panel lays no tap on it.
 import type { Json } from "../../cores/kind.js";
+import { aloneNames } from "../../kinds/cells/alone.js";
 import { CARD } from "../../kinds/cells/card.js";
 import { FACTORS } from "../../kinds/cells/factors.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
@@ -143,6 +144,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   shownOnly(WALK_OPTION, as(WALK_OPTION), (args) => [optionPart(String(args.option))]),
   move(FACTORS, as(FACTORS)),
   move(LINES, as(LINES)),
+  ...aloneNames.map((name) => move(name, as(name))),
   move("rectangle", as("rectangle")),
   shownOnly(
     "polyomino_lay",

@@ -1,0 +1,78 @@
+{
+  "description": "Four triangles make a slanting square of 25 round a hole 1 by 1, and one of them is asked: legs of 3 and 4, so 6.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "hole": 1,
+        "slant": 25,
+        "triangles": "inside"
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pinwheel": {
+        "laid": true,
+        "moved": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pinwheel": {
+            "move": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "legs": [3, 4],
+      "frame": 49,
+      "triangles": 24,
+      "slant": 25,
+      "squares": [9, 16]
+    }
+  }
+}

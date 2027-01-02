@@ -1,0 +1,32 @@
+{
+  "description": "A bed asked where the whole, 13, has no sides but 1 and itself is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "strips": {
+        "width": 1,
+        "covers": 12
+      }
+    },
+    "goal": {
+      "strips_value": {
+        "of": "area"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strips_value",
+        "message": "no two sides above 1 make 13, so nothing is left inside"
+      }
+    ]
+  }
+}

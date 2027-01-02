@@ -1,0 +1,62 @@
+{
+  "description": "The four triangles of legs 3 and 5 asked: each pair is a rectangle of 15, and the four are 30.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "legs": [3, 5],
+        "triangles": "outside"
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "triangles"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pinwheel": {
+        "laid": false,
+        "moved": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "legs": [3, 5],
+      "frame": 64,
+      "triangles": 30,
+      "slant": 34,
+      "squares": [9, 25]
+    }
+  }
+}

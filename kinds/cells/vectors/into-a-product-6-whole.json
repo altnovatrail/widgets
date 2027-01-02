@@ -1,0 +1,74 @@
+{
+  "description": "The same bed and path with what the whole covers asked: the corner on is the answer shown, 77.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "strips": {
+        "width": 1,
+        "covers": 76
+      }
+    },
+    "goal": {
+      "strips_value": {
+        "of": "whole"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strips": {
+        "corner": false,
+        "off": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strips": {
+            "corner": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "off": false
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": false,
+            "off": false
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 77,
+    "asks": "value",
+    "witness": {
+      "covers": 76,
+      "corner": 1
+    }
+  }
+}

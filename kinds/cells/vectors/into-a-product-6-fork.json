@@ -1,0 +1,206 @@
+{
+  "description": "The fork of the lesson on products: a path 2 wide, and 87 with the bed. Each option is tried as the bed: 7 by 13 covers 131 and 6 by 9 covers 84, and 5 by 11 covers the 87 told, since the corner of 4 makes 91, 7 by 13.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "strips": {
+        "width": 2,
+        "covers": 87
+      }
+    },
+    "goal": {
+      "strips_value": {
+        "of": "inside"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strips": {
+        "corner": false,
+        "off": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strips": {
+            "suppose": [7, 13]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": false,
+            "off": false,
+            "suppose": [7, 13]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "suppose": [6, 9]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": false,
+            "off": false,
+            "suppose": [6, 9]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "suppose": [11, 5]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": false,
+            "off": false,
+            "suppose": [5, 11]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [7, 13]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [7, 13],
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [7, 13],
+            "off": true
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "strips": {
+            "suppose": [0, 9]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "strips": {
+            "suppose": [200, 300]
+          }
+        },
+        "refused": "too-large"
+      },
+      {
+        "move": {
+          "strips": {
+            "suppose": [5, 11]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": false,
+            "off": false,
+            "suppose": [5, 11]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "refused": "no-corner"
+      },
+      {
+        "move": {
+          "strips": {
+            "suppose": [5, 11]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": false,
+            "off": false,
+            "suppose": [5, 11]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [7, 13]
+          }
+        },
+        "refused": "no-corner"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [5, 11],
+    "asks": "values",
+    "witness": {
+      "whole": 91,
+      "sides": [7, 13],
+      "inside": [5, 11]
+    }
+  }
+}

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R321.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R322.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7401,3 +7401,26 @@
 - a walker round a figure who adds its turns — one task of On your own asks it, and it is a picture with motion.
 
 — *Consequence:* `kinds/dots/` — `angles.ts`, `anglesRead.ts`, `anglesSolver.ts`, `anglesPlay.ts`, `anglesSchema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `suppose.ts`, `schema.ts`, `dots.schema.json`, `dots.handles.json`, the vectors `angles-6-*`, `isosceles-6-*` and `dots-angles-*`; `drawing/dots/` — `angles.ts`, `anglesForm.ts`, `anglesWords.ts`, `anglesTaps.ts`, `anglesShown.ts`, `anglesText.ts`, `clear.ts`, `layout.ts`, `showing.ts`, `shown.ts`, `stickShown.ts`, `gesture.ts`, `handles.ts`, `dotsDrawing.ts`, `text.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/dots-angles-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A rectangle by its sides, of `cells`
+
+**R321. A rectangle as a product is three operations of `cells` with a picture of their own, `strips`, `pinwheel` and `pull`, each alone on the flat panel over a sheet of one cell, and each with one goal, whose key is counted off the parameters. The schema is 3.45.**
+- **A picture of its own is a row of a table.** The flat panel asks the table for the picture of a scene, and its rules, parts, picture and words are files of their own, so the next one changes none of the three.
+- **What is asked is not drawn.** Where the sides are asked the picture has one shape and says «Not to scale»; where they are told it is to scale.
+- **A key is settled once.** A whole with two pairs of factors past the strips, areas that two pairs of short sides fit, and an area of no whole number are refused.
+- **A change in percents is a number with no sign**, and the witness tells which way.
+- **A supposition is laid whatever the scene tells**, and the search tries none.
+
+— *Why:* the lessons of grade 6 ask for what a product is when its sides are unknown: 76 is no product until the corner is put on, a slanting square is counted by what is laid round it, and 50 % more and 40 % less is 150 % by 60 % and not 10 % more. Squares to count would give each answer with no reason, and 77, 9,240 or 110.25 squares do not fit a phone. Three operations keep each scene's own rules in one file, and a scene that mixes them means nothing.
+
+— *Rejected:*
+- one operation `sides` with three modes — its parameters, moves and states share no member, and `sides` is already the name of a goal of the kind;
+- the grid of `cells` with sides as rows and columns — 7 by 17 cells on a phone are under 20 px each, and a tap on them asks nothing;
+- a member of the scene beside `sheet`, as the kind's other pictures in `dots` are — an operation already has its parameters, its moves and its state, and the sheet of one cell costs one line;
+- a kind of its own — the lessons need the same flat panel, its bar, its handles and its undo;
+- the picture of the strips drawn to scale — its shape would tell the sides, which the step asks;
+- a stylesheet of its own — the bundle takes one of a kind;
+- a side pulled by a drag — every place on the way would be a state, and the step is 10 % or 5 %, which a button says;
+- the sign as a part of the key — an answer is written as a number, and the words beside it say more or less.
+
+— *Consequence:* `kinds/cells/` — `alone.ts`, `aloneParts.ts`, `strips.ts`, `pinwheel.ts`, `pull.ts`, `registry.ts`, `parts.ts`, `factors.ts`, `cells.schema.json`, `cells.handles.json`, the vectors `into-a-product-6-*`, `right-triangle-6-*`, `percents-6-*`, `cells-strips-*`, `cells-pinwheel-*` and `cells-pull-*`; `drawing/cells/` — `alonePicture.ts`, `aloneStrips.ts`, `alonePinwheel.ts`, `alonePull.ts`, `aloneText.ts`, `flatAlone.ts`, `flat.ts`, `flatGesture.ts`, `flatShowing.ts`, `flatDrawing.ts`, `handles.ts`, `text.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/cells-products-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

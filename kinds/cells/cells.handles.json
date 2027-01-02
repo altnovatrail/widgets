@@ -531,6 +531,113 @@
       "class": "solve"
     },
     {
+      "name": "strips",
+      "description": "Play the rectangle with a strip along two of its sides, as the learner's buttons and a lesson's fork do. corner puts on the little square the strips leave out, or takes it off with the sides chosen. sides takes the sides of the whole with its corner, in either order: refused before the corner is on and where they make another number. strip takes both strips off, which leaves the rectangle inside with its sides written, or puts them back: refused before the sides are chosen and where a side would be 0. suppose tries a rectangle inside whatever it covers: the panel writes what it and its strips make, beside what is told. It gives no verdict. Only where the scene has such strips. The learner can undo it.",
+      "inputSchema": {
+        "description": "What is done: one of corner, sides, strip and suppose, the rules refusing two.",
+        "type": "object",
+        "properties": {
+          "corner": {
+            "description": "The corner, put on or taken off.",
+            "type": "string",
+            "enum": ["on", "off"]
+          },
+          "sides": {
+            "description": "The sides of the whole with its corner.",
+            "type": "array",
+            "items": {
+              "description": "A side.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10009
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "strip": {
+            "description": "Both strips, put back on or taken off.",
+            "type": "string",
+            "enum": ["on", "off"]
+          },
+          "suppose": {
+            "description": "The sides of a rectangle inside, tried.",
+            "type": "array",
+            "items": {
+              "description": "A side.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pinwheel",
+      "description": "Play the slanting square and its four triangles, as the learner's buttons and a lesson's fork do. lay lays the triangles, round the square into a frame or within it round a hole, or takes them away: refused to take them where the scene tells of them in place of the legs. move moves two of them, so that the two squares on the legs stand in the slanting square's place, or moves them back: refused before they are laid. suppose writes how an area is counted: the frame's, the four triangles', or the slanting square's out of them. It gives no verdict, and writes an answer only where suppose asks it. Only where the scene has such a square. The learner can undo it.",
+      "inputSchema": {
+        "description": "What is done: one of lay, move and suppose, the rules refusing two.",
+        "type": "object",
+        "properties": {
+          "lay": {
+            "description": "The triangles, laid or taken away.",
+            "type": "string",
+            "enum": ["on", "off"]
+          },
+          "move": {
+            "description": "Two of the triangles, moved or back in their places.",
+            "type": "string",
+            "enum": ["on", "off"]
+          },
+          "suppose": {
+            "description": "The area counted on the panel.",
+            "type": "string",
+            "enum": ["frame", "triangles", "slant"]
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pull",
+      "description": "Pull the sides of the square that covers 100, as the learner's buttons and a lesson's fork do. side and by pull one side a step longer, or shorter below 0, by the scene's own step of 10 or 5 percents of its first length: refused past 100 percents longer and 50 shorter. suppose pulls both sides at once, across and then up, each a multiple of the step. The panel writes each side's length in percents, and what the rectangle covers of 100 only where the scene counts it. It gives no verdict. Only where the scene has such a square. The learner can undo it.",
+      "inputSchema": {
+        "description": "Either side with by, or suppose alone, the rules refusing them together.",
+        "type": "object",
+        "properties": {
+          "side": {
+            "description": "The side pulled.",
+            "type": "string",
+            "enum": ["across", "up"]
+          },
+          "by": {
+            "description": "The percents it is pulled by, the scene's step or less the step.",
+            "type": "integer",
+            "enum": [10, -10, 5, -5]
+          },
+          "suppose": {
+            "description": "How far both sides are pulled, across and then up, in percents.",
+            "type": "array",
+            "items": {
+              "description": "The percents, below 0 for a shorter side.",
+              "type": "integer",
+              "minimum": -50,
+              "maximum": 100
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "rectangle",
       "description": "Draw a rectangle along the lines of the grid by two cells at its opposite corners, in either order, as the learner would; it takes the place of the rectangle drawn before. Only where the scene allows a rectangle; refused where it would go over a hole. The learner can undo it.",
       "inputSchema": {

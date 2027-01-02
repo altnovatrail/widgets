@@ -1,0 +1,32 @@
+{
+  "description": "The long side of legs 3 and 5 asked is refused: 34 is the square of no whole number.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "legs": [3, 5],
+        "triangles": "outside"
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "side"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pinwheel_value/of",
+        "message": "the side of a slanting square of 34 is no whole number"
+      }
+    ]
+  }
+}

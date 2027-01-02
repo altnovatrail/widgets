@@ -3,6 +3,8 @@
 // other place, with Playwright's clock and without it; and the plays of the vectors, split into
 // shares, as every kind's are in `drawing/play.engines.ts`.
 import { expect } from "vitest";
+import { aloneNames } from "../../kinds/cells/alone.ts";
+import { pullPart } from "../../kinds/cells/aloneParts.ts";
 import { productOf } from "../../kinds/cells/factors.ts";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { OPTION, optionPart } from "../../kinds/cells/options.ts";
@@ -180,6 +182,16 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
   return drawn;
 }
 
+/** The button, by its part, that makes a move of a picture that takes the whole panel. */
+function aloneButton(move: Readonly<Record<string, unknown>>): string | undefined {
+  if (move.corner !== undefined) return "turn-corner";
+  if (move.strip !== undefined) return "turn-strip";
+  if (move.lay !== undefined) return "lay-triangles";
+  if (move.move !== undefined) return "move-triangles";
+  if (move.sides !== undefined) return `pair-${Math.min(...(move.sides as readonly number[]))}`;
+  return move.side === undefined ? undefined : pullPart(String(move.side), Number(move.by) > 0);
+}
+
 /**
  * A move of the kind as the learner makes it on the widget: a drawn tab or a cell tapped, the cell
  * of a width's number to count the table out by it, a piece tapped and then its cell, a fold along a
@@ -196,7 +208,7 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
  * as the mirror does, a leaf of a pile tapped where it is in sight to choose it, lift it off or put
  * it in the row, "It cannot be told" tapped, a clear card tapped to lay it, a prime of the row tapped
- * to split a tree by it, a leaf and then a tray tapped to put it there, and the end of a line tapped. A count from an end, a piece laid over another and a cell's candidates no
+ * to split a tree by it, a leaf and then a tray tapped to put it there, the end of a line tapped, and the button of a picture that takes the whole panel. A count from an end, a piece laid over another and a cell's candidates no
  * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
  * is its handle's call; so is a leaf chosen where a tap lifts it or rows it, and a move on a leaf
  * none of which is in sight, every move of paper only shown and folds opened several at once.
@@ -250,6 +262,11 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     return inner.suppose === undefined
       ? click(page, at.get(inner.line as string))
       : byHandle(page, op, inner);
+  }
+  if (aloneNames.some((name) => name === op)) {
+    // A supposition has no button, and neither have sides where no pairs stand under the picture.
+    const button = at.get(aloneButton(inner) ?? "");
+    return button === undefined ? byHandle(page, op, inner) : click(page, button);
   }
   if (op === "card") {
     if (inner.mirror !== undefined) return click(page, at.get(MIRROR_PART));

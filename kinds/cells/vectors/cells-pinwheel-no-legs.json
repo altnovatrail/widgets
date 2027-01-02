@@ -1,0 +1,33 @@
+{
+  "description": "A frame of 9 and a slanting square of 42 are refused: no two whole legs make them.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "frame": 9,
+        "slant": 42,
+        "triangles": "outside"
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "legs"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pinwheel",
+        "message": "no pair of legs up to 15 fits what is told"
+      }
+    ]
+  }
+}

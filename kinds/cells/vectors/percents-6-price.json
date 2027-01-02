@@ -1,0 +1,55 @@
+{
+  "description": "The price up by a quarter and the money the same: what is bought is 20 percent less.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pull": {
+        "step": 5
+      }
+    },
+    "goal": {
+      "pull_value": {
+        "of": "side",
+        "by": [25, null],
+        "covers": 100
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pull": [0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pull": {
+            "suppose": [25, -20]
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [25, -20]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "sides": [125, 80],
+      "covers": 100,
+      "change": 0
+    }
+  }
+}

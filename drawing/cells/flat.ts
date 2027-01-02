@@ -33,6 +33,8 @@ import type { Box } from "../frame.js";
 import { BOX_GAP, type BoxLaid, shownBox } from "../line/box.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
+import type { AlonePicture } from "./alonePicture.js";
+import { pictureOf } from "./flatAlone.js";
 import {
   CARD_SIZES,
   type CardLaid,
@@ -418,6 +420,8 @@ export interface FlatLayout {
   readonly factors: FactorsLaid | null;
   /** The ends of the grid's lines and the tables of their pairs, where the scene has them chosen. */
   readonly lines: LinesLaid | null;
+  /** The picture that takes the whole panel, where one of the scene's operations has one of its own. */
+  readonly picture: AlonePicture | null;
   /** The clear cards to lay under the sheet, where the scene allows them. */
   readonly cards: CardsLaid | null;
   /** The button under the sheet that opens a fold, where the scene's paper opens fold by fold. */
@@ -484,7 +488,7 @@ function boxAsShown(
 /**
  * The panel of a scene whose one operation has it whole, a tree of factors or the lines of a grid:
  * the kind allows no other beside them, and a lesson's step hides no part of them. Undefined for
- * any other scene.
+ * any other scene. A picture of an operation's own is laid the same way, on no cells.
  */
 function aloneLayout(scene: Scene, width: number): FlatLayout | undefined {
   const on = device(width);
@@ -493,7 +497,8 @@ function aloneLayout(scene: Scene, width: number): FlatLayout | undefined {
   const lined = linesIn(scene);
   const factors = tree === undefined ? null : factorsLayout(tree, width, on, s);
   const lines = lined === undefined ? null : linesLayout(lined, scene.sheet, width, on, s);
-  const laid = factors ?? lines;
+  const picture = pictureOf(scene, width, on, s);
+  const laid = factors ?? lines ?? picture;
   if (laid === null) return undefined;
   const { cols } = scene.sheet;
   const grid = lines?.sheet;
@@ -524,6 +529,7 @@ function aloneLayout(scene: Scene, width: number): FlatLayout | undefined {
     ...{ pile: null, cards: null, unfold: null, pieces: null },
     factors,
     lines,
+    picture,
     veiled: new Set(),
     ground: ground.length,
     figures: [
@@ -749,7 +755,7 @@ export function flatLayout(
     card: laidCard,
     pile,
     cards,
-    ...{ factors: null, lines: null },
+    ...{ factors: null, lines: null, picture: null },
     unfold,
     pieces: laid,
     veiled: veiled.ids,
@@ -936,6 +942,7 @@ export function flatParts(
 ): readonly StagePart[] {
   const { sheet } = scene;
   const tree = treeOf(scene);
+  if (l.picture !== null) return l.picture.parts(state, lang);
   if (tree !== undefined && l.factors !== null) {
     return factorsParts(scene, tree, l.factors, state, lang, held.tree);
   }

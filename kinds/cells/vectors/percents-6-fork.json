@@ -1,0 +1,68 @@
+{
+  "description": "The fork of the lesson on percents: 20 percent more cups and 80 percent more money, and the price asked. 60 percent more would make it 192 of 100, and 50 percent more makes the 180 told.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pull": {
+        "step": 10,
+        "count": true
+      }
+    },
+    "goal": {
+      "pull_value": {
+        "of": "side",
+        "by": [20, null],
+        "covers": 180
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pull": [0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pull": {
+            "suppose": [20, 60]
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [20, 60]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "suppose": [20, 50]
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [20, 50]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "sides": [120, 150],
+      "covers": 180,
+      "change": 80
+    }
+  }
+}

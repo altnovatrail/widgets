@@ -7,8 +7,9 @@
 // out whatever way the learner came to it. The panel keeps the order for the eye.
 import { integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
+import { bare } from "./alone.js";
 import type { Goal, Operation, Schema } from "./operation.js";
-import type { Sheet, State } from "./sheet.js";
+import type { State } from "./sheet.js";
 
 /** The name of the operation and of the member of the state it keeps. */
 export const FACTORS = "factors";
@@ -254,12 +255,6 @@ const primeList = (description: string, minItems: number): Schema => ({
 });
 
 const rules = { below: "below", noZero: "no_zero", inRow: "in_row", sum: "sum" } as const;
-
-/** Whether a sheet is cells alone: nothing cut out, laid, painted or numbered. */
-const bare = (sheet: Sheet): boolean => {
-  const { rows: _r, cols: _c, holes, walls, marks, ...more } = sheet;
-  return holes.size + walls.size + marks.size + Object.keys(more).length === 0;
-};
 
 export const factors: Operation<FactorsOptions> = {
   name: FACTORS,

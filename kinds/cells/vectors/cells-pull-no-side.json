@@ -1,0 +1,33 @@
+{
+  "description": "A side asked that no step of 10 makes is refused: 120 by it covers 181.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pull": {
+        "step": 10
+      }
+    },
+    "goal": {
+      "pull_value": {
+        "of": "side",
+        "by": [20, null],
+        "covers": 181
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pull_value/covers",
+        "message": "no pull by steps of 10 from -50 to 100 makes it cover 181 of 100"
+      }
+    ]
+  }
+}

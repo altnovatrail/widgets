@@ -6,6 +6,7 @@
 // which has no eye and no motion, and is played once. What a vector draws is read from its scene
 // and from the moves it plays, so a new operation, goal or kind of move counts here with no change.
 import { isObject } from "../../cores/json.js";
+import { aloneNames } from "../../kinds/cells/alone.js";
 import { firstPosition } from "./tableEye.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -41,6 +42,7 @@ export const SAMPLE: readonly string[] = [
   "fold-4x4-a1.json",
   "garden-enum-56-d3-4.json",
   "goal-some-cells.json",
+  "into-a-product-6-sides.json",
   "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
   "mirror-and-turn-3-corner.json",
@@ -63,6 +65,7 @@ export const SAMPLE: readonly string[] = [
   "paths-frog-toy-rooms.json",
   "paths-horse-walls-program.json",
   "perimeter-grid-56-d2-1.json",
+  "percents-6-fork.json",
   "pile-flat-choose.json",
   "pieces-3-key-mast.json",
   "pieces-corner-tiles-rug.json",
@@ -81,6 +84,7 @@ export const SAMPLE: readonly string[] = [
   "primes-and-factors-5-key.json",
   "primes-and-factors-tree-alone.json",
   "rectangle-grid-56-d5-1.json",
+  "right-triangle-6-riddle.json",
   "rows-and-columns-fork.json",
   "rows-and-columns-frame-of-five.json",
   "sieve-div-56-d3-2.json",
@@ -118,7 +122,7 @@ interface Laid {
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
  * from an end, a piece or a part of the sheet laid over another, an option's strip walked and a cell's candidates, which no
  * tap makes, by its handle alone, as a lesson's fork plays them —, the card, a square's fill, a
- * pile, clear cards, a tree of factors and the lines of a grid among them, and the members of the sheet beyond those both lay, a square's
+ * pile, clear cards, a tree of factors, the lines of a grid and the pictures that take the whole panel among them, and the members of the sheet beyond those both lay, a square's
  * "?" and frames, the shapes in squares and a quarter's paint among them. A scene seen flat is
  * drawn where it allows and names nothing but these and what both lay; a scene on the table, where
  * it has none of them.
@@ -127,6 +131,7 @@ export const FLAT_ALONE: Laid = {
   operations: [
     ...["choose", "strip", "count_from", "lay_on", "card"],
     ...["fill", "candidates", "pile", "overlay", "walk_option", "factors", "lines"],
+    ...aloneNames,
   ],
   members: ["things", "holds", "asked", "frames", "signs", "quarter_colors"],
 };

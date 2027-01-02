@@ -1,0 +1,65 @@
+{
+  "description": "Legs alike: the slanting square stands on its tip within its frame, and moved it is two squares of one size.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "legs": [4, 4],
+        "triangles": "outside",
+        "paper": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pinwheel": {
+        "laid": false,
+        "moved": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": true
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

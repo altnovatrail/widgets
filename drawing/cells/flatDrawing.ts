@@ -25,6 +25,7 @@ import type { Point } from "../frame.js";
 import { cursorSaid, eased, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
+import { pictureMotion, pictureSaid } from "./flatAlone.js";
 import {
   CARD_MS,
   type CardMotion,
@@ -102,6 +103,8 @@ export class FlatDrawing
   #turning: CardMotion;
   /** Whether the motion under way is the walk of an option's strip. */
   #walking = false;
+  /** The state the motion under way leaves, where a picture of its own moves. */
+  #from: State | undefined;
   /** The walker the motion under way takes to its next cell. */
   #glide: Glide | undefined;
 
@@ -148,6 +151,11 @@ export class FlatDrawing
     return l !== undefined && refusesTap(scene, l);
   }
 
+  // A picture of its own says longer refusals than one row holds on a phone.
+  protected override barWords(scene: Scene): readonly string[] {
+    return pictureSaid(scene, this.lang)?.refusals ?? [];
+  }
+
   protected override undoes(scene: Scene): boolean {
     return undoesCommands(scene);
   }
@@ -164,6 +172,9 @@ export class FlatDrawing
       cardOf(view.scene) === undefined
         ? undefined
         : cardMotion(lieIn(before.state), lieIn(view.state));
+    this.#from = before.state;
+    const pictured = pictureMotion(view.scene, before.state, view.state);
+    if (pictured > 0) return pictured;
     const walks = walkMs(view.scene, before.state, view.state);
     this.#walking = walks > 0;
     this.#glide = glideOf(view.scene, before.state, view.state);
@@ -173,7 +184,7 @@ export class FlatDrawing
 
   protected override buttons(scene: Scene): readonly string[] {
     return parts(scene).flatMap((part) =>
-      ["play", "turn", "unfold", "split"].includes(part.of) ? [part.id] : [],
+      ["play", "turn", "unfold", "split", "button"].includes(part.of) ? [part.id] : [],
     );
   }
 
@@ -335,6 +346,11 @@ export class FlatDrawing
       this.#glide === undefined || share === undefined
         ? undefined
         : { ...this.#glide, share: eased(share) };
+    const picture = l.picture?.shown(
+      state,
+      this.lang,
+      share === undefined || this.#from === undefined ? undefined : { state: this.#from, share },
+    );
     const over = flatShown(scene, state, l, held, showing, walked, gliding, this.lang);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
     const asked = {
@@ -367,14 +383,15 @@ export class FlatDrawing
     );
     return {
       label:
-        tree === undefined
+        pictureSaid(scene, this.lang)?.panel ??
+        (tree === undefined
           ? flatPanelSaid(
               l.cells.length === 0 ? null : scene.sheet,
               l.pieces?.slots.length ?? 0,
               this.lang,
               l.pile?.leaves.length ?? 0,
             )
-          : w.factors.panel(tree.number, tree.trays),
+          : w.factors.panel(tree.number, tree.trays)),
       keys: w.keys(writes(scene, l), l.pieces?.lays === true, fills(scene, l), gathers(scene)),
       figures: [
         card,
@@ -389,6 +406,9 @@ export class FlatDrawing
         // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
         // A pile's leaves, and what clear cards show, lie on the cells under the marks.
+        ...(picture ?? []).map((drawn) =>
+          drawn.room === undefined ? this.figure(drawn) : this.roomed(drawn, drawn.room),
+        ),
         ...over.laid.figures.map((drawn) => this.figure(drawn)),
         ...over.laid.stamps.map((stamp) => this.stamp(stamp)),
         ...over.things.map((stamp) => this.stamp(stamp)),

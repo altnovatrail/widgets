@@ -1,0 +1,68 @@
+{
+  "description": "Both sides 10 percent shorter: 81 of 100, so 19 percent less.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pull": {
+        "step": 10
+      }
+    },
+    "goal": {
+      "pull_value": {
+        "of": "change",
+        "by": [-10, -10]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pull": [0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": -10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [-10, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": -10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [-10, -10]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 19,
+    "asks": "value",
+    "witness": {
+      "sides": [90, 90],
+      "covers": 81,
+      "change": -19
+    }
+  }
+}

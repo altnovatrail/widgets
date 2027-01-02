@@ -1,0 +1,28 @@
+{
+  "description": "More pairs of factors than the panel has buttons for are refused: 360 has 12.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "strips": {
+        "width": 1,
+        "covers": 359,
+        "pairs": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strips/pairs",
+        "message": "12 pairs of factors of 360: the panel lays 8 at most"
+      }
+    ]
+  }
+}

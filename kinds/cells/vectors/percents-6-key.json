@@ -1,0 +1,281 @@
+{
+  "description": "A square pulled 50 percent longer across covers 150 of 100, and then 40 percent shorter up, 90; in the other order it covers 60 first and the same 90.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pull": {
+        "step": 10,
+        "count": true
+      }
+    },
+    "goal": {
+      "pull_value": {
+        "of": "covers",
+        "by": [50, -40]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pull": [0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [10, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [20, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [30, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [40, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [50, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": -10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [50, -10]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": -10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [50, -20]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": -10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [50, -30]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": -10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [50, -40]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pull": {
+            "suppose": [0, -40]
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [0, -40]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "suppose": [50, -40]
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [50, -40]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": -10
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [50, -50]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": -10
+          }
+        },
+        "refused": "no-shorter"
+      }
+    ],
+    [
+      {
+        "move": {
+          "pull": {
+            "suppose": [100, 0]
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [100, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 10
+          }
+        },
+        "refused": "no-longer"
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pull": {
+            "suppose": [55, 0]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pull": {
+            "suppose": [110, 0]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pull": {
+            "suppose": [10]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "down",
+            "by": 10
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pull": {
+            "by": 10
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 90,
+    "asks": "value",
+    "witness": {
+      "sides": [150, 60],
+      "covers": 90,
+      "change": -10
+    }
+  }
+}

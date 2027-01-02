@@ -1,0 +1,108 @@
+{
+  "description": "The riddle of the lesson on the right triangle: a slanting square on squared paper, 2 across and 3 up each side. Its frame is 25 and the four corners 12, so it covers 13.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "legs": [2, 3],
+        "triangles": "outside",
+        "paper": true
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "slant"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pinwheel": {
+        "laid": false,
+        "moved": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": false,
+            "moved": false
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "legs": [2, 3],
+      "frame": 25,
+      "triangles": 12,
+      "slant": 13,
+      "squares": [4, 9]
+    }
+  }
+}

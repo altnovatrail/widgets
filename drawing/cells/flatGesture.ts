@@ -34,6 +34,7 @@ import type { Arrow } from "../../kinds/cells/strip.js";
 import type { Box, Point } from "../frame.js";
 import { inBox, tappedOn } from "../panel.js";
 import type { Mark } from "../solver.js";
+import type { PictureTarget } from "./alonePicture.js";
 import { type FlatLayout, RING } from "./flat.js";
 import { mirrorMove, turnMove } from "./flatCard.js";
 import { sidesAt } from "./flatCuts.js";
@@ -90,6 +91,7 @@ export type Target = {
   | { readonly play: true }
   | { readonly boxed: Arrow }
   | Unboxed<FactorsTarget>
+  | Unboxed<PictureTarget>
   | { readonly back: true }
 );
 
@@ -113,6 +115,7 @@ export function targets(
   held?: Held,
 ): readonly Target[] {
   const { sheet } = scene;
+  if (l.picture !== null) return l.picture.targets(state);
   const tree = treeOf(scene);
   if (tree !== undefined && l.factors !== null) {
     return factorsTargets(scene, tree, l.factors, state, held?.tree);
@@ -266,6 +269,7 @@ export const refusesTap = (scene: Scene, l: FlatLayout): boolean =>
   l.strip !== null ||
   l.cards !== null ||
   l.factors !== null ||
+  l.picture !== null ||
   (unfolds(scene) && !onlyShown(scene)) ||
   (l.pictures !== null && scene.options?.untapped === true) ||
   (l.pile !== null && (pileOf(scene)?.lift === true || pileOf(scene)?.row === true)) ||

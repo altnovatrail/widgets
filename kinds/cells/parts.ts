@@ -15,7 +15,7 @@
 // primes: the number at the top, "number", each leaf that is prime, "factor-3", and "factor-3-2" for the
 // second 3, what is left to split, "factor-rest", the primes to split by, "split-3", and the trays, by the
 // names of their cells. Of the lines of a grid: each line by its name, "v0", "h2", and the tables of pairs,
-// "pairs-upright" and "pairs-level". The leaves of a tree follow the state; every other part follows the scene
+// "pairs-upright" and "pairs-level". Of a picture that takes the whole panel: aloneParts.ts. The leaves of a tree and some parts of such a picture follow the state; every other part follows the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
 // scene says. The straight lines paper folds along come and go with the state, and are the drawing's
 // alone, as are the slanting ones that wait for a straight one to be folded.
@@ -25,6 +25,7 @@
 // that they come on one scene from a later step with every other part where it stood. A box whose every thing is hidden goes whole. No
 // other part of cells hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
+import { aloneParts } from "./aloneParts.js";
 import { CARD, type CardOptions, laidPlace, upright } from "./card.js";
 import { cut } from "./cut.js";
 import { FACTORS, type FactorsOptions, grownOf, openLeaf, splitPrimes } from "./factors.js";
@@ -56,7 +57,8 @@ export type Part =
       readonly of: "leaf" | "place" | "untold" | "card" | "crease" | "unfold";
     }
   | { readonly id: string; readonly of: "number" | "factor" | "split" | "tray" }
-  | { readonly id: string; readonly of: "line" | "pairs" };
+  | { readonly id: string; readonly of: "line" | "pairs" }
+  | { readonly id: string; readonly of: "picture" | "button" };
 
 /**
  * The part of a dot, a band, a sign or a letter of the card, by its place from 1: every mark but a
@@ -375,9 +377,11 @@ function walkers(scene: Scene): readonly string[] {
  * a fold of paper; the options; the
  * walkers; the pieces. The row of options, a thing of it, an option, a piece or "It
  * cannot be told" the step's hidden parts name is left out, as `hiddenParts` says; any other name hides nothing.
- * A tree of factors has its leaves as the state given has them, none where none is given; no other part follows it.
+ * A tree of factors has its leaves as the state given has them, none where none is given, and a picture that takes the whole panel its parts; no other part follows it.
  */
 export function parts(scene: Scene, hidden: readonly string[] = [], state: State = {}): Part[] {
+  const alone = aloneParts(scene, state);
+  if (alone !== undefined) return [...alone];
   const tree = optionsOf(scene, FACTORS) as FactorsOptions | undefined;
   if (tree !== undefined) return factorsParts(scene, tree, state);
   const veiled = hiddenParts(scene, hidden);

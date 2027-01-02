@@ -1,0 +1,26 @@
+{
+  "description": "Strips on the table are refused: only the flat panel lays them, over no board and beside no other operation.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "operations": {
+      "strips": {
+        "width": 1,
+        "covers": 14
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strips",
+        "message": "a picture of its own on the table: only a scene seen flat lays it"
+      }
+    ]
+  }
+}

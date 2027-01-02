@@ -4,6 +4,7 @@
 import type { Arrow, Item } from "../../kinds/cells/strip.js";
 import type { CellThing } from "../../kinds/cells/things.js";
 import { thingName } from "../line/text.js";
+import { aloneRefusal } from "./aloneText.js";
 import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
@@ -416,7 +417,12 @@ export function lineLabel(vertical: boolean, k: number, lang: Language): string 
  * means something of its own for it, the move's operation.
  */
 export function refusal(reason: string, lang: Language, operation?: string): string {
-  return reasons[lang][`${operation} ${reason}`] ?? reasons[lang][reason] ?? words[lang].refused;
+  return (
+    aloneRefusal(operation, reason, lang) ??
+    reasons[lang][`${operation} ${reason}`] ??
+    reasons[lang][reason] ??
+    words[lang].refused
+  );
 }
 
 /**

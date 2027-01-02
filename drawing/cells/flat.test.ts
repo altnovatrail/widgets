@@ -426,6 +426,8 @@ describe("the parts of the panel", () => {
             !(pile && id.startsWith("leaf-")) &&
             // The leaves of a tree come with its splits.
             !id.startsWith("factor-") &&
+            // The triangles of a pinwheel come with the state, and so do its squares and a pulled side.
+            !/^(triangle-\d|square-(short|long)|leg-(short|long)|rectangle|across|up)$/.test(id) &&
             !/^([vh]\d+|d[12])$/.test(id);
           expect(
             now.filter((p) => still(p.id)).map((p) => [p.id, p.box]),
@@ -464,8 +466,8 @@ describe("every scene vector seen flat", () => {
         // a pile's table is tapped, only the leaves over them, whose own tests hold their least; nor
         // one of the sheet clear cards are laid on, where the cards take the taps.
         // A sheet made smaller for its copies to lie beside it keeps 32, whose sides are targets of 24.
-        // The cells of a grid of lines are no closer than its ends; a tree has no cell on the panel.
-        if (l.factors !== null) continue;
+        // The cells of a grid of lines are no closer than its ends; a tree and a picture of its own have no cell on the panel.
+        if (l.factors !== null || l.picture !== null) continue;
         const pieces = piecesOf(scene);
         const least =
           l.pile !== null

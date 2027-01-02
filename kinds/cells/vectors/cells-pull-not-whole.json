@@ -1,0 +1,32 @@
+{
+  "description": "What sides of 105 and 105 cover is asked and refused: 110 and a quarter is no whole number.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pull": {
+        "step": 5
+      }
+    },
+    "goal": {
+      "pull_value": {
+        "of": "covers",
+        "by": [5, 5]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pull_value/by",
+        "message": "sides of 105 and 105 cover no whole number of 100"
+      }
+    ]
+  }
+}

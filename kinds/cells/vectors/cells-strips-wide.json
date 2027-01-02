@@ -1,0 +1,83 @@
+{
+  "description": "Strips 3 wide and the most pairs the panel lays, of the 210 the whole covers: nothing is asked.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "strips": {
+        "width": 3,
+        "covers": 201,
+        "pairs": true,
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strips": {
+        "corner": false,
+        "off": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strips": {
+            "corner": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [14, 15]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [14, 15],
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [14, 15],
+            "off": true
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

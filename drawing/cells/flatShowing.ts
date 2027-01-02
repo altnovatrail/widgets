@@ -40,6 +40,7 @@ import { type Drawn, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { allMarks, barLines, type Mark, type Shown, type Tutor } from "../solver.js";
 import { FLAT_SIZES, type FlatLayout, resultAt } from "./flat.js";
+import { pictureMoveParts } from "./flatAlone.js";
 import { resultFigures } from "./flatCard.js";
 import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
 import { coverFigures, slotBox } from "./flatCover.js";
@@ -255,6 +256,8 @@ export function moveParts(scene: Scene, move: Move, tree?: TreeHeld): readonly s
     if (typeof id !== "string") return [];
     return [inner.leaf === UNTOLD ? UNTOLD_PART : leafPart(id)];
   }
+  const pictured = pictureMoveParts(name as string, held);
+  if (pictured !== undefined) return pictured;
   if (name === FACTORS) return factorsMoveParts(scene.sheet, inner, tree);
   if (name === LINES) return linesMoveParts(scene.sheet, inner);
   if (name === OVERLAY) return typeof inner.card === "number" ? [cardPart(inner.card)] : [];

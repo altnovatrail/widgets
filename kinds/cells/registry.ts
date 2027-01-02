@@ -29,6 +29,7 @@ import { largestPart, partsBeside } from "./part.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
 import { pile } from "./pile.js";
 import { pileAt } from "./pileAt.js";
+import { pinwheel, pinwheelValue } from "./pinwheel.js";
 import {
   polyomino,
   polyominoCover,
@@ -39,6 +40,7 @@ import {
   polyominoTilings,
 } from "./polyomino.js";
 import { thingAt } from "./position.js";
+import { pull, pullValue } from "./pull.js";
 import { paperAs } from "./punch.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { polyominoFill } from "./set.js";
@@ -48,12 +50,13 @@ import { shapeLeft } from "./spare.js";
 import { squaresFewest } from "./squares.js";
 import { step, stepOn, stepReach, stepReachThing } from "./step.js";
 import { strip, stripDone, stripEnd, stripFaces, stripTo } from "./strip.js";
+import { strips, stripsValue } from "./strips.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 import { walkOption } from "./walk.js";
 
 export const registry: Registry = {
-  version: "3.44",
+  version: "3.45",
   operations: [
     fold,
     paint,
@@ -80,6 +83,9 @@ export const registry: Registry = {
     walkOption,
     factors,
     lines,
+    strips,
+    pinwheel,
+    pull,
   ],
   goals: [
     allPainted,
@@ -142,5 +148,8 @@ export const registry: Registry = {
     factorsGather,
     linesCount,
     squaresFewest,
+    stripsValue,
+    pinwheelValue,
+    pullValue,
   ],
 };

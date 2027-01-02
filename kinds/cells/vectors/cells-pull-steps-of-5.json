@@ -1,0 +1,57 @@
+{
+  "description": "Steps of 5 and a count with hundredths, 105 by 105, 110.25 of 100; nothing is asked.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pull": {
+        "step": 5,
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pull": [0, 0]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pull": {
+            "side": "across",
+            "by": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [5, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pull": {
+            "side": "up",
+            "by": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "pull": [5, 5]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

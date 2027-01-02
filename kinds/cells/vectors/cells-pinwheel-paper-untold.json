@@ -1,0 +1,34 @@
+{
+  "description": "Squared paper where the legs are asked is refused: its squares would count them.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "frame": 9,
+        "slant": 41,
+        "triangles": "outside",
+        "paper": true
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "legs"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pinwheel/paper",
+        "message": "no squared paper where the legs are asked: its squares would count them"
+      }
+    ]
+  }
+}

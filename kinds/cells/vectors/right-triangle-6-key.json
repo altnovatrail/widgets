@@ -1,0 +1,223 @@
+{
+  "description": "Legs of 3 and 5: the frame round the slanting square is 8 by 8, 64, the four triangles 30, and the slanting square 34. Two triangles moved leave the squares on the legs, 9 and 25, in its place.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "legs": [3, 5],
+        "triangles": "outside"
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "slant"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pinwheel": {
+        "laid": false,
+        "moved": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pinwheel": {
+            "move": "on"
+          }
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "off"
+          }
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "on"
+          }
+        },
+        "refused": "laid"
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "off"
+          }
+        },
+        "refused": "not-moved"
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "on"
+          }
+        },
+        "refused": "moved"
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": false,
+            "moved": false
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pinwheel": {
+            "suppose": "frame"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false,
+            "suppose": "frame"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "suppose": "triangles"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false,
+            "suppose": "triangles"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "suppose": "slant"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": false,
+            "suppose": "slant"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "move": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pinwheel": {
+            "laid": true,
+            "moved": true
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pinwheel": {
+            "lay": "maybe"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "suppose": "hole"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pinwheel": {
+            "turn": "on"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 34,
+    "asks": "value",
+    "witness": {
+      "legs": [3, 5],
+      "frame": 64,
+      "triangles": 30,
+      "slant": 34,
+      "squares": [9, 25]
+    }
+  }
+}

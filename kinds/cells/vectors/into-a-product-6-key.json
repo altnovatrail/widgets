@@ -1,0 +1,273 @@
+{
+  "description": "A bed with a path 1 wide along two sides covers 76, the corner left out. The corner put on makes 77, which is 7 by 11, and the strips off leave the bed, 6 by 10, of 60. Sides of 1 and 77 leave no bed.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "strips": {
+        "width": 1,
+        "covers": 76,
+        "count": true
+      }
+    },
+    "goal": {
+      "strips_value": {
+        "of": "area"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strips": {
+        "corner": false,
+        "off": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strips": {
+            "corner": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [7, 11]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [7, 11],
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [7, 11],
+            "off": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "off"
+          }
+        },
+        "refused": "strips-off"
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [1, 77]
+          }
+        },
+        "refused": "strips-off"
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "refused": "strips-off"
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [7, 11],
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "on"
+          }
+        },
+        "refused": "strips-on"
+      }
+    ],
+    [
+      {
+        "move": {
+          "strips": {
+            "sides": [7, 11]
+          }
+        },
+        "refused": "no-corner"
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "refused": "no-corner"
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "off"
+          }
+        },
+        "refused": "corner-off"
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "refused": "no-sides"
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "on"
+          }
+        },
+        "refused": "corner-on"
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [8, 10]
+          }
+        },
+        "refused": "not-the-whole"
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [77, 1]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [1, 77],
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "refused": "no-rest"
+      }
+    ],
+    [
+      {
+        "move": {
+          "strips": {
+            "corner": "maybe"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": false
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [7]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "strips": {
+            "lay": "on"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "on",
+            "strip": "off"
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "whole": 77,
+      "sides": [7, 11],
+      "inside": [6, 10]
+    }
+  }
+}

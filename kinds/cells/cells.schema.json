@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.44/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.45/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1212,6 +1212,87 @@
           "description": "The sheet is cut into squares alone, as few as there can be, every side cut lying between two of them; the key is how many, told off the sheet's size. The scene allows a cut that is a sketch, along one side at a time and with none cut at the start, on a sheet of 10 rows and columns at most with no hole and no wall.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "strips_value": {
+          "description": "What the whole covers with its corner, its two sides, the two sides of the rectangle inside, or what that one covers; the key is read off the factors of the whole. But for the whole, one pair of its factors alone may have both sides wider than the strips. A state meets it that shows what is asked: the corner on, the sides chosen, or the strips off or the right rectangle supposed. The scene allows the operation strips.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked: whole, what the rectangle with its strips and corner covers; sides, its two sides; inside, the sides of the rectangle inside; area, what that one covers.",
+              "enum": [
+                "whole",
+                "sides",
+                "inside",
+                "area"
+              ]
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pinwheel_value": {
+          "description": "An area of the picture, the two squares on the legs, the legs, or the side of the slanting square; the key is counted off the legs, and the scene is refused where it is no whole number. A state meets it that shows what is asked: the triangles laid, for what the frame and they cover, unless the scene starts with them laid; two of them moved, or the slanting square put together by a supposition, for the rest. The scene allows the operation pinwheel.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked: frame, the area of the frame; triangles, of the four together; triangle, of one; slant, of the slanting square; squares, of the two squares on the legs, the lesser first; legs, the two legs; side, the side of the slanting square.",
+              "enum": [
+                "frame",
+                "triangles",
+                "triangle",
+                "slant",
+                "squares",
+                "legs",
+                "side"
+              ]
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pull_value": {
+          "description": "The sides are pulled as by says, and the key is what the rectangle covers of 100, by how many percents that is more or less, or by how many the side left open is longer or shorter: a whole number with no sign, the witness telling which way; the scene is refused where it is not whole. The scene allows the operation pull.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked: covers, of 100; change, by how many percents that is more or less than 100; side, by how many percents the side left open is longer or shorter.",
+              "enum": [
+                "covers",
+                "change",
+                "side"
+              ]
+            },
+            "by": {
+              "description": "How far the sides are pulled, across and up; null for the one side left open, which covers tells.",
+              "type": "array",
+              "items": {
+                "description": "The percents, below 0 for shorter, or null.",
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": -50,
+                "maximum": 100
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "covers": {
+              "description": "What the rectangle covers of 100, told where a side is left open.",
+              "type": "integer",
+              "minimum": 25,
+              "maximum": 400
+            }
+          },
+          "required": [
+            "of",
+            "by"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1265,7 +1346,10 @@
             "lay_on",
             "walk_option",
             "factors",
-            "lines"
+            "lines",
+            "strips",
+            "pinwheel",
+            "pull"
           ]
         },
         "allOf": [
@@ -2288,6 +2372,924 @@
                 "factors"
               ]
             }
+          },
+          {
+            "description": "Not strips and overlay together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "overlay": {
+                  "description": "The operation overlay."
+                }
+              },
+              "required": [
+                "strips",
+                "overlay"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and choose together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "strips",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and step together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "strips",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and path together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "path": {
+                  "description": "The operation path."
+                }
+              },
+              "required": [
+                "strips",
+                "path"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and cut together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "cut": {
+                  "description": "The operation cut."
+                }
+              },
+              "required": [
+                "strips",
+                "cut"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and paper together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "paper": {
+                  "description": "The operation paper."
+                }
+              },
+              "required": [
+                "strips",
+                "paper"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and polyomino together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "polyomino": {
+                  "description": "The operation polyomino."
+                }
+              },
+              "required": [
+                "strips",
+                "polyomino"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and strip together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "strips",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and card together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "card": {
+                  "description": "The operation card."
+                }
+              },
+              "required": [
+                "strips",
+                "card"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and pile together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "pile": {
+                  "description": "The operation pile."
+                }
+              },
+              "required": [
+                "strips",
+                "pile"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and fill together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "strips",
+                "fill"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and candidates together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "candidates": {
+                  "description": "The operation candidates."
+                }
+              },
+              "required": [
+                "strips",
+                "candidates"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and count_from together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "count_from": {
+                  "description": "The operation count_from."
+                }
+              },
+              "required": [
+                "strips",
+                "count_from"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and lay_on together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "lay_on": {
+                  "description": "The operation lay_on."
+                }
+              },
+              "required": [
+                "strips",
+                "lay_on"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and walk_option together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "walk_option": {
+                  "description": "The operation walk_option."
+                }
+              },
+              "required": [
+                "strips",
+                "walk_option"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and factors together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "factors": {
+                  "description": "The operation factors."
+                }
+              },
+              "required": [
+                "strips",
+                "factors"
+              ]
+            }
+          },
+          {
+            "description": "Not strips and lines together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "strips": {
+                  "description": "The operation strips."
+                },
+                "lines": {
+                  "description": "The operation lines."
+                }
+              },
+              "required": [
+                "strips",
+                "lines"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and overlay together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "overlay": {
+                  "description": "The operation overlay."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "overlay"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and choose together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and step together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and path together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "path": {
+                  "description": "The operation path."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "path"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and cut together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "cut": {
+                  "description": "The operation cut."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "cut"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and paper together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "paper": {
+                  "description": "The operation paper."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "paper"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and polyomino together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "polyomino": {
+                  "description": "The operation polyomino."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "polyomino"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and strip together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and card together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "card": {
+                  "description": "The operation card."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "card"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and pile together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "pile": {
+                  "description": "The operation pile."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "pile"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and fill together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "fill"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and candidates together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "candidates": {
+                  "description": "The operation candidates."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "candidates"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and count_from together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "count_from": {
+                  "description": "The operation count_from."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "count_from"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and lay_on together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "lay_on": {
+                  "description": "The operation lay_on."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "lay_on"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and walk_option together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "walk_option": {
+                  "description": "The operation walk_option."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "walk_option"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and factors together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "factors": {
+                  "description": "The operation factors."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "factors"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and lines together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "lines": {
+                  "description": "The operation lines."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "lines"
+              ]
+            }
+          },
+          {
+            "description": "Not pinwheel and strips together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                },
+                "strips": {
+                  "description": "The operation strips."
+                }
+              },
+              "required": [
+                "pinwheel",
+                "strips"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and overlay together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "overlay": {
+                  "description": "The operation overlay."
+                }
+              },
+              "required": [
+                "pull",
+                "overlay"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and choose together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "pull",
+                "choose"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and step together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "step": {
+                  "description": "The operation step."
+                }
+              },
+              "required": [
+                "pull",
+                "step"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and path together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "path": {
+                  "description": "The operation path."
+                }
+              },
+              "required": [
+                "pull",
+                "path"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and cut together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "cut": {
+                  "description": "The operation cut."
+                }
+              },
+              "required": [
+                "pull",
+                "cut"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and paper together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "paper": {
+                  "description": "The operation paper."
+                }
+              },
+              "required": [
+                "pull",
+                "paper"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and polyomino together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "polyomino": {
+                  "description": "The operation polyomino."
+                }
+              },
+              "required": [
+                "pull",
+                "polyomino"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and strip together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "strip": {
+                  "description": "The operation strip."
+                }
+              },
+              "required": [
+                "pull",
+                "strip"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and card together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "card": {
+                  "description": "The operation card."
+                }
+              },
+              "required": [
+                "pull",
+                "card"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and pile together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "pile": {
+                  "description": "The operation pile."
+                }
+              },
+              "required": [
+                "pull",
+                "pile"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and fill together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "fill": {
+                  "description": "The operation fill."
+                }
+              },
+              "required": [
+                "pull",
+                "fill"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and candidates together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "candidates": {
+                  "description": "The operation candidates."
+                }
+              },
+              "required": [
+                "pull",
+                "candidates"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and count_from together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "count_from": {
+                  "description": "The operation count_from."
+                }
+              },
+              "required": [
+                "pull",
+                "count_from"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and lay_on together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "lay_on": {
+                  "description": "The operation lay_on."
+                }
+              },
+              "required": [
+                "pull",
+                "lay_on"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and walk_option together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "walk_option": {
+                  "description": "The operation walk_option."
+                }
+              },
+              "required": [
+                "pull",
+                "walk_option"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and factors together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "factors": {
+                  "description": "The operation factors."
+                }
+              },
+              "required": [
+                "pull",
+                "factors"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and lines together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "lines": {
+                  "description": "The operation lines."
+                }
+              },
+              "required": [
+                "pull",
+                "lines"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and strips together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "strips": {
+                  "description": "The operation strips."
+                }
+              },
+              "required": [
+                "pull",
+                "strips"
+              ]
+            }
+          },
+          {
+            "description": "Not pull and pinwheel together on a scene seen flat: its picture takes the whole flat panel, which lays it alone.",
+            "not": {
+              "properties": {
+                "pull": {
+                  "description": "The operation pull."
+                },
+                "pinwheel": {
+                  "description": "The operation pinwheel."
+                }
+              },
+              "required": [
+                "pull",
+                "pinwheel"
+              ]
+            }
           }
         ]
       },
@@ -2319,7 +3321,10 @@
                       "lay_on",
                       "walk_option",
                       "factors",
-                      "lines"
+                      "lines",
+                      "strips",
+                      "pinwheel",
+                      "pull"
                     ]
                   }
                 }
@@ -3604,6 +4609,109 @@
             }
           },
           "unevaluatedProperties": false
+        },
+        "strips": {
+          "description": "A rectangle with a strip along two of its sides, and the little square at their corner left out: the corner is put on, the whole taken as a product of two sides, and the strips taken off. Not drawn to scale. The sheet is one cell with nothing on it.",
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "How wide the strips are.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "covers": {
+              "description": "What the rectangle inside and the two strips cover together, the corner left out.",
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 10000
+            },
+            "pairs": {
+              "description": "Whether the pairs of factors of the whole stand under the picture once the corner is on, to choose its sides by a tap; 8 pairs at most.",
+              "const": true
+            },
+            "count": {
+              "description": "Whether the panel writes what the whole covers once the corner is on, in place of a sum left open.",
+              "const": true
+            }
+          },
+          "required": [
+            "width",
+            "covers"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pinwheel": {
+          "description": "A slanting square and four right triangles alike, laid round it into a frame or within it round a hole, and two of them moved so that the slanting square becomes two straight ones. Drawn to scale where the legs are told. The sheet is one cell with nothing on it.",
+          "type": "object",
+          "properties": {
+            "legs": {
+              "description": "The two short sides of each triangle, the shorter first. Left out where two of frame, slant and hole tell them, and the picture then writes what is told and a ? at each leg.",
+              "type": "array",
+              "items": {
+                "description": "A short side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 15
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "frame": {
+              "description": "The side of the frame, both legs together, told in place of the legs.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "slant": {
+              "description": "The area of the slanting square, told in place of the legs.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 450
+            },
+            "hole": {
+              "description": "The side of the hole within the triangles, the legs' difference, told in place of the legs, only where they lie inside.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "triangles": {
+              "description": "Where the triangles lie: outside, round the slanting square; inside, within it round a hole, where the legs differ.",
+              "enum": [
+                "outside",
+                "inside"
+              ]
+            },
+            "paper": {
+              "description": "Whether the picture stands on squared paper, a square a unit: only with the legs told.",
+              "const": true
+            }
+          },
+          "required": [
+            "triangles"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pull": {
+          "description": "A square that covers 100, its sides pulled by percents, across and up, over its first outline. The sheet is one cell with nothing on it.",
+          "type": "object",
+          "properties": {
+            "step": {
+              "description": "How many percents one pull is, of the side's first length.",
+              "enum": [
+                10,
+                5
+              ]
+            },
+            "count": {
+              "description": "Whether the panel writes what the rectangle covers of 100, in place of a question left open.",
+              "const": true
+            }
+          },
+          "required": [
+            "step"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -4090,7 +5198,10 @@
                 "lay_on",
                 "walk_option",
                 "factors",
-                "lines"
+                "lines",
+                "strips",
+                "pinwheel",
+                "pull"
               ]
             }
           }
@@ -5700,6 +6811,129 @@
           "maxProperties": 1,
           "unevaluatedProperties": false
         },
+        "strips": {
+          "description": "One of four: the corner put on or taken off; the sides of the whole chosen, a pair of its factors; the strips taken off or put back; or a rectangle inside supposed, as a fork's option is tried, whatever it covers.",
+          "type": "object",
+          "properties": {
+            "corner": {
+              "description": "The little square at the corner, put on or taken off with the sides.",
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            "sides": {
+              "description": "The sides of the whole with its corner, in either order.",
+              "type": "array",
+              "items": {
+                "description": "A side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10009
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "strip": {
+              "description": "Both strips, taken off with the corner, or put back on.",
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            "suppose": {
+              "description": "The sides of a rectangle inside, tried against what is told.",
+              "type": "array",
+              "items": {
+                "description": "A side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "pinwheel": {
+          "description": "One of three: the triangles laid or taken away; two of them moved, so that the slanting square becomes two straight ones, or moved back; or an area counted on the panel, as a fork's option supposes it.",
+          "type": "object",
+          "properties": {
+            "lay": {
+              "description": "The four triangles, laid into the picture or taken away.",
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            "move": {
+              "description": "Two of the triangles, moved or back in their places.",
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            "suppose": {
+              "description": "The area counted: the frame's, the four triangles', or the slanting square's put together from what is laid.",
+              "enum": [
+                "frame",
+                "triangles",
+                "slant"
+              ]
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "pull": {
+          "description": "One of two: a side pulled a step longer or shorter; or both sides pulled at once, as a fork's option supposes them.",
+          "type": "object",
+          "properties": {
+            "side": {
+              "description": "The side pulled.",
+              "enum": [
+                "across",
+                "up"
+              ]
+            },
+            "by": {
+              "description": "The percents it is pulled by, the scene's step, below 0 for shorter.",
+              "enum": [
+                10,
+                -10,
+                5,
+                -5
+              ]
+            },
+            "suppose": {
+              "description": "How far the sides are pulled, across and up.",
+              "type": "array",
+              "items": {
+                "description": "How many percents a side is longer than at first, below 0 where it is shorter.",
+                "type": "integer",
+                "minimum": -50,
+                "maximum": 100
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 2,
+          "dependentRequired": {
+            "side": [
+              "by"
+            ],
+            "by": [
+              "side"
+            ]
+          },
+          "unevaluatedProperties": false
+        },
         "option": {
           "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
           "type": "string",
@@ -6268,6 +7502,88 @@
           "maxItems": 4,
           "uniqueItems": true
         },
+        "strips": {
+          "description": "Whether the corner is on, the sides of the whole once chosen, whether the strips are off, and a rectangle inside only supposed.",
+          "type": "object",
+          "properties": {
+            "corner": {
+              "description": "Whether the corner is on.",
+              "type": "boolean"
+            },
+            "sides": {
+              "description": "The sides of the whole, the shorter first.",
+              "type": "array",
+              "items": {
+                "description": "A side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10009
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "off": {
+              "description": "Whether the strips are off.",
+              "type": "boolean"
+            },
+            "suppose": {
+              "description": "The sides of the rectangle supposed, the shorter first.",
+              "type": "array",
+              "items": {
+                "description": "A side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "corner",
+            "off"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pinwheel": {
+          "description": "Whether the triangles are laid, whether two of them are moved, and the area only supposed.",
+          "type": "object",
+          "properties": {
+            "laid": {
+              "description": "Whether the triangles are laid.",
+              "type": "boolean"
+            },
+            "moved": {
+              "description": "Whether two of them are moved.",
+              "type": "boolean"
+            },
+            "suppose": {
+              "description": "The area counted on the panel.",
+              "enum": [
+                "frame",
+                "triangles",
+                "slant"
+              ]
+            }
+          },
+          "required": [
+            "laid",
+            "moved"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pull": {
+          "description": "How far the sides are pulled, across and up.",
+          "type": "array",
+          "items": {
+            "description": "How many percents a side is longer than at first, below 0 where it is shorter.",
+            "type": "integer",
+            "minimum": -50,
+            "maximum": 100
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
         "option": {
           "description": "The option chosen, or null where none is; only where the scene has options.",
           "oneOf": [
@@ -6374,6 +7690,30 @@
                   "const": "untold"
                 }
               ]
+            },
+            {
+              "description": "The two sides asked, the shorter first.",
+              "type": "array",
+              "items": {
+                "description": "A side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10009
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "description": "The two areas or the two legs asked, the lesser first.",
+              "type": "array",
+              "items": {
+                "description": "An area or a leg.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 225
+              },
+              "minItems": 2,
+              "maxItems": 2
             },
             {
               "description": "The part of the option that leads to the goal, \"option-<id>\", the one ID of the key.",

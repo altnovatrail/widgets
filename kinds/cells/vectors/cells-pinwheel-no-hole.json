@@ -1,0 +1,27 @@
+{
+  "description": "Legs alike within the slanting square are refused: they leave no hole.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "legs": [4, 4],
+        "triangles": "inside"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pinwheel/triangles",
+        "message": "legs that differ: two alike leave no hole"
+      }
+    ]
+  }
+}

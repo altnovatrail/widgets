@@ -1,0 +1,123 @@
+{
+  "description": "The riddle of the lesson on products: two numbers whose product and both of them together make 14. With strips 1 wide and the corner the whole is 15, 3 by 5, so the numbers are 2 and 4.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "strips": {
+        "width": 1,
+        "covers": 14
+      }
+    },
+    "goal": {
+      "strips_value": {
+        "of": "inside"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strips": {
+        "corner": false,
+        "off": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strips": {
+            "corner": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "sides": [5, 3]
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [3, 5],
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [3, 5],
+            "off": true
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strips": {
+            "strip": "on"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": true,
+            "sides": [3, 5],
+            "off": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strips": {
+            "corner": "off"
+          }
+        },
+        "state": {
+          "marks": {},
+          "strips": {
+            "corner": false,
+            "off": false
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [2, 4],
+    "asks": "values",
+    "witness": {
+      "whole": 15,
+      "sides": [3, 5],
+      "inside": [2, 4]
+    }
+  }
+}

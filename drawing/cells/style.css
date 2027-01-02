@@ -5,6 +5,7 @@
    painted by the shared look of a thing. */
 @import "../things.css";
 @import "../hint.css";
+@import "../bar.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -292,6 +293,18 @@ body {
   .flat .bar-said {
     height: 2.6em;
   }
+}
+/* Where the panel keeps room for every refusal of a picture, the tallest of them tells the height. */
+.flat .bar-room {
+  margin: 0;
+  padding: 0 12px 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.flat .bar-said:has(~ .bar-room) {
+  height: auto;
 }
 .flat .bar-said[hidden] {
   display: none;
@@ -1173,4 +1186,116 @@ body {
   to {
     transform: translateX(100%);
   }
+}
+/* The pictures that take the whole flat panel: a rectangle and its strips, the corner dashed until
+   it is put on; a slanting square, its four triangles and the hole; a square pulled over its first
+   outline; and the buttons of words under a picture, unseen while the host takes every touch. */
+.pic-face,
+.pic-hole {
+  fill: var(--flat-cell);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.pic-strip {
+  fill: var(--part-1);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.pic-corner {
+  fill: var(--part-4);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+:is(.pic-strip, .pic-corner).off,
+.pic-outline,
+.pic-guide {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.pic-outline {
+  stroke: var(--ink);
+}
+/* A corner not put on yet is a place to tap, all of it. */
+.pic-corner.off {
+  fill: transparent;
+}
+.pic-frame,
+.pic-square {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.pic-slant,
+.pic-pulled {
+  fill: var(--part-3);
+  stroke: var(--violet);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.pic-triangle {
+  fill: var(--part-2);
+  stroke: var(--green);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.pic-triangle.moves {
+  fill: var(--part-1);
+}
+:is(.pic-triangle, .pic-frame, .pic-outline).counted {
+  stroke: var(--violet);
+  stroke-width: 3px;
+}
+.pic-paper {
+  opacity: 0.8;
+  fill: var(--flat-hair);
+}
+.pic-span {
+  fill: var(--muted);
+}
+.pic-label,
+.pic-line,
+.pic-pulled-by,
+.pic-button-words {
+  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.pic-label,
+.pic-pulled-by {
+  font-weight: 700;
+}
+.pic-label.supposed {
+  fill: var(--violet);
+}
+.pic-scale {
+  fill: var(--muted);
+  pointer-events: none;
+}
+.pic-arrows {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pic-button {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.pic-button.chosen {
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+}
+.pic-button-words {
+  font-weight: 600;
+}
+.pic-button.off,
+.pic-button-words.off {
+  opacity: 0.45;
+}
+[data-host-moves] :is(.pic-button, .pic-button-words, .pic-arrows, .pic-pulled-by) {
+  visibility: hidden;
 }

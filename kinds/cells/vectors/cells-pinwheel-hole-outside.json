@@ -1,0 +1,33 @@
+{
+  "description": "The side of the hole told where the triangles lie outside is refused: the picture has no hole to write it in.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1
+    },
+    "view": "flat",
+    "operations": {
+      "pinwheel": {
+        "hole": 1,
+        "slant": 25,
+        "triangles": "outside"
+      }
+    },
+    "goal": {
+      "pinwheel_value": {
+        "of": "legs"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pinwheel/hole",
+        "message": "told only with the triangles inside: laid outside they leave no hole to write it in"
+      }
+    ]
+  }
+}

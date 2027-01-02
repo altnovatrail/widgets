@@ -1,0 +1,32 @@
+{
+  "description": "Strips beside the lines of a grid, on a sheet of two cells, are refused at both.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "view": "flat",
+    "operations": {
+      "lines": {},
+      "strips": {
+        "width": 1,
+        "covers": 14
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strips",
+        "message": "the scene is seen flat and allows lines beside strips: its picture takes the whole flat panel, which lays it alone"
+      },
+      {
+        "path": "/operations/strips",
+        "message": "a sheet of one cell with nothing on it: the picture is drawn off the parameters"
+      }
+    ]
+  }
+}
