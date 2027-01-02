@@ -201,6 +201,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #asked = -1;
   /** The shell is owed word once the parts stand. */
   #owed = false;
+  #resized?: ResizeObserver;
+  /** Ends what the drawing listens to on its document, once it is taken away. */
+  readonly #left = new AbortController();
 
   constructor(doc: Document, surface: Surface<Move>) {
     this.#doc = doc;
@@ -212,10 +215,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const doc = this.#doc;
     const root = doc.createElement("main");
     root.className = "line";
-    const laid = bar(doc, {
-      undo: () => this.#act(() => this.#surface.undo()),
-      reset: () => this.#act(() => this.#surface.reset()),
-    });
+    const laid = bar(
+      doc,
+      {
+        undo: () => this.#act(() => this.#surface.undo()),
+        reset: () => this.#act(() => this.#surface.reset()),
+      },
+      this.#left.signal,
+    );
     const counters = doc.createElement("div");
     counters.className = "counters";
     const stage = doc.createElement("div");
@@ -267,7 +274,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#back = this.#focus;
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
-    new ResizeObserver(() => {
+    this.#resized = new ResizeObserver(() => {
       const width = this.#width();
       if (width !== this.#layout?.width) {
         this.#layout = this.#layoutAt(width);
@@ -280,7 +287,24 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       }
       this.#owed = true;
       this.#lay();
-    }).observe(root);
+    });
+    this.#resized.observe(root);
+  }
+
+  /**
+   * Takes the drawing away for good, where another is laid in its place: it listens to its document
+   * no more, watches no size and lays nothing more. Its elements go with whatever is laid next.
+   */
+  leave(): void {
+    this.#left.abort();
+    this.#resized?.disconnect();
+    this.#cancelFrame();
+    this.#tag.remove();
+  }
+
+  /** Gives the stage the keys' focus, as the kind's drawing does for the one it lays in another's place. */
+  focus(): void {
+    this.#svg?.focus();
   }
 
   show(view: View<Scene, State, Move>, change: Change<Move>): void {
@@ -604,6 +628,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const l = this.#layout;
     const svg = this.#svg;
     if (shown === undefined || l === undefined || svg === undefined) return;
+    // An engine may tell a stage that held the focus of its blur as it is removed.
+    if (this.#left.signal.aborted) return;
     this.#fly();
     const said = text(this.#lang);
     const line = shown.line;

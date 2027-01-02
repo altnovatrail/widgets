@@ -223,15 +223,20 @@ function arcPoints(
   });
 }
 
-// Every command of a thing's path is absolute: M, L, Q, C, A and Z.
+// Every command of a thing's path is absolute: M, L, H, V, Q, C, A and Z.
 function pathBounds(d: string) {
   const points: [number, number][] = [];
-  for (const [, command, args] of d.matchAll(/([MLQCAZ])([^MLQCAZ]*)/g)) {
+  for (const [, command, args] of d.matchAll(/([MLHVQCAZ])([^MLHVQCAZ]*)/g)) {
     const n = (args as string)
       .trim()
       .split(/[\s,]+/)
       .filter((s) => s !== "")
       .map(Number);
+    if (command === "H" || command === "V") {
+      const [x, y] = points.at(-1) ?? [0, 0];
+      for (const to of n) points.push(command === "H" ? [to, y] : [x, to]);
+      continue;
+    }
     if (command === "A") {
       for (let i = 0; i + 6 < n.length; i += 7) {
         const from = points.at(-1) ?? [0, 0];

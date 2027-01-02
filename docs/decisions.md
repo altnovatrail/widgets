@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R325.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R326.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7492,3 +7492,29 @@
 - the sum alone with no strip — a number that stays could be a number not worked out again.
 
 — *Consequence:* `kinds/dots/` — `pi.ts`, `arcs.ts`, `halves.ts`, `rounds.ts`, `roundsParts.ts`, `roundsSchema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `suppose.ts`, `schema.ts`, `dots.schema.json`, `dots.handles.json`, the vectors `circles-6-*`, `wheels-6-*`, `dots-arcs-*`, `dots-halves-*` and `dots-fit-on-a-line`; `drawing/dots/` — `roundsForm.ts`, `arcsLay.ts`, `arcsShown.ts`, `halvesLay.ts`, `halvesShown.ts`, `rounds.ts`, `roundsText.ts`, `layout.ts`, `showing.ts`, `shown.ts`, `stickShown.ts`, `gesture.ts`, `handles.ts`, `dotsDrawing.ts`, `text.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/dots-rounds-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Numbers below zero, two lines, a stack and neighbours, of `line`
+
+**R325. The lessons of numbers below zero, of two lines at once, of weighings and of the order of cards are four operations of `line` with a picture of their own, `zero`, `axes`, `stack` and `beside`, each alone in its scene with one goal, whose key is counted off the parameters. The schema is 1.34.**
+- **A second drawing beside the line's.** The kind starts one of two by the scene of the lesson's view; the line's own drawing changes only in that it can be taken away.
+- **What is asked is not written.** The panel writes the sum, or where a line stands, only where the scene says `write`, and the squares go past every way, so that their edge does not tell how far one goes.
+- **Steps that may be turned are all tried for the fewest alone.** Where the scene only turns or sorts steps it has no goal, and a lesson's step lists the states it takes.
+- **A goal of a row asks what every right row has.** Two rows with the same ends are asked their ends; a place where they differ is refused.
+- **A line that does not fit is refused, not drawn red**: the rule is the scene's, and the question is the order.
+- **A scene whose goal its start meets is refused**: a way walked whole already, a row whose sum is told and made, leave the learner nothing to do.
+- **A limit follows from what is drawn or searched**: ten steps, 40 squares each way, 64 squares of a strip and 12 where it is cut by places, twelve lines between eight cards.
+
+— *Why:* each of the four lessons rests on one thing seen at once: −3 and 3 leaving the row together and the sum staying 0, a way whose across and up are two sums, every piece cut at one blow so that the pieces double, and two cards with one line each that can stand only at the ends. None is a line of places with things on them, and each key is a count over a few numbers that no search need find.
+
+— *Rejected:*
+- members of the line beside `places` — a place has a number from 0 on throughout the kind, its counters, posts and jumps rest on it, and a number below zero would have to be refused in each;
+- one drawing for both — the line's own lays a stage, counters, options and motion that none of the four has, and every mode of it would ask whether it is one of them;
+- a kind of its own for each — the lessons need the same bar, handles and panel, and `line` already serves their topics;
+- pictures shared with `cells` in one folder now — what is common are a few helpers for a button and a fitted text, which are taken from there as they are;
+- a sum that a scene always writes — the sum is the answer of two of the steps;
+- the goal of the key's step "both lines at 0" on its own — each line closes in several ways, and the steps of the lesson name them;
+- a cut drawn piece by piece in its time — the blow is one, and the count is what is looked at;
+- pieces past sixteen told in words alone — thirty are what the child has just made, and two columns hold them;
+- cards in two rows — the lines between cards of one row would run through those between them.
+
+— *Consequence:* `kinds/line/` — `alone.ts`, `aloneParts.ts`, `zero.ts`, `axes.ts`, `stack.ts`, `beside.ts`, `registry.ts`, `kind.ts`, `operation.ts`, `parts.ts`, `schema.ts`, `line.schema.json`, `line.handles.json`, the vectors `below-zero-6-*`, `coordinates-6-*`, `weighings-6-*`, `paths-6-*`, `line-zero-*`, `line-axes-*`, `line-stack-*` and `line-beside-*`; `drawing/line/` — `alone.ts`, `alonePicture.ts`, `aloneText.ts`, `aloneZero.ts`, `aloneAxes.ts`, `aloneStack.ts`, `aloneBeside.ts`, `aloneDrawing.ts`, `kindDrawing.ts`, `lineDrawing.ts`, `bar.ts`, `main.ts`, `handles.ts`, `shapes.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/line-pictures-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

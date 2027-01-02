@@ -105,7 +105,8 @@ export interface Goal<Options = unknown> {
    * The parameters, or undefined with their errors added, by the line and the counters the scene
    * has: the line's own, and each of the scene's operations' that the kind has, by its name, the
    * count undefined where the operation's parameters do not read, or, where the scene's operations
-   * are no map, for every operation of the kind, the scene refused either way.
+   * are no map, for every operation of the kind, the scene refused either way; and by the
+   * parameters of each operation of the scene that read, by its name.
    */
   read(
     value: unknown,
@@ -113,6 +114,7 @@ export interface Goal<Options = unknown> {
     path: string,
     errors: SceneError[],
     counters: ReadonlyMap<string, Count | undefined>,
+    operations: ReadonlyMap<string, unknown>,
   ): Options | undefined;
   meets(line: Line, options: Options, state: State): boolean;
   /** What the goal asks of the scene's state graph where it is not the fewest moves. */

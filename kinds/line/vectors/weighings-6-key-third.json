@@ -1,0 +1,88 @@
+{
+  "description": "The most pieces after three cuts of the strip: eight, twice as many after each.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "stack": {
+        "length": 12
+      }
+    },
+    "goal": {
+      "stack_value": {
+        "of": "pieces",
+        "after": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "stack": {
+        "cuts": 0,
+        "pieces": [[12, 1]]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[6, 2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 2,
+            "pieces": [[3, 4]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 3,
+            "pieces": [[2, 4], [1, 4]]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "most": [2, 4, 8],
+      "cuts": 3,
+      "pieces": 8
+    }
+  }
+}

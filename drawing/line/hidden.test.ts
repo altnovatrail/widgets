@@ -5,6 +5,7 @@
 // what is hidden takes no tap and no stop of the keys.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { aloneOf } from "../../kinds/line/aloneParts.ts";
 import { line } from "../../kinds/line/index.ts";
 import type { Scene } from "../../kinds/line/kind.ts";
 import { gapId, parts } from "../../kinds/line/parts.ts";
@@ -31,7 +32,8 @@ const scenes = readdirSync(folder)
     const read = line.read(
       (JSON.parse(readFileSync(new URL(name, folder), "utf8")) as { scene: unknown }).scene,
     );
-    return read.ok ? [[name, read.scene] as const] : [];
+    // A picture that takes the whole panel lays its own parts, alone.test.ts.
+    return read.ok && aloneOf(read.scene) === undefined ? [[name, read.scene] as const] : [];
   });
 const named = (name: string): Scene => scenes.find(([n]) => n === `${name}.json`)?.[1] as Scene;
 

@@ -2,7 +2,7 @@
 // the bundle runs, since the host posts it once, at the load of this document. This module alone
 // reaches the document's window, to give the shell its window and the drawing its document.
 import { startWidget } from "../../shell/index.js";
-import { LineDrawing } from "./lineDrawing.js";
+import { KindDrawing } from "./kindDrawing.js";
 import { lineWidget } from "./widget.js";
 
 // biome-ignore lint/style/noRestrictedGlobals: the window the shell listens on.
@@ -12,5 +12,5 @@ const theDocument = document;
 
 startWidget(
   theWindow,
-  lineWidget((surface) => new LineDrawing(theDocument, surface)),
+  lineWidget((surface) => new KindDrawing(theDocument, surface)),
 );

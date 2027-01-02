@@ -1,0 +1,90 @@
+{
+  "description": "The most pieces after one cut of the strip: two.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "stack": {
+        "length": 12
+      }
+    },
+    "goal": {
+      "stack_value": {
+        "of": "pieces",
+        "after": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "stack": {
+        "cuts": 0,
+        "pieces": [[12, 1]]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[6, 2]]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[6, 2]]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 2,
+            "pieces": [[3, 4]]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "most": [2],
+      "cuts": 1,
+      "pieces": 2
+    }
+  }
+}

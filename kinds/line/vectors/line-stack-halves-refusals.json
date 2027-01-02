@@ -1,0 +1,109 @@
+{
+  "description": "A stack halved each time refuses a place said, more cuts supposed than it has squares to part, and a cut once all are single.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "stack": {
+        "length": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "stack": {
+        "cuts": 0,
+        "pieces": [[4, 1]]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "stack": {
+            "at": 1
+          }
+        },
+        "refused": "in-halves"
+      },
+      {
+        "move": {
+          "stack": {
+            "suppose": {
+              "cuts": 3,
+              "each": "half"
+            }
+          }
+        },
+        "refused": "all-single"
+      },
+      {
+        "move": {
+          "stack": {
+            "suppose": {
+              "cuts": 4,
+              "each": "one"
+            }
+          }
+        },
+        "refused": "all-single"
+      },
+      {
+        "move": {
+          "stack": {
+            "suppose": {
+              "cuts": 2
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[2, 2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 2,
+            "pieces": [[1, 4]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "refused": "all-single"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

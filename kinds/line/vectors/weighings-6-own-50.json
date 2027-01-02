@@ -1,0 +1,134 @@
+{
+  "description": "A number of 50 found in six questions.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "stack": {
+        "length": 50,
+        "ask": true,
+        "write": true
+      }
+    },
+    "goal": {
+      "stack_value": {
+        "of": "cuts"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "stack": {
+        "cuts": 0,
+        "pieces": [[50, 1]]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[25, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 2,
+            "pieces": [[13, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 3,
+            "pieces": [[7, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 4,
+            "pieces": [[4, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 5,
+            "pieces": [[2, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 6,
+            "pieces": [[1, 1]]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "most": [2, 4, 8, 16, 32, 64],
+      "cuts": 6,
+      "pieces": 50
+    }
+  }
+}

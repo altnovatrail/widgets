@@ -11,6 +11,7 @@ import {
   readPart,
   takeName,
 } from "../../cores/registry.js";
+import { checkAlone } from "./alone.js";
 import type { ChangeOptions } from "./change.js";
 import type { CountersOptions } from "./goals.js";
 import { underHops } from "./hops.js";
@@ -190,8 +191,10 @@ export function lineKind(
         errors,
         line === undefined
           ? undefined
-          : (found: Goal, v, p, e) => found.read(v, line, p, e, counters),
+          : (found: Goal, v, p, e) => found.read(v, line, p, e, counters, chosen),
       );
+
+      checkAlone(o.line, [...chosen.keys()], goal?.goal.name, errors);
 
       if (line !== undefined && line.rows > 1) {
         const measures = (goal?.options as CountersOptions | undefined)?.asks !== undefined;

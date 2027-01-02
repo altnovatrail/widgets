@@ -1,0 +1,30 @@
+{
+  "description": "Asking the pieces after more cuts than part the strip is refused.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "stack": {
+        "length": 8
+      }
+    },
+    "goal": {
+      "stack_value": {
+        "of": "pieces",
+        "after": 4
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/stack_value/after",
+        "message": "at most 3 cuts, after which a strip of 8 may lie in single squares"
+      }
+    ]
+  }
+}

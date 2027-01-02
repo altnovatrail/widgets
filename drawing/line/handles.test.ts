@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
+import { aloneOf } from "../../kinds/line/aloneParts.ts";
 import { ways as gearWays } from "../../kinds/line/gears.ts";
 import type { Move, Scene } from "../../kinds/line/kind.ts";
 import file from "../../kinds/line/line.handles.json" with { type: "json" };
@@ -35,6 +36,7 @@ import {
 } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
 import type { Shown } from "../solver.ts";
+import { aloneLayout } from "./alone.ts";
 import { lineHandles } from "./handles.ts";
 import { firstPlaces, layout } from "./layout.ts";
 import { picture, stageParts } from "./picture.ts";
@@ -68,6 +70,11 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   settings(_settings: Settings): void {}
   parts(): readonly DrawnPart[] {
     const view = this.view as View<Scene, State, Move>;
+    if (aloneOf(view.scene) !== undefined) {
+      return aloneLayout(view.scene, 640)
+        .picture.parts(view.state, "en")
+        .map(({ id, label, look, box }) => ({ id, label, look, box }));
+    }
     const shown = picture(view.scene, view.state, hiddenOf(view));
     const laid = firstPlaces(
       layout(view.scene.line, 640, undefined, false, false, hiddenOf(view)),
@@ -357,6 +364,10 @@ describe("the handles of line through the shell", () => {
       cross_out: { at: 2 },
       pair: { places: [1, 2] },
       next: { list: 1 },
+      zero: { pair: 1 },
+      axes: { turn: 1 },
+      stack: { cut: "halves" },
+      beside: { lay: 1 },
       show_count: { of: "gaps" },
       show_step: { n: 1 },
     };

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.33/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.34/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -120,6 +120,412 @@
         "step": {
           "description": "Write the next step between two cards the scene gives, from the left: how much the second is more or less; only on a line whose steps are written, by its member steps; no parameters.",
           "type": "object",
+          "unevaluatedProperties": false
+        },
+        "zero": {
+          "description": "A row of numbers that begins below zero and reaches at least the partner of its first number, as far on the other side. A row with room for more than 12 numbers is drawn with its middle left out and has at most 3 past that partner.",
+          "type": "object",
+          "properties": {
+            "first": {
+              "description": "The first number.",
+              "type": "integer",
+              "minimum": -50,
+              "maximum": -1
+            },
+            "by": {
+              "description": "How much each number is more than the last, a step that lands on the partner of the first; 1 where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "places": {
+              "description": "How many numbers the row has at the start.",
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 60
+            },
+            "room": {
+              "description": "How many numbers the row may be led on to, the start's where left out: then it is not led on.",
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 60
+            },
+            "write": {
+              "description": "Whether the panel writes the row's sum, in place of a question left open.",
+              "const": true
+            }
+          },
+          "required": [
+            "first",
+            "places"
+          ],
+          "unevaluatedProperties": false
+        },
+        "axes": {
+          "description": "Steps of told lengths, a quarter turn after each, so that the first, the third and every other after go across and the rest up; a step not turned round goes to the right or up. The squares any way may come to are at most 40 each way. Where the scene sorts them, it names no step walked, turned round or to turn, no start and no reach.",
+          "type": "object",
+          "properties": {
+            "steps": {
+              "description": "The length of each step, in the order they are walked.",
+              "type": "array",
+              "items": {
+                "description": "A step's length, in squares.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "minItems": 4,
+              "maxItems": 10
+            },
+            "walked": {
+              "description": "How many steps are walked at the start, all where left out: then none is added.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "back": {
+              "description": "The steps the scene turns round, to the left or down, by their numbers.",
+              "type": "array",
+              "items": {
+                "description": "A step, by its number from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "maxItems": 10,
+              "uniqueItems": true
+            },
+            "turn": {
+              "description": "Whose steps the learner may turn round: both where left out.",
+              "enum": [
+                "both",
+                "across",
+                "up",
+                "none"
+              ]
+            },
+            "from": {
+              "description": "Where the way begins, the start of both lines where left out.",
+              "type": "array",
+              "items": {
+                "description": "How far across, then how far up, below zero to the left and down.",
+                "type": "integer",
+                "minimum": -20,
+                "maximum": 20
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "sort": {
+              "description": "Whether the learner lays the steps on the two lines, one by one, in place of walking them.",
+              "const": true
+            },
+            "reach": {
+              "description": "How far the squares go each way from the start of both lines at the least, where a fork's option supposes a point the way does not come near.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "write": {
+              "description": "Whether each line writes the number it stands at.",
+              "const": true
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "allOf": [
+            {
+              "description": "No walked where the steps are sorted.",
+              "not": {
+                "properties": {
+                  "sort": {
+                    "description": "Sorted.",
+                    "const": true
+                  },
+                  "walked": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "sort",
+                  "walked"
+                ]
+              }
+            },
+            {
+              "description": "No back where the steps are sorted.",
+              "not": {
+                "properties": {
+                  "sort": {
+                    "description": "Sorted.",
+                    "const": true
+                  },
+                  "back": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "sort",
+                  "back"
+                ]
+              }
+            },
+            {
+              "description": "No turn where the steps are sorted.",
+              "not": {
+                "properties": {
+                  "sort": {
+                    "description": "Sorted.",
+                    "const": true
+                  },
+                  "turn": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "sort",
+                  "turn"
+                ]
+              }
+            },
+            {
+              "description": "No from where the steps are sorted.",
+              "not": {
+                "properties": {
+                  "sort": {
+                    "description": "Sorted.",
+                    "const": true
+                  },
+                  "from": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "sort",
+                  "from"
+                ]
+              }
+            },
+            {
+              "description": "No reach where the steps are sorted.",
+              "not": {
+                "properties": {
+                  "sort": {
+                    "description": "Sorted.",
+                    "const": true
+                  },
+                  "reach": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "sort",
+                  "reach"
+                ]
+              }
+            },
+            {
+              "description": "No write where the steps are sorted.",
+              "not": {
+                "properties": {
+                  "sort": {
+                    "description": "Sorted.",
+                    "const": true
+                  },
+                  "write": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "sort",
+                  "write"
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "stack": {
+          "description": "A strip of squares cut again and again, every piece at one blow, the pieces laid on each other; or, with ask, numbers from 1 of which a question leaves the larger half.",
+          "type": "object",
+          "properties": {
+            "length": {
+              "description": "How many squares the strip has, or numbers may be meant; at most 12 where the learner says the place.",
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 64
+            },
+            "place": {
+              "description": "Whether the learner says after which square the stack is cut, in place of every piece halved.",
+              "const": true
+            },
+            "ask": {
+              "description": "Whether each cut is a question with yes or no about the numbers left, the larger half of which stays.",
+              "const": true
+            },
+            "write": {
+              "description": "Whether the panel writes the most pieces there can be after each cut, in place of a question left open.",
+              "const": true
+            }
+          },
+          "required": [
+            "length"
+          ],
+          "allOf": [
+            {
+              "description": "A question leaves a half: no place is said.",
+              "not": {
+                "properties": {
+                  "place": {
+                    "description": "The learner's place.",
+                    "const": true
+                  },
+                  "ask": {
+                    "description": "Questions.",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "place",
+                  "ask"
+                ]
+              }
+            },
+            {
+              "description": "A place said on a strip of at most 12.",
+              "not": {
+                "properties": {
+                  "place": {
+                    "description": "The learner's place.",
+                    "const": true
+                  },
+                  "length": {
+                    "description": "A longer strip.",
+                    "minimum": 13
+                  }
+                },
+                "required": [
+                  "place",
+                  "length"
+                ]
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "beside": {
+          "description": "Number cards and a rule for two neighbours of a row of them all. The learner draws a line between two cards that fit, at most 12 lines, or lays the cards in the row.",
+          "type": "object",
+          "properties": {
+            "cards": {
+              "description": "The cards, each once, in the order they stand round.",
+              "type": "array",
+              "items": {
+                "description": "A card's number.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "minItems": 4,
+              "maxItems": 8,
+              "uniqueItems": true
+            },
+            "rule": {
+              "description": "What two neighbours keep, one rule.",
+              "type": "object",
+              "properties": {
+                "sum": {
+                  "description": "What their sum is: the square of a whole number.",
+                  "const": "square"
+                },
+                "goes_into": {
+                  "description": "One goes into the other with nothing left.",
+                  "const": true
+                },
+                "differ": {
+                  "description": "They differ by one of these numbers.",
+                  "type": "array",
+                  "items": {
+                    "description": "How much.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99
+                  },
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                },
+                "apart": {
+                  "description": "They differ by so much at the least.",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 99
+                }
+              },
+              "minProperties": 1,
+              "maxProperties": 1,
+              "unevaluatedProperties": false
+            },
+            "play": {
+              "description": "What the learner does: link, or lay.",
+              "enum": [
+                "link",
+                "lay"
+              ]
+            },
+            "all": {
+              "description": "Whether all the lines of a card may be drawn at once, where play is link.",
+              "const": true
+            },
+            "drawn": {
+              "description": "Whether the scene draws every line, where play is lay.",
+              "const": true
+            }
+          },
+          "required": [
+            "cards",
+            "rule",
+            "play"
+          ],
+          "allOf": [
+            {
+              "description": "No all where play is lay.",
+              "not": {
+                "properties": {
+                  "all": {
+                    "description": "Given."
+                  },
+                  "play": {
+                    "description": "The other.",
+                    "const": "lay"
+                  }
+                },
+                "required": [
+                  "all",
+                  "play"
+                ]
+              }
+            },
+            {
+              "description": "No drawn where play is link.",
+              "not": {
+                "properties": {
+                  "drawn": {
+                    "description": "Given."
+                  },
+                  "play": {
+                    "description": "The other.",
+                    "const": "link"
+                  }
+                },
+                "required": [
+                  "drawn",
+                  "play"
+                ]
+              }
+            }
+          ],
           "unevaluatedProperties": false
         }
       },
@@ -968,6 +1374,88 @@
           "type": "object",
           "properties": {},
           "unevaluatedProperties": false
+        },
+        "zero_value": {
+          "description": "What the row comes to, a whole number: its sum, met once every pair is out; or, the sum told, its last number or how many numbers it has, met by the row led on so far. The scene allows the operation zero.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked of the row.",
+              "enum": [
+                "sum",
+                "last",
+                "count"
+              ]
+            },
+            "sum": {
+              "description": "The sum told, where last or count is asked.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "axes_value": {
+          "description": "Where the way ends, two numbers, how far across and how far up, met once every step is walked, on a scene whose steps the learner does not turn; or the fewest steps after which it may be back where it began, a whole number, met by any signs that bring both lines there in so many, on one where the learner turns them all. The scene allows the operation axes and does not sort.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked of the way.",
+              "enum": [
+                "end",
+                "fewest"
+              ]
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "stack_value": {
+          "description": "The fewest cuts after which the strip lies in single squares, or questions after which one number is left; or the most pieces there can be after so many cuts. Both by doubling, a whole number, met by that many cuts that leave as many pieces. The scene allows the operation stack.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked of the strip.",
+              "enum": [
+                "cuts",
+                "pieces"
+              ]
+            },
+            "after": {
+              "description": "After how many cuts, where the pieces are asked.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "beside_value": {
+          "description": "What stands in the row of all the cards that keeps the rule: the cards at its two ends, two numbers, the smaller first; the card in the middle of an odd count; or the row itself, the fewest moves to lay it. Every right row gives the same, and there are at most 64 of them, each read both ways. Met once such a row is laid, or, where the learner draws the lines, once every line is. The scene allows the operation beside.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "What is asked of the row.",
+              "enum": [
+                "ends",
+                "middle",
+                "row"
+              ]
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1384,6 +1872,402 @@
         "required": [
           "operations",
           "line"
+        ]
+      }
+    },
+    {
+      "description": "No other operation beside zero.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing zero.",
+            "not": {
+              "not": {
+                "properties": {
+                  "zero": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "zero"
+                ]
+              }
+            },
+            "minProperties": 2
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A line of 2 places and no other member under zero.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing zero.",
+            "not": {
+              "not": {
+                "properties": {
+                  "zero": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "zero"
+                ]
+              }
+            }
+          },
+          "line": {
+            "description": "Another line.",
+            "not": {
+              "properties": {
+                "places": {
+                  "description": "Its places.",
+                  "const": 2
+                }
+              },
+              "maxProperties": 1
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "The goal of zero is its own.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing zero.",
+            "not": {
+              "not": {
+                "properties": {
+                  "zero": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "zero"
+                ]
+              }
+            }
+          },
+          "goal": {
+            "description": "Another goal.",
+            "not": {
+              "propertyNames": {
+                "description": "Its own goal.",
+                "const": "zero_value"
+              }
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "No other operation beside axes.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing axes.",
+            "not": {
+              "not": {
+                "properties": {
+                  "axes": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "axes"
+                ]
+              }
+            },
+            "minProperties": 2
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A line of 2 places and no other member under axes.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing axes.",
+            "not": {
+              "not": {
+                "properties": {
+                  "axes": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "axes"
+                ]
+              }
+            }
+          },
+          "line": {
+            "description": "Another line.",
+            "not": {
+              "properties": {
+                "places": {
+                  "description": "Its places.",
+                  "const": 2
+                }
+              },
+              "maxProperties": 1
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "The goal of axes is its own.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing axes.",
+            "not": {
+              "not": {
+                "properties": {
+                  "axes": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "axes"
+                ]
+              }
+            }
+          },
+          "goal": {
+            "description": "Another goal.",
+            "not": {
+              "propertyNames": {
+                "description": "Its own goal.",
+                "const": "axes_value"
+              }
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "No other operation beside stack.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing stack.",
+            "not": {
+              "not": {
+                "properties": {
+                  "stack": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "stack"
+                ]
+              }
+            },
+            "minProperties": 2
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A line of 2 places and no other member under stack.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing stack.",
+            "not": {
+              "not": {
+                "properties": {
+                  "stack": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "stack"
+                ]
+              }
+            }
+          },
+          "line": {
+            "description": "Another line.",
+            "not": {
+              "properties": {
+                "places": {
+                  "description": "Its places.",
+                  "const": 2
+                }
+              },
+              "maxProperties": 1
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "The goal of stack is its own.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing stack.",
+            "not": {
+              "not": {
+                "properties": {
+                  "stack": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "stack"
+                ]
+              }
+            }
+          },
+          "goal": {
+            "description": "Another goal.",
+            "not": {
+              "propertyNames": {
+                "description": "Its own goal.",
+                "const": "stack_value"
+              }
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "No other operation beside beside.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing beside.",
+            "not": {
+              "not": {
+                "properties": {
+                  "beside": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "beside"
+                ]
+              }
+            },
+            "minProperties": 2
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A line of 2 places and no other member under beside.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing beside.",
+            "not": {
+              "not": {
+                "properties": {
+                  "beside": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "beside"
+                ]
+              }
+            }
+          },
+          "line": {
+            "description": "Another line.",
+            "not": {
+              "properties": {
+                "places": {
+                  "description": "Its places.",
+                  "const": 2
+                }
+              },
+              "maxProperties": 1
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "The goal of beside is its own.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing beside.",
+            "not": {
+              "not": {
+                "properties": {
+                  "beside": {
+                    "description": "Allowed."
+                  }
+                },
+                "required": [
+                  "beside"
+                ]
+              }
+            }
+          },
+          "goal": {
+            "description": "Another goal.",
+            "not": {
+              "propertyNames": {
+                "description": "Its own goal.",
+                "const": "beside_value"
+              }
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
         ]
       }
     },
@@ -6498,6 +7382,198 @@
         "step": {
           "description": "The next step not written yet, from the left.",
           "const": "next"
+        },
+        "zero": {
+          "description": "One of four: a pair put out or brought back, by its number above zero; all the pairs of a long row at once; the row led on by a number or its last taken off; or a row as a fork's option counts it.",
+          "type": "object",
+          "properties": {
+            "pair": {
+              "description": "The number above zero of the pair.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "pairs": {
+              "description": "All the pairs, of a long row.",
+              "enum": [
+                "out",
+                "back"
+              ]
+            },
+            "end": {
+              "description": "One number more, or the last one less.",
+              "enum": [
+                "more",
+                "less"
+              ]
+            },
+            "suppose": {
+              "description": "The row of so many numbers, and which of them the option counts.",
+              "type": "object",
+              "properties": {
+                "places": {
+                  "description": "How many numbers the row has.",
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 60
+                },
+                "count": {
+                  "description": "Which numbers are counted: all; each but the zero, no-zero; or those no number below zero cancels, tail, the pairs put out.",
+                  "enum": [
+                    "all",
+                    "no-zero",
+                    "tail"
+                  ]
+                }
+              },
+              "required": [
+                "places",
+                "count"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "axes": {
+          "description": "One of four: a walked step turned round; one more step walked or the last one taken back; where the steps are sorted, the next one laid on a line or the last one taken back; or a point a fork's option supposes the way to end at, all the steps walked.",
+          "type": "object",
+          "properties": {
+            "turn": {
+              "description": "A step, by its number from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "walk": {
+              "description": "One step more, or the last one less.",
+              "enum": [
+                "more",
+                "less"
+              ]
+            },
+            "lay": {
+              "description": "The line the next step is laid on, or back, the last one taken off.",
+              "enum": [
+                "across",
+                "up",
+                "back"
+              ]
+            },
+            "suppose": {
+              "description": "The point supposed.",
+              "type": "array",
+              "items": {
+                "description": "How far across, then how far up, below zero to the left and down.",
+                "type": "integer",
+                "minimum": -60,
+                "maximum": 60
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "stack": {
+          "description": "One of three: every piece halved at one blow, as near as it comes, or a question asked; where the learner says the place, the whole stack cut after so many squares from its even end, which leaves a shorter piece whole; or the cuts a fork's option supposes.",
+          "type": "object",
+          "properties": {
+            "cut": {
+              "description": "Every piece halved.",
+              "const": "halves"
+            },
+            "at": {
+              "description": "After how many squares the stack is cut, at most half the longest piece.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "suppose": {
+              "description": "So many cuts made from the whole strip, and what each does.",
+              "type": "object",
+              "properties": {
+                "cuts": {
+                  "description": "How many.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 63
+                },
+                "each": {
+                  "description": "Each halving every piece, half, or taking one square, or one number, off: one.",
+                  "enum": [
+                    "half",
+                    "one"
+                  ]
+                }
+              },
+              "required": [
+                "cuts",
+                "each"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "beside": {
+          "description": "One of five: a line drawn between two cards that fit, or taken away; all the lines of a card; a card laid on the row's next place, behind its last card or, where it fits only there, before its first; a card at an end of the row taken back; or the two cards a fork's option stands at the ends.",
+          "type": "object",
+          "properties": {
+            "link": {
+              "description": "The two cards.",
+              "type": "array",
+              "items": {
+                "description": "A card, by its number.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "all": {
+              "description": "The card whose lines are drawn.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "lay": {
+              "description": "The card laid.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "take": {
+              "description": "The card taken back.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "suppose": {
+              "description": "The cards supposed at the ends.",
+              "type": "array",
+              "items": {
+                "description": "A card, by its number.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -6797,6 +7873,252 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 10
+        },
+        "zero": {
+          "description": "The row now.",
+          "type": "object",
+          "properties": {
+            "places": {
+              "description": "How many numbers the row has.",
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 60
+            },
+            "out": {
+              "description": "The pairs put out, each by its number above zero, in ascending order.",
+              "type": "array",
+              "items": {
+                "description": "The number above zero.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "maxItems": 50,
+              "uniqueItems": true
+            },
+            "counted": {
+              "description": "Which numbers a fork's option counts, where one is supposed.",
+              "enum": [
+                "all",
+                "no-zero",
+                "tail"
+              ]
+            }
+          },
+          "required": [
+            "places",
+            "out"
+          ],
+          "unevaluatedProperties": false
+        },
+        "axes": {
+          "description": "The way now, or the lines the steps are laid on.",
+          "type": "object",
+          "properties": {
+            "walked": {
+              "description": "How many steps are walked.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "back": {
+              "description": "The steps turned round, in ascending order.",
+              "type": "array",
+              "items": {
+                "description": "A step, by its number from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "maxItems": 10,
+              "uniqueItems": true
+            },
+            "supposed": {
+              "description": "The point a fork's option supposes.",
+              "type": "array",
+              "items": {
+                "description": "How far across, then how far up, below zero to the left and down.",
+                "type": "integer",
+                "minimum": -60,
+                "maximum": 60
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "laid": {
+              "description": "The line each step laid so far stands on, in the steps' order.",
+              "type": "array",
+              "items": {
+                "description": "The line.",
+                "enum": [
+                  "across",
+                  "up"
+                ]
+              },
+              "maxItems": 10
+            }
+          },
+          "dependentRequired": {
+            "walked": [
+              "back"
+            ],
+            "back": [
+              "walked"
+            ],
+            "supposed": [
+              "walked"
+            ]
+          },
+          "oneOf": [
+            {
+              "description": "The way.",
+              "not": {
+                "not": {
+                  "properties": {
+                    "walked": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "walked"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "The steps sorted.",
+              "not": {
+                "not": {
+                  "properties": {
+                    "laid": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "laid"
+                  ]
+                }
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "stack": {
+          "description": "The strip now.",
+          "type": "object",
+          "properties": {
+            "cuts": {
+              "description": "How many cuts were made, or questions asked.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "pieces": {
+              "description": "The pieces, each length with how many there are, the longest first; of numbers asked about, those left as one piece.",
+              "type": "array",
+              "items": {
+                "description": "A length, then how many pieces have it.",
+                "type": "array",
+                "items": {
+                  "description": "A whole number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "cuts",
+            "pieces"
+          ],
+          "unevaluatedProperties": false
+        },
+        "beside": {
+          "description": "The lines drawn, or the row laid.",
+          "type": "object",
+          "properties": {
+            "lines": {
+              "description": "The lines, each by its two cards, in the scene's order.",
+              "type": "array",
+              "items": {
+                "description": "A line.",
+                "type": "array",
+                "items": {
+                  "description": "A card, by its number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "maxItems": 12
+            },
+            "row": {
+              "description": "The cards laid, from the row's first.",
+              "type": "array",
+              "items": {
+                "description": "A card.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "maxItems": 8,
+              "uniqueItems": true
+            },
+            "ends": {
+              "description": "The cards a fork's option stands at the ends.",
+              "type": "array",
+              "items": {
+                "description": "A card, by its number.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "oneOf": [
+            {
+              "description": "The lines.",
+              "not": {
+                "not": {
+                  "properties": {
+                    "lines": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "lines"
+                  ]
+                }
+              }
+            },
+            {
+              "description": "The row.",
+              "not": {
+                "not": {
+                  "properties": {
+                    "row": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "row"
+                  ]
+                }
+              }
+            }
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -6804,7 +8126,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options, or of a line with none the first place that gives it; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options, or of a line with none the first place that gives it; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open; or, where the goal asks the end of a way on two lines or the cards at the ends of a row, its two numbers.",
       "oneOf": [
         {
           "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
@@ -6857,6 +8179,16 @@
           },
           "minItems": 1,
           "maxItems": 1
+        },
+        {
+          "description": "Two whole numbers in their order: how far across and how far up a way ends, below zero to the left and down, or the smaller of two cards and then the greater.",
+          "type": "array",
+          "items": {
+            "description": "A whole number.",
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
         },
         {
           "description": "The scene's clues leave the answer open: two of their solutions answer apart.",

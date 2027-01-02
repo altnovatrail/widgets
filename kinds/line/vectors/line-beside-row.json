@@ -1,0 +1,127 @@
+{
+  "description": "The row itself asked, the fewest cards to lay: the four cards from one end to the other.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "beside": {
+        "cards": [1, 2, 3, 4],
+        "rule": {
+          "apart": 2
+        },
+        "play": "lay"
+      }
+    },
+    "goal": {
+      "beside_value": {
+        "of": "row"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "beside": {
+        "row": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "beside": {
+            "lay": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [3]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [3, 1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [3, 1, 4]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [3, 1, 4, 2]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "beside": {
+            "lay": 1
+          }
+        },
+        {
+          "beside": {
+            "lay": 3
+          }
+        },
+        {
+          "beside": {
+            "lay": 4
+          }
+        },
+        {
+          "beside": {
+            "lay": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "beside": {
+          "row": [2, 4, 1, 3]
+        }
+      }
+    ]
+  }
+}

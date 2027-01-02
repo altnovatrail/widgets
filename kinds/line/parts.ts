@@ -23,8 +23,9 @@
 // of ways, "ways", with its ways, or a way by its own name: a thing or a way hidden keeps its cell,
 // and the box or the panel goes whole, its own part with it, where every member of it is hidden.
 // And it may hide a brace, by its own name or with a place its run goes to; its room stays.
-// Nothing else of the kind hides.
+// Nothing else of the kind hides. Of an operation whose picture takes the whole panel: aloneParts.ts.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
+import { aloneParts } from "./aloneParts.js";
 import { type Brace, bracePart } from "./braces.js";
 import { squarePart, squaresOf } from "./figure.js";
 import { type Way, wayPart, ways } from "./gears.js";
@@ -47,7 +48,9 @@ export type Part =
   | { readonly id: string; readonly of: "box" }
   | { readonly id: string; readonly of: "thing"; readonly thing: string }
   | { readonly id: string; readonly of: "ways" }
-  | { readonly id: string; readonly of: "way"; readonly way: string };
+  | { readonly id: string; readonly of: "way"; readonly way: string }
+  | { readonly id: string; readonly of: "picture" }
+  | { readonly id: string; readonly of: "button" };
 
 /** The row of a notebook's letters, as a part. */
 export const LETTERS = "letters";
@@ -227,6 +230,8 @@ export function shownLine(scene: Scene, hidden: readonly string[]): Line {
  * scene.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+  const alone = aloneParts(scene);
+  if (alone !== undefined) return [...alone];
   const line = scene.line;
   const shown = shownLine(scene, hidden);
   const all: Part[] = [];

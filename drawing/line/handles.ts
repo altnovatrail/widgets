@@ -8,6 +8,7 @@
 // then it stands in `UNDRAWN` of sample.ts. A tap's handle that names a place, a thing among the
 // options or a way of the panel a lesson's step hides is refused, as no tap reaches it.
 import type { Json } from "../../cores/kind.js";
+import { aloneNames } from "../../kinds/line/alone.js";
 import { type Way, wayPart } from "../../kinds/line/gears.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace } from "../../kinds/line/line.js";
@@ -175,6 +176,8 @@ export const lineHandles: readonly LineHandle[] = [
   move("pair", (args) => ({ pair: args.places as Json })),
   move("next", (args) => ({ next: args.list as Json })),
   move("step", () => ({ step: NEXT })),
+  // The pictures that take the whole panel: each handle's arguments are its operation's move.
+  ...aloneNames.map((name) => move(name, (args) => ({ [name]: args }))),
   showing("show_best_path", "best_path"),
   showing("show_outcomes", "outcomes"),
   showing("show_distance", "distance"),

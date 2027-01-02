@@ -5,6 +5,7 @@
 // its scene and from the moves it plays, so a new operation, goal or member of the line counts here
 // with no change.
 import { isObject } from "../../cores/json.js";
+import { aloneOf } from "../../kinds/line/aloneParts.js";
 import { line } from "../../kinds/line/index.js";
 import { drawnAsPosts, holdsThings, layout, lettered } from "./layout.js";
 import { goesOn } from "./picture.js";
@@ -23,13 +24,21 @@ export const SAMPLE: readonly string[] = [
   "alternation-gear-column-like-d.json",
   "alternation-moons-stars-gaps.json",
   "alternation-six-gears-row.json",
+  "below-zero-6-fork.json",
+  "below-zero-6-key-count.json",
+  "below-zero-6-own-far.json",
   "cases.json",
   "clever-counting-5-fork.json",
+  "coordinates-6-fork.json",
+  "coordinates-6-key-sort.json",
+  "coordinates-6-key-up.json",
   "gaps-12-d4-4.json",
   "gcd-lcm-5-key-plank.json",
   "gears-untold.json",
   "line-lesson-alternation-fork.json",
   "line-lesson-posts-fork.json",
+  "line-beside-all-refusals.json",
+  "line-stack-refusals.json",
   "ordering-2-fork.json",
   "ordering-3-key-chain.json",
   "ordering-box.json",
@@ -38,6 +47,8 @@ export const SAMPLE: readonly string[] = [
   "ordering-hall-line-from-front.json",
   "ordering-park-walk-crossed-between.json",
   "ordering-swing-queue-gus.json",
+  "paths-6-fork.json",
+  "paths-6-key-middle.json",
   "patterns-fence-posts-thirty-sixth.json",
   "patterns-2-fork.json",
   "patterns-3-key-squares.json",
@@ -70,6 +81,8 @@ export const SAMPLE: readonly string[] = [
   "round-picnic-table-clockwise.json",
   "round-story-time-anticlockwise.json",
   "sorted-any-two.json",
+  "weighings-6-own-50.json",
+  "weighings-6-riddle.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -110,6 +123,31 @@ const drawn = (name: string, value: unknown): boolean =>
         : name !== "places" && name !== "rows" && value !== false && value !== undefined;
 
 /**
+ * What a vector with a picture of its own draws and plays: the picture, by how its learner plays it —
+ * cards joined or laid, steps walked or sorted, a stack halved, cut at a place or asked about —, its
+ * goal and the moves of each form.
+ */
+function pictured(
+  name: string,
+  scene: Record<string, unknown>,
+  vector: Sampled,
+): ReadonlySet<string> {
+  const options = members(members(scene.operations)[name]);
+  const how = [
+    ...["sort", "place", "ask"].filter((member) => options[member] === true),
+    ...(typeof options.play === "string" ? [options.play] : []),
+  ];
+  const found = new Set([["picture", name, ...how].join(" ")]);
+  for (const goal of Object.keys(members(scene.goal))) found.add(`goal ${goal}`);
+  for (const step of vector.sequences.flat()) {
+    if (step.state === undefined) continue;
+    const [form] = Object.keys(members(members(step.move)[name]));
+    found.add(`move ${name} ${form}`);
+  }
+  return found;
+}
+
+/**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
  * its size, a body by what it is; things on its places, and their letters, or posts beside the row
  * of options, and braces over its gaps, by its shape; figures of squares; a queue's names, or else numbers left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
@@ -124,6 +162,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const read = line.read(vector.scene);
   if (!read.ok) return found;
   const scene = members(vector.scene);
+  const alone = aloneOf(read.scene);
+  if (alone !== undefined) return pictured(alone.name, scene, vector);
   for (const [name, value] of Object.entries(members(scene.line)))
     if (drawn(name, value))
       found.add(name === "body" ? `line body ${String(value)}` : `line ${name}`);

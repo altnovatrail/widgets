@@ -549,6 +549,327 @@
       "class": "solve"
     },
     {
+      "name": "zero",
+      "description": "Play the row of numbers through zero as the learner would: put out a pair that makes 0, or bring it back, by its number above zero; on a long row all pairs at once; lead the row on by a number, or take the last one off; or suppose a row and which of its numbers are counted, as a fork does. Only where the scene allows zero; refused for a number with no partner below zero, past the row's room and on the numbers given. The learner can undo it.",
+      "inputSchema": {
+        "description": "One move.",
+        "type": "object",
+        "properties": {
+          "pair": {
+            "description": "The pair's number above zero.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "pairs": {
+            "description": "All the pairs of a long row: out, or back.",
+            "type": "string",
+            "enum": ["out", "back"]
+          },
+          "end": {
+            "description": "One number more at the row's end, or the last one less.",
+            "type": "string",
+            "enum": ["more", "less"]
+          },
+          "suppose": {
+            "description": "A row supposed.",
+            "type": "object",
+            "properties": {
+              "places": {
+                "description": "How many numbers it has.",
+                "type": "integer",
+                "minimum": 3,
+                "maximum": 60
+              },
+              "count": {
+                "description": "Which are counted: all; no-zero, all but the zero; tail, those past the pairs.",
+                "type": "string",
+                "enum": ["all", "no-zero", "tail"]
+              }
+            },
+            "required": ["places", "count"],
+            "unevaluatedProperties": false
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "pair": {
+                "description": "Given."
+              }
+            },
+            "required": ["pair"]
+          },
+          {
+            "properties": {
+              "pairs": {
+                "description": "Given."
+              }
+            },
+            "required": ["pairs"]
+          },
+          {
+            "properties": {
+              "end": {
+                "description": "Given."
+              }
+            },
+            "required": ["end"]
+          },
+          {
+            "properties": {
+              "suppose": {
+                "description": "Given."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "axes",
+      "description": "Play the steps along two lines as the learner would: turn a walked step round; walk one more, or take the last one back; where the steps are sorted, lay the next one on a line, or take the last one off; or suppose the point where the way ends, as a fork does. Only where the scene allows axes; refused for a step the scene gives or that is not walked, and past either end of the steps. The learner can undo it.",
+      "inputSchema": {
+        "description": "One move.",
+        "type": "object",
+        "properties": {
+          "turn": {
+            "description": "The step to turn round, by its number from 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "walk": {
+            "description": "One step more, or the last one less.",
+            "type": "string",
+            "enum": ["more", "less"]
+          },
+          "lay": {
+            "description": "The line the next step goes on, or back.",
+            "type": "string",
+            "enum": ["across", "up", "back"]
+          },
+          "suppose": {
+            "description": "The point: how far across, then how far up, below zero to the left and down.",
+            "type": "array",
+            "items": {
+              "description": "A whole number.",
+              "type": "integer",
+              "minimum": -60,
+              "maximum": 60
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "turn": {
+                "description": "Given."
+              }
+            },
+            "required": ["turn"]
+          },
+          {
+            "properties": {
+              "walk": {
+                "description": "Given."
+              }
+            },
+            "required": ["walk"]
+          },
+          {
+            "properties": {
+              "lay": {
+                "description": "Given."
+              }
+            },
+            "required": ["lay"]
+          },
+          {
+            "properties": {
+              "suppose": {
+                "description": "Given."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "stack",
+      "description": "Cut the stack as the learner would: every piece halved as near as it comes, or a question asked; where the learner says the place, the whole stack cut after so many squares; or suppose so many cuts from the whole strip, as a fork does. Only where the scene allows stack; refused once every piece is single, and past the middle of the longest piece. The learner can undo it.",
+      "inputSchema": {
+        "description": "One move.",
+        "type": "object",
+        "properties": {
+          "cut": {
+            "description": "Every piece halved, or a question asked.",
+            "type": "string",
+            "enum": ["halves"]
+          },
+          "at": {
+            "description": "After how many squares, from the even ends.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "suppose": {
+            "description": "Cuts supposed.",
+            "type": "object",
+            "properties": {
+              "cuts": {
+                "description": "How many.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 63
+              },
+              "each": {
+                "description": "What each does: half, every piece halved; one, a single square or number taken off.",
+                "type": "string",
+                "enum": ["half", "one"]
+              }
+            },
+            "required": ["cuts", "each"],
+            "unevaluatedProperties": false
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "cut": {
+                "description": "Given."
+              }
+            },
+            "required": ["cut"]
+          },
+          {
+            "properties": {
+              "at": {
+                "description": "Given."
+              }
+            },
+            "required": ["at"]
+          },
+          {
+            "properties": {
+              "suppose": {
+                "description": "Given."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "beside",
+      "description": "Play the number cards as the learner would: draw a line between two cards that may stand beside each other, or take it away; draw all the lines of a card; lay a card on the row, at its end or else before its first; take a card back from an end of the row; or suppose the two cards at the ends, as a fork does. Only where the scene allows beside, which plays either lines or a row; refused where the cards do not fit. The learner can undo it.",
+      "inputSchema": {
+        "description": "One move.",
+        "type": "object",
+        "properties": {
+          "link": {
+            "description": "The two cards of a line.",
+            "type": "array",
+            "items": {
+              "description": "A card, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "all": {
+            "description": "The card whose lines are drawn.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "lay": {
+            "description": "The card to lay.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "take": {
+            "description": "The card to take back.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "suppose": {
+            "description": "The cards at the two ends.",
+            "type": "array",
+            "items": {
+              "description": "A card, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "link": {
+                "description": "Given."
+              }
+            },
+            "required": ["link"]
+          },
+          {
+            "properties": {
+              "all": {
+                "description": "Given."
+              }
+            },
+            "required": ["all"]
+          },
+          {
+            "properties": {
+              "lay": {
+                "description": "Given."
+              }
+            },
+            "required": ["lay"]
+          },
+          {
+            "properties": {
+              "take": {
+                "description": "Given."
+              }
+            },
+            "required": ["take"]
+          },
+          {
+            "properties": {
+              "suppose": {
+                "description": "Given."
+              }
+            },
+            "required": ["suppose"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_best_path",
       "description": "Show on the line the solver's best path from the state now to the goal — on a maximum or a minimum, to its best —: the places each move acts on, numbered in turn, a jump's on the place it lands on, and the jump's button. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {

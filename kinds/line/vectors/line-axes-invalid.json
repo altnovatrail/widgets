@@ -1,0 +1,29 @@
+{
+  "description": "A way the learner turns has no one end to ask.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "axes": {
+        "steps": [1, 2, 3, 4]
+      }
+    },
+    "goal": {
+      "axes_value": {
+        "of": "end"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/axes_value/of",
+        "message": "end only of steps walked, with turn none"
+      }
+    ]
+  }
+}

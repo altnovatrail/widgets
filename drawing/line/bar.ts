@@ -37,7 +37,8 @@ export interface Acts {
   reset(): void;
 }
 
-export function bar(doc: Document, acts: Acts): Bar {
+/** The bar in a document, whose keys it listens to until the signal ends it. */
+export function bar(doc: Document, acts: Acts, signal: AbortSignal): Bar {
   const element = doc.createElement("div");
   element.className = "bar";
   const button = (kind: string, act: () => void) => {
@@ -65,15 +66,19 @@ export function bar(doc: Document, acts: Acts): Bar {
   solver.className = "solver";
   solver.hidden = true;
   element.append(undo, reset, said, solver);
-  doc.addEventListener("keydown", (event) => {
-    // While the host takes every touch the key is the page's, not the widget's.
-    if (element.hasAttribute("data-host-moves")) return;
-    const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
-    if (chord && keyLetter(event.key, event.code) === "z") {
-      event.preventDefault();
-      acts.undo();
-    }
-  });
+  doc.addEventListener(
+    "keydown",
+    (event) => {
+      // While the host takes every touch the key is the page's, not the widget's.
+      if (element.hasAttribute("data-host-moves")) return;
+      const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
+      if (chord && keyLetter(event.key, event.code) === "z") {
+        event.preventDefault();
+        acts.undo();
+      }
+    },
+    { signal },
+  );
   return {
     element,
     saysAfter(after) {

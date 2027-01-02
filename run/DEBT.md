@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д170.
+Numbers are not reused: next — Д172.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -90,3 +90,5 @@ Numbers are not reused: next — Д170.
 | Д167 | The half circles of `dots` (`kinds/dots/halves.ts`) sweep nothing round a point: no goat on a rope tied at a corner of a shed, whose ground is three quarters of a circle and two small quarters, 20π, and no stick turned a quarter, 16π (spec's map of the lessons of grade 6, the lesson `wheels`, On your own) | T1362 of spec's E67 | the two tasks of Сам stay words with an answer beside the sheet; no step of the Key, the Fork or the Box asks it | when a step asks it: a member of its own, sectors by a corner, a radius and quarters of a turn, its areas written by `pi.ts` |
 | Д168 | The figure of `arcs` of `dots` (`kinds/dots/arcs.ts`) has no whole circle: no square of 18 in a circle, 9π, and no three circles that touch, whose middles are 7, 8 and 9 apart (spec's map of the lessons of grade 6, the lesson `circles`, On your own) | T1362 of spec's E67 | the two tasks of Сам stay words with an answer beside the sheet; no step of the Key, the Fork or the Box asks it | when a step asks one: circles by their middles and radii, a picture of its own beside `arcs` |
 | Д169 | A dividing point of `halves` of `dots` (`drawing/dots/halvesShown.ts`) that stands within 24 px of another has no target of its own until one of the two has moved, and a module's build does not say so of a scene whose points begin there | T1362 of spec's E67 | the points of a line of 24 that begin a unit apart move one after another from the last, not in any order; every scene of `wheels` of grade 6 has a target for each point at 288 px | when a lesson's line begins with points closer than a seventh of it: lay it at 288 px first, or choose a point by its number in a row under the line |
+| Д170 | `line` has no point reached from another by its distance to either side, as A is 6 from 3 and B is 4 from A, −7 (`kinds/line/zero.ts`), no pairs counted from both sides, no friends told by how many of the others they know and no two rings turned at once (spec's map of the lessons of grade 6, `below-zero` and `paths`, On your own) | T1365 of spec's E67 | small: four tasks of On your own stay words, the last three no rows of numbers | when a step asks both sides tried: a move that lays a distance to the left or to the right |
+| Д171 | `line` has no search for what hides: a row of five boxes whose kitten goes to a neighbour every night, and twelve jars tried by cards with drops of several at once (the same map, `weighings`, On your own) | T1365 of spec's E67 | small: two tasks of On your own stay words; the strip cut in halves beside them is a scene already | when a step asks a look at a time: the set of places where it may still be, as the state |

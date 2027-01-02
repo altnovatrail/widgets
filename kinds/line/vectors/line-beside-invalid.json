@@ -1,0 +1,33 @@
+{
+  "description": "The ends are asked only where every right row has the same two.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "beside": {
+        "cards": [1, 3, 5, 7],
+        "rule": {
+          "differ": [2, 4]
+        },
+        "play": "lay"
+      }
+    },
+    "goal": {
+      "beside_value": {
+        "of": "ends"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/beside_value/of",
+        "message": "an answer the same in every row, not 1 and 7; 1 and 5; 1 and 3; 5 and 7; 3 and 7"
+      }
+    ]
+  }
+}

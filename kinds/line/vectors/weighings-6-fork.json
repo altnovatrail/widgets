@@ -1,0 +1,178 @@
+{
+  "description": "A number of 25 found by questions with yes or no, each leaving the larger half: five questions. A fork's option stops at four, another asks about one number at a time.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "stack": {
+        "length": 25,
+        "ask": true
+      }
+    },
+    "goal": {
+      "stack_value": {
+        "of": "cuts"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "stack": {
+        "cuts": 0,
+        "pieces": [[25, 1]]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "stack": {
+            "suppose": {
+              "cuts": 4,
+              "each": "half"
+            }
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 4,
+            "pieces": [[2, 1]]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "stack": {
+            "suppose": {
+              "cuts": 24,
+              "each": "one"
+            }
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 24,
+            "pieces": [[1, 1]]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "stack": {
+            "suppose": {
+              "cuts": 5,
+              "each": "half"
+            }
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 5,
+            "pieces": [[1, 1]]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[13, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 2,
+            "pieces": [[7, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 3,
+            "pieces": [[4, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 4,
+            "pieces": [[2, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "cut": "halves"
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 5,
+            "pieces": [[1, 1]]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "most": [2, 4, 8, 16, 32],
+      "cuts": 5,
+      "pieces": 25
+    }
+  }
+}

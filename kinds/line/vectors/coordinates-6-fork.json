@@ -1,0 +1,190 @@
+{
+  "description": "Steps of 1 to 6 with a turn left after each: 1 − 3 + 5 = 3 across and 2 − 4 + 6 = 4 up, so the way ends at 3 and 4. A fork's option changes the two about, another stands 7 along one line.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "axes": {
+        "steps": [1, 2, 3, 4, 5, 6],
+        "walked": 0,
+        "back": [3, 4],
+        "turn": "none",
+        "reach": 7
+      }
+    },
+    "goal": {
+      "axes_value": {
+        "of": "end"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "axes": {
+        "walked": 0,
+        "back": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "axes": {
+            "suppose": [4, 3]
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 6,
+            "back": [3, 4],
+            "supposed": [4, 3]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "axes": {
+            "suppose": [7, 0]
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 6,
+            "back": [3, 4],
+            "supposed": [7, 0]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "axes": {
+            "suppose": [3, 4]
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 6,
+            "back": [3, 4],
+            "supposed": [3, 4]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 1,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 2,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 3,
+            "back": [3]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 4,
+            "back": [3, 4]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 5,
+            "back": [3, 4]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 6,
+            "back": [3, 4]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [3, 4],
+    "asks": "values",
+    "witness": {
+      "steps": 6,
+      "across": [1, -3, 5],
+      "up": [2, -4, 6]
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "description": "Steps of 1 to 7 squares, a quarter turn after each, sorted on two lines: 1, 3, 5 and 7 go across, 2, 4 and 6 up. The last step laid may be taken back.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "axes": {
+        "steps": [1, 2, 3, 4, 5, 6, 7],
+        "sort": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "axes": {
+        "laid": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "axes": {
+            "lay": "across"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "up"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "up"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "up"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "back"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "across"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "across"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "up"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "across", "up"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "across"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "across", "up", "across"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "up"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "across", "up", "across", "up"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "across"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "across", "up", "across", "up", "across"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "description": "The learner says after which square the stack is cut: one square off each time leaves long pieces whole, and halving is the fastest.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "stack": {
+        "length": 12,
+        "place": true,
+        "write": true
+      }
+    },
+    "goal": {
+      "stack_value": {
+        "of": "cuts"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "stack": {
+        "cuts": 0,
+        "pieces": [[12, 1]]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "stack": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[6, 2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 2,
+            "pieces": [[3, 4]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 3,
+            "pieces": [[2, 4], [1, 4]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 4,
+            "pieces": [[1, 12]]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "stack": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 1,
+            "pieces": [[11, 1], [1, 1]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 2,
+            "pieces": [[10, 1], [1, 2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 3,
+            "pieces": [[5, 2], [1, 2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "stack": {
+            "cuts": 4,
+            "pieces": [[3, 2], [2, 2], [1, 2]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "stack": {
+            "at": 2
+          }
+        },
+        "refused": "past-the-middle"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "most": [2, 4, 8, 16],
+      "cuts": 4,
+      "pieces": 12
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "description": "All the lines of a card are refused once they are drawn.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "beside": {
+        "cards": [2, 3, 4, 9],
+        "rule": {
+          "goes_into": true
+        },
+        "play": "link",
+        "all": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "beside": {
+        "lines": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "beside": {
+            "all": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 4]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "all": 4
+          }
+        },
+        "refused": "all-drawn"
+      },
+      {
+        "move": {
+          "beside": {
+            "all": 7
+          }
+        },
+        "refused": "no-card"
+      },
+      {
+        "move": {
+          "beside": {
+            "all": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 4], [3, 9]]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

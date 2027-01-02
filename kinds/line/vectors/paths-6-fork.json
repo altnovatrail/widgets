@@ -1,0 +1,193 @@
+{
+  "description": "Cards 2, 3, 6, 8, 9 and 12, one of two neighbours going into the other: 8 and 9 have one line each, so they stand at the ends, though there are two rows. A fork's option puts 2 and 12 there, another 2 and 3.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "beside": {
+        "cards": [2, 3, 6, 8, 9, 12],
+        "rule": {
+          "goes_into": true
+        },
+        "play": "link"
+      }
+    },
+    "goal": {
+      "beside_value": {
+        "of": "ends"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "beside": {
+        "lines": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "beside": {
+            "suppose": [2, 12]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [],
+            "ends": [2, 12]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "beside": {
+            "suppose": [2, 3]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [],
+            "ends": [2, 3]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "beside": {
+            "suppose": [9, 8]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [],
+            "ends": [9, 8]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "beside": {
+            "link": [2, 6]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 6]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [2, 8]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 6], [2, 8]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [2, 12]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 6], [2, 8], [2, 12]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [3, 6]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 6], [2, 8], [2, 12], [3, 6]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [3, 9]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 6], [2, 8], [2, 12], [3, 6], [3, 9]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [3, 12]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 6], [2, 8], [2, 12], [3, 6], [3, 9], [3, 12]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [6, 12]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 6], [2, 8], [2, 12], [3, 6], [3, 9], [3, 12], [6, 12]]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [8, 9],
+    "asks": "values",
+    "witness": {
+      "fit": [[2, 3], [3, 3], [6, 3], [8, 1], [9, 1], [12, 3]],
+      "rows": [[8, 2, 6, 12, 3, 9], [8, 2, 12, 6, 3, 9]]
+    }
+  }
+}

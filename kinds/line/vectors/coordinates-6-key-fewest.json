@@ -1,0 +1,271 @@
+{
+  "description": "Steps of 1, 2, 3 and on, each after a quarter turn either way: the fewest after which the walker may be back is seven, 1 − 3 − 5 + 7 across and 2 + 4 − 6 up.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "axes": {
+        "steps": [1, 2, 3, 4, 5, 6, 7, 8],
+        "walked": 4,
+        "write": true
+      }
+    },
+    "goal": {
+      "axes_value": {
+        "of": "fewest"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "axes": {
+        "walked": 4,
+        "back": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "axes": {
+            "turn": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 4,
+            "back": [3]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 5,
+            "back": [3]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 5,
+            "back": [3, 5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 6,
+            "back": [3, 5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 6,
+            "back": [3, 5, 6]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 7,
+            "back": [3, 5, 6]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 5,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "less"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 4,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 5,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 6,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 7,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 7,
+            "back": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 7,
+            "back": [1, 7]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 7,
+            "back": [1, 2, 7]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 7,
+            "back": [1, 2, 4, 7]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "steps": 7,
+      "across": [1, -3, -5, 7],
+      "up": [2, 4, -6]
+    }
+  }
+}

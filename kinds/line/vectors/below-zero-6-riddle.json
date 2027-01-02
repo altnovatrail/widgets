@@ -1,0 +1,137 @@
+{
+  "description": "The numbers from −2 to 3: 2 and −2, 1 and −1 go out as pairs, each making 0, so the sum is 3. The pairs go out in any order, and one comes back by a second tap.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "zero": {
+        "first": -2,
+        "places": 6
+      }
+    },
+    "goal": {
+      "zero_value": {
+        "of": "sum"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "zero": {
+        "places": 6,
+        "out": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "zero": {
+            "pair": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 6,
+            "out": [2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "zero": {
+            "pair": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 6,
+            "out": [1, 2]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "zero": {
+            "pair": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 6,
+            "out": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "zero": {
+            "pair": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 6,
+            "out": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "zero": {
+            "pair": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 6,
+            "out": [2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "zero": {
+            "pair": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 6,
+            "out": [1, 2]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "pairs": 2,
+      "tail": [3],
+      "sum": 3,
+      "last": 3,
+      "places": 6
+    }
+  }
+}

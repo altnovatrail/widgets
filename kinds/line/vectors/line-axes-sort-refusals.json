@@ -1,0 +1,127 @@
+{
+  "description": "What the sorting of steps refuses: a step taken back while none is laid, one laid past the last, a step turned or walked, and a line of no name.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "axes": {
+        "steps": [2, 1, 2, 1],
+        "sort": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "axes": {
+        "laid": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "axes": {
+            "lay": "back"
+          }
+        },
+        "refused": "none-laid"
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 1
+          }
+        },
+        "refused": "no-way"
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "refused": "no-way"
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "down"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "across"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "up"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "across"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "across"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "up"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "laid": ["across", "up", "across", "up"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "lay": "up"
+          }
+        },
+        "refused": "all-laid"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "description": "A step from −5 that never lands on 5 is refused.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "zero": {
+        "first": -5,
+        "by": 4,
+        "places": 6
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/zero/by",
+        "message": "a step that lands on 5, the partner of -5"
+      }
+    ]
+  }
+}

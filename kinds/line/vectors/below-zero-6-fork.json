@@ -1,0 +1,129 @@
+{
+  "description": "Numbers in a row from −2 whose sum is 12, 3 + 4 + 5 past the pairs: eight numbers. A fork's option leaves the zero out and has seven, another counts the tail alone and has three.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "zero": {
+        "first": -2,
+        "places": 5,
+        "room": 10
+      }
+    },
+    "goal": {
+      "zero_value": {
+        "of": "count",
+        "sum": 12
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "zero": {
+        "places": 5,
+        "out": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "zero": {
+            "suppose": {
+              "places": 8,
+              "count": "no-zero"
+            }
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 8,
+            "out": [],
+            "counted": "no-zero"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "zero": {
+            "suppose": {
+              "places": 8,
+              "count": "tail"
+            }
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 8,
+            "out": [1, 2],
+            "counted": "tail"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "zero": {
+            "suppose": {
+              "places": 8,
+              "count": "all"
+            }
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 8,
+            "out": [],
+            "counted": "all"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "zero": {
+            "suppose": {
+              "places": 7,
+              "count": "all"
+            }
+          }
+        },
+        "state": {
+          "posts": [],
+          "zero": {
+            "places": 7,
+            "out": [],
+            "counted": "all"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "pairs": 2,
+      "tail": [3, 4, 5],
+      "sum": 12,
+      "last": 5,
+      "places": 8
+    }
+  }
+}

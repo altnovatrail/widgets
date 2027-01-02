@@ -1,0 +1,118 @@
+{
+  "description": "Steps of one square, a quarter turn after each: the walker may be back after four, one each way.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "axes": {
+        "steps": [1, 1, 1, 1, 1, 1],
+        "walked": 1
+      }
+    },
+    "goal": {
+      "axes_value": {
+        "of": "fewest"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "axes": {
+        "walked": 1,
+        "back": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 2,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 3,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "walk": "more"
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 4,
+            "back": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 4,
+            "back": [3]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "axes": {
+            "turn": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "axes": {
+            "walked": 4,
+            "back": [3, 4]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "steps": 4,
+      "across": [1, -1],
+      "up": [1, -1]
+    }
+  }
+}

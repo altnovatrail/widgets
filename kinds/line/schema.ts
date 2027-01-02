@@ -597,7 +597,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options, or of a line with none the first place that gives it; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options, or of a line with none the first place that gives it; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open; or, where the goal asks the end of a way on two lines or the cards at the ends of a row, its two numbers.",
         oneOf: [
           searchKeySchema,
           {
@@ -613,6 +613,14 @@ export function lineSchema(registry: Registry): Schema {
             maxItems: 1,
           },
           ...gears.keys,
+          {
+            description:
+              "Two whole numbers in their order: how far across and how far up a way ends, below zero to the left and down, or the smaller of two cards and then the greater.",
+            type: "array",
+            items: { description: "A whole number.", type: "integer" },
+            minItems: 2,
+            maxItems: 2,
+          },
           untoldKeySchema,
         ],
       },

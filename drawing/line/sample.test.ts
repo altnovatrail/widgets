@@ -180,6 +180,28 @@ describe("what a vector draws", () => {
     ]);
   });
 
+  test("names a picture of its own by how it is played, its goal and the moves of each form", () => {
+    const stack = things({
+      scene: {
+        line: { places: 2 },
+        operations: { stack: { length: 4, place: true } },
+        goal: { stack_value: { of: "cuts" } },
+      },
+      start: {},
+      sequences: [[{ move: { stack: { at: 2 } }, state: {} }, { move: { stack: { at: 9 } } }]],
+    });
+    expect([...stack]).toEqual(["picture stack place", "goal stack_value", "move stack at"]);
+    const beside = things({
+      scene: {
+        line: { places: 2 },
+        operations: { beside: { cards: [1, 2, 3, 4], rule: { apart: 2 }, play: "lay" } },
+      },
+      start: {},
+      sequences: [[{ move: { beside: { suppose: [1, 2] } }, state: {} }]],
+    });
+    expect([...beside]).toEqual(["picture beside lay", "move beside suppose"]);
+  });
+
   test("names a change by its form, and a queue's story", () => {
     const line = {
       places: 3,

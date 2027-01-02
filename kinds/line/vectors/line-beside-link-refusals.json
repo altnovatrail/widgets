@@ -1,0 +1,102 @@
+{
+  "description": "What lines to draw refuse: two cards that do not fit, a card that is none of the scene's, a card laid, and all the lines of a card at once where the scene does not allow it.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "beside": {
+        "cards": [2, 3, 4, 9],
+        "rule": {
+          "goes_into": true
+        },
+        "play": "link"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "beside": {
+        "lines": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "beside": {
+            "link": [2, 3]
+          }
+        },
+        "refused": "no-fit"
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [2, 5]
+          }
+        },
+        "refused": "no-card"
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [2, 2]
+          }
+        },
+        "refused": "no-card"
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 2
+          }
+        },
+        "refused": "no-row"
+      },
+      {
+        "move": {
+          "beside": {
+            "all": 2
+          }
+        },
+        "refused": "one-by-one"
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [4, 2]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": [[2, 4]]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [2, 4]
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "lines": []
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "description": "What cards to lay refuse: one that fits at neither end, one laid twice, one that is none of the scene's, one taken from the middle or not laid, and a line drawn.",
+  "scene": {
+    "line": {
+      "places": 2
+    },
+    "operations": {
+      "beside": {
+        "cards": [1, 2, 3, 4],
+        "rule": {
+          "apart": 2
+        },
+        "play": "lay"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "beside": {
+        "row": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "beside": {
+            "lay": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 2
+          }
+        },
+        "refused": "no-fit"
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 1
+          }
+        },
+        "refused": "laid"
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 9
+          }
+        },
+        "refused": "no-card"
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [1, 3]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [4, 1, 3]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "beside": {
+            "take": 1
+          }
+        },
+        "refused": "not-an-end"
+      },
+      {
+        "move": {
+          "beside": {
+            "take": 2
+          }
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "beside": {
+            "link": [1, 3]
+          }
+        },
+        "refused": "no-links"
+      },
+      {
+        "move": {
+          "beside": {
+            "suppose": [1, 1]
+          }
+        },
+        "refused": "no-card"
+      },
+      {
+        "move": {
+          "beside": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "beside": {
+            "lay": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "beside": {
+            "row": [2, 4, 1, 3]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,6 +1,8 @@
 // What the engines' tests of line share: the scene vectors with a start, a move of the kind made by
 // touch on the parts the widget reports, a scene opened with its motion, and the plays of the
 // vectors, split into shares, as every kind's are in `drawing/play.engines.ts`.
+
+import { aloneNames } from "../../kinds/line/alone.ts";
 import { type Box, messages, parts as partsOf } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
@@ -107,6 +109,7 @@ function toFill(scene: Vector["scene"], place: number): boolean {
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
+  if (aloneNames.includes(op as never)) return touchAlone(page, op, inner as Move);
   if (op === "suppose") return byHandle(page, "suppose", inner);
   // A pole draws no place to cut at, so its cut is the handle's.
   if (op === "cut" && scene.line.body === "pole") return byHandle(page, "cut", inner);
@@ -207,6 +210,34 @@ async function change(
     );
   });
   return click(page, (await partsOf(page)).get("leaves"));
+}
+
+/**
+ * A move on a picture that takes the whole panel, by touch on the parts the widget reports: a pair
+ * by the tap of its number above zero, a step by its card, two cards by a tap on each, a card's
+ * every line by a tap on it and then on the button, and the rest by the buttons of their moves. A
+ * supposition is the tutor's or an option's, and a move with no part for it — a form the scene does
+ * not play — the handle's.
+ */
+async function touchAlone(page: Tab, op: string, inner: Move): Promise<void> {
+  const at = await partsOf(page);
+  const pressed = (): readonly string[] => {
+    const [form, held] = Object.entries(inner)[0] ?? [];
+    if (form === "pair") return [String(held)];
+    if (form === "turn") return [`step-${held}`];
+    if (form === "link") return (held as readonly number[]).map((card) => `card-${card}`);
+    if (form === "all") return [`card-${held}`, "all"];
+    if (form === "take") return [`card-${held}`];
+    if (form === "lay" && op === "beside") return [`card-${held}`];
+    if (form === "lay") return [held === "back" ? "take" : `lay-${held}`];
+    if (form === "pairs") return ["pairs"];
+    if (form === "end" || form === "walk") return [held as string];
+    if (form === "cut") return [at.has("ask") ? "ask" : "cut"];
+    return form === "at" ? [`cut-${held}`] : [];
+  };
+  const ids = pressed();
+  if (ids.length === 0 || ids.some((id) => !at.has(id))) return byHandle(page, op, inner);
+  for (const id of ids) await click(page, at.get(id));
 }
 
 /** How long a vector's plays take, as a count: its moves, each waited on, and an opening for each sequence. */

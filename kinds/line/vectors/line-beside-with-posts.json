@@ -1,0 +1,29 @@
+{
+  "description": "A picture of its own stands beside no other operation, on a bare line of two places.",
+  "scene": {
+    "line": {
+      "places": 3
+    },
+    "operations": {
+      "post": {},
+      "stack": {
+        "length": 8
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line",
+        "message": "a line of 2 places and no other member: the picture of stack is drawn off its parameters"
+      },
+      {
+        "path": "/operations/stack",
+        "message": "no other operation beside this picture"
+      }
+    ]
+  }
+}
