@@ -10,7 +10,7 @@
 // value and the ways to pay in rows under the options, for which the panel grows at its foot; and,
 // beside a table of the ways, the button that keeps the tray's payment, the ways kept in the
 // table's lines and, on the line under the panel, why the rules kept none. In the mode of places the
-// rows, the branch drawn and the button, and in that of matches the table and its points, with the
+// rows, the branch drawn and the button, in those of equal cases their own pictures, and in that of matches the table and its points, with the
 // working of the answer at the foot. In all, the marks over
 // them — a lesson's parts and its next tap, the tutor's highlights, a run of neighbouring nodes one
 // outline, and the keys' cursor —; and the learner's taps and keys as moves; over a scene whose
@@ -20,9 +20,13 @@
 // showings.ts, gesture.ts and marks.ts; the document, its touch, keys, camera, frames and the
 // showings kept by their version are the panel's every kind shares, panelDrawing.ts; this module
 // lays what is the kind's own.
+
+import { inCases } from "../../kinds/tree/cases.js";
 import { OPEN, SAME } from "../../kinds/tree/choices.js";
 import { takenCount } from "../../kinds/tree/coins.js";
 import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
+import { countPart, mostEnds } from "../../kinds/tree/middle.js";
+import { ALL } from "../../kinds/tree/partners.js";
 import { KEEP } from "../../kinds/tree/table.js";
 import type { Surface, View } from "../../shell/widget.js";
 import { words as written } from "../line/shapes.js";
@@ -30,6 +34,8 @@ import { markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { boardShownLaid, boardShownSaid } from "./boardShowings.js";
 import { boardWords } from "./boardText.js";
+import { casesMarks, casesShownSaid } from "./casesPanel.js";
+import { casesName, casesRefused } from "./casesText.js";
 import type { CoinsLayout } from "./coinsLayout.js";
 import { coinsShownLaid, coinsShownSaid } from "./coinsShowings.js";
 import { reachOf, type Target, tapSaid } from "./gesture.js";
@@ -38,6 +44,7 @@ import { outlined, panelMarks } from "./marks.js";
 import {
   figuresAt,
   isBoard,
+  isCases,
   isCoins,
   isWays,
   laidFor,
@@ -76,15 +83,24 @@ export class TreeDrawing extends ShowingPanelDrawing<
   }
 
   protected override refuses(scene: Scene): boolean {
-    return scene.keep;
+    const { cases } = scene;
+    return (
+      scene.keep || (cases?.mode === "partners" && cases.own.length > 0 && cases.plays.has("swap"))
+    );
   }
 
   protected override barWords(scene: Scene): readonly string[] {
+    if (this.refuses(scene) && !scene.keep) return [casesRefused("own-partner", this.lang)];
     return scene.keep ? keepWords(this.lang) : [];
   }
 
   protected override buttons(scene: Scene): readonly string[] {
     if (scene.keep) return [KEEP];
+    const { cases } = scene;
+    if (cases?.mode === "partners") return [ALL];
+    if (cases?.mode === "middle") {
+      return Array.from({ length: mostEnds(cases) + 1 }, (_, n) => countPart(n));
+    }
     return scene.open || scene.same ? [OPEN, SAME] : [];
   }
 
@@ -112,9 +128,10 @@ export class TreeDrawing extends ShowingPanelDrawing<
   }
 
   protected shown(view: Seen, l: TreeLayout): readonly StagePart[] {
-    const parts = partsAt(l, view.scene, view.state, this.lang);
     const showing = this.showing(view);
+    const parts = partsAt(l, view.scene, view.state, this.lang, showing?.answered);
     if (showing === undefined) return parts;
+    if (isCases(l)) return casesShownSaid(parts, showing, this.lang);
     if (isBoard(l)) return boardShownSaid(l, view.scene, view.state, parts, showing, this.lang);
     return isCoins(l)
       ? coinsShownSaid(l, view.scene, view.state, parts, showing, this.lang)
@@ -188,7 +205,8 @@ export class TreeDrawing extends ShowingPanelDrawing<
     if (view === undefined || l === undefined) return;
     if (taken.ok) this.tell(tapSaid(target, this.shown(view, l)), false);
     else {
-      this.tell(keepRefused(taken.reason, this.lang), true);
+      const why = inCases(view.scene) ? casesRefused : keepRefused;
+      this.tell(why(taken.reason, this.lang), true);
       this.#again = taken.reason === "kept" ? target.said : undefined;
     }
     this.lay();
@@ -218,7 +236,8 @@ export class TreeDrawing extends ShowingPanelDrawing<
   }
 
   /** The panel's name for a screen reader, by its mode. */
-  #name(l: TreeLayout): string {
+  #name(l: TreeLayout, scene: Scene): string {
+    if (inCases(scene)) return casesName(scene, this.lang);
     if ("places" in l) return boardWords(this.lang).places;
     if ("teams" in l) return boardWords(this.lang).matches;
     return isCoins(l) ? said(this.lang).coins : said(this.lang).panel;
@@ -226,22 +245,28 @@ export class TreeDrawing extends ShowingPanelDrawing<
 
   protected draw(view: Seen, l: TreeLayout, cursor: string | undefined): Laid {
     const words = said(this.lang);
-    const state = figuresAt(l, view.scene, view.state, this.lang);
-    const parts = this.shown(view, l);
     const showing = this.showing(view);
+    const state = figuresAt(l, view.scene, view.state, this.lang, showing?.answered);
+    const parts = this.shown(view, l);
     let shown: ReturnType<typeof coinsShownLaid> | ReturnType<typeof shownLaid> | undefined;
-    if (showing !== undefined) {
+    if (showing !== undefined && !isCases(l)) {
       if (isBoard(l)) shown = boardShownLaid(l, view.scene, view.state, showing);
       else if (isCoins(l)) shown = coinsShownLaid(l, view.scene, view.state, showing);
       else shown = shownLaid(l, view.scene, view.state, showing);
     }
-    const marks = panelMarks(view.lesson, this.highlights, cursor, shown?.marks, view.scene);
+    const marks = panelMarks(
+      view.lesson,
+      this.highlights,
+      cursor,
+      isCases(l) ? casesMarks(showing) : shown?.marks,
+      view.scene,
+    );
     const rows = shown !== undefined && "rows" in shown ? shown.rows : new Map();
     const run = isWays(l)
       ? outlined(marks, markBoxes(l, parts, showing), new Set(l.nodes.keys()))
       : { marks, boxes: new Map([...parts.map((part) => [part.id, part.box] as const), ...rows]) };
     return {
-      label: this.#name(l),
+      label: this.#name(l, view.scene),
       keys: words.keys,
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),
@@ -255,7 +280,7 @@ export class TreeDrawing extends ShowingPanelDrawing<
             return frame;
           }),
         ...state.figures.map((drawn) => {
-          const room = "places" in l ? labelRoom(l, drawn) : null;
+          const room = "places" in l ? labelRoom(l, drawn) : (drawn.room ?? null);
           return room === null ? this.figure(drawn) : this.roomed(drawn, room);
         }),
         ...state.stamps.map((stamp) => this.stamp(stamp)),

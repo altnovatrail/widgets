@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д184.
+Numbers are not reused: next — Д185.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -104,3 +104,4 @@ Numbers are not reused: next — Д184.
 | Д181 | spec's example of a handles file, `widget-protocol/examples/handles/valid/cards.yaml`, has yet to take the ten handles of the modes of grade 6 and the words of `show_answer`; `yetToTake` of `kinds/cards/kind.test.ts` names them | T1368 of spec's E67 | none for a host, which reads the kind's own file; the example lags behind it | when spec next changes its examples: take the file whole and empty the list |
 | Д182 | The ties of `logic` (`kinds/logic/ties.ts`) have no sentence of what another would answer: two guards, one a liar, and "what would the other say" (spec's map of the lessons of grade 6, `true-and-false`, On your own) | T1369 of spec's E67 | small: that task of On your own stays words with an answer beside the sheet; no step of the Key, the Fork or the Box asks it | when a step asks it: a sentence that goes through a second teller, its truth turned once for each liar on the way |
 | Д183 | No picture of `logic` takes "both my neighbours are liars" in a ring: the ties hold a sentence of one neighbour, and the tellers' `neighbours` stands in a row alone (`kinds/logic/truth.ts`) | T1369 of spec's E67 | small: such a task is laid in a row or stays words | when a lesson or a task asks a round table of them: the term `neighbours` round a ring, or a sentence of two ties whose "no" says nothing of each |
+| Д184 | No mode of `tree` writes shares on branches (a wheel whose colours are as 4 to 2 to 1, 4/7; three coins, just two heads, 3/8), joins the numbers of a list (1 to 40 that neither 2 nor 5 goes into, 16) or adds all the orders of digits (2, 3 and 5, 2220), nor counts figures on dots (right triangles on 2 by 4, 24; rectangles of eight posts round a ring, 6) (spec's `draft/course/lessons-grade-6.md`, the lessons `count-in-groups`, `figure-counting` and `chance`, On your own) | T1370 of spec's E67 | small: the six tasks of Сам stay words with an answer beside the sheet | when a step asks one: shares as a level of ways with unequal parts; a list beside `set` of `cards`; a figure on dots as one of `dots` |

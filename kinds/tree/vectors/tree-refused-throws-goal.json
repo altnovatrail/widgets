@@ -1,0 +1,29 @@
+{
+  "description": "A chance asked with nothing lucky, and mark with no lucky to play.",
+  "scene": {
+    "throws": {
+      "sides": 6
+    },
+    "moves": ["sum"],
+    "goal": {
+      "throws": {
+        "ask": "mark"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/throws",
+        "message": "the member lucky, which a goal or a fork's option counts"
+      },
+      {
+        "path": "/goal/throws/ask",
+        "message": "mark only where the scene plays lucky"
+      }
+    ]
+  }
+}

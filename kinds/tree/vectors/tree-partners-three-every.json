@@ -1,0 +1,79 @@
+{
+  "description": "Three names, each pair joined by a tap, where no button stands.",
+  "scene": {
+    "things": {
+      "ann": {
+        "name": "Ann"
+      },
+      "bo": {
+        "name": "Bo"
+      },
+      "cy": {
+        "name": "Cy"
+      }
+    },
+    "partners": {
+      "names": ["ann", "bo", "cy"],
+      "before": [["bo", "cy"]]
+    },
+    "moves": ["swap"],
+    "goal": {
+      "partners": {
+        "ask": "every"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "bo.cy.ann"
+        },
+        "state": {
+          "joined": ["bo.cy.ann"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "bo.ann.cy"
+        },
+        "state": {
+          "joined": ["bo.cy.ann", "bo.ann.cy"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "ann.bo.cy"
+        },
+        "state": {
+          "joined": ["bo.cy.ann", "bo.ann.cy", "ann.bo.cy"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "all": 6,
+      "groups": 3,
+      "own": 0,
+      "ways": 1,
+      "right": [
+        {
+          "joined": ["bo.cy.ann", "bo.ann.cy", "ann.bo.cy"]
+        }
+      ]
+    }
+  }
+}

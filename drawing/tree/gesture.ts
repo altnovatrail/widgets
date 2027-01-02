@@ -9,14 +9,16 @@
 // value, plays take, and a kind of the strip take or guess, as the scene plays them, but for a tray
 // full; the button beside the table plays keep once a coin lies in the tray, whatever it makes, so
 // that the rules say why it is no payment; a holder an option names, anywhere on its label or frame
-// but a coin that takes, and an option play choose. Of places the one button plays open or same; of matches a cell plays
-// turn, but one whose result the statement tells. A good, its tag and the tray take no tap, nor a
-// coin taken or hidden but as part of a holder that chooses. The arrows move a cursor along the
-// targets — the nodes top down, then the options; each holder's coins and the holder, the strip,
-// the options —, and Enter or Space taps there. What the panel says after a tap is the part it
-// acted on as it stands: the node grown, the option or the holder chosen or let go, the tray a take
-// fills — the coin taken where the scene has no tray —, the hidden coins a guess tries, the line of
-// the table a payment kept becomes, the place a tap opens, the match turned.
+// but a coin that takes, and an option play choose. Of places the one button plays open or same; of
+// matches a cell plays turn, but one whose result the statement tells. Of equal cases a card, a case,
+// a number and a cell play their mode's own moves, and the button joins every pair. A good, its tag
+// and the tray take no tap, nor a coin taken or hidden but as part of a holder that chooses. The
+// arrows move a cursor along the targets — the nodes top down, then the options; each holder's
+// coins and the holder, the strip, the options —, and Enter or Space taps there. What the panel
+// says after a tap is the part it acted on as it stands: the node grown, the option or the holder
+// chosen or let go, the tray a take fills — the coin taken where the scene has no tray —, the
+// hidden coins a guess tries, the line of the table a payment kept becomes, the place a tap opens,
+// the match turned.
 
 import { OPEN, placePart, SAME, SET } from "../../kinds/tree/choices.js";
 import { inPlaces, isFramed, openOf } from "../../kinds/tree/choicesPlay.js";
@@ -28,11 +30,12 @@ import { optionPart } from "../../kinds/tree/scene.js";
 import { inTable, KEEP, kindsOf, lineOf, wayPart } from "../../kinds/tree/table.js";
 import type { Box } from "../frame.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
+import { casesMoved, casesTaps } from "./casesPanel.js";
 import type { CoinsLayout } from "./coinsLayout.js";
 import { takenPlaces } from "./coinsShown.js";
 import type { Layout } from "./layout.js";
 import { cellsOf, matchesTaps } from "./matchesShown.js";
-import { isCoins, partsAt, type TreeLayout } from "./modes.js";
+import { isCases, isCoins, partsAt, type TreeLayout } from "./modes.js";
 import { placesTaps } from "./placesShown.js";
 import { targetsOf } from "./shown.js";
 
@@ -184,6 +187,7 @@ export function reaching(
 
 /** What a tap may land on at a state, in the layout's mode, by the boxes of its parts. */
 export function aimsOf(l: TreeLayout, scene: Scene, state: State): readonly Target[] {
+  if (isCases(l)) return casesTaps(l, scene, state);
   if ("places" in l) {
     if (!inPlaces(scene)) return [];
     // The place opened, or the frame laid, says what the tap did; a frame let go, the button.
@@ -223,7 +227,7 @@ export function movedParts(stage: { readonly move: Move }, scene?: Scene): reado
   if ("open" in move) return [OPEN];
   if ("same" in move) return [SAME];
   if ("turn" in move) return scene === undefined ? [move.turn] : bothCells(scene, move.turn);
-  if (!("take" in move)) return [];
+  if (!("take" in move)) return casesMoved(move);
   const coin = scene?.coins ? coinAt(scene.coins, move.take) : null;
   if (coin === null || coin.value === HIDDEN) return [move.take];
   return [coinPart(coin.holder.id, coin.holder.coins.indexOf(coin.value) + 1)];

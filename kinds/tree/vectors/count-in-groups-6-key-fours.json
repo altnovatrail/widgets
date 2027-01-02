@@ -1,0 +1,87 @@
+{
+  "description": "A second rule, Cem before Dot: the two exchanges make fours in place of pairs, each joined, and one of each four keeps both rules.",
+  "scene": {
+    "things": {
+      "ana": {
+        "name": "Ana"
+      },
+      "ben": {
+        "name": "Ben"
+      },
+      "cem": {
+        "name": "Cem"
+      },
+      "dot": {
+        "name": "Dot"
+      }
+    },
+    "partners": {
+      "names": ["ana", "ben", "cem", "dot"],
+      "before": [["ana", "ben"], ["cem", "dot"]]
+    },
+    "moves": ["swap", "all"],
+    "goal": {
+      "partners": {
+        "ask": "every"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "ben.ana.dot.cem"
+        },
+        "state": {
+          "joined": ["ana.ben.cem.dot"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "all": true
+        },
+        "state": {
+          "joined": [
+            "ana.ben.cem.dot",
+            "ana.cem.ben.dot",
+            "ana.cem.dot.ben",
+            "cem.ana.ben.dot",
+            "cem.ana.dot.ben",
+            "cem.dot.ana.ben"
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "all": 24,
+      "groups": 6,
+      "own": 0,
+      "ways": 1,
+      "right": [
+        {
+          "joined": [
+            "ana.ben.cem.dot",
+            "ana.cem.ben.dot",
+            "ana.cem.dot.ben",
+            "cem.ana.ben.dot",
+            "cem.ana.dot.ben",
+            "cem.dot.ana.ben"
+          ]
+        }
+      ]
+    }
+  }
+}

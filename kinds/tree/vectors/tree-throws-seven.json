@@ -1,0 +1,130 @@
+{
+  "description": "The widest table, seven each way.",
+  "scene": {
+    "throws": {
+      "sides": 7,
+      "lucky": {
+        "sum": {
+          "from": 3,
+          "to": 5
+        }
+      },
+      "writes": "sum",
+      "fraction": true
+    },
+    "moves": ["lucky", "sum", "suppose"],
+    "goal": {
+      "throws": {
+        "ask": "mark"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lucky": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sum": 3
+        },
+        "state": {
+          "lucky": ["cell-1-2", "cell-2-1"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "sum": 4
+        },
+        "state": {
+          "lucky": ["cell-1-2", "cell-1-3", "cell-2-1", "cell-2-2", "cell-3-1"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "sum": 5
+        },
+        "state": {
+          "lucky": [
+            "cell-1-2",
+            "cell-1-3",
+            "cell-1-4",
+            "cell-2-1",
+            "cell-2-2",
+            "cell-2-3",
+            "cell-3-1",
+            "cell-3-2",
+            "cell-4-1"
+          ],
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": "kinds"
+        },
+        "state": {
+          "lucky": [],
+          "supposed": "kinds"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "rest"
+        },
+        "state": {
+          "lucky": [],
+          "supposed": "rest"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "cases": 49,
+      "lucky": [
+        "cell-1-2",
+        "cell-1-3",
+        "cell-1-4",
+        "cell-2-1",
+        "cell-2-2",
+        "cell-2-3",
+        "cell-3-1",
+        "cell-3-2",
+        "cell-4-1"
+      ],
+      "ways": 1,
+      "right": [
+        {
+          "lucky": [
+            "cell-1-2",
+            "cell-1-3",
+            "cell-1-4",
+            "cell-2-1",
+            "cell-2-2",
+            "cell-2-3",
+            "cell-3-1",
+            "cell-3-2",
+            "cell-4-1"
+          ]
+        }
+      ]
+    }
+  }
+}

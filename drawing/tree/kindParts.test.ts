@@ -8,6 +8,7 @@ import { parts } from "../../kinds/tree/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { laidFor, partsAt } from "./modes.ts";
 import {
+  casesVectors,
   coinVectors,
   matchVectors,
   named,
@@ -21,7 +22,7 @@ const ids = (list: readonly { readonly id: string }[]): string[] => list.map((p)
 
 describe("the parts of the kind", () => {
   test.each(
-    [...vectors, ...coinVectors, ...placeVectors, ...matchVectors].map(
+    [...vectors, ...coinVectors, ...placeVectors, ...matchVectors, ...casesVectors].map(
       ({ file, scene, states }) => [file, scene, states] as const,
     ),
   )("are those the panel reports at every state of %s", (_file, scene, states) => {

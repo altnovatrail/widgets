@@ -1,0 +1,34 @@
+{
+  "description": "Every cell lucky, a cell played four times, and a sum each way of things.",
+  "scene": {
+    "throws": {
+      "sides": 3,
+      "lucky": {
+        "sum": {
+          "from": 2
+        }
+      },
+      "played": [[1, 1], [1, 1], [1, 1], [1, 1]]
+    },
+    "goal": {
+      "throws": {
+        "ask": "chance"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/throws/played/3",
+        "message": "a cell of the table, 3 times at most"
+      },
+      {
+        "path": "/throws/lucky",
+        "message": "a cell that is lucky and one that is not"
+      }
+    ]
+  }
+}

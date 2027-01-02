@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R330.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R331.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7632,3 +7632,28 @@
 - the name `cases` for the second picture, as the map has it — the kind calls so the rows of its tellers' table.
 
 — *Consequence:* `kinds/logic/` — `alone.ts`, `ties.ts`, `heard.ts`, `pictures.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `logic.schema.json`, `logic.handles.json`, the vectors `true-and-false-6-*`, `who-knows-what-6-*`, `logic-ties-*` and `logic-heard-*`; `drawing/logic/` — `alone.ts`, `alonePicture.ts`, `aloneText.ts`, `aloneTies.ts`, `aloneHeard.ts`, `layout.ts`, `showing.ts`, `told.ts`, `handles.ts`, `logicDrawing.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/logic-pictures-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+**R330. Three lessons of grade 6 are three modes of `tree` with a root member of their own, which count cases that come equally often: `partners`, orders or throws joined two by two by an exchange; `middle`, cases by the middle digit or the middle town; `throws`, a table of two throws or of two things drawn at once. The schema is 1.14. Shares written on branches are not drawn.**
+
+- **A card's partner lies beside it from the start**, and the pair the second exchange makes of a pair beside that, whether or not the scene asks fours: a tap shows who belongs to whom and moves no card.
+- **A throw of two alike is its own partner**: a tap on it is refused with the reason, and is the one thing the line under the panel says.
+- **The learner writes how many choices each end has**, where a step asks it; the picture multiplies what is written, right or wrong, and the goal alone judges.
+- **The cases lie by their number of branches**, the most first; one of no way stands among them and may stay folded.
+- **Every cell of a table is as likely as any other**, so a chance is always cells of all; things drawn at once lose the slanting line and the half over it, and what stands in two places is two things.
+- **A fork's option is a move of its own**, no tap, and writes the working of the thought over the same picture: 36 ÷ 2, 3 × 2 with no halving, the lucky beside the rest.
+- **A goal of a state names every state that meets it**, and the solver's graph takes only the next tap.
+- **A chance is a fraction in lowest terms**, a key of two numbers; the panel writes it so only where the scene asks.
+
+— *Why:* spec's map of the lessons of grade 6 builds each on one thing to see: two orders that differ by an exchange, of which one keeps the rule; a middle that, once it stands, leaves two ends with nothing to do with each other; a table where the lucky part is counted, not guessed. The child finds the half, the numbers of the branches and the cells by taps; no picture says a count before it is found. Any way to the goal counted in a graph would be 2 to the power of 36 states of a table marked, all telling the same.
+
+— *Rejected:*
+- these as levels of the tree of ways — 24 orders are 24 rows on a phone, and a partner would lie ten rows off;
+- cards that come together as they are joined — what was seen would move;
+- a throw of two alike joined with itself — it would be counted in the half;
+- the numbers of the branches written by the picture alone — the count is the lesson's act; where a step only looks, the scene leaves the writing out;
+- `choices` with a rule of its own for a place — it holds one branch for all, and here the branches differ by case;
+- a table as two levels of a tree, or as a field of `cells` — a cell here is a pair, by its row and its column, with its sum;
+- shares on branches, as 3/5 of 2/4 — in the map only tasks of Сам ask them, and every lesson's step counts equal cells;
+- the lucky cells told by a list — a list could disagree with the statement; a rule cannot.
+
+— *Consequence:* `kinds/tree/` — `partners.ts`, `middle.ts`, `throws.ts`, `cases.ts`, `casesForms.ts`, `casesSchema.ts`, `otherSchema.ts`, `schema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `index.ts`, `tree.schema.json`, `tree.handles.json`, the vectors `count-in-groups-6-*`, `figure-counting-6-*`, `chance-6-*`, `tree-partners-*`, `tree-middle-*`, `tree-throws-*`; `drawing/tree/` — `partnersPicture.ts`, `middlePicture.ts`, `throwsPicture.ts`, `casesPicture.ts`, `casesPanel.ts`, `casesText.ts`, `modes.ts`, `showings.ts`, `gesture.ts`, `handles.ts`, `treeDrawing.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/tree-*-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

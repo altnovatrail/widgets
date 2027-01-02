@@ -31,6 +31,8 @@
   --green: #1d7a52;
   --told: #e4e6e0;
   --draw: #ffe3b0;
+  --joined: #e6ddff;
+  --right: #cfeadd;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -50,6 +52,8 @@
   --green: #3fae7a;
   --told: #323b36;
   --draw: #5e4716;
+  --joined: #45376f;
+  --right: #1d4c38;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -335,6 +339,136 @@ body {
   fill: none;
   stroke: var(--red);
   stroke-width: 2.5px;
+}
+/* The modes of equal cases: a card, a cell or an end white with a hairline edge; a card joined with
+   its partner tinted, its frame or stroke violet, the names a second exchange moves in amber, a throw
+   that is its own partner dashed; an end of a case still folded dashed; a town and its halves of the
+   roads once its case is open; the case that waits for its number framed; a cell two things drawn at
+   once leave out dashed and faint; a cell marked tinted, a throw played a dot; the cards, the cells
+   and the working the answer counts in green. */
+.case-card,
+.case-end.open,
+.case-middle {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.case-card.joined,
+.case-tile.one {
+  fill: var(--joined);
+}
+.case-card.own {
+  stroke: var(--muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+}
+.case-card.lucky {
+  fill: var(--draw);
+}
+.case-card.shown {
+  fill: var(--right);
+  stroke: var(--green);
+  stroke-width: 1.5px;
+}
+.case-tile {
+  fill: var(--told);
+}
+.case-tile.two {
+  fill: var(--draw);
+}
+.case-letter,
+.case-digit,
+.case-number,
+.case-head,
+.case-made,
+.case-middle-face {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.case-digit,
+.case-number {
+  font-weight: 600;
+}
+.case-head.red {
+  fill: var(--red);
+}
+.case-head.blue {
+  fill: var(--blue);
+}
+.case-join {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+}
+/* The stroke of two throws joined runs between the numbers of the cells on its way. */
+.case-stroke {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2px;
+  opacity: 0.8;
+}
+.case-head.crossed {
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.case-end,
+.case-out {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.25px;
+  stroke-dasharray: 5 4;
+}
+.case-end.open {
+  stroke-dasharray: none;
+}
+.case-out {
+  stroke-width: 1px;
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+.case-middle.open {
+  fill: var(--violet);
+  stroke: var(--violet);
+}
+.case-middle-face.open {
+  fill: var(--surface);
+}
+.case-middle.quiet {
+  stroke-dasharray: 3 2;
+}
+.case-middle-face.quiet {
+  fill: var(--muted);
+}
+.case-made.shown {
+  fill: var(--green);
+}
+.case-waits {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5px;
+}
+.case-road {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.case-road.on {
+  stroke: var(--violet);
+  stroke-width: 5px;
+}
+.case-town {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
+.case-dot {
+  fill: var(--violet);
+  stroke: var(--surface);
+  stroke-width: 1px;
 }
 /* The solver's showings, in green: the tree laid whole, its branches not grown faded; a way's
    number in a white badge at its leaf; a way the table lacks on its line; the money counted on under

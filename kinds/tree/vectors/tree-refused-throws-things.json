@@ -1,0 +1,51 @@
+{
+  "description": "A sum of things, what a cell writes of them, and sum played.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      },
+      "blue": {
+        "bead": "blue"
+      }
+    },
+    "throws": {
+      "sides": ["red", "blue"],
+      "lucky": {
+        "sum": {
+          "from": 2
+        }
+      },
+      "writes": "sum"
+    },
+    "moves": ["sum"],
+    "goal": {
+      "throws": {
+        "ask": "chance"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/throws/lucky/sum",
+        "message": "only of numbers"
+      },
+      {
+        "path": "/throws/writes",
+        "message": "one of sum, product, of numbers alone"
+      },
+      {
+        "path": "/throws",
+        "message": "the member lucky, which a goal or a fork's option counts"
+      },
+      {
+        "path": "/moves",
+        "message": "sum only of numbers"
+      }
+    ]
+  }
+}

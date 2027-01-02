@@ -1,0 +1,115 @@
+{
+  "description": "Two red and two blue balls, two drawn at once: six pairs, two of one colour, a third. An option's view counts alike or not, a half, or the pairs of two colours, two thirds.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      },
+      "blue": {
+        "bead": "blue"
+      }
+    },
+    "throws": {
+      "sides": ["red", "red", "blue", "blue"],
+      "drawn": true,
+      "lucky": {
+        "alike": true
+      },
+      "fraction": true
+    },
+    "moves": ["lucky", "suppose"],
+    "goal": {
+      "throws": {
+        "ask": "chance"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lucky": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": "either"
+        },
+        "state": {
+          "lucky": [],
+          "supposed": "either"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "others"
+        },
+        "state": {
+          "lucky": [],
+          "supposed": "others"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "cases"
+        },
+        "state": {
+          "lucky": [],
+          "supposed": "cases"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "lucky": "cell-2-1"
+        },
+        "state": {
+          "lucky": ["cell-2-1"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lucky": "cell-4-3"
+        },
+        "state": {
+          "lucky": ["cell-2-1", "cell-4-3"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "kinds"
+        },
+        "state": {
+          "lucky": ["cell-2-1", "cell-4-3"],
+          "supposed": "kinds"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lucky": "cell-1-2"
+        },
+        "refused": "no-cell"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 3],
+    "asks": "values",
+    "witness": {
+      "cases": 6,
+      "lucky": ["cell-2-1", "cell-4-3"]
+    }
+  }
+}

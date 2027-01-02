@@ -1,0 +1,39 @@
+{
+  "description": "Two roads that meet nowhere: no way at all.",
+  "scene": {
+    "things": {
+      "ash": {
+        "name": "Ash"
+      },
+      "brook": {
+        "name": "Brook"
+      },
+      "cliff": {
+        "name": "Cliff"
+      },
+      "dale": {
+        "name": "Dale"
+      }
+    },
+    "middle": {
+      "towns": ["ash", "brook", "cliff", "dale"],
+      "roads": [["ash", "brook"], ["cliff", "dale"]]
+    },
+    "goal": {
+      "middle": {
+        "ask": "all"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/middle",
+        "message": "a way at least"
+      }
+    ]
+  }
+}

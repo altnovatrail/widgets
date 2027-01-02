@@ -1,16 +1,20 @@
 // The panel of tree in each of its modes, with no DOM: a scene of ways is laid by layout.ts and what
 // a state lays over it by shown.ts, a scene of coins by coinsLayout.ts and coinsShown.ts, one of
-// places by placesLayout.ts and placesShown.ts, and a table of matches by matchesLayout.ts and
-// matchesShown.ts. The panel's document asks this module alone which, so no two modes meet in one
-// layout, and over which scenes it lays the learner's undo and reset.
+// places by placesLayout.ts and placesShown.ts, a table of matches by matchesLayout.ts and
+// matchesShown.ts, and a scene of equal cases by casesPanel.ts. The panel's document asks this module
+// alone which, so no two modes meet in one layout, and over which scenes it lays the learner's undo
+// and reset.
 
+import { inCases } from "../../kinds/tree/cases.js";
 import { inPlaces } from "../../kinds/tree/choicesPlay.js";
 import { orderOf, type Scene, type State } from "../../kinds/tree/kind.js";
 import { inMatches } from "../../kinds/tree/matchesPlay.js";
 import { drawable } from "../../kinds/tree/scene.js";
+import type { Fitted } from "../cells/alonePicture.js";
 import type { Stamp } from "../cells/flatThings.js";
-import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
+import { casesLayout } from "./casesPanel.js";
+import { type CasesLayout, nowOf } from "./casesPicture.js";
 import { type CoinsLayout, coinsLayout } from "./coinsLayout.js";
 import { coinsPartsOf, coinsShownFigures } from "./coinsShown.js";
 import { inWays, type Layout, layout } from "./layout.js";
@@ -26,10 +30,13 @@ import type { Language } from "./text.js";
 export type BoardLayout = PlacesLayout | MatchesLayout;
 
 /** The panel laid in any mode. */
-export type TreeLayout = Layout | CoinsLayout | BoardLayout;
+export type TreeLayout = Layout | CoinsLayout | BoardLayout | CasesLayout;
 
 /** Whether a layout is of places or of matches. */
 export const isBoard = (l: TreeLayout): l is BoardLayout => "foot" in l;
+
+/** Whether a layout is of equal cases. */
+export const isCases = (l: TreeLayout): l is CasesLayout => "picture" in l;
 
 /** Whether a layout is of the tree of ways. */
 export const isWays = (l: TreeLayout): l is Layout => "nodes" in l;
@@ -53,6 +60,7 @@ export const laidFor = (
   whole = false,
   hosted = false,
 ): TreeLayout => {
+  if (inCases(scene)) return casesLayout(scene, width, hosted);
   if (inPlaces(scene)) return placesLayout(scene, width, rows.length > 0, hidden, hosted);
   if (inMatches(scene)) return matchesLayout(scene, width, rows.length > 0, hidden);
   return inWays(scene)
@@ -67,7 +75,8 @@ export const rowsShown = (showing: Showing | undefined): readonly number[] =>
     : [1];
 
 /** The rows a layout keeps room for, as `rowsShown` counts them. */
-export function rowsLaid(l: CoinsLayout | BoardLayout): readonly number[] {
+export function rowsLaid(l: CoinsLayout | BoardLayout | CasesLayout): readonly number[] {
+  if (isCases(l)) return [];
   if (isCoins(l)) return l.ways.map((row) => row.length);
   return l.foot === null ? [] : [1];
 }
@@ -80,8 +89,20 @@ export function rowsLaid(l: CoinsLayout | BoardLayout): readonly number[] {
 export const outgrown = (l: Layout, scene: Scene, state: State, whole: boolean): boolean =>
   l.order !== orderOf(scene, state) || l.whole !== (whole || drawable(scene) === null);
 
-/** Every part the panel reports at a state, in the keys' order, in the layout's mode. */
-export function partsAt(l: TreeLayout, scene: Scene, state: State, lang: Language): StagePart[] {
+/**
+ * Every part the panel reports at a state, in the keys' order, in the layout's mode; of equal cases
+ * with the answer where the tutor shows it.
+ */
+export function partsAt(
+  l: TreeLayout,
+  scene: Scene,
+  state: State,
+  lang: Language,
+  answered = false,
+): StagePart[] {
+  if (isCases(l)) {
+    return inCases(scene) ? [...l.picture.parts(nowOf(scene, state, lang, answered))] : [];
+  }
   if ("places" in l) return inPlaces(scene) ? placesPartsOf(l, scene, state, lang) : [];
   if ("teams" in l) return inMatches(scene) ? matchesPartsOf(l, scene, state, lang) : [];
   return isCoins(l) ? coinsPartsOf(l, scene, state, lang) : partsOf(l, scene, state, lang);
@@ -93,8 +114,16 @@ export function figuresAt(
   scene: Scene,
   state: State,
   lang: Language = "en",
-): { figures: Drawn[]; stamps: Stamp[] } {
+  answered = false,
+): { figures: Fitted[]; stamps: Stamp[] } {
   const none = { figures: [], stamps: [] };
+  if (isCases(l)) {
+    if (!inCases(scene)) return none;
+    return {
+      figures: [...l.picture.figures(nowOf(scene, state, lang, answered))],
+      stamps: [...l.picture.stamps],
+    };
+  }
   if ("places" in l) return inPlaces(scene) ? placesFigures(l, scene, state, lang) : none;
   if ("teams" in l) return inMatches(scene) ? matchesFigures(l, scene, state, lang) : none;
   return isCoins(l) ? coinsShownFigures(l, scene, state) : shownFigures(l, scene, state);

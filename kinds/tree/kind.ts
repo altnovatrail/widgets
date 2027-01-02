@@ -19,9 +19,11 @@
 // tap keeps the tray's payment as a line of it, keep, refused where it is not the price or stands
 // already. A fork's option lays a line on the tray, suppose, whether or not the scene can pay it.
 // Two modes more have rules of their own: the places whose choices multiply, one branch drawn for
-// all like it, kinds/tree/choicesPlay.ts, and a table of matches, kinds/tree/matchesPlay.ts.
+// all like it, kinds/tree/choicesPlay.ts, and a table of matches, kinds/tree/matchesPlay.ts. The
+// modes of equal cases stand beside this kind, in kinds/tree/cases.ts.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import type { CasesClaim, CasesMove, CasesState } from "./casesForms.js";
 import { type Claim, claimed, waysIn } from "./choices.js";
 import {
   type ChoicesScene,
@@ -168,14 +170,15 @@ function missingOf(
  * order, where it plays keep; the line supposed on the tray, or null, where it plays suppose; the
  * option chosen, by its ID, or null, where it plays choose. Of places, how many stand open, whether
  * the ends of one set are framed, and how a fork's option counts them, or null; of matches, the
- * results of those the statement does not tell, by their parts.
+ * results of those the statement does not tell, by their parts. Of equal cases, what
+ * kinds/tree/casesForms.ts says.
  */
-export type State = {
+export type State = Omit<CasesState, "supposed"> & {
   readonly grown?: readonly string[];
   readonly order?: Order;
   readonly taken?: { readonly [holder: string]: readonly number[] };
   readonly kept?: readonly Line[];
-  readonly supposed?: Line | Claim | null;
+  readonly supposed?: Line | Claim | CasesClaim | null;
   readonly guess?: number | null;
   readonly open?: number;
   readonly same?: boolean;
@@ -189,15 +192,16 @@ export type State = {
  * tray's payment kept as a line of the table; a line laid on the tray, or a way to count the ends of
  * the places, as a fork's option has it; the next place opened; the ends of one set framed; a match,
  * by a cell of it, given its next result; a table of matches laid whole, by its results; or a tap on
- * an option, by its ID.
+ * an option, by its ID; or a move of equal cases, as kinds/tree/casesForms.ts has them.
  */
 export type Move =
+  | CasesMove
   | { readonly grow: string }
   | { readonly "grow-all": { readonly order?: Order } }
   | { readonly take: string }
   | { readonly guess: number }
   | { readonly keep: true }
-  | { readonly suppose: Line | Claim }
+  | { readonly suppose: Line | Claim | CasesClaim }
   | { readonly open: true }
   | { readonly same: true }
   | { readonly turn: string }
@@ -685,7 +689,7 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
 }
 
 /** What a scene reads as before its goal is answered. */
-const UNANSWERED = {
+export const UNANSWERED = {
   ...{ count: null, missing: null, holder: null, witness: null, answering: null },
   ...{ payments: [], tables: [] },
 };

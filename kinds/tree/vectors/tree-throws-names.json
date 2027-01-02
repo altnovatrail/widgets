@@ -1,0 +1,65 @@
+{
+  "description": "Six teams each way, each by its name, two alike lucky.",
+  "scene": {
+    "things": {
+      "hawks": {
+        "name": "Hawks"
+      },
+      "otters": {
+        "name": "Otters"
+      },
+      "lynxes": {
+        "name": "Lynxes"
+      },
+      "foxes": {
+        "name": "Foxes"
+      },
+      "badgers": {
+        "name": "Badgers"
+      },
+      "newts": {
+        "name": "Newts"
+      }
+    },
+    "throws": {
+      "sides": ["hawks", "otters", "lynxes", "foxes", "badgers", "newts"],
+      "lucky": {
+        "alike": true
+      }
+    },
+    "moves": ["lucky"],
+    "goal": {
+      "throws": {
+        "ask": "lucky"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lucky": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lucky": "cell-3-3"
+        },
+        "state": {
+          "lucky": ["cell-3-3"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "cases": 36,
+      "lucky": ["cell-1-1", "cell-2-2", "cell-3-3", "cell-4-4", "cell-5-5", "cell-6-6"]
+    }
+  }
+}

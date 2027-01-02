@@ -1,0 +1,134 @@
+{
+  "description": "Every order joined with its partner: twelve pairs, one of each keeps the rule, 12. The button lets all go again.",
+  "scene": {
+    "things": {
+      "ana": {
+        "name": "Ana"
+      },
+      "ben": {
+        "name": "Ben"
+      },
+      "cem": {
+        "name": "Cem"
+      },
+      "dot": {
+        "name": "Dot"
+      }
+    },
+    "partners": {
+      "names": ["ana", "ben", "cem", "dot"],
+      "before": [["ana", "ben"]]
+    },
+    "moves": ["swap", "all"],
+    "goal": {
+      "partners": {
+        "ask": "keep"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "all": true
+        },
+        "state": {
+          "joined": [
+            "ana.ben.cem.dot",
+            "ana.ben.dot.cem",
+            "ana.cem.ben.dot",
+            "ana.dot.ben.cem",
+            "ana.cem.dot.ben",
+            "ana.dot.cem.ben",
+            "cem.ana.ben.dot",
+            "dot.ana.ben.cem",
+            "cem.ana.dot.ben",
+            "dot.ana.cem.ben",
+            "cem.dot.ana.ben",
+            "dot.cem.ana.ben"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "all": true
+        },
+        "state": {
+          "joined": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": "ana.ben.cem.dot"
+        },
+        "state": {
+          "joined": ["ana.ben.cem.dot"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "all": true
+        },
+        "state": {
+          "joined": [
+            "ana.ben.cem.dot",
+            "ana.ben.dot.cem",
+            "ana.cem.ben.dot",
+            "ana.dot.ben.cem",
+            "ana.cem.dot.ben",
+            "ana.dot.cem.ben",
+            "cem.ana.ben.dot",
+            "dot.ana.ben.cem",
+            "cem.ana.dot.ben",
+            "dot.ana.cem.ben",
+            "cem.dot.ana.ben",
+            "dot.cem.ana.ben"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "ana.ben.cem.dot"
+        },
+        "state": {
+          "joined": [
+            "ana.ben.dot.cem",
+            "ana.cem.ben.dot",
+            "ana.dot.ben.cem",
+            "ana.cem.dot.ben",
+            "ana.dot.cem.ben",
+            "cem.ana.ben.dot",
+            "dot.ana.ben.cem",
+            "cem.ana.dot.ben",
+            "dot.ana.cem.ben",
+            "cem.dot.ana.ben",
+            "dot.cem.ana.ben"
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "all": 24,
+      "groups": 12,
+      "own": 0
+    }
+  }
+}

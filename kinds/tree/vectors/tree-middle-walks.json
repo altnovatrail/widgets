@@ -1,0 +1,237 @@
+{
+  "description": "Five towns in a star of four roads: a walk in by one road and out by another counts each pair twice, 12.",
+  "scene": {
+    "things": {
+      "ash": {
+        "name": "Ash"
+      },
+      "brook": {
+        "name": "Brook"
+      },
+      "cliff": {
+        "name": "Cliff"
+      },
+      "dale": {
+        "name": "Dale"
+      },
+      "elm": {
+        "name": "Elm"
+      }
+    },
+    "middle": {
+      "towns": ["ash", "brook", "cliff", "dale", "elm"],
+      "roads": [["ash", "brook"], ["ash", "cliff"], ["ash", "dale"], ["ash", "elm"]],
+      "order": true,
+      "products": true
+    },
+    "moves": ["case", "ends"],
+    "goal": {
+      "middle": {
+        "ask": "every"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "opened": [],
+      "ends": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "case": "ash"
+        },
+        "state": {
+          "opened": ["ash"],
+          "ends": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ends": 4
+        },
+        "state": {
+          "opened": ["ash"],
+          "ends": {
+            "ash": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "case": "brook"
+        },
+        "state": {
+          "opened": ["ash", "brook"],
+          "ends": {
+            "ash": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ends": 1
+        },
+        "state": {
+          "opened": ["ash", "brook"],
+          "ends": {
+            "ash": 4,
+            "brook": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "cases": {
+        "ash": [4, 12],
+        "brook": [1, 0],
+        "cliff": [1, 0],
+        "dale": [1, 0],
+        "elm": [1, 0]
+      },
+      "ways": 16,
+      "right": [
+        {
+          "opened": ["ash"],
+          "ends": {
+            "ash": 4
+          }
+        },
+        {
+          "opened": ["ash", "brook"],
+          "ends": {
+            "ash": 4,
+            "brook": 1
+          }
+        },
+        {
+          "opened": ["ash", "cliff"],
+          "ends": {
+            "ash": 4,
+            "cliff": 1
+          }
+        },
+        {
+          "opened": ["ash", "brook", "cliff"],
+          "ends": {
+            "ash": 4,
+            "brook": 1,
+            "cliff": 1
+          }
+        },
+        {
+          "opened": ["ash", "dale"],
+          "ends": {
+            "ash": 4,
+            "dale": 1
+          }
+        },
+        {
+          "opened": ["ash", "brook", "dale"],
+          "ends": {
+            "ash": 4,
+            "brook": 1,
+            "dale": 1
+          }
+        },
+        {
+          "opened": ["ash", "cliff", "dale"],
+          "ends": {
+            "ash": 4,
+            "cliff": 1,
+            "dale": 1
+          }
+        },
+        {
+          "opened": ["ash", "brook", "cliff", "dale"],
+          "ends": {
+            "ash": 4,
+            "brook": 1,
+            "cliff": 1,
+            "dale": 1
+          }
+        },
+        {
+          "opened": ["ash", "elm"],
+          "ends": {
+            "ash": 4,
+            "elm": 1
+          }
+        },
+        {
+          "opened": ["ash", "brook", "elm"],
+          "ends": {
+            "ash": 4,
+            "brook": 1,
+            "elm": 1
+          }
+        },
+        {
+          "opened": ["ash", "cliff", "elm"],
+          "ends": {
+            "ash": 4,
+            "cliff": 1,
+            "elm": 1
+          }
+        },
+        {
+          "opened": ["ash", "brook", "cliff", "elm"],
+          "ends": {
+            "ash": 4,
+            "brook": 1,
+            "cliff": 1,
+            "elm": 1
+          }
+        },
+        {
+          "opened": ["ash", "dale", "elm"],
+          "ends": {
+            "ash": 4,
+            "dale": 1,
+            "elm": 1
+          }
+        },
+        {
+          "opened": ["ash", "brook", "dale", "elm"],
+          "ends": {
+            "ash": 4,
+            "brook": 1,
+            "dale": 1,
+            "elm": 1
+          }
+        },
+        {
+          "opened": ["ash", "cliff", "dale", "elm"],
+          "ends": {
+            "ash": 4,
+            "cliff": 1,
+            "dale": 1,
+            "elm": 1
+          }
+        },
+        {
+          "opened": ["ash", "brook", "cliff", "dale", "elm"],
+          "ends": {
+            "ash": 4,
+            "brook": 1,
+            "cliff": 1,
+            "dale": 1,
+            "elm": 1
+          }
+        }
+      ]
+    }
+  }
+}

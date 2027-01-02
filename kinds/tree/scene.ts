@@ -20,6 +20,7 @@ import {
   readLook,
   type Shape,
 } from "../line/things.js";
+import type { CasesScene } from "./cases.js";
 import type { Choices, ChoicesGoal } from "./choices.js";
 import { type Coins, type CoinsGoal, hasHidden, readCoins, readCoinsGoal } from "./coins.js";
 import type { Matches, MatchesGoal } from "./matches.js";
@@ -225,6 +226,8 @@ export interface Scene {
   readonly choices: Choices | null;
   /** The mode of a table of matches; null where the scene has none. */
   readonly matches: Matches | null;
+  /** The mode of equal cases, whose goal is its own; null where the scene has none. */
+  readonly cases: CasesScene | null;
   readonly goal: Goal | null;
 }
 
@@ -907,6 +910,7 @@ export function readScene(input: unknown): Read<Scene> {
       coins: null,
       choices: null,
       matches: null,
+      cases: null,
       goal,
     },
   };
@@ -958,6 +962,7 @@ export const treeless = (moves: ReadonlySet<MoveName>): Omit<Scene, "options" | 
   coins: null,
   choices: null,
   matches: null,
+  cases: null,
 });
 
 /**

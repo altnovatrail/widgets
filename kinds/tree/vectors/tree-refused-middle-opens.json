@@ -1,0 +1,31 @@
+{
+  "description": "Every case asked open where the scene opens one, and a case it lacks.",
+  "scene": {
+    "middle": {
+      "to": 4,
+      "is": "larger",
+      "opens": ["4", "9"]
+    },
+    "moves": ["case"],
+    "goal": {
+      "middle": {
+        "ask": "every"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/middle/opens/1",
+        "message": "a case of the scene"
+      },
+      {
+        "path": "/middle/opens",
+        "message": "every case the goal needs open"
+      }
+    ]
+  }
+}

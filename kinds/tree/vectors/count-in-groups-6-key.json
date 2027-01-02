@@ -1,0 +1,131 @@
+{
+  "description": "The key's first picture: the 24 orders of four names, and one tapped is joined with the order its two names exchanged make of it; either card of the pair joins the same one, and lets it go.",
+  "scene": {
+    "things": {
+      "ana": {
+        "name": "Ana"
+      },
+      "ben": {
+        "name": "Ben"
+      },
+      "cem": {
+        "name": "Cem"
+      },
+      "dot": {
+        "name": "Dot"
+      }
+    },
+    "partners": {
+      "names": ["ana", "ben", "cem", "dot"],
+      "before": [["ana", "ben"]]
+    },
+    "moves": ["swap"],
+    "goal": {
+      "partners": {
+        "ask": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "ben.ana.cem.dot"
+        },
+        "state": {
+          "joined": ["ana.ben.cem.dot"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": "ana.ben.cem.dot"
+        },
+        "state": {
+          "joined": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": "cem.dot.ben.ana"
+        },
+        "state": {
+          "joined": ["cem.dot.ana.ben"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": "ana.ben.cem"
+        },
+        "refused": "no-card"
+      },
+      {
+        "move": {
+          "swap": 3
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "all": 24,
+      "groups": 12,
+      "own": 0,
+      "ways": 12,
+      "right": [
+        {
+          "joined": ["ana.ben.cem.dot"]
+        },
+        {
+          "joined": ["ana.ben.dot.cem"]
+        },
+        {
+          "joined": ["ana.cem.ben.dot"]
+        },
+        {
+          "joined": ["ana.dot.ben.cem"]
+        },
+        {
+          "joined": ["ana.cem.dot.ben"]
+        },
+        {
+          "joined": ["ana.dot.cem.ben"]
+        },
+        {
+          "joined": ["cem.ana.ben.dot"]
+        },
+        {
+          "joined": ["dot.ana.ben.cem"]
+        },
+        {
+          "joined": ["cem.ana.dot.ben"]
+        },
+        {
+          "joined": ["dot.ana.cem.ben"]
+        },
+        {
+          "joined": ["cem.dot.ana.ben"]
+        },
+        {
+          "joined": ["dot.cem.ana.ben"]
+        }
+      ]
+    }
+  }
+}

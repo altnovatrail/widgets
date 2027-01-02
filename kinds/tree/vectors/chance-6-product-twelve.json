@@ -1,0 +1,34 @@
+{
+  "description": "Two dice whose numbers multiply to 12: four cells of 36, a ninth.",
+  "scene": {
+    "throws": {
+      "sides": 6,
+      "lucky": {
+        "product": {
+          "from": 12,
+          "to": 12
+        }
+      },
+      "writes": "product"
+    },
+    "goal": {
+      "throws": {
+        "ask": "chance"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": [1, 9],
+    "asks": "values",
+    "witness": {
+      "cases": 36,
+      "lucky": ["cell-2-6", "cell-3-4", "cell-4-3", "cell-6-2"]
+    }
+  }
+}

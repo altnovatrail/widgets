@@ -8,6 +8,8 @@
 // no table gives or that the asked team has not on every table — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
+import { allCasesClaims } from "./casesForms.js";
+import { casesMoveNames } from "./casesSchema.js";
 import { choicesAsks, claims, maxChoices, maxEnds, maxPlaces, minPlaces } from "./choices.js";
 import { DRAW, matchesAsks, maxTeamName, maxTeams, minTeams, wins } from "./matches.js";
 import { matchesMoves, placesMoves } from "./otherScenes.js";
@@ -238,8 +240,8 @@ const thing = idPattern.source.slice(1, -1);
 export const otherDefs: { readonly [name: string]: Schema } = {
   claim: {
     description:
-      "How a fork's option counts the ends of the places: added, the choices of the places put together; ends, every end a way; sets, the ends of one set one way, only where a set stands in several orders, those of three places at most.",
-    enum: [...claims],
+      "How a fork's option counts the ends of the places: added, the choices of the places put together; ends, every end a way; sets, the ends of one set one way, only where a set stands in several orders, those of three places at most. Or how it counts equal cases: of partners every, every card, half, half of them, and pairs, half of those that have a partner, with the throws of two alike where the rule keeps them; of pairs of roads twice, each from both its roads, and roads, each road once; of cases first, the first alone, and cases, all put together; of a table of throws cases, the lucky of all, others, the rest of all, rest, the lucky beside the rest, kinds, each sum or each two in any order as often as another, and either, lucky or not as often.",
+    enum: [...claims, ...allCasesClaims],
   },
   match: {
     description:
@@ -337,9 +339,12 @@ function ownMode(mode: "choices" | "matches", own: readonly string[]): Schema {
           description: "Those of other modes.",
           items: {
             description: "A move of another mode.",
-            enum: moveNames.filter(
-              (name) => !own.includes(name) || name === "choose" || name === "suppose",
-            ),
+            enum: [
+              ...moveNames.filter(
+                (name) => !own.includes(name) || name === "choose" || name === "suppose",
+              ),
+              ...casesMoveNames,
+            ],
           },
         },
       },

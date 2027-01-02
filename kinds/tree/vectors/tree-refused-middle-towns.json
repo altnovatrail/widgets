@@ -1,0 +1,56 @@
+{
+  "description": "A road joined twice, one to a town the map lacks, and alike of towns.",
+  "scene": {
+    "things": {
+      "ash": {
+        "name": "Ash"
+      },
+      "brook": {
+        "name": "Brook"
+      },
+      "cliff": {
+        "name": "Cliff"
+      },
+      "dale": {
+        "name": "Dale"
+      }
+    },
+    "middle": {
+      "towns": ["ash", "brook", "cliff", "dale"],
+      "roads": [["ash", "brook"], ["brook", "ash"], ["ash", "elm"]],
+      "alike": true
+    },
+    "goal": {
+      "middle": {
+        "ask": "case"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/middle/roads/2",
+        "message": "two of the names, unlike"
+      },
+      {
+        "path": "/middle/roads",
+        "message": "one road between two towns"
+      },
+      {
+        "path": "/middle/alike",
+        "message": "only of digits"
+      },
+      {
+        "path": "/goal/middle/at",
+        "message": "a case of the scene"
+      },
+      {
+        "path": "/middle",
+        "message": "a way at least"
+      }
+    ]
+  }
+}

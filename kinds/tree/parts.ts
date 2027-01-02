@@ -12,10 +12,13 @@
 // or "same"; and the orders of one set, "set" and "order-1", while they are shown. In the mode of
 // matches: each team, "team-bee", its cells, "bee.cat", its points and those told of it,
 // "points-bee" and "told-bee"; the points of all, "total" and "told"; the draws told, "draws"; and
-// each option. A node not laid has no part, so the parts of ways follow the state as well as the scene;
+// each option. Of partners: each card, "ana.ben.cem" or "throw-3-5", and the button that joins
+// every one, "all"; of cases by the middle one: each case, "case-5", and each number of choices a tap
+// writes, "count-4"; of a table of throws: each cell, "cell-4-6". A node not laid has no part, so the parts of ways follow the state as well as the scene;
 // never the layout, so a part keeps its ID on an iPad and on a phone. A lesson's step may hide an
 // option, by its ID, and every option once each is named; nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
+import { type CasesScene, inCases } from "./cases.js";
 import { choiceOfPlace, mayFrame, OPEN, orderPart, placePart, SAME, SET } from "./choices.js";
 import { allOpen, type ChoicesScene, claimOf, inPlaces, isFramed, openOf } from "./choicesPlay.js";
 import {
@@ -39,6 +42,8 @@ import {
   teamPart,
   toldPart,
 } from "./matches.js";
+import { casePart, countPart, mostEnds } from "./middle.js";
+import { ALL } from "./partners.js";
 import { choicePart, choicesOf, optionPart, ROOT, tickPart, waysOf } from "./scene.js";
 import { KEEP, TABLE, wayPart } from "./table.js";
 
@@ -69,6 +74,11 @@ export type Part = {
     | "match"
     | "points"
     | "told"
+    | "card"
+    | "all"
+    | "case"
+    | "count"
+    | "cell"
     | "option";
 };
 
@@ -180,8 +190,25 @@ function matchesParts({ teams, told }: Matches): Part[] {
   ];
 }
 
+/** The parts of equal cases, whatever the state: what a tap may reach stands from the start. */
+function casesParts(scene: CasesScene): Part[] {
+  if (scene.mode === "partners") {
+    return [
+      ...scene.cards.map(({ id }): Part => ({ id, of: "card" })),
+      ...(scene.plays.has("all") ? [{ id: ALL, of: "all" as const }] : []),
+    ];
+  }
+  if (scene.mode === "throws") return scene.cells.map(({ id }): Part => ({ id, of: "cell" }));
+  const counts = scene.plays.has("ends") ? mostEnds(scene) + 1 : 0;
+  return [
+    ...scene.cases.map(({ name }): Part => ({ id: casePart(name), of: "case" })),
+    ...Array.from({ length: counts }, (_, n): Part => ({ id: countPart(n), of: "count" })),
+  ];
+}
+
 /** The parts of a scene but its options, in its mode. */
 function ownParts(scene: Scene, state: State): Part[] {
+  if (inCases(scene)) return casesParts(scene.cases);
   if (inPlaces(scene)) return placesParts(scene, state);
   if (scene.matches !== null) return matchesParts(scene.matches);
   return scene.coins === null ? waysParts(scene, state) : coinsParts(scene.coins, scene.keep);
@@ -202,7 +229,8 @@ export const hiddenOptions = (
  * Every part of the scene at a state, the scene's start where none is given, in the order the panel
  * reports them: of ways the groups and their things, the root, the nodes laid and their tick cells;
  * of coins the goods, the holders, the strip, the tray and the table; of places the places, the
- * button and the orders of one set; of matches the teams' rows and the points of all; then the options but those
+ * button and the orders of one set; of matches the teams' rows and the points of all; of equal cases
+ * the cards, the cases or the cells, whatever the state; then the options but those
  * the step's hidden parts hide. Any other ID hides nothing. A module's gate passes the state a
  * step's view lays: without it the parts are the start's, which lack the nodes the view grows.
  */

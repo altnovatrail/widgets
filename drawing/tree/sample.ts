@@ -4,6 +4,7 @@
 // fraction of the time. What a vector draws is read from its scene and the taps it plays, so a new
 // member of the scene counts here with no change.
 import { isObject } from "../../cores/json.js";
+import type { CasesScene } from "../../kinds/tree/cases.js";
 import type { Choices } from "../../kinds/tree/choices.js";
 import { type Coins, HIDDEN } from "../../kinds/tree/coins.js";
 import { tree } from "../../kinds/tree/index.js";
@@ -20,13 +21,24 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/tree/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "chance-6-fork.json",
+  "chance-6-key-share.json",
+  "chance-6-key-throws.json",
+  "chance-6-key.json",
+  "chance-6-riddle.json",
   "coins-4-fork.json",
   "coins-piggy-least.json",
+  "count-in-groups-6-fork.json",
+  "count-in-groups-6-key-fours.json",
+  "count-in-groups-6-key-half.json",
+  "count-in-groups-6-riddle.json",
   "enumeration-2-fork.json",
   "enumeration-castle-tree-house.json",
   "enumeration-missing-drawing-log-rock.json",
   "enumeration-paper-masks.json",
   "enumeration-two-of-five-stickers.json",
+  "figure-counting-6-fork.json",
+  "figure-counting-6-key-ends.json",
   "tree-coins-thousand.json",
   "tree-four-in-a-row.json",
   "tree-group-cases.json",
@@ -60,6 +72,26 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
     (name) => !UNDRAWN_SCENE.includes(name),
   );
 
+/** What a move of equal cases plays to a state; null for a move of another mode. */
+function casesPlayed(
+  move: Record<string, unknown>,
+  before: Record<string, unknown>,
+  now: Record<string, unknown>,
+): string | null {
+  const grew = (member: string) => {
+    const [was, is] = [before[member], now[member]].map((list) =>
+      Array.isArray(list) ? list.length : 0,
+    ) as [number, number];
+    return is > was;
+  };
+  if ("swap" in move) return grew("joined") ? "a card joined" : "a card let go";
+  if ("all" in move) return grew("joined") ? "every card joined" : "every card let go";
+  if ("case" in move) return grew("opened") ? "a case opened" : "a case folded";
+  if ("ends" in move) return "a case's number written";
+  if ("lucky" in move) return grew("lucky") ? "a cell marked" : "a cell's mark taken";
+  return "sum" in move ? "a sum marked" : null;
+}
+
 /** What a move plays to a state, read off the move and the state before it. */
 function played(move: Record<string, unknown>, before: Record<string, unknown>, state: unknown) {
   if ("grow" in move) return "grow";
@@ -79,6 +111,8 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
   if ("same" in move) return now.same === true ? "a set framed" : "a frame let go";
   if ("turn" in move) return "a match turned";
   if ("lay" in move) return "a table laid";
+  const own = casesPlayed(move, before, now);
+  if (own !== null) return own;
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
 }
@@ -101,6 +135,10 @@ function laid(scene: Scene, found: Set<string>): void {
   }
   if (scene.matches !== null) {
     laidMatches(scene, scene.matches, found);
+    return;
+  }
+  if (scene.cases !== null) {
+    laidCases(scene, scene.cases, found);
     return;
   }
   if (scene.roads !== null) found.add("a map's roads");
@@ -169,12 +207,35 @@ function laidMatches(scene: Scene, matches: Matches, found: Set<string>): void {
   if (scene.options !== null) found.add("options");
 }
 
+/** What a scene of equal cases lays, by its mode: each form of its picture. */
+function laidCases(scene: Scene, cases: CasesScene, found: Set<string>): void {
+  if (cases.mode === "partners") {
+    found.add(cases.dice === null ? `orders of ${cases.names.length} names` : "throws in pairs");
+    if (cases.rules.length === 2) found.add("a second exchange");
+    if (cases.plays.has("all")) found.add("a button that joins all");
+    return;
+  }
+  if (cases.mode === "middle") {
+    found.add(cases.towns ? "cases by towns" : "cases by digits");
+    if (cases.plays.has("ends")) found.add("numbers to write at a case");
+    if (cases.products) found.add("a case's product");
+    return;
+  }
+  found.add("a table of throws");
+  if (cases.drawn) found.add("two drawn at once");
+  if (cases.writes !== null) found.add("a number in each cell");
+  if (cases.played.size > 0) found.add("throws played");
+  const tags = [...scene.things.values()].some(isTag);
+  if (!cases.numbers) found.add(tags ? "sides by names" : "sides by pictures");
+}
+
 /**
  * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move
  * it plays to a state — a grow, a fork's grow-all, a choice, one in place of another and one let
  * go, a take from a holder or from the strip, a guess and one let go, a payment kept, a line
  * or a claim supposed and one let go, a place opened, a set framed and one let go, a match turned, a
- * table laid. A vector the kind does not take, with no start, or whose scene the panel
+ * table laid; of equal cases a card joined, a case opened, its number written and a cell marked, and
+ * each let go. A vector the kind does not take, with no start, or whose scene the panel
  * does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {

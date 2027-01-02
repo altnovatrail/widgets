@@ -1,0 +1,59 @@
+{
+  "description": "Names beside two dice, and a die of seven faces.",
+  "scene": {
+    "things": {
+      "ana": {
+        "name": "Ana"
+      },
+      "bo": {
+        "name": "Bo"
+      },
+      "cy": {
+        "name": "Cy"
+      }
+    },
+    "partners": {
+      "names": ["ana", "bo", "cy"],
+      "dice": {
+        "faces": 7,
+        "red": "less"
+      }
+    },
+    "moves": ["case"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves/0",
+        "message": "one of swap, all, suppose"
+      },
+      {
+        "path": "/partners",
+        "message": "names with their rules, or two dice"
+      },
+      {
+        "path": "/partners/dice/faces",
+        "message": "a whole number from 2 to 6"
+      },
+      {
+        "path": "/partners/dice/red",
+        "message": "one of more, least"
+      },
+      {
+        "path": "/things/ana",
+        "message": "a thing the scene lays"
+      },
+      {
+        "path": "/things/bo",
+        "message": "a thing the scene lays"
+      },
+      {
+        "path": "/things/cy",
+        "message": "a thing the scene lays"
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "description": "The most digits, 1 to 6, all different: the ends of each case one choice fewer at the second, 40.",
+  "scene": {
+    "middle": {
+      "to": 6,
+      "is": "larger",
+      "alike": false,
+      "products": true
+    },
+    "moves": ["case", "ends", "suppose"],
+    "goal": {
+      "middle": {
+        "ask": "all"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "opened": [],
+      "ends": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "case": "6"
+        },
+        "state": {
+          "opened": ["6"],
+          "ends": {},
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ends": 5
+        },
+        "state": {
+          "opened": ["6"],
+          "ends": {
+            "6": 5
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "cases"
+        },
+        "state": {
+          "opened": ["6"],
+          "ends": {
+            "6": 5
+          },
+          "supposed": "cases"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "twice"
+        },
+        "refused": "no-claim"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 40,
+    "asks": "value",
+    "witness": {
+      "cases": {
+        "1": [0, 0],
+        "2": [1, 0],
+        "3": [2, 2],
+        "4": [3, 6],
+        "5": [4, 12],
+        "6": [5, 20]
+      }
+    }
+  }
+}

@@ -32,7 +32,8 @@ import { type Language, shownLook } from "./text.js";
  * laid on the hidden coins; the coins laid faded in the tray's slots past those taken, and whether
  * the slots count the money on; the ways to pay, a row of coins each; and the ways the table lacks,
  * in its lines under those kept. Of places and of matches: whether the count of every place is laid;
- * the working of the answer at the panel's foot; and the table that answers. Each is empty where a
+ * the working of the answer at the panel's foot; and the table that answers. Of equal cases, whether
+ * the answer is laid, which their picture draws of itself. Each is empty where a
  * mode lays none.
  */
 export interface Showing {
@@ -49,6 +50,7 @@ export interface Showing {
   readonly counts: boolean;
   readonly line: string | null;
   readonly results: Results | null;
+  readonly answered: boolean;
 }
 
 /** A showing that lays nothing, which each showing fills in. */
@@ -66,6 +68,7 @@ export const NOTHING: Showing = {
   counts: false,
   line: null,
   results: null,
+  answered: false,
 };
 
 /** Whether the tree the state lays has every node named. */
@@ -166,6 +169,7 @@ export const joined = (before: Showing, showing: Showing): Showing => ({
   counts: before.counts || showing.counts,
   line: showing.line ?? before.line,
   results: showing.results ?? before.results,
+  answered: before.answered || showing.answered,
 });
 
 /** How far a stroke lies out past its thing. */

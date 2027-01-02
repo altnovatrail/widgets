@@ -1,0 +1,56 @@
+{
+  "description": "Pictures each way, where one stands twice: a cat and a cat, lucky.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "owl": {
+        "picture": "owl"
+      }
+    },
+    "throws": {
+      "sides": ["cat", "cat", "owl"],
+      "lucky": {
+        "both": "cat"
+      },
+      "fraction": true
+    },
+    "moves": ["lucky", "suppose"],
+    "goal": {
+      "throws": {
+        "ask": "chance"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "lucky": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": "kinds"
+        },
+        "state": {
+          "lucky": [],
+          "supposed": "kinds"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4, 9],
+    "asks": "values",
+    "witness": {
+      "cases": 9,
+      "lucky": ["cell-1-1", "cell-1-2", "cell-2-1", "cell-2-2"]
+    }
+  }
+}

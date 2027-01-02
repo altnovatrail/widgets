@@ -1,0 +1,38 @@
+{
+  "description": "Two names of one first letter, which a cell could not tell apart.",
+  "scene": {
+    "things": {
+      "tuesday": {
+        "name": "Tuesday"
+      },
+      "thursday": {
+        "name": "Thursday"
+      },
+      "friday": {
+        "name": "Friday"
+      }
+    },
+    "throws": {
+      "sides": ["tuesday", "thursday", "friday"],
+      "lucky": {
+        "alike": true
+      }
+    },
+    "goal": {
+      "throws": {
+        "ask": "lucky"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/throws/sides",
+        "message": "things with names, each with a first letter of its own"
+      }
+    ]
+  }
+}

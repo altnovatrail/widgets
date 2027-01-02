@@ -1,0 +1,140 @@
+{
+  "description": "A red and a blue die, the red one shows more: 36 throws, six of them their own partners, left without a join, so 15. An option's view counts half of all, 18, or every throw, 36; the next tap lets it go.",
+  "scene": {
+    "partners": {
+      "dice": {
+        "faces": 6,
+        "red": "more"
+      }
+    },
+    "moves": ["swap", "all", "suppose"],
+    "goal": {
+      "partners": {
+        "ask": "keep"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": "half"
+        },
+        "state": {
+          "joined": [],
+          "supposed": "half"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "every"
+        },
+        "state": {
+          "joined": [],
+          "supposed": "every"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "pairs"
+        },
+        "state": {
+          "joined": [],
+          "supposed": "pairs"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "pairs"
+        },
+        "state": {
+          "joined": [],
+          "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": "half"
+        },
+        "state": {
+          "joined": [],
+          "supposed": "half"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "all": true
+        },
+        "state": {
+          "joined": [
+            "throw-2-1",
+            "throw-3-1",
+            "throw-3-2",
+            "throw-4-1",
+            "throw-4-2",
+            "throw-4-3",
+            "throw-5-1",
+            "throw-5-2",
+            "throw-5-3",
+            "throw-5-4",
+            "throw-6-1",
+            "throw-6-2",
+            "throw-6-3",
+            "throw-6-4",
+            "throw-6-5"
+          ],
+          "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": "throw-3-3"
+        },
+        "refused": "own-partner"
+      },
+      {
+        "move": {
+          "swap": "throw-5-2"
+        },
+        "state": {
+          "joined": ["throw-5-2"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "twice"
+        },
+        "refused": "no-claim"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "all": 36,
+      "groups": 15,
+      "own": 6
+    }
+  }
+}

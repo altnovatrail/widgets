@@ -1,0 +1,55 @@
+{
+  "description": "Ann, Bo and Cy in a row, Ann somewhere before Bo: six orders, three pairs of partners, and one of each pair keeps the rule, 3.",
+  "scene": {
+    "things": {
+      "ann": {
+        "name": "Ann"
+      },
+      "bo": {
+        "name": "Bo"
+      },
+      "cy": {
+        "name": "Cy"
+      }
+    },
+    "partners": {
+      "names": ["ann", "bo", "cy"],
+      "before": [["ann", "bo"]]
+    },
+    "moves": ["swap"],
+    "goal": {
+      "partners": {
+        "ask": "keep"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "bo.ann.cy"
+        },
+        "state": {
+          "joined": ["ann.bo.cy"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "all": 6,
+      "groups": 3,
+      "own": 0
+    }
+  }
+}

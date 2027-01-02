@@ -36,6 +36,12 @@ export const placeVectors = all.filter(({ scene }) => scene.choices !== null);
 export const matchVectors = all.filter(({ scene }) => scene.matches !== null);
 export const boardVectors = [...placeVectors, ...matchVectors];
 
+/** Every vector of equal cases, with the states they reach. */
+export const casesVectors = all.filter(({ scene }) => scene.cases !== null);
+
+/** The scene of a vector of equal cases, by its file's name without the extension. */
+export const namedCases = (file: string): Scene => namedIn(casesVectors, file);
+
 /** The scene of a vector of places or of matches, by its file's name without the extension. */
 export const namedBoard = (file: string): Scene => namedIn(boardVectors, file);
 

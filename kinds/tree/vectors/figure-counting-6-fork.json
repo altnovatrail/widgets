@@ -1,0 +1,112 @@
+{
+  "description": "Towns A, B, C and D with four roads: the pairs of roads that meet are 3 at A, 1 at B, 1 at C and none at D, 5. An option's view counts each pair from both its roads, 10, or the roads alone, 4.",
+  "scene": {
+    "things": {
+      "ash": {
+        "name": "Ash"
+      },
+      "brook": {
+        "name": "Brook"
+      },
+      "cliff": {
+        "name": "Cliff"
+      },
+      "dale": {
+        "name": "Dale"
+      }
+    },
+    "middle": {
+      "towns": ["ash", "brook", "cliff", "dale"],
+      "roads": [["ash", "brook"], ["ash", "cliff"], ["ash", "dale"], ["brook", "cliff"]],
+      "products": true
+    },
+    "moves": ["case", "suppose"],
+    "goal": {
+      "middle": {
+        "ask": "all"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "opened": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": "twice"
+        },
+        "state": {
+          "opened": [],
+          "supposed": "twice"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "roads"
+        },
+        "state": {
+          "opened": [],
+          "supposed": "roads"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "cases"
+        },
+        "state": {
+          "opened": [],
+          "supposed": "cases"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "case": "ash"
+        },
+        "state": {
+          "opened": ["ash"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "case": "dale"
+        },
+        "state": {
+          "opened": ["ash", "dale"],
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "pairs"
+        },
+        "refused": "no-claim"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "cases": {
+        "ash": [3, 3],
+        "brook": [2, 1],
+        "cliff": [2, 1],
+        "dale": [1, 0]
+      }
+    }
+  }
+}

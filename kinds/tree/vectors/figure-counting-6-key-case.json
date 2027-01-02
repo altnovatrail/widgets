@@ -1,0 +1,49 @@
+{
+  "description": "The case 5 alone: 4 by 4, 16.",
+  "scene": {
+    "middle": {
+      "to": 5,
+      "is": "larger"
+    },
+    "moves": ["case"],
+    "goal": {
+      "middle": {
+        "ask": "case",
+        "at": "5"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "opened": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "case": "5"
+        },
+        "state": {
+          "opened": ["5"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "cases": {
+        "1": [0, 0],
+        "2": [1, 1],
+        "3": [2, 4],
+        "4": [3, 9],
+        "5": [4, 16]
+      }
+    }
+  }
+}

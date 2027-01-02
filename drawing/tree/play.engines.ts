@@ -3,7 +3,7 @@
 // on it, an option chosen by a tap on its pill, a coin taken or a value tried by a tap on a coin or
 // a kind, a payment kept by a tap on the button, a place opened or a set framed by theirs, a match turned
 // by a tap on its cell —, or by its handle where no tap makes it — a fork's grow-all, a line or a
-// claim it supposes, a table it lays —, and the plays of the vectors, split into shares, as every
+// claim it supposes, a table it lays, the cells of one sum —, and the plays of the vectors, split into shares, as every
 // kind's are in `drawing/play.engines.ts`: each vector played at once with reduced motion; the
 // panel has no motion of its own.
 
@@ -36,7 +36,7 @@ export const named = namedIn(all);
  * A move as the learner makes it: a tap on the node it grows, the option it chooses, the first coin
  * of a holder of the value it takes, the kind of the strip it takes or tries, the button that keeps
  * a payment, opens a place or frames a set, the first cell of the match it turns; a fork's grow-all,
- * a line or a claim it supposes and a table it lays, which no tap makes, as the tutor's call of the
+ * a line or a claim it supposes, a table it lays and the cells of one sum, which no tap makes, as the tutor's call of the
  * handle.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
@@ -47,6 +47,7 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
     return byHandle(page, "suppose", args);
   }
   if ("lay" in move) return byHandle(page, "lay", { results: move.lay });
+  if ("sum" in move) return byHandle(page, "sum", { sum: move.sum });
   const read = tree.read(vector.scene);
   if (!read.ok) throw new Error(`${JSON.stringify(vector.scene).slice(0, 80)}: no scene of tree`);
   const [id] = movedParts({ move }, read.scene);

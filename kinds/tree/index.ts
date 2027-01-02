@@ -1,5 +1,6 @@
 // The kind tree as a module's build and the widget take it, within the kind's one limit of states
 // and one of work.
+import { withCases } from "./cases.js";
 import { treeKind } from "./kind.js";
 
 /**
@@ -20,4 +21,4 @@ export const limit = 5_000;
  */
 export const workLimit = 10_000_000;
 
-export const tree = treeKind(limit, workLimit);
+export const tree = withCases(treeKind(limit, workLimit));

@@ -1,0 +1,65 @@
+{
+  "description": "The fours joined: 24 by 4, six orders keep both rules.",
+  "scene": {
+    "things": {
+      "ana": {
+        "name": "Ana"
+      },
+      "ben": {
+        "name": "Ben"
+      },
+      "cem": {
+        "name": "Cem"
+      },
+      "dot": {
+        "name": "Dot"
+      }
+    },
+    "partners": {
+      "names": ["ana", "ben", "cem", "dot"],
+      "before": [["ana", "ben"], ["cem", "dot"]]
+    },
+    "moves": ["swap", "all"],
+    "goal": {
+      "partners": {
+        "ask": "keep"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "all": true
+        },
+        "state": {
+          "joined": [
+            "ana.ben.cem.dot",
+            "ana.cem.ben.dot",
+            "ana.cem.dot.ben",
+            "cem.ana.ben.dot",
+            "cem.ana.dot.ben",
+            "cem.dot.ana.ben"
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "all": 24,
+      "groups": 6,
+      "own": 0
+    }
+  }
+}

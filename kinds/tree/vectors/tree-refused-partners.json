@@ -1,0 +1,44 @@
+{
+  "description": "Two rules that share a name, two names of one first letter, and a goal of the dice alone.",
+  "scene": {
+    "things": {
+      "ana": {
+        "name": "Ana"
+      },
+      "ann": {
+        "name": "Ann"
+      },
+      "ben": {
+        "name": "Ben"
+      }
+    },
+    "partners": {
+      "names": ["ana", "ann", "ben"],
+      "before": [["ana", "ben"], ["ben", "ann"]]
+    },
+    "goal": {
+      "partners": {
+        "ask": "own"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/partners/names",
+        "message": "things with names, each with a first letter of its own"
+      },
+      {
+        "path": "/partners/before",
+        "message": "two rules about four names, no name in both"
+      },
+      {
+        "path": "/goal/partners/ask",
+        "message": "own only of two dice"
+      }
+    ]
+  }
+}

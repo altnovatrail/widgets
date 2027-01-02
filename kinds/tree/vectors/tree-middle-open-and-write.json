@@ -1,0 +1,142 @@
+{
+  "description": "One case opened and its number of choices written, as a step asks it.",
+  "scene": {
+    "middle": {
+      "to": 4,
+      "is": "smaller"
+    },
+    "moves": ["case", "ends"],
+    "goal": {
+      "middle": {
+        "ask": "open",
+        "at": "2"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "opened": [],
+      "ends": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "case": "2"
+        },
+        "state": {
+          "opened": ["2"],
+          "ends": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ends": 3
+        },
+        "state": {
+          "opened": ["2"],
+          "ends": {
+            "2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "case": "2"
+        },
+        "state": {
+          "opened": ["2"],
+          "ends": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ends": 2
+        },
+        "state": {
+          "opened": ["2"],
+          "ends": {
+            "2": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "case": "1"
+        },
+        "state": {
+          "opened": ["1"],
+          "ends": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ends": 3
+        },
+        "state": {
+          "opened": ["1"],
+          "ends": {
+            "1": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "case": "2"
+        },
+        "state": {
+          "opened": ["1", "2"],
+          "ends": {
+            "1": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "ends": 2
+        },
+        "state": {
+          "opened": ["1", "2"],
+          "ends": {
+            "1": 3,
+            "2": 2
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "cases": {
+        "1": [3, 9],
+        "2": [2, 4],
+        "3": [1, 1],
+        "4": [0, 0]
+      },
+      "ways": 1,
+      "right": [
+        {
+          "opened": ["2"],
+          "ends": {
+            "2": 2
+          }
+        }
+      ]
+    }
+  }
+}

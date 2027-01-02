@@ -1,0 +1,43 @@
+{
+  "description": "Joined asked of a scene that joins nothing, and a thing no card names.",
+  "scene": {
+    "things": {
+      "ann": {
+        "name": "Ann"
+      },
+      "bo": {
+        "name": "Bo"
+      },
+      "cy": {
+        "name": "Cy"
+      },
+      "di": {
+        "name": "Di"
+      }
+    },
+    "partners": {
+      "names": ["ann", "bo", "cy"],
+      "before": [["ann", "bo"]]
+    },
+    "goal": {
+      "partners": {
+        "ask": "every"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/things/di",
+        "message": "a thing the scene lays"
+      },
+      {
+        "path": "/goal/partners/ask",
+        "message": "every only where the scene joins them"
+      }
+    ]
+  }
+}
