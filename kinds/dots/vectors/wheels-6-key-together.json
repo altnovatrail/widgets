@@ -1,0 +1,55 @@
+{
+  "description": "The small ones together, 6π, as long as the large one.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "told": ["above-1", "above-2", "above-3", "below-1"]
+    },
+    "box": [5, 6, 9],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "way": "above"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "sum": "π + 2π + 3π = 6π"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "description": "A length told of a side whose points move.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "sum": true,
+      "told": ["above-1"]
+    },
+    "operations": {
+      "shift": {}
+    },
+    "goal": {
+      "pieces": [3, 4, 5]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/shift",
+        "message": "no length told of a side whose points move"
+      }
+    ]
+  }
+}

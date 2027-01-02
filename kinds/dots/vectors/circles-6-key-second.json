@@ -1,0 +1,155 @@
+{
+  "description": "Both bulges moved, in any order: the sheet is whole.",
+  "scene": {
+    "arcs": {
+      "sheet": [6, 4],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 2,
+          "radius": 2,
+          "way": "out"
+        },
+        {
+          "side": "top",
+          "at": 3,
+          "radius": 1,
+          "way": "out"
+        },
+        {
+          "side": "bottom",
+          "at": 3,
+          "radius": 1,
+          "way": "in"
+        }
+      ]
+    },
+    "operations": {
+      "fit": {}
+    },
+    "goal": {
+      "fitted": [1, 2]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "fitted": [null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 1
+          }
+        },
+        "state": {
+          "fitted": [1, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 2
+          }
+        },
+        "refused": "moved"
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 2,
+            "hollow": 1
+          }
+        },
+        "refused": "filled"
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 2,
+            "hollow": 2
+          }
+        },
+        "state": {
+          "fitted": [1, 2]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fit": {
+            "bulge": 2,
+            "hollow": 2
+          }
+        },
+        "state": {
+          "fitted": [null, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 1
+          }
+        },
+        "state": {
+          "fitted": [1, 2]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "back": 2
+        },
+        "state": {
+          "fitted": [1, null]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "fit": {
+              "bulge": 1,
+              "hollow": 1
+            }
+          },
+          {
+            "fit": {
+              "bulge": 2,
+              "hollow": 2
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "fitted": [1, 2]
+      }
+    ]
+  }
+}

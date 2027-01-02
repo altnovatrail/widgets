@@ -15,6 +15,7 @@ import type { Copy } from "../../kinds/dots/copies.js";
 import type { Scene } from "../../kinds/dots/kind.js";
 import type { Way } from "../../kinds/dots/plane.js";
 import type { Worked } from "../../kinds/dots/regionsPlay.js";
+import type { Turned } from "../../kinds/dots/rounds.js";
 import { boxPart } from "../../kinds/dots/scene.js";
 import type { Square } from "../../kinds/dots/sticks.js";
 import { type Box, boxAround } from "../frame.js";
@@ -27,6 +28,7 @@ import { copiesRoom, type Layout, SIZES } from "./layout.js";
 import { planeShown } from "./plane.js";
 import { regionsShown } from "./regionsShown.js";
 import { linksShown, ringSum } from "./ring.js";
+import { roundsShown } from "./rounds.js";
 import { sheetShown } from "./sheet.js";
 import { answerFigures, countFigures } from "./squares.js";
 import { placeFigures, type Span } from "./sticks.js";
@@ -83,8 +85,8 @@ export interface Showing {
   /** The area of a triangle's picture tinted; null where none is. */
   readonly area: AreaShown | null;
   /**
-   * Whether the answer of a sheet, a triangle, a ring or a picture of angles or of areas is worked out
-   * on it, or, of areas passed on one by one, the next of them alone.
+   * Whether the answer of a sheet, a triangle, a ring or a picture of angles, of areas or of half
+   * circles is worked out on it, or, of what is done there one by one, the next of them alone.
    */
   readonly worked: true | "next" | null;
 }
@@ -260,12 +262,14 @@ function sticksShown(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn
 
 /**
  * What of the panel a showing is laid over: whether a sheet's parts stand apart, the stretches of a
- * picture of angles led on, what a learner did on a picture of areas, and the language.
+ * picture of angles led on, what a learner did on a picture of areas or with half circles, and the
+ * language.
  */
 export interface Seen {
   readonly apart: boolean;
   readonly led?: readonly string[];
   readonly areas?: Worked;
+  readonly turned?: Turned;
   readonly lang: Language;
 }
 
@@ -276,7 +280,7 @@ const WHOLE: Seen = { apart: false, lang: "en" };
 function withinDrawing(
   l: Layout,
   showing: Showing,
-  { apart, led, areas: held, lang }: Seen,
+  { apart, led, areas: held, turned, lang }: Seen,
 ): { under: Drawn[]; over: Drawn[] } {
   const worked = showing.worked !== null;
   if (l.sheet !== null) return { under: [], over: worked ? sheetShown(l.sheet, apart) : [] };
@@ -287,6 +291,11 @@ function withinDrawing(
   if (l.angles !== null) return { under: [], over: worked ? anglesShown(l.angles, led ?? []) : [] };
   if (l.regions !== null) {
     const over = worked && held ? regionsShown(l.regions, held, showing.worked === "next") : [];
+    return { under: [], over };
+  }
+  if (l.rounds !== null) {
+    const held = turned && { turned, supposed: null, chosen: undefined };
+    const over = worked && held ? roundsShown(l.rounds, held, showing.worked === "next") : [];
     return { under: [], over };
   }
   if (l.ring !== null) {

@@ -8,12 +8,14 @@
 // played once, at once.
 
 import { anglePart } from "../../kinds/dots/angles.ts";
+import { bulgePart, hollowPart } from "../../kinds/dots/arcs.ts";
 import { bandPart } from "../../kinds/dots/bands.ts";
 import { copyPart, newCopyPart } from "../../kinds/dots/copies.ts";
 import { dots } from "../../kinds/dots/index.ts";
 import { pointPart, stretchPart } from "../../kinds/dots/pieces.ts";
 import { edgePart, PLANE_PART, stepsOf } from "../../kinds/dots/plane.ts";
 import { areaPart } from "../../kinds/dots/regions.ts";
+import { LEFT_BUTTON, RIGHT_BUTTON } from "../../kinds/dots/roundsParts.ts";
 import { boxPart, piecePart } from "../../kinds/dots/scene.ts";
 import { APART_BUTTON } from "../../kinds/dots/sheet.ts";
 import { HEIGHT_BUTTON, topPart } from "../../kinds/dots/triangle.ts";
@@ -51,6 +53,10 @@ type Move =
   | { tick: string }
   | { fill: { at: string; degrees: number } }
   | { pass: { from: string; to: string } }
+  | { fit: { bulge: number; hollow: number } }
+  | { back: number }
+  | { shift: { dot: string; to: number } }
+  | { arc: { at: string; pi: number } }
   | {
       suppose:
         | { sides: string[] }
@@ -63,7 +69,9 @@ type Move =
         | { links: [string, string][] }
         | { laid: { in: string; degrees: number[] } }
         | { equal: [string, string] }
-        | { areas: { add: string[]; less?: string[] } };
+        | { areas: { add: string[]; less?: string[] } }
+        | { counted: { bulges: number[]; hollows: number[] } }
+        | { taken: { above?: string[]; below?: string[] } };
     }
   | { choose: number | string };
 export type Vector = Played<unknown, Move>;
@@ -91,7 +99,7 @@ const sidePart = (side: string) => stretchPart(side[0] as string, side[1] as str
  * draw, a side walked or a length is written on, or one said by the short ones, the figure whose
  * steps are pushed, the button that draws a sheet's parts apart or a height, a place a top slides to,
  * a point to join, a side of a picture of angles, an angle to carry or to write on, a piece whose area
- * is passed on, a thing
+ * is passed on, a bulge moved or taken back, a dividing point or a half circle of a line, a thing
  * among the options.
  */
 export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
@@ -115,6 +123,10 @@ export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("carry" in move) return anglePart(move.carry.from);
   if ("fill" in move) return anglePart(move.fill.at);
   if ("pass" in move) return areaPart(move.pass.from);
+  if ("fit" in move) return bulgePart(move.fit.bulge);
+  if ("back" in move) return bulgePart(move.back);
+  if ("shift" in move) return move.shift.dot;
+  if ("arc" in move) return move.arc.at;
   return "drop" in move ? copyPart(move.drop) : boxPart(move.choose);
 }
 
@@ -132,6 +144,27 @@ function stepPushed(scene: unknown, way: "across" | "down"): string | undefined 
 }
 
 /**
+ * A dividing point moved by one, by a tap on it, where the ring of the one chosen is not round it
+ * yet, and one on its arrow; moved farther, a state for each unit, it goes by its handle.
+ */
+async function shift(page: Tab, { scene, sequences }: Vector, move: { dot: string; to: number }) {
+  const read = dots.read(scene);
+  const parts = await partsOf(page);
+  const at = parts.get(move.dot);
+  const line = parts.get("line");
+  const length = read.ok && read.scene.rounds?.of === "halves" ? read.scene.rounds.length : 0;
+  if (at === undefined || line === undefined)
+    throw new Error(`no ${move.dot} of ${sequences.length}`);
+  const middle = at.x + at.width / 2;
+  const by = move.to - Math.round(((middle - line.x) * length) / line.width);
+  if (Math.abs(by) !== 1) return byHandle(page, "shift", move);
+  const ring = page.locator("#widget iframe").contentFrame().locator(".point-chosen");
+  const round = (await ring.count()) === 0 ? null : await ring.boundingBox();
+  if (round === null || Math.abs(round.x + round.width / 2 - middle) > 1) await click(page, at);
+  return click(page, parts.get(by === -1 ? LEFT_BUTTON : RIGHT_BUTTON));
+}
+
+/**
  * A move as the learner makes it: one tap on the part it names, within its outline where it has
  * one; steps pushed, on a step of their way; a check of several bands, a stick laid on a text, an
  * option's reading and a push no tap makes, by its handle, and so the stick across of a sign, whose
@@ -139,7 +172,8 @@ function stepPushed(scene: unknown, way: "across" | "down"): string | undefined 
  * that lifts it and one on the empty place it goes to, two halves or two points joined by one on each, an angle
  * carried to another, or an area passed on, by one on each or written on by a tap on it and one on its number, and a
  * length written, or a side said by the short ones, by a tap on its side and one on its number,
- * which no part moves between.
+ * which no part moves between; a bulge moved by a tap on it and one on its hollow, a half circle's
+ * length as a side's, and a dividing point as `shift` says.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("check" in move && move.check.length > 1)
@@ -148,6 +182,7 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
   if ("lay" in move && move.lay.startsWith("s")) return byHandle(page, "lay", { at: move.lay });
   if ("move" in move && move.move.from.endsWith(":across"))
     return byHandle(page, "move", move.move);
+  if ("shift" in move) return shift(page, vector, move.shift);
   const parts = await partsOf(page);
   if ("push" in move) {
     const step = stepPushed(vector.scene, move.push);
@@ -164,6 +199,8 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
   if ("fill" in move) await click(page, parts.get(boxPart(move.fill.degrees)));
   if ("move" in move) await click(page, parts.get(move.move.to));
   if ("write" in move) await click(page, parts.get(boxPart(move.write.length)));
+  if ("fit" in move) await click(page, parts.get(hollowPart(move.fit.hollow)));
+  if ("arc" in move) await click(page, parts.get(boxPart(move.arc.pi)));
   if ("measure" in move) await click(page, parts.get(boxPart(move.measure.shorts)));
 }
 

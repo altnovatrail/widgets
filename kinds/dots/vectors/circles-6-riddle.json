@@ -1,0 +1,76 @@
+{
+  "description": "The riddle of the lesson on round parts that cancel: a square of 4 by 4 with a half circle bitten out on the left and one as large put on at the right. The area is the square's, 16.",
+  "scene": {
+    "arcs": {
+      "sheet": [4, 4],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 1,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 2,
+          "radius": 1,
+          "way": "out"
+        }
+      ]
+    },
+    "box": [12, 16, 20],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "chosen": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "chosen": 16
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "sum": "16 − π/2 + π/2 = 16"
+    }
+  }
+}

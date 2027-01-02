@@ -6,8 +6,9 @@
 // options; and the answer of a plane figure, the lengths its picture does not give on their sides,
 // or a staircase's steps pushed; and the answer of a figure on squared paper, its squares counted, the
 // halves two by two; and the next line of a ring of points, and the answers of a ring, of a sheet cut
-// apart, of a triangle and of a picture of angles or of areas, with the move it asks. A showing that would lay nothing is refused with its reason, never
-// laid empty: a reach past the limit of work has no graph, and the solver says so.
+// apart, of a triangle and of a picture of angles, of areas or of half circles, with the move it
+// asks. A showing that would lay nothing is refused with its reason, never laid empty: a reach past
+// the limit of work has no graph, and the solver says so.
 
 import { nextMark } from "../../kinds/dots/anglesPlay.js";
 import { completion, wantsOf } from "../../kinds/dots/degrees.js";
@@ -20,11 +21,13 @@ import {
   lyingAt,
   marksAt,
   topsOf,
+  turnedAt,
   workedAt,
 } from "../../kinds/dots/kind.js";
 import { roundShorts } from "../../kinds/dots/measured.js";
 import { pushes, ways } from "../../kinds/dots/plane.js";
 import { nextWorked } from "../../kinds/dots/regionsPlay.js";
+import { turnsOn } from "../../kinds/dots/rounds.js";
 import {
   grownRow,
   inOrder,
@@ -135,19 +138,32 @@ function regionMove(scene: Scene, state: State): Showing | string {
 }
 
 /**
- * The answer of a sheet cut apart, of a triangle, of a ring of points or of a picture of angles or of areas: the sum that gives it, under
- * the picture, with the cuts' lengths or the area tinted on it, and the number framed where the row
- * of options holds it and a tap on it answers, no number being written by it; of a ring to be drawn, its lines: the learner's finished, or, where they
- * cannot be, a whole way in their place; and none where no lines give the numbers, the sum said to
- * be one that never does.
+ * The move a goal asks of half circles: a bulge into its hollow, a dividing point to its place, or
+ * a length written. Refused as angleMove is.
+ */
+function roundMove(scene: Scene, state: State): Showing | string {
+  const { rounds, goal } = scene;
+  if (rounds === null || goal === null || !("rounds" in goal)) return "no-move";
+  const [next] = turnsOn(rounds, turnedAt(scene, state), goal.rounds);
+  return next === undefined ? "no-move" : { ...NOTHING, worked: "next" };
+}
+
+/**
+ * The answer of a sheet cut apart, of a triangle, of a ring of points or of a picture of angles, of
+ * areas or of half circles: the sum that gives it, under the picture, with the cuts' lengths or the
+ * area tinted on it, and the number framed where the row of options holds it and a tap on it
+ * answers, no number being written by it; of a ring to be drawn, its lines: the learner's finished,
+ * or, where they cannot be, a whole way in their place; and none where no lines give the numbers,
+ * the sum said to be one that never does.
  */
 function figuredAnswer(scene: Scene, state: State): Showing {
   const { goal, figured } = scene;
   const value = figured?.value ?? -1;
+  const writes = scene.plays.has("fill") || scene.plays.has("arc");
   const shown = {
     ...NOTHING,
     worked: true,
-    framed: scene.box.includes(value) && !scene.plays.has("fill") ? value : null,
+    framed: scene.box.includes(value) && !writes ? value : null,
   } as const;
   if (goal !== null && "triangle" in goal) {
     return { ...shown, area: { of: goal.triangle, tops: topsOf(scene, state) } };
@@ -207,6 +223,7 @@ export function moveShown(scene: Scene, state: State, solver: Solver): Showing |
   if (scene.ring !== null) return linkMove(scene, state);
   if (scene.angles !== null) return angleMove(scene, state);
   if (scene.regions !== null) return regionMove(scene, state);
+  if (scene.rounds !== null) return roundMove(scene, state);
   if (scene.digits === null) return "no-text";
   if (mended !== null) {
     const lying = layoutAt(scene, state);
@@ -327,7 +344,8 @@ function squaresAnswer(scene: Scene): Showing | string {
 
 /**
  * The answer of any scene: of sticks or digits their own, of a figure to draw its own, of lengths
- * theirs, of squared paper its count, of a sheet, a triangle, a ring, angles or areas its sum, else of a drawing or of bands.
+ * theirs, of squared paper its count, of a sheet, a triangle, a ring, angles, areas or half circles
+ * its sum, else of a drawing or of bands.
  */
 export function answerOf(scene: Scene, state: State, solver: Solver): Showing | string {
   if (scene.sticks !== null || scene.digits !== null) return sticksAnswer(scene, state, solver);
@@ -335,7 +353,7 @@ export function answerOf(scene: Scene, state: State, solver: Solver): Showing | 
   const { goal, plane, lengths } = scene;
   if (goal !== null && scene.squares !== null) return squaresAnswer(scene);
   const figured =
-    scene.sheet ?? scene.triangle ?? scene.ring ?? scene.angles ?? scene.regions ?? null;
+    scene.sheet ?? scene.triangle ?? scene.ring ?? scene.angles ?? scene.regions ?? scene.rounds;
   if (goal !== null && figured !== null) return figuredAnswer(scene, state);
   return goal !== null && (plane !== null || lengths !== null)
     ? lengthsAnswer(scene)

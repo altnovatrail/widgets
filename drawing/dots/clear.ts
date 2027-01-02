@@ -102,10 +102,10 @@ export class Clear {
   }
 
   /** The first place clear of all, or the one over the least, which the words then take. */
-  take(places: Iterable<Point>, size: Pick<Box, "width" | "height">): Point | undefined {
+  take(places: Iterable<Point>, size: Pick<Box, "width" | "height">, air = AIR): Point | undefined {
     let best: { readonly at: Point; readonly over: number } | undefined;
     for (const at of places) {
-      const over = this.over(boxAt(at, size));
+      const over = this.over(boxAt(at, size), air);
       if (best === undefined || over < best.over) best = { at, over };
       if (over === 0) break;
     }

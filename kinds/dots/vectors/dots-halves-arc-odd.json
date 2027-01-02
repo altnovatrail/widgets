@@ -1,0 +1,30 @@
+{
+  "description": "Every length asked written, one of them on an odd piece.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [3, 6],
+      "below": [],
+      "told": ["below-1"]
+    },
+    "box": [1, 2, 3, 4, 6],
+    "operations": {
+      "arc": {}
+    },
+    "goal": {
+      "written": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/arc",
+        "message": "even pieces alone under its goal: above-1 has 3π/2"
+      }
+    ]
+  }
+}

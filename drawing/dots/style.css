@@ -571,6 +571,12 @@ body {
   stroke: var(--surface);
   stroke-width: 1.5px;
 }
+/* A line with half circles: a side's way straightened, thick, in the colours of its half circles. */
+.way {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 8px;
+}
 /* A lattice: pegs a board holds, or the dots of dot paper; each band a closed line of its colour,
    a thing's colour of the shared look, 3 CSS px wide. */
 .peg {
@@ -586,9 +592,11 @@ body {
   stroke-width: 3px;
   stroke-linejoin: round;
 }
+.way.red,
 .band.red {
   stroke: var(--thing-red);
 }
+.way.orange,
 .band.orange {
   stroke: var(--thing-orange);
 }
@@ -598,12 +606,15 @@ body {
 .band.green {
   stroke: var(--thing-green);
 }
+.way.blue,
 .band.blue {
   stroke: var(--thing-blue);
 }
+.way.purple,
 .band.purple {
   stroke: var(--thing-purple);
 }
+.way.pink,
 .band.pink {
   stroke: var(--thing-pink);
 }

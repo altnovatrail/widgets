@@ -1,0 +1,29 @@
+{
+  "description": "Dividing points out of order.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [6, 2],
+      "below": []
+    },
+    "box": [3, 6, 12],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "way": "below"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/halves/above/1",
+        "message": "a place to the right of the one before"
+      }
+    ]
+  }
+}

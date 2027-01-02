@@ -1,0 +1,30 @@
+{
+  "description": "An option's lengths beside points that move: they would be of pieces gone.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "sum": true
+    },
+    "operations": {
+      "shift": {},
+      "suppose": {}
+    },
+    "goal": {
+      "pieces": [3, 4, 5]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/shift",
+        "message": "no suppose beside it: an option's lengths are of the pieces as they stand"
+      }
+    ]
+  }
+}

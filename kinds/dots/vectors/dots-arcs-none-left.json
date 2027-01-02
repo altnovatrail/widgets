@@ -1,0 +1,46 @@
+{
+  "description": "Two hollows asked filled where one bulge alone has their radius.",
+  "scene": {
+    "arcs": {
+      "sheet": [8, 8],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "top",
+          "at": 5,
+          "radius": 2,
+          "way": "out"
+        },
+        {
+          "side": "right",
+          "at": 5,
+          "radius": 2,
+          "way": "in"
+        }
+      ]
+    },
+    "operations": {
+      "fit": {},
+      "suppose": {}
+    },
+    "goal": {
+      "fitted": [1, 2]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/fitted",
+        "message": "hollows with a bulge of its own radius for each"
+      }
+    ]
+  }
+}

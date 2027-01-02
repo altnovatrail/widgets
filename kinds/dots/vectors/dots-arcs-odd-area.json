@@ -1,0 +1,47 @@
+{
+  "description": "An area with π in it asked of a figure: no box holds it.",
+  "scene": {
+    "arcs": {
+      "sheet": [6, 6],
+      "parts": [
+        {
+          "side": "left",
+          "at": 3,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 3,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "top",
+          "at": 3,
+          "radius": 2,
+          "way": "out"
+        }
+      ]
+    },
+    "box": [30, 36, 42],
+    "operations": {
+      "choose": {},
+      "suppose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "half circles that cancel and leave a whole number: it comes to 36 − 2π"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Pieces asked that the line has from the start.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "sum": true
+    },
+    "operations": {
+      "shift": {}
+    },
+    "goal": {
+      "pieces": [6, 4, 2]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pieces",
+        "message": "other pieces than the line begins with"
+      }
+    ]
+  }
+}

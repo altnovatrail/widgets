@@ -104,6 +104,16 @@ import {
   sharesMember,
   slideMember,
 } from "./regionsSchema.js";
+import {
+  arcsMember,
+  comparedKey,
+  halvesMember,
+  roundsGoalTexts,
+  roundsMoves,
+  roundsOperationTexts,
+  roundsState,
+  roundsSupposed,
+} from "./roundsSchema.js";
 import { maxPartSides, minPartSides } from "./scaled.js";
 import { counts, maxArea, maxBox, maxNumber, minBox, minNumber, operationNames } from "./scene.js";
 import {
@@ -131,7 +141,7 @@ import { maxSupposed } from "./suppose.js";
 import { maxSlide, maxTops, maxTriangle, triangleParts } from "./triangle.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.16";
+export const version = "1.17";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -167,9 +177,10 @@ const operations: Readonly<Record<(typeof operationNames)[number], string>> = {
   join: "A tap on a half of a square and then on another joins the two into a square, and they stay joined; the scene has a figure on squared paper of halves in an even count, few enough to keep in mind; no parameters.",
   draw: "A tap on a point sets the pencil down there, and a tap on a point a line leads to from it draws the line; a line is drawn once and stays; the scene has points and lines, a figure to draw in one stroke, and plays no suppose; no parameters.",
   suppose:
-    "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away; no parameters.",
+    "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away; or the half circles of a figure it counts, or the lengths it takes those of a line for; no parameters.",
   ...anglesOperations,
   ...regionsOperations,
+  ...roundsOperationTexts,
   apart:
     "A tap, or a move, draws the parts of a sheet cut apart away from one another, each cut then two sides, and the same again brings them back; the scene has a sheet; no parameters.",
   height:
@@ -937,6 +948,8 @@ const figuredMembers: Schema = {
   angles: anglesMember,
   slide: slideMember,
   shares: sharesMember,
+  arcs: arcsMember,
+  halves: halvesMember,
 };
 
 /** None of some members in a scene, each by its name. */
@@ -944,9 +957,14 @@ const lacksAll = (members: readonly string[]): Schema => ({
   allOf: members.map((member) => ({ description: `No ${member}.`, ...lacks("member", member) })),
 });
 
-/** What a sheet cut apart, a triangle, a ring of points, and a picture of angles or of areas need of a scene. */
+/**
+ * What a sheet cut apart, a triangle, a ring of points, and a picture of angles, of areas or of
+ * half circles need of a scene.
+ */
 const figuredAdditions: readonly Schema[] = [
-  ...(["sheet", "triangle", "degrees", "angles", "slide", "shares"] as const).flatMap((member) => [
+  ...(
+    ["sheet", "triangle", "degrees", "angles", "slide", "shares", "arcs", "halves"] as const
+  ).flatMap((member) => [
     never("The picture has no pieces of a drawing.", `The operation pick beside ${member}.`, {
       ...named("member", member),
       ...playing("pick"),
@@ -962,6 +980,9 @@ const figuredAdditions: readonly Schema[] = [
       ["height", "triangle"],
       ...angleOperations.map((operation) => [operation, "angles"] as const),
       ...regionOperations.map((operation) => [operation, "shares"] as const),
+      ["fit", "arcs"],
+      ["shift", "halves"],
+      ["arc", "halves"],
     ] as const
   ).map(([operation, member]) =>
     needs(operation, `The operation ${operation} needs the member ${member}.`, {
@@ -1005,6 +1026,10 @@ const figuredAdditions: readonly Schema[] = [
       ["parallel", "slide"],
       ["tip", "slide"],
       ["drawn-line", "shares"],
+      ["fitted", "arcs"],
+      ["way", "halves"],
+      ["pieces", "halves"],
+      ["written", "halves"],
     ] as const
   ).map(([goal, member]) =>
     never(
@@ -1013,6 +1038,12 @@ const figuredAdditions: readonly Schema[] = [
       asking(goal),
       lacks("member", member),
     ),
+  ),
+  never(
+    "Half circles are on a figure or on a line.",
+    "The goal compare on a scene with neither.",
+    asking("compare"),
+    lacksAll(["arcs", "halves"]),
   ),
   ...(["link", "suppose"] as const).map((operation) =>
     never(
@@ -1038,6 +1069,9 @@ const figuredAdditions: readonly Schema[] = [
       ["parallel", "link"],
       ["tip", "slide"],
       ["drawn-line", "link"],
+      ["fitted", "fit"],
+      ["pieces", "shift"],
+      ["written", "arc"],
     ] as const
   ).map(([goal, operation]) =>
     never(
@@ -1047,12 +1081,17 @@ const figuredAdditions: readonly Schema[] = [
       { allOf: [playsNo(operation)] },
     ),
   ),
-  needs("fill", "The operation fill needs the box, whose numbers it writes.", {
-    scene: lacks("member", "box"),
-  }),
+  ...(["fill", "arc"] as const).map((operation) =>
+    needs(operation, `The operation ${operation} needs the box, whose numbers it writes.`, {
+      scene: lacks("member", "box"),
+    }),
+  ),
   ...(
     [
       ["fill", "choose", "A tap on the box writes a number on the angle tapped."],
+      ["arc", "choose", "A tap on the box writes a number on the half circle tapped."],
+      ["arc", "shift", "A length written is of a piece that stays."],
+      ["suppose", "shift", "The lengths an option takes are of pieces that stay."],
       ["prolong", "tick", "A tap on a side leads it on, or ticks it."],
     ] as const
   ).map(([operation, other, why]) =>
@@ -1095,7 +1134,7 @@ const additions: readonly Schema[] = [
     lacks("member", "squares"),
   ),
   never(
-    "An area is of a figure on squared paper, of a plane figure, of a triangle or of a picture of areas.",
+    "An area is of a figure on squared paper, of a plane figure, of a triangle, of a picture of areas or of a figure with half circles.",
     "An area on a scene with none of them.",
     asking("area"),
     {
@@ -1105,6 +1144,7 @@ const additions: readonly Schema[] = [
         { description: "No triangle.", ...lacks("member", "triangle") },
         { description: "No areas by lengths.", ...lacks("member", "slide") },
         { description: "No areas by shares.", ...lacks("member", "shares") },
+        { description: "No figure with half circles.", ...lacks("member", "arcs") },
       ],
     },
   ),
@@ -1244,7 +1284,7 @@ const additions: readonly Schema[] = [
   ),
   needs(
     "suppose",
-    "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points, or a picture of angles or of areas.",
+    "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points, or a picture of angles, of areas or of half circles.",
     {
       scene: {
         allOf: [
@@ -1258,6 +1298,8 @@ const additions: readonly Schema[] = [
           { description: "No picture of angles.", ...lacks("member", "angles") },
           { description: "No areas by lengths.", ...lacks("member", "slide") },
           { description: "No areas by shares.", ...lacks("member", "shares") },
+          { description: "No figure with half circles.", ...lacks("member", "arcs") },
+          { description: "No line with them.", ...lacks("member", "halves") },
         ],
       },
     },
@@ -1513,6 +1555,7 @@ export function dotsSchema(): Schema {
           },
           ...anglesGoals,
           ...regionsGoals,
+          ...roundsGoalTexts,
           count: {
             description: "What to count.",
             type: "object",
@@ -1646,7 +1689,7 @@ export function dotsSchema(): Schema {
             properties: {
               of: {
                 description:
-                  "The figure on squared paper whose area is asked, by its number; or, on a plane figure, what lies inside it or between; or, on a triangle, the rectangle, or what its height makes of it; or, on a picture of areas, a figure or a list of them.",
+                  "The figure on squared paper whose area is asked, by its number; or, on a plane figure, what lies inside it or between; or, on a triangle, the rectangle, or what its height makes of it; or, on a picture of areas, a figure or a list of them. A figure with half circles is asked with no member.",
                 anyOf: [
                   figureNumber("A figure."),
                   {
@@ -1791,6 +1834,16 @@ export function dotsSchema(): Schema {
         description: "Areas by shares.",
         properties: named("member", "shares"),
         required: ["shares"],
+      },
+      {
+        description: "A figure with half circles.",
+        properties: named("member", "arcs"),
+        required: ["arcs"],
+      },
+      {
+        description: "A line with half circles.",
+        properties: named("member", "halves"),
+        required: ["halves"],
       },
     ],
     allOf: [
@@ -2191,11 +2244,12 @@ export function dotsSchema(): Schema {
       },
       supposed: {
         description:
-          "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away.",
+          "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away; or the half circles it counts on a figure, or the lengths it takes those of a line for.",
         type: "object",
         properties: {
           ...anglesSupposed,
           ...regionsSupposed,
+          ...roundsSupposed,
           links: {
             description: "The lines drawn, each by its two points, once, in the ring's order.",
             type: "array",
@@ -2321,6 +2375,7 @@ export function dotsSchema(): Schema {
           },
           ...anglesMoves,
           ...regionsMoves,
+          ...roundsMoves,
           {
             description: "A tap on a piece: it is shaded, and a shaded one let go.",
             type: "object",
@@ -2656,6 +2711,7 @@ export function dotsSchema(): Schema {
           },
           ...anglesState,
           ...regionsState,
+          ...roundsState,
           supposed: {
             description:
               "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",
@@ -2675,7 +2731,7 @@ export function dotsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points; where it asks two equal sides, their parts.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points; where it asks two equal sides, their parts; where it asks which of two is more, one word.",
         oneOf: [
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
           {
@@ -2714,6 +2770,7 @@ export function dotsSchema(): Schema {
             maxItems: 2,
             uniqueItems: true,
           },
+          comparedKey,
         ],
       },
     },

@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д167.
+Numbers are not reused: next — Д170.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -87,3 +87,6 @@ Numbers are not reused: next — Д167.
 | Д164 | `cells` has no square of numbers whose neighbours are one odd and one even (the same map, `colourings`, On your own) | T1364 of spec's E67 | one task stays words; the board painted as a chess board beside it is a scene already | when a step asks the numbers laid: a rule of neighbours beside `fill` |
 | Д165 | The table of `bounce` (`kinds/cells/bounce.ts`, `drawing/cells/aloneBounce.ts`) is mirrored only where its field is 15 squares wide at most, so 4 by 7, whose field is 28, runs bent alone | T1364 of spec's E67 | small: the task of On your own on 4 by 7 shows its answer by the ball, and its 28 squares are reckoned | when a step asks a larger table mirrored: a field that keeps the straight way in sight and not all its sheets |
 | Д166 | The boxes of `shots` (`kinds/cells/boxes.ts`) prove no fewest shots for a ship round a corner on a board whose both sides are odd, and the scene is refused | T1364 of spec's E67 | none of the map's boards is such a one | when a task asks one: boxes of other shapes beside the block of 2 by 2, or every set tried on a board of 16 squares at most |
+| Д167 | The half circles of `dots` (`kinds/dots/halves.ts`) sweep nothing round a point: no goat on a rope tied at a corner of a shed, whose ground is three quarters of a circle and two small quarters, 20π, and no stick turned a quarter, 16π (spec's map of the lessons of grade 6, the lesson `wheels`, On your own) | T1362 of spec's E67 | the two tasks of Сам stay words with an answer beside the sheet; no step of the Key, the Fork or the Box asks it | when a step asks it: a member of its own, sectors by a corner, a radius and quarters of a turn, its areas written by `pi.ts` |
+| Д168 | The figure of `arcs` of `dots` (`kinds/dots/arcs.ts`) has no whole circle: no square of 18 in a circle, 9π, and no three circles that touch, whose middles are 7, 8 and 9 apart (spec's map of the lessons of grade 6, the lesson `circles`, On your own) | T1362 of spec's E67 | the two tasks of Сам stay words with an answer beside the sheet; no step of the Key, the Fork or the Box asks it | when a step asks one: circles by their middles and radii, a picture of its own beside `arcs` |
+| Д169 | A dividing point of `halves` of `dots` (`drawing/dots/halvesShown.ts`) that stands within 24 px of another has no target of its own until one of the two has moved, and a module's build does not say so of a scene whose points begin there | T1362 of spec's E67 | the points of a line of 24 that begin a unit apart move one after another from the last, not in any order; every scene of `wheels` of grade 6 has a target for each point at 288 px | when a lesson's line begins with points closer than a seventh of it: lay it at 288 px first, or choose a point by its number in a row under the line |

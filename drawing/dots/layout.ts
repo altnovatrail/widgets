@@ -15,9 +15,11 @@
 // it. The state changes nothing here: what it shades and chooses is showing.ts's, and the copies it
 // keeps copies.ts's. Nothing here names the DOM.
 
+import { fraction } from "../../cores/arith.js";
 import { bandPart, sidePart } from "../../kinds/dots/bands.js";
 import type { Scene } from "../../kinds/dots/kind.js";
 import { BOX_PART, boxHidden, pointPart, stretchPart } from "../../kinds/dots/parts.js";
+import { piText } from "../../kinds/dots/pi.js";
 import { cornersOf, type Point as Named } from "../../kinds/dots/pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart } from "../../kinds/dots/plane.js";
 import { PART_PART } from "../../kinds/dots/scaled.js";
@@ -47,6 +49,8 @@ import { type LaidPlane, layPlane } from "./plane.js";
 import type { LaidRegions } from "./regionsForm.js";
 import { layRegions } from "./regionsLay.js";
 import { type LaidRing, layRing } from "./ring.js";
+import { layRounds } from "./rounds.js";
+import type { LaidRounds } from "./roundsForm.js";
 import { type LaidSheet, laySheet } from "./sheet.js";
 import { type LaidSquares, laySquares } from "./squares.js";
 import { type LaidSticks, laySticks, laysOn, placeFigures, STICK_SIZES } from "./sticks.js";
@@ -244,13 +248,15 @@ export interface Layout {
   readonly angles: LaidAngles | null;
   /** The points, the lines and the areas of a picture of areas; null on any other scene. */
   readonly regions: LaidRegions | null;
+  /** The figure or the line with half circles; null on any other scene. */
+  readonly rounds: LaidRounds | null;
   /**
    * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
    */
   readonly box: BoxLaid | null;
   readonly items: readonly LaidItem[];
-  /** The words of each sum of the box. */
+  /** The words of each sum of the box, or of each number with its π. */
   readonly sums: readonly LaidSum[];
   /** The room of the line of copies; null where the scene keeps none. */
   readonly copies: CopiesRoom | null;
@@ -432,7 +438,8 @@ export function layout(
   // A scene has one picture: the drawing of its lines, or one of the others.
   const angles = layAngles(scene, on, EDGE, width, s.top);
   const regions = layRegions(scene, on, EDGE, width, s.top);
-  const figured = [sheet, triangles, ring, angles, regions];
+  const rounds = layRounds(scene, on, EDGE, width, s.top, hosted);
+  const figured = [sheet, triangles, ring, angles, regions, rounds];
   const picture = [lattice, sticks, text, plane, squares, ...figured].find((one) => one !== null);
   let bottom = picture?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
@@ -444,8 +451,10 @@ export function layout(
   const sums: LaidSum[] = [];
   // Copies are of a drawing's pieces: the kind refuses keep on a scene that draws no point.
   const keeps = drawn !== null && scene.plays.has("keep");
-  const things: readonly (number | string)[] =
-    scene.sums.length > 0 ? scene.sums.map(({ sum }) => shownSum(sum)) : scene.box;
+  const things = thingsShown(scene);
+  // So many π is short: the answer's frame within its cell still goes round it.
+  const pad = scene.rounds === null ? SUM.pad : SUM.pad + 5;
+  const worded = things.some((thing) => typeof thing === "string");
   const veiled = boxHidden(scene, hidden);
   const shows = (i: number) => !veiled.whole && !veiled.members.has(boxPart(thingOf(scene, i)));
   if (things.length > 0) {
@@ -453,11 +462,11 @@ export function layout(
       things.length,
       width,
       bottom + under,
-      scene.sums.length === 0
+      !worded
         ? undefined
         : things.map((shown, index) => ({
             index,
-            width: Math.ceil(wordsWidth(String(shown), SUM.size) + 2 * SUM.pad),
+            width: Math.ceil(wordsWidth(String(shown), SUM.size) + 2 * pad),
           })),
     );
     // The copies under the box keep their place, so the box keeps its room whole above them.
@@ -477,7 +486,7 @@ export function layout(
       if (!shows(i)) continue;
       const cell = laid.cells[i] as Box;
       items.push({ thing: thingOf(scene, i), box: cell });
-      if (scene.sums.length > 0) {
+      if (worded) {
         const at = cellCentre(cell);
         sums.push({
           words: words("sum", at.x, at.y, SUM.size, String(shown)),
@@ -529,6 +538,7 @@ export function layout(
     ring,
     angles,
     regions,
+    rounds,
     box,
     items,
     sums,
@@ -536,6 +546,15 @@ export function layout(
     figures,
     stamps,
   };
+}
+
+/**
+ * The things of the row of options as its cells show them: sums in words, a number, or so many π on
+ * a line of half circles.
+ */
+function thingsShown({ sums, box, rounds }: Scene): readonly (number | string)[] {
+  if (sums.length > 0) return sums.map(({ sum }) => shownSum(sum));
+  return rounds?.of === "halves" ? box.map((number) => piText(fraction(number))) : box;
 }
 
 /** The thing of the row of options at an index: a sum by its ID, or a number. */
@@ -546,10 +565,12 @@ const thingOf = (scene: Scene, i: number): number | string =>
 const copiesRule = (y: number, width: number): Drawn =>
   rect("hair", BOX_EDGE + 7, y - 0.5, width - 2 * (BOX_EDGE + 7), 1);
 
-/** How a thing of the box is said: a number as it is, a sum as its cell writes it. */
+/**
+ * How a thing of the box is said: a number as it is, a sum, or so many π, as its cell writes it.
+ */
 function itemShown(l: Pick<Layout, "items" | "sums">, thing: number | string): number | string {
   const i = l.items.findIndex((item) => item.thing === thing);
-  const sum = typeof thing === "string" ? l.sums[i] : undefined;
+  const sum = l.sums[i];
   return sum?.words.el === "text" ? sum.words.text : thing;
 }
 
@@ -602,8 +623,8 @@ const withinParts = (within: LaidWithin, lang: Language): PanelPart[] => [
  * the path; each figure on squared paper with its shape, each cell of its sheet, one the figure
  * takes half of with that half as its outline, and the tray of the squares made; the row of options
  * and its things. The line of copies and its places are copies.ts's; the parts of a sheet, a triangle,
- * a ring and a picture of angles or of areas, which move or say more with the state, come between the picture's and the row's, by
- * showing.ts.
+ * a ring and a picture of angles, of areas or of half circles, which move or say more with the
+ * state, come between the picture's and the row's, by showing.ts.
  */
 export const panelParts = (l: Layout, lang: Language): PanelPart[] => [
   ...pictureParts(l, lang),

@@ -1,0 +1,26 @@
+{
+  "description": "Pieces asked with nothing to move the points by.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "sum": true
+    },
+    "goal": {
+      "pieces": [3, 4, 5]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pieces",
+        "message": "the operation shift, which moves the points"
+      }
+    ]
+  }
+}

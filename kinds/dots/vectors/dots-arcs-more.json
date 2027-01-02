@@ -1,0 +1,84 @@
+{
+  "description": "A bulge of 3 and a hollow of 1: the figure is more than its sheet, by 4π.",
+  "scene": {
+    "arcs": {
+      "sheet": [5, 8],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 1,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 5,
+          "radius": 3,
+          "way": "out"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "compare": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "counted": {
+              "bulges": [1],
+              "hollows": [1]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "counted": {
+              "bulges": [1],
+              "hollows": [1]
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "counted": {
+              "bulges": [1],
+              "hollows": []
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "counted": {
+              "bulges": [1],
+              "hollows": []
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["more"],
+    "asks": "parts",
+    "witness": {
+      "sum": "40 − π/2 + 9π/2 = 40 + 4π"
+    }
+  }
+}

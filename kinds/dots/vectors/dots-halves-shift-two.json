@@ -1,0 +1,97 @@
+{
+  "description": "Points moved on both sides of a line of 24 cm, with no goal: each side's way stays 12π.",
+  "scene": {
+    "halves": {
+      "length": 24,
+      "unit": "cm",
+      "above": [8],
+      "below": [6, 12, 18],
+      "sum": true
+    },
+    "operations": {
+      "shift": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "dots": {
+        "above": [8],
+        "below": [6, 12, 18]
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 23
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [23],
+            "below": [6, 12, 18]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-below-2",
+            "to": 7
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [23],
+            "below": [6, 7, 18]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-below-3",
+            "to": 23
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [23],
+            "below": [6, 7, 23]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-below-2",
+            "to": 6
+          }
+        },
+        "refused": "past-dot"
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-below-1",
+            "to": 13
+          }
+        },
+        "refused": "past-dot"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

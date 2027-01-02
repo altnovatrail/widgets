@@ -1,0 +1,31 @@
+{
+  "description": "A length written and a point moved on one line.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "told": ["below-1"]
+    },
+    "box": [1, 2, 3, 4, 6],
+    "operations": {
+      "arc": {},
+      "shift": {}
+    },
+    "goal": {
+      "written": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/shift",
+        "message": "no arc beside it: a length written would be of a piece gone"
+      }
+    ]
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "description": "The dividing points moved until the pieces are 3, 4 and 5, in any order: each half circle changes, and the sum under the picture stays 6π.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "sum": true
+    },
+    "operations": {
+      "shift": {}
+    },
+    "goal": {
+      "pieces": [3, 4, 5]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "dots": {
+        "above": [2, 6],
+        "below": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 3
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [3, 6],
+            "below": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-2",
+            "to": 7
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [3, 7],
+            "below": []
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-2",
+            "to": 8
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [2, 8],
+            "below": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 5
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [5, 8],
+            "below": []
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 2
+          }
+        },
+        "refused": "there"
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 6
+          }
+        },
+        "refused": "past-dot"
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 0
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 12
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 2.5
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-3",
+            "to": 4
+          }
+        },
+        "refused": "no-dot"
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-below-1",
+            "to": 4
+          }
+        },
+        "refused": "no-dot"
+      },
+      {
+        "move": {
+          "shift": 3
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 3
+            }
+          },
+          {
+            "shift": {
+              "dot": "dot-above-2",
+              "to": 7
+            }
+          }
+        ],
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 3
+            }
+          },
+          {
+            "shift": {
+              "dot": "dot-above-2",
+              "to": 8
+            }
+          }
+        ],
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 4
+            }
+          },
+          {
+            "shift": {
+              "dot": "dot-above-2",
+              "to": 7
+            }
+          }
+        ],
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 4
+            }
+          },
+          {
+            "shift": {
+              "dot": "dot-above-2",
+              "to": 9
+            }
+          }
+        ],
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 5
+            }
+          },
+          {
+            "shift": {
+              "dot": "dot-above-2",
+              "to": 8
+            }
+          }
+        ],
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 5
+            }
+          },
+          {
+            "shift": {
+              "dot": "dot-above-2",
+              "to": 9
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "dots": {
+          "above": [3, 7],
+          "below": []
+        }
+      },
+      {
+        "dots": {
+          "above": [3, 8],
+          "below": []
+        }
+      },
+      {
+        "dots": {
+          "above": [4, 7],
+          "below": []
+        }
+      },
+      {
+        "dots": {
+          "above": [4, 9],
+          "below": []
+        }
+      },
+      {
+        "dots": {
+          "above": [5, 8],
+          "below": []
+        }
+      },
+      {
+        "dots": {
+          "above": [5, 9],
+          "below": []
+        }
+      }
+    ]
+  }
+}

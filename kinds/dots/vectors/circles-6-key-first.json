@@ -1,0 +1,204 @@
+{
+  "description": "A sheet of 6 by 4 with a hollow of radius 2 on the left and one of radius 1 below, a bulge of 2 on the right and one of 1 above. The left hollow takes the bulge of its own radius and no other.",
+  "scene": {
+    "arcs": {
+      "sheet": [6, 4],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 2,
+          "radius": 2,
+          "way": "out"
+        },
+        {
+          "side": "top",
+          "at": 3,
+          "radius": 1,
+          "way": "out"
+        },
+        {
+          "side": "bottom",
+          "at": 3,
+          "radius": 1,
+          "way": "in"
+        }
+      ]
+    },
+    "operations": {
+      "fit": {}
+    },
+    "goal": {
+      "fitted": [1]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "fitted": [null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 1
+          }
+        },
+        "state": {
+          "fitted": [1, null]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "back": 1
+        },
+        "state": {
+          "fitted": [null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 1
+          }
+        },
+        "state": {
+          "fitted": [1, null]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fit": {
+            "bulge": 2,
+            "hollow": 2
+          }
+        },
+        "state": {
+          "fitted": [null, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 1
+          }
+        },
+        "state": {
+          "fitted": [1, 2]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fit": {
+            "bulge": 2,
+            "hollow": 1
+          }
+        },
+        "refused": "other-radius"
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 2
+          }
+        },
+        "refused": "other-radius"
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 3,
+            "hollow": 1
+          }
+        },
+        "refused": "no-bulge"
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 3
+          }
+        },
+        "refused": "no-hollow"
+      },
+      {
+        "move": {
+          "back": 1
+        },
+        "refused": "not-moved"
+      },
+      {
+        "move": {
+          "back": 3
+        },
+        "refused": "no-bulge"
+      },
+      {
+        "move": {
+          "back": "1"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": "1",
+            "hollow": 1
+          }
+        },
+        "refused": "no-bulge"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "fit": {
+              "bulge": 1,
+              "hollow": 1
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "fitted": [1, null]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Pieces asked that do not make the line.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "sum": true
+    },
+    "operations": {
+      "shift": {}
+    },
+    "goal": {
+      "pieces": [3, 4, 6]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pieces",
+        "message": "pieces that make the line, 12"
+      }
+    ]
+  }
+}

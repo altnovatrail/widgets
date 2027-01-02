@@ -249,7 +249,9 @@ describe("what the panel says after a tap", () => {
         for (const state of states) {
           const held = heldOf(scene, state);
           const { copies } = stateLaid(l, held);
-          for (const t of targets(scene, l, copies, [], undefined, held.walked)) {
+          const { walked, joined, marks, turned } = held;
+          const reach = targets(scene, l, copies, [], undefined, walked, joined, marks.led, turned);
+          for (const t of reach) {
             const taken = t.move && dots.play(scene, state, t.move, { version: 0, seed: "0" });
             const reason = t.refused ?? (taken?.ok === false ? taken.reason : undefined);
             if (reason === undefined) continue;

@@ -331,6 +331,10 @@ describe("the handles of the moves", () => {
       "slide",
       "link",
       "pass",
+      "fit",
+      "back",
+      "shift",
+      "arc",
       "suppose",
       "choose",
     ]) {

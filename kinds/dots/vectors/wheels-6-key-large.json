@@ -1,0 +1,54 @@
+{
+  "description": "A line of 12 m, a half circle under the whole of it and one over each of its pieces, 2, 4 and 6: the large one is 6π long.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": []
+    },
+    "box": [3, 6, 12],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "way": "below"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "chosen": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "sum": "6π"
+    }
+  }
+}

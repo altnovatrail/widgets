@@ -1,0 +1,26 @@
+{
+  "description": "Five pieces all different: too many orders, each of which answers.",
+  "scene": {
+    "halves": {
+      "length": 20,
+      "above": [1, 2, 3, 4]
+    },
+    "operations": {
+      "shift": {}
+    },
+    "goal": {
+      "pieces": [2, 3, 4, 5, 6]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pieces",
+        "message": "pieces of at most 60 orders, each of which answers"
+      }
+    ]
+  }
+}

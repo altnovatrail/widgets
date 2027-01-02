@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R324.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R325.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -7471,3 +7471,24 @@
 - the key by every set tried — it holds a board of 16 cells and no more, and serves as the test.
 
 — *Consequence:* `kinds/cells/` — `alone.ts`, `aloneParts.ts`, `boards.ts`, `boxes.ts`, `triangles.ts`, `bounce.ts`, `shots.ts`, `path.ts`, `registry.ts`, `cells.schema.json`, `cells.handles.json`, the vectors `symmetry-6-*`, `colourings-6-*`, `sure-to-get-6-*`, `cells-triangles-*`, `cells-bounce-*` and `cells-shots-*`; `drawing/cells/` — `aloneTriangles.ts`, `aloneBounce.ts`, `aloneShots.ts`, `aloneText.ts`, `flatAlone.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/cells-mirrors-colours-boxes-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Half circles on a figure and on a line, of `dots`
+
+**R324. Half circles are two pictures of `dots`: the member `arcs`, on the sides of a figure on squared paper, where a bulge is moved into a hollow of its own radius, and the member `halves`, on the pieces of a line, whose dividing points move while the length stays. A length and an area are exact, a fraction and a fraction of π, and π is its sign, never a decimal. The schema is 1.17.**
+- **A bulge fits by its radius alone**, turned as it must be, and the panel says both radii where they differ.
+- **An area is asked only where the round parts cancel**, and a length only where it is a whole number of π; what is left of π is said in the refusal.
+- **The way straightened is drawn to the picture's scale** under it, in the colours of its half circles, so the eye sees that it stays.
+- **A dividing point goes by two arrows**, a unit a tap, and answers at any order of the pieces asked.
+- **Half a π is written by no number of the box**: a half circle on an odd piece shows its length only where the scene tells it or the tutor adds it up.
+
+— *Why:* the point of the first lesson is that the round parts cancel, so the move has to be the one that cancels them and has to refuse a piece of another size with the reason. The point of the second is that the sum does not depend on where the line is cut, so a child moves the cuts and watches a strip that does not change. With 3.14 in place of π both would be arithmetic with a remainder, and 6π and 18.84 would be two answers to one question.
+
+— *Rejected:*
+- one member for both — an area on paper and a length on a line have no member, no goal but one, and no move in common;
+- a bulge dragged by the finger — on a phone it hides the hollow it goes to; two taps do the same as everywhere on this panel;
+- a bulge that shrinks or grows to fit — it is the mistake the lesson is about;
+- the point dragged or put by a tap on its place — at 288 px the units of a line of 24 are closer than a finger tells apart;
+- the lengths of the pieces typed, halves of π among them — the lesson asks for what does not change, and a box of fractions of π is another lesson;
+- the sum alone with no strip — a number that stays could be a number not worked out again.
+
+— *Consequence:* `kinds/dots/` — `pi.ts`, `arcs.ts`, `halves.ts`, `rounds.ts`, `roundsParts.ts`, `roundsSchema.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `suppose.ts`, `schema.ts`, `dots.schema.json`, `dots.handles.json`, the vectors `circles-6-*`, `wheels-6-*`, `dots-arcs-*`, `dots-halves-*` and `dots-fit-on-a-line`; `drawing/dots/` — `roundsForm.ts`, `arcsLay.ts`, `arcsShown.ts`, `halvesLay.ts`, `halvesShown.ts`, `rounds.ts`, `roundsText.ts`, `layout.ts`, `showing.ts`, `shown.ts`, `stickShown.ts`, `gesture.ts`, `handles.ts`, `dotsDrawing.ts`, `text.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `template/dots-rounds-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

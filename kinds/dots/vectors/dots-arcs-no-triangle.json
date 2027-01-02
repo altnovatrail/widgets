@@ -1,0 +1,26 @@
+{
+  "description": "Legs whose longest side is no whole number.",
+  "scene": {
+    "arcs": {
+      "triangle": [5, 11]
+    },
+    "box": [30, 60, 78],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/arcs/triangle",
+        "message": "two legs whose longest side is a whole number"
+      }
+    ]
+  }
+}

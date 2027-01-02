@@ -10,6 +10,7 @@ import type { Json } from "../../cores/kind.ts";
 import { type Angles, sidesOf } from "../../kinds/dots/angles.ts";
 import file from "../../kinds/dots/dots.handles.json" with { type: "json" };
 import schema from "../../kinds/dots/dots.schema.json" with { type: "json" };
+import { allArcs, dotPart, halvesSides } from "../../kinds/dots/halves.ts";
 import { dots } from "../../kinds/dots/index.ts";
 import type { Move, Scene, State } from "../../kinds/dots/kind.ts";
 import type { Regions } from "../../kinds/dots/regions.ts";
@@ -80,6 +81,10 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("tick" in move) return { name: "tick", args: { side: move.tick } };
   if ("fill" in move) return { name: "fill", args: move.fill as unknown as Json };
   if ("pass" in move) return { name: "pass", args: move.pass as unknown as Json };
+  if ("fit" in move) return { name: "fit", args: move.fit as unknown as Json };
+  if ("back" in move) return { name: "back", args: { bulge: move.back } };
+  if ("shift" in move) return { name: "shift", args: move.shift as unknown as Json };
+  if ("arc" in move) return { name: "arc", args: move.arc as unknown as Json };
   if ("apart" in move) return { name: "apart", args: move.apart as Json };
   if ("height" in move) return { name: "height", args: move.height as Json };
   return { name: "", args: {} };
@@ -185,6 +190,30 @@ describe("the arguments of the handles of dots", () => {
         expect(handles.fits("tick", { side }), name).toBe(true);
       }
     }
+    for (const { file: name, scene: s } of allVectors) {
+      if (s.rounds?.of !== "arcs") continue;
+      for (const bulge of s.rounds.bulges.keys()) {
+        expect(handles.fits("back", { bulge: bulge + 1 }), name).toBe(true);
+        for (const hollow of s.rounds.hollows.keys()) {
+          expect(handles.fits("fit", { bulge: bulge + 1, hollow: hollow + 1 }), name).toBe(true);
+        }
+      }
+    }
+    for (const { file: name, scene: s } of allVectors) {
+      if (s.rounds?.of !== "halves") continue;
+      const { length, dots: points } = s.rounds;
+      for (const { part } of allArcs(s.rounds, points)) {
+        for (const pi of s.box) expect(handles.fits("arc", { at: part, pi }), name).toBe(true);
+      }
+      for (const side of halvesSides) {
+        for (const i of (points[side] ?? []).keys()) {
+          expect(handles.fits("shift", { dot: dotPart(side, i + 1), to: 1 }), name).toBe(true);
+          expect(handles.fits("shift", { dot: dotPart(side, i + 1), to: length - 1 }), name).toBe(
+            true,
+          );
+        }
+      }
+    }
     for (const { file: name, scene: s } of allVectors.filter((v) => v.scene.regions !== null)) {
       const { points, shares, slide } = s.regions as Regions;
       const [first] = points as [Regions["points"][number]];
@@ -256,6 +285,18 @@ describe("the arguments of the handles of dots", () => {
       ["pass", { from: "ABE" }],
       ["pass", { from: "ABE", to: "AC" }],
       ["pass", { from: "ABE", to: "acd" }],
+      ["fit", { bulge: 1 }],
+      ["fit", { bulge: 5, hollow: 1 }],
+      ["back", { bulge: 0 }],
+      ["back", {}],
+      ["shift", { dot: "dot-above-5", to: 3 }],
+      ["shift", { dot: "dot-above-1", to: 24 }],
+      ["shift", { dot: "above-1", to: 3 }],
+      ["arc", { at: "above-6", pi: 3 }],
+      ["arc", { at: "above-1", pi: 2.5 }],
+      ["suppose", { counted: { bulges: [1] } }],
+      ["suppose", { taken: {} }],
+      ["suppose", { taken: { above: ["4/2"] } }],
       ["link", { points: ["A", "A"] }],
       ["link", { points: ["A"] }],
       ["slide", { top: 25 }],
@@ -281,7 +322,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are twenty-three moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are twenty-seven moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -304,6 +345,10 @@ describe("the arguments of the handles of dots", () => {
       ["tick", "solve"],
       ["fill", "solve"],
       ["pass", "solve"],
+      ["fit", "solve"],
+      ["back", "solve"],
+      ["shift", "solve"],
+      ["arc", "solve"],
       ["suppose", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
@@ -554,6 +599,10 @@ describe("the handles of dots through the shell", () => {
       tick: { side: "AB" },
       fill: { at: "BAC", degrees: 30 },
       pass: { from: "ABE", to: "ACD" },
+      fit: { bulge: 1, hollow: 1 },
+      back: { bulge: 1 },
+      shift: { dot: "dot-above-1", to: 3 },
+      arc: { at: "above-1", pi: 2 },
       suppose: { halves: "in-twos" },
       choose: { thing: 3 },
       show_figures: { size: 1 },

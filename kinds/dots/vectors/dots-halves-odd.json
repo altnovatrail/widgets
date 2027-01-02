@@ -1,0 +1,77 @@
+{
+  "description": "A half circle on an odd piece has half a π, which no number of the box is: it is not written.",
+  "scene": {
+    "halves": {
+      "length": 9,
+      "above": [2, 5],
+      "told": ["above-2"]
+    },
+    "box": [1, 2, 3],
+    "operations": {
+      "arc": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "arcs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "arc": {
+            "at": "above-1",
+            "pi": 1
+          }
+        },
+        "state": {
+          "arcs": [
+            {
+              "at": "above-1",
+              "pi": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "arc": {
+            "at": "above-3",
+            "pi": 2
+          }
+        },
+        "state": {
+          "arcs": [
+            {
+              "at": "above-1",
+              "pi": 1
+            },
+            {
+              "at": "above-3",
+              "pi": 2
+            }
+          ]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "arc": {
+            "at": "above-2",
+            "pi": 1
+          }
+        },
+        "refused": "known"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -43,7 +43,9 @@
 // it on, prolong, or ticks it as equal, tick; a tap on an angle and then on one equal to it carries
 // it there, carry, or then on a number of the box writes it, fill, as anglesPlay.ts has them. On a
 // picture of areas a tap slides a triangle's tip, slide, two join two points, link, and two on pieces
-// pass an area on, pass, as regionsPlay.ts has them.
+// pass an area on, pass, as regionsPlay.ts has them. On a figure with half circles a tap on a bulge
+// and one on a hollow moves it there, fit, and back takes it out; on a line with them a dividing
+// point is moved, shift, and a half circle's length written, arc, as rounds.ts has them.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import type { Angles } from "./angles.js";
@@ -120,6 +122,18 @@ import {
   type Worked,
   workedOf,
 } from "./regionsPlay.js";
+import {
+  dotsJson,
+  meetsTurned,
+  playRounds,
+  type Rounds,
+  type RoundsMove,
+  roundsAnswer,
+  roundsOperations,
+  type Turned,
+  turnedOf,
+  waysOn,
+} from "./rounds.js";
 import { measuredSides, roundAsked } from "./scaled.js";
 import {
   type Area,
@@ -187,7 +201,8 @@ export interface Made {
  * two of them make, or the fewest strokes that draw a figure or how many of its points an odd number
  * of lines meets at, both `strokes`, or the two ends of the one stroke that draws it or the two equal
  * sides of a triangle, both `ends`, or what a goal asks of a sheet cut apart, of a triangle, of a
- * ring of points, of angles or of areas, `figured`; each null with no goal and where the goal asks another.
+ * ring of points, of angles, of areas or of half circles, `figured`; each null with no goal and
+ * where the goal asks another.
  */
 export type Scene = SceneRead & {
   readonly figures: readonly Figure[] | null;
@@ -235,12 +250,16 @@ export interface Measured {
  * drawn, and where its top stands, where it plays apart, height and slide; the lines between the
  * points of a ring, by their parts in the ring's order, where it plays link; the marks on a picture of angles, as anglesPlay.ts has
  * them, where it plays their operations; the pieces of a picture of areas an area was passed on to,
- * where it plays pass; the supposition laid over the picture, or null, where it plays
- * suppose; and the thing of the box chosen, a number or a sum by its ID, or null, where it plays
- * choose.
+ * where it plays pass; the bulge in each hollow, where a line's dividing points stand, and the
+ * lengths written on its half circles, where it plays fit, shift and arc; the supposition laid over
+ * the picture, or null, where it plays suppose; and the thing of the box chosen, a number or a sum
+ * by its ID, or null, where it plays choose.
  */
 export type State = MarksState & {
   readonly passed?: readonly string[];
+  readonly fitted?: Turned["fitted"];
+  readonly dots?: ReturnType<typeof dotsJson>;
+  readonly arcs?: Turned["arcs"];
   readonly picked?: readonly number[];
   readonly kept?: readonly Copy[];
   readonly checked?: readonly string[];
@@ -270,7 +289,9 @@ export type State = MarksState & {
  * out; two halves of squares joined, by their cells' parts; the point of a figure the pencil is set
  * down at or led to; a sheet's parts drawn apart or back, a triangle's height drawn or taken away,
  * its top slid to a place of its side, two points of a ring joined or parted; a side led on or ticked,
- * an angle carried to another or its number written; an area passed on to a piece; how an option reads the picture; a tap on a thing of the box.
+ * an angle carried to another or its number written; an area passed on to a piece; a bulge moved
+ * into a hollow or back, a dividing point moved, a half circle's length written; how an option
+ * reads the picture; a tap on a thing of the box.
  */
 export type Move =
   | { readonly pick: number }
@@ -291,6 +312,7 @@ export type Move =
   | { readonly link: readonly [string, string] }
   | AnglesMove
   | PassMove
+  | RoundsMove
   | { readonly suppose: Supposed }
   | { readonly choose: number | string };
 
@@ -524,6 +546,10 @@ export function linksOf(scene: Scene, state: State): readonly string[] {
     : [];
 }
 
+/** What a state holds of a picture of half circles; nothing on any other scene. */
+export const turnedAt = (scene: Scene, state: State): Turned =>
+  turnedOf(scene.rounds, scene.plays, scene.box, isObject(state) ? state : {});
+
 /** What a state holds marked on a picture of angles; nothing on any other scene. */
 export const marksAt = (scene: Scene, state: State): Marks =>
   marksOf(scene.angles, scene.plays, scene.box, state);
@@ -581,6 +607,7 @@ interface Held {
   readonly links: readonly string[];
   readonly marks: Marks;
   readonly passed: readonly string[];
+  readonly turned: Turned;
   readonly supposed: Supposed | null;
   readonly chosen: number | string | null;
 }
@@ -604,6 +631,7 @@ const heldOf = (scene: Scene, state: State): Held => ({
   links: linksOf(scene, state),
   marks: marksAt(scene, state),
   passed: workedAt(scene, state).passed,
+  turned: turnedAt(scene, state),
   supposed: supposedOf(scene, state),
   chosen: chosenOf(scene, state),
 });
@@ -629,6 +657,9 @@ function stateOf(scene: Scene, held: Held): State {
     ...(scene.plays.has("link") ? { links: held.links } : {}),
     ...marksState(scene.plays, held.marks),
     ...(scene.plays.has("pass") ? { passed: held.passed } : {}),
+    ...(scene.plays.has("fit") ? { fitted: held.turned.fitted } : {}),
+    ...(scene.plays.has("shift") ? { dots: dotsJson(held.turned.dots) } : {}),
+    ...(scene.plays.has("arc") ? { arcs: held.turned.arcs } : {}),
     ...(scene.plays.has("suppose") ? { supposed: held.supposed } : {}),
     ...(scene.plays.has("choose") ? { chosen: held.chosen } : {}),
   };
@@ -887,6 +918,12 @@ const nextOnRegions = (scene: Scene, state: State): readonly Move[] =>
     ? movesOn(scene.regions, scene.plays, workedAt(scene, state), scene.goal.regions)
     : [];
 
+/** Every move on a picture of half circles that leads to its goal. */
+const nextTurns = (scene: Scene, state: State): readonly Move[] =>
+  scene.rounds !== null && scene.goal !== null && "rounds" in scene.goal
+    ? waysOn(scene.rounds, turnedAt(scene, state), scene.goal.rounds)
+    : [];
+
 /** The next side in order said by the short ones it is, the one measure the solver tries. */
 function nextMeasured(scene: Scene, state: State): Move[] {
   // Beside an answer to choose, the sides said bring a state no nearer to another goal than theirs.
@@ -975,6 +1012,23 @@ function passArea(scene: Scene, held: Held, value: unknown): Played<State> {
     : { ok: true, state: stateOf(scene, { ...held, passed, supposed: null }) };
 }
 
+/**
+ * A bulge moved into a hollow or back, a dividing point moved, or a half circle's length written.
+ */
+function turn(
+  scene: Scene,
+  held: Held,
+  name: (typeof roundsOperations)[number] | "back",
+  value: unknown,
+): Played<State> {
+  // A scene plays these on a picture of half circles alone, as it is read.
+  const turned = playRounds(scene.rounds as Rounds, held.turned, scene.box, name, value);
+  return typeof turned === "string"
+    ? refuse(turned)
+    : // What the learner made would be taken for an option's, which goes.
+      { ok: true, state: stateOf(scene, { ...held, turned, supposed: null }) };
+}
+
 /** How an option reads the picture laid over it, in place of any before; the very same let go. */
 function suppose(scene: Scene, held: Held, value: unknown): Played<State> {
   const read = supposition(scene, value);
@@ -983,9 +1037,12 @@ function suppose(scene: Scene, held: Held, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, { ...held, supposed }) };
 }
 
-/** The operation a move is of, by its one member's name: a copy let go is of keep. */
+/**
+ * The operation a move is of, by its one member's name: a copy let go is of keep, a bulge taken
+ * back of fit.
+ */
 function operationOf(name: string | undefined): OperationName | undefined {
-  const operation = name === "drop" ? "keep" : name;
+  const operation = name === "drop" ? "keep" : name === "back" ? "fit" : name;
   return operationNames.find((known) => known === operation);
 }
 
@@ -1066,6 +1123,9 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   const marks = angleOperations.find((name) => name === operation);
   if (marks !== undefined) return markAngles(scene, held, marks, m[marks]);
   if ("pass" in m) return passArea(scene, held, m.pass);
+  if ("back" in m) return turn(scene, held, "back", m.back);
+  const turned = roundsOperations.find((name) => name === operation);
+  if (turned !== undefined) return turn(scene, held, turned, m[turned]);
   if ("suppose" in m) return suppose(scene, held, m.suppose);
   if ("pick" in m) {
     if (!isPiece(scene, m.pick)) return refuse("no-piece");
@@ -1104,6 +1164,10 @@ function asks(scene: Scene): Ask<State> {
     return { key: "max", measure: (state) => linksOf(scene, state).length };
   }
   if (figured !== null) return { key: "value", ...figured };
+  if (goal !== null && "rounds" in goal && ends === null) {
+    // Each way to fill the hollows asked, and each order of the pieces, answers as well as another.
+    return { key: "count" };
+  }
   if (goal !== null && "stroke" in goal && goal.stroke === "one-stroke") {
     // Every state that meets it has every line drawn: the greatest count is the only one.
     return { key: "max", measure: (state) => drawnOf(scene, state).lines.length };
@@ -1538,6 +1602,13 @@ function countedOf(
     const figured = regionsAnswer(scene.regions as Regions, goal.regions, errors);
     return figured === undefined ? undefined : { ...nothing, figured };
   }
+  if ("rounds" in goal) {
+    // The goal is read on a picture of half circles alone.
+    const answer = roundsAnswer(scene.rounds as Rounds, goal.rounds, errors);
+    if (answer === undefined) return undefined;
+    if (answer === null) return nothing;
+    return "parts" in answer ? { ...nothing, ends: answer } : { ...nothing, figured: answer };
+  }
   if ("sheet" in goal || "triangle" in goal || "ring" in goal) {
     const figured = figuredOf(scene, goal, errors);
     return figured === undefined ? undefined : { ...nothing, figured };
@@ -1657,12 +1728,17 @@ function stickMoves(scene: Scene, state: State): readonly Move[] {
  * and one carried to another not equal to it, not-equal; on a picture of areas, a line drawn where
  * one lies from the start, line-there, or across one where no point is, crosses, and an area passed
  * to no piece, no-piece, from a piece to itself, itself, between two that are known, has-area, or two that
- * are not, no-area, or to one with no base on its line, no-base; a supposition of another form than the
- * picture takes, not-a-move, or of a side the figure lacks, no-side, of an outer rectangle no path
- * makes, no-outer, or of a stick or a stroke that cannot go so, by the code of its move; and a
- * choice of a thing the box lacks, not-in-box. A piece picked again is let go, and so are the thing
- * chosen and the very bands checked, and the very supposition laid; a stick laid stays, and so do
- * two halves joined and a line drawn.
+ * are not, no-area, or to one with no base on its line, no-base; on half circles, a bulge, a
+ * hollow, a dividing point or a half circle the picture has not, no-bulge, no-hollow, no-dot and
+ * no-arc, a bulge moved already, moved, or into a hollow that is filled, filled, or has another
+ * radius, other-radius, one taken back that was not moved, not-moved, a point moved to where it
+ * stands, there, off the line, no-place, or past another, past-dot, and a length written where one
+ * is told, known, or on an odd piece, half-pi; a supposition of another form than the picture
+ * takes, not-a-move, or of a side the figure lacks, no-side, of an outer rectangle no path makes,
+ * no-outer, or of a stick or a stroke that cannot go so, by the code of its move; and a choice of a
+ * thing the box lacks, not-in-box. A piece picked again is let go, and so are the thing chosen and
+ * the very bands checked, and the very supposition laid; a stick laid stays, and so do two halves
+ * joined and a line drawn.
  */
 export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -1678,12 +1754,14 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (counted === undefined) return { ok: false, errors };
       const scene: Scene = { ...read.scene, ...counted };
       const count = countOf(scene);
-      // A box of lengths to write, or of short sides, holds what the sides take, not the answer, but
-      // where the numbers of the sides are listed: then the answer is another number of it.
+      // A box of lengths to write, on sides or on half circles, or of short sides, holds what the
+      // sides take, not the answer, but where the numbers of the sides are listed: then the answer
+      // is another number of it.
       const { sideNumbers } = scene;
       const boxed =
         scene.box.length + scene.sums.length > 0 &&
         !scene.plays.has("write") &&
+        !scene.plays.has("arc") &&
         (!scene.plays.has("measure") || sideNumbers !== null);
       if (count !== null && boxed && count > maxNumber) {
         // No box can hold such a count, so the scene is told that, not that its box lacks it.
@@ -1725,6 +1803,7 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         links: [],
         marks: unmarked(scene.angles),
         passed: [],
+        turned: turnedOf(scene.rounds, scene.plays, scene.box, {}),
         supposed: null,
         chosen: null,
       }),
@@ -1740,11 +1819,12 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // halves not joined yet, where the goal is every one joined; the next point of a stroke that
     // draws the rest of the figure, where the goal is one; the next line of one way to join a ring; the
     // next mark on a picture of angles that leads to its goal; on a picture of areas the slide to the
-    // place asked, each line that answers, the wrong ones taken off first, and each pass;
-    // then each thing of the box in its
-    // order. No copy is let go, no band is checked, no reading supposed, no sheet drawn apart, no
-    // height drawn, no top slid and under any other goal no
-    // step pushed and no half joined: each lays what a figure is and brings no state to the goal.
+    // place asked, each line that answers, the wrong ones taken off first, and each pass; each
+    // bulge into a hollow asked, each point towards an order of the pieces asked, and the next half
+    // circle's length; then each thing of the box in its order. No copy is let go, no band is
+    // checked, no reading supposed, no sheet drawn apart, no height drawn, no top slid and under
+    // any other goal no step pushed and no half joined: each lays what a figure is and brings no
+    // state to the goal.
     moves(scene: Scene, state: State): readonly Move[] {
       const laid = laidPlaces(scene, state);
       return [
@@ -1768,6 +1848,7 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         ...nextLinks(scene, state),
         ...nextMarks(scene, state),
         ...nextOnRegions(scene, state),
+        ...nextTurns(scene, state),
         ...(scene.plays.has("choose")
           ? [...answersOf(scene), ...scene.sums.map((sum) => sum.id)].map(
               (thing): Move => ({ choose: thing }),
@@ -1792,6 +1873,9 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (goal !== null && "regions" in goal && scene.regions !== null) {
         const worked = workedAt(scene, state);
         if (meetsWorked(scene.regions, scene.plays, worked, goal.regions)) return true;
+      }
+      if (goal !== null && "rounds" in goal && scene.rounds !== null) {
+        if (meetsTurned(scene.rounds, turnedAt(scene, state), goal.rounds)) return true;
       }
       if (asksDrawing(goal)) return false;
       if (drawsWhole(scene)) return isWhole(scene.drawing, drawnOf(scene, state));

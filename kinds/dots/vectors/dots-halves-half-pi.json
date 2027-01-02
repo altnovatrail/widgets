@@ -1,0 +1,29 @@
+{
+  "description": "A way asked that has half a π: no box holds it.",
+  "scene": {
+    "halves": {
+      "length": 20,
+      "unit": "m",
+      "above": [3, 9],
+      "below": [10]
+    },
+    "box": [3, 6, 10],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "way": "above-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/way",
+        "message": "a whole number of π: it comes to 3π/2"
+      }
+    ]
+  }
+}

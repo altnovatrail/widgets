@@ -1,0 +1,53 @@
+{
+  "description": "The same with the odd piece's length not told: a number on it is refused.",
+  "scene": {
+    "halves": {
+      "length": 9,
+      "above": [2, 5]
+    },
+    "box": [1, 2, 3],
+    "operations": {
+      "arc": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "arcs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "arc": {
+            "at": "above-2",
+            "pi": 2
+          }
+        },
+        "refused": "half-pi"
+      },
+      {
+        "move": {
+          "arc": {
+            "at": "above-3",
+            "pi": 2
+          }
+        },
+        "state": {
+          "arcs": [
+            {
+              "at": "above-3",
+              "pi": 2
+            }
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

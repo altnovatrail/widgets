@@ -12,9 +12,10 @@
 // sticks it moves or the stroke it draws; on a figure to draw, the lines drawn and the point the
 // pencil stands at; a sheet's parts together or apart, a triangle by where its top stands with its
 // height, and the lines of a ring of points; the lines a picture of angles leads on, its arcs, its
-// ticks and its words; the areas a picture of areas tells, its lines and the place of its tip; and, while the tutor shows the solver's work, what that showing tells of it:
-// the figures shown, the answer framed or ringed, the sticks shared, the squares shaded and the
-// places a move puts a stick on or takes it from.
+// ticks and its words; the areas a picture of areas tells, its lines and the place of its tip; the
+// half circles of a figure or of a line; and, while the tutor shows the solver's work, what that
+// showing tells of it: the figures shown, the answer framed or ringed, the sticks shared, the
+// squares shaded and the places a move puts a stick on or takes it from.
 
 import type { Marks } from "../../kinds/dots/anglesPlay.js";
 import { bandPart, type Laid, sidePart } from "../../kinds/dots/bands.js";
@@ -41,6 +42,7 @@ import {
   symbolsAt,
   tallyAt,
   topsOf,
+  turnedAt,
   walkedOf,
   workedAt,
   writtenOf,
@@ -48,6 +50,7 @@ import {
 import { pointPart } from "../../kinds/dots/pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart, type Way } from "../../kinds/dots/plane.js";
 import type { Worked } from "../../kinds/dots/regionsPlay.js";
+import type { Turned } from "../../kinds/dots/rounds.js";
 import { PART_PART } from "../../kinds/dots/scaled.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
@@ -64,6 +67,8 @@ import { boxParts, type Layout, type PanelPart, pathOf, pictureParts, SIZES } fr
 import { type LaidPlane, lengthWords, type Outer, outerSupposed, planeLaid } from "./plane.js";
 import { type RegionsHeld, regionsFigures, regionsParts, regionsTold } from "./regionsShown.js";
 import { type RingHeld, ringFigures, ringStageParts, ringTold } from "./ring.js";
+import { roundsFigures, roundsParts, roundsTold } from "./rounds.js";
+import type { RoundsHeld } from "./roundsForm.js";
 import { type SheetHeld, sheetFigures, sheetStageParts, sheetTold } from "./sheet.js";
 import { SHOWN_PART, type Showing, type ShownLaid, shownLaid } from "./shown.js";
 import { squaresLaid } from "./squares.js";
@@ -134,6 +139,8 @@ export interface Held {
   readonly marks: Marks;
   /** What the learner did on a picture of areas: the tip's place, the lines, the areas passed on. */
   readonly worked: Worked;
+  /** What the learner did with half circles: the bulges moved, the points, the lengths written. */
+  readonly turned: Turned;
   /** How an option reads the picture; null where none is supposed. */
   readonly supposed: Supposed | null;
 }
@@ -184,6 +191,7 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   links: linksOf(scene, state),
   marks: marksAt(scene, state),
   worked: workedAt(scene, state),
+  turned: turnedAt(scene, state),
   supposed: supposedOf(scene, state),
 });
 
@@ -238,7 +246,22 @@ const regionsHeld = ({ worked, supposed }: Held, chosen: string | undefined): Re
   chosen,
 });
 
-/** What a state lays of a sheet cut apart, of a triangle, of a ring, of angles or of areas; undefined on any other scene. */
+/**
+ * What it holds of a picture of half circles, with an option's reading of it and the part chosen.
+ */
+export const roundsHeld = (
+  { turned, supposed }: Pick<Held, "turned" | "supposed">,
+  chosen: string | undefined,
+): RoundsHeld => ({
+  turned,
+  supposed: supposed !== null && ("counted" in supposed || "taken" in supposed) ? supposed : null,
+  chosen,
+});
+
+/**
+ * What a state lays of a sheet cut apart, of a triangle, of a ring, of angles, of areas or of half
+ * circles; undefined on any other scene.
+ */
 function figuredLaid(
   l: Layout,
   held: Held,
@@ -249,10 +272,14 @@ function figuredLaid(
   if (l.triangles !== null) return triangleFigures(l.triangles, trianglesHeld(held), lang);
   if (l.angles !== null) return anglesFigures(l.angles, anglesHeld(held, chosen));
   if (l.regions !== null) return regionsFigures(l.regions, regionsHeld(held, chosen));
+  if (l.rounds !== null) return roundsFigures(l.rounds, roundsHeld(held, chosen));
   return l.ring === null ? undefined : ringFigures(l.ring, ringHeld(l, held, chosen), lang);
 }
 
-/** The parts of a sheet, of a triangle, of a ring, of angles or of areas at a state, in the kind's order. */
+/**
+ * The parts of a sheet, of a triangle, of a ring, of angles, of areas or of half circles at a
+ * state, in the kind's order.
+ */
 const figuredParts = (
   l: Layout,
   held: Held,
@@ -264,6 +291,7 @@ const figuredParts = (
   ...(l.ring === null ? [] : ringStageParts(l.ring, ringHeld(l, held, chosen), lang)),
   ...(l.angles === null ? [] : anglesParts(l.angles, anglesHeld(held, chosen), lang)),
   ...(l.regions === null ? [] : regionsParts(l.regions, regionsHeld(held, chosen), lang)),
+  ...(l.rounds === null ? [] : roundsParts(l.rounds, roundsHeld(held, chosen), lang)),
 ];
 
 export interface StateLaid {
@@ -284,13 +312,14 @@ export interface StateLaid {
    * asked, the steps pushed out and the ladybird; over a figure on squared paper, the halves joined,
    * the squares made and an option's count; over a figure to draw, the lines drawn, its points and
    * the numbers of an option's stroke; or a sheet cut apart, a triangle in its rectangle, a ring of
-   * points, lines with angles marked or a picture of areas, whole.
+   * points, lines with angles marked, a picture of areas or one of half circles, whole.
    */
   readonly lengths: readonly Drawn[];
   /**
    * The side of a plane figure the learner chose to write a length on next, or a number, or the
    * half of a square or the point of a ring chosen to be joined, or the angle chosen to be carried or
-   * written on, or the piece whose area is passed on; none while undefined.
+   * written on, or the piece whose area is passed on, or the half circle or the dividing point;
+   * none while undefined.
    */
   readonly side: string | undefined;
   /** The line of copies; null where the scene keeps none. */
@@ -339,7 +368,8 @@ export function stateLaid(
   const says = l.plane?.taps.has("measure") === true;
   const angled = l.angles?.taps.has("carry") === true || l.angles?.taps.has("fill") === true;
   const passes = l.regions?.taps.has("link") === true || l.regions?.taps.has("pass") === true;
-  const joins = l.squares?.joins === true || l.ring?.links === true || angled || passes;
+  const turns = (l.rounds?.taps.size ?? 0) > 0;
+  const joins = l.squares?.joins === true || l.ring?.links === true || angled || passes || turns;
   const side = says || l.plane?.taps.has("write") === true || joins ? chosen : undefined;
   const { supposed } = held;
   const counted = supposed !== null && "sides" in supposed ? supposed.sides : [];
@@ -403,8 +433,9 @@ function toldLooks(
     ring,
     angles,
     regions,
-  }: Pick<Layout, "plane" | "stroke" | "sheet" | "ring" | "angles" | "regions">,
-  worked: Worked,
+    rounds,
+  }: Pick<Layout, "plane" | "stroke" | "sheet" | "ring" | "angles" | "regions" | "rounds">,
+  held: Held,
   lang: Language,
 ): Map<string, string> {
   const w = said(lang);
@@ -443,7 +474,10 @@ function toldLooks(
       ...(angles === null ? [] : anglesTold(angles, lang)),
       ...(regions === null
         ? []
-        : regionsTold(regions, worked, told.showing.worked === "next", lang)),
+        : regionsTold(regions, held.worked, told.showing.worked === "next", lang)),
+      ...(rounds === null
+        ? []
+        : roundsTold(rounds, roundsHeld(held, undefined), told.showing.worked === "next", lang)),
     ];
     for (const [id, look] of words) says.set(id, look);
   }
@@ -645,7 +679,7 @@ export function shownParts(
   const more = [
     ...counted.map((id) => [id, w.counted] as const),
     ...withinLooks(l.plane, held, laid.side, lang).filter(([, look]) => look !== ""),
-    ...toldLooks(told, l, held.worked, lang),
+    ...toldLooks(told, l, held, lang),
   ];
   for (const [id, says] of more) {
     const look = looks.get(id);

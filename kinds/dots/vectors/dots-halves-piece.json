@@ -1,0 +1,54 @@
+{
+  "description": "The way along one half circle alone, over the piece of 6.",
+  "scene": {
+    "halves": {
+      "length": 20,
+      "unit": "m",
+      "above": [3, 9],
+      "below": [10]
+    },
+    "box": [3, 6, 10],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "way": "above-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "sum": "3π"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "description": "A line with no half circles.",
+  "scene": {
+    "halves": {
+      "length": 12
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/halves",
+        "message": "half circles above, below or on both sides"
+      }
+    ]
+  }
+}

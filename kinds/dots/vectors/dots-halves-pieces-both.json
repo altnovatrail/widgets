@@ -1,0 +1,29 @@
+{
+  "description": "Pieces asked where both sides have dividing points.",
+  "scene": {
+    "halves": {
+      "length": 24,
+      "unit": "cm",
+      "above": [8],
+      "below": [6, 12, 18],
+      "sum": true
+    },
+    "operations": {
+      "shift": {}
+    },
+    "goal": {
+      "pieces": [4, 20]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pieces",
+        "message": "dividing points on one side alone"
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@
     "errors": [
       {
         "path": "/operations/suppose",
-        "message": "a plane figure, a figure on squared paper, a text, a figure to draw, a sheet cut apart, a triangle in its rectangle, a ring of points, or a picture of angles or of areas, which it reads"
+        "message": "a plane figure, a figure on squared paper, a text, a figure to draw, a sheet cut apart, a triangle in its rectangle, a ring of points, a picture of angles or of areas, or one of half circles, which it reads"
       }
     ]
   }

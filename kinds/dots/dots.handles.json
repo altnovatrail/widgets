@@ -508,8 +508,100 @@
       "class": "solve"
     },
     {
+      "name": "fit",
+      "description": "Move a bulge of a figure on squared paper into a hollow, as the learner does by a tap on one and then on the other: it fits only a hollow of its own radius, and the two cancel, so the area stays. Refused on a bulge or a hollow the figure does not have, on a bulge moved already, on a hollow filled already, on a hollow of another radius, and on a scene that does not play fit. The learner can undo it.",
+      "inputSchema": {
+        "description": "The bulge and the hollow.",
+        "type": "object",
+        "properties": {
+          "bulge": {
+            "description": "The bulge's number, as the scene gives them: its part is \"bulge-<n>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "hollow": {
+            "description": "The hollow's number: its part is \"hollow-<n>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": ["bulge", "hollow"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "back",
+      "description": "Move a bulge back out of the hollow it fills, as the learner does by a tap on it there. Refused on a bulge the figure does not have or one that was not moved, and on a scene that does not play fit. The learner can undo it.",
+      "inputSchema": {
+        "description": "The bulge.",
+        "type": "object",
+        "properties": {
+          "bulge": {
+            "description": "The bulge's number: its part is \"bulge-<n>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": ["bulge"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "shift",
+      "description": "Move a dividing point of a line with half circles to another whole place, as the learner does by a tap on it and then on the arrows, one unit each: the half circles beside it change and the length of them all together stays. Refused on a point the line does not have, past an end of the line or a point beside it, where it stands already, and on a scene that does not play shift. The learner can undo it.",
+      "inputSchema": {
+        "description": "The point and its place.",
+        "type": "object",
+        "properties": {
+          "dot": {
+            "description": "The dividing point as its part is named, \"dot-above-1\" or \"dot-below-2\": its side of the line and its number from the left.",
+            "type": "string",
+            "pattern": "^dot-(above|below)-[1-4]$"
+          },
+          "to": {
+            "description": "How far from the line's left end, in its units.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 23
+          }
+        },
+        "required": ["dot", "to"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "arc",
+      "description": "Write the length of a half circle on a line, a whole number of π out of the box, as the learner does by a tap on the half circle and then on the number: any length is written and nothing is judged, and the very one written there, written again, is let go. Refused on a half circle the line does not have, on one whose length the scene tells, on one of no whole number of π, on a number the box does not hold, and on a scene that does not play arc. The learner can undo it.",
+      "inputSchema": {
+        "description": "The half circle and its length.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The half circle as its part is named, \"above-1\" or \"below-2\": its side of the line and its number from the left.",
+            "type": "string",
+            "pattern": "^(above|below)-[1-5]$"
+          },
+          "pi": {
+            "description": "How many times π, a number of the box: 3 for a length of 3π.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": ["at", "pi"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "suppose",
-      "description": "Lay over the picture how an answer reads it, as an option of a fork does and no tap: the sides of a plane figure it counts; the outer rectangle of a path; the halves on squared paper, every square numbered; the sticks of a text it moves or adds, a ghost where each lay; the stroke it draws, each line numbered; the length of each cut of a sheet, with what they add; the rectangle's area, taken for its triangle's; lines between a ring's points; angles laid one after another in one of them, with their sum, or two sides taken for equal, with the angles across from them; on a picture of areas, those added and taken away, with their sum. One of them, by the scene's picture. It stands in place of any before, and the same again lets it go. It is no answer. Refused where the picture is another or has no such side, angle, figure, stick or outer rectangle, where a stick or a stroke cannot go so, as move and draw are, and on a scene that does not play suppose. The learner can undo it.",
+      "description": "Lay over the picture how an option of a fork reads it, which no tap does: the sides of a plane figure it counts; the outer rectangle of a path; the halves on squared paper, every square numbered; the sticks of a text it moves or adds; the stroke it draws; the length of a sheet's cuts; the rectangle's area, taken for its triangle's; lines between a ring's points; angles laid one after another in one of them, or two sides taken for equal; the areas added and taken away; on a figure with half circles, those counted; on a line of them, the length each is taken for. What is counted is written as a sum. One of them, by the scene's picture. It stands in place of any before, and the same again lets it go. It is no answer. Refused where the picture is another or has no such side, angle, figure, half circle, stick or outer rectangle, where a stick or a stroke cannot go so, as move and draw are, and on a scene that does not play suppose. The learner can undo it.",
       "inputSchema": {
         "description": "The reading: one member.",
         "type": "object",
@@ -673,6 +765,73 @@
             },
             "required": ["add"],
             "unevaluatedProperties": false
+          },
+          "counted": {
+            "description": "The half circles counted on a figure, by their numbers: its bulges are added to the figure's own area and its hollows taken away.",
+            "type": "object",
+            "properties": {
+              "bulges": {
+                "description": "The bulges counted.",
+                "type": "array",
+                "items": {
+                  "description": "A bulge's number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "minItems": 0,
+                "maxItems": 4,
+                "uniqueItems": true
+              },
+              "hollows": {
+                "description": "The hollows counted.",
+                "type": "array",
+                "items": {
+                  "description": "A hollow's number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "minItems": 0,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            },
+            "required": ["bulges", "hollows"],
+            "unevaluatedProperties": false
+          },
+          "taken": {
+            "description": "The length an option takes each half circle of a side for, from the left: each is written there, and their sum.",
+            "type": "object",
+            "properties": {
+              "above": {
+                "description": "The half circles above.",
+                "type": "array",
+                "items": {
+                  "description": "A length in π, whole or of halves, at most 48: \"4\", \"3/2\".",
+                  "type": "string",
+                  "pattern": "^([1-9][0-9]?|[1-9]?[13579]/2)$"
+                },
+                "minItems": 1,
+                "maxItems": 5,
+                "uniqueItems": false
+              },
+              "below": {
+                "description": "Those below.",
+                "type": "array",
+                "items": {
+                  "description": "A length in π, whole or of halves, at most 48: \"4\", \"3/2\".",
+                  "type": "string",
+                  "pattern": "^([1-9][0-9]?|[1-9]?[13579]/2)$"
+                },
+                "minItems": 1,
+                "maxItems": 5,
+                "uniqueItems": false
+              }
+            },
+            "required": [],
+            "unevaluatedProperties": false,
+            "minProperties": 1
           }
         },
         "unevaluatedProperties": false
@@ -681,7 +840,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a thing among the options, as the learner would by a tap on it: a number, or a sum by its ID; the very thing chosen, chosen again, is let go. Refused on a thing the box does not hold, on a number the scene lists for the sides, and on a scene that does not play choose. The learner can undo it.",
+      "description": "Choose a thing among the options, as the learner would by a tap on it: a number, which on a line with half circles is so many times π, or a sum by its ID; the very thing chosen, chosen again, is let go. Refused on a thing the box does not hold, on a number the scene lists for the sides, and on a scene that does not play choose. The learner can undo it.",
       "inputSchema": {
         "description": "The thing to choose.",
         "type": "object",
@@ -757,7 +916,7 @@
     },
     {
       "name": "show_move",
-      "description": "Show the move that makes the answer, in green. On a text of digits, each stick in its new place: where the goal asks which thing one stick moved makes, the move that makes it from the text as given; where it asks two sticks moved, each that lies otherwise than in the sum they make; where it asks a text to reach, as few moves as make it from the sticks as they lie now. On a figure to draw in one stroke, the next line, or the point to begin at. On a ring, the next line. On a picture of angles, the side to lead on or to tick, the angle to carry or the number to write. On one of areas, the tip's place, the line, or the next area passed on. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal or none of these pictures, where its goal is a count, of strokes too, or a number to choose, where no move is left or leads on from here, and where the ways to the text are past what the solver works out.",
+      "description": "Show the move that makes the answer, in green. On a text of digits, each stick in its new place: where the goal asks which thing one stick moved makes, the move that makes it from the text as given; of two sticks moved, each that lies otherwise than in the sum they make; of a text to reach, as few moves as make it from the state now. On a figure to draw in one stroke, the next line, or the point to begin at. On a ring, the next line. On a picture of angles, the side to lead on or to tick, the angle to carry or the number to write. On one of areas, the tip's place, the line or the next area. Of half circles, the next bulge, length or point's place. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal or none of these pictures, where its goal is a count, of strokes too, or a number to choose, where no move is left or leads on from here, and where the ways to the text are past what the solver works out.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -767,7 +926,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's goal, in green: a copy of every figure it counts under the panel, or each band asked ringed; of sticks, the row continued, or each whole square shaded; of digits, the move, as show_move lays it; of a plane figure, each length not given, or the one asked, or the steps pushed out; on squared paper, its squares numbered; of a figure to draw, the rest of the stroke, or its ends or odd points ringed; of a sheet cut apart, the cuts' lengths and their sum; of a triangle, its area tinted and worked out; of a ring, the sum of the numbers and the lines; of a picture of angles or of areas, what is asked with the sum that gives it, or the move made; and the count, or the thing chosen, framed in the row of options that holds it. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where nothing is left to lay, and as show_move is on a text to reach.",
+      "description": "Show the answer of the scene's goal, in green: a copy of every figure it counts under the panel, or each band asked ringed; of sticks, the row continued, or each whole square shaded; of digits, the move, as show_move lays it; of a plane figure, each length not given, or the one asked, or the steps pushed out; on squared paper, its squares numbered; of a figure to draw, the stroke or points asked; of a sheet cut apart, its cuts and their sum; of a triangle, its area tinted and worked out; of a ring, the sum of the numbers and the lines; of a picture of angles or of areas, what is asked with the sum that gives it, or the move made; of half circles, the sum asked, or the bulges, lengths or points in place; and the count, or the thing chosen, framed in the row of options that holds it. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where nothing is left to lay, and as show_move is on a text to reach.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

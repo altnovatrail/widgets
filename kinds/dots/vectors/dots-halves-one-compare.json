@@ -1,0 +1,23 @@
+{
+  "description": "Two ways compared where half circles stand on one side alone.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "above": [4]
+    },
+    "goal": {
+      "compare": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/compare",
+        "message": "half circles above and below, whose ways it compares"
+      }
+    ]
+  }
+}

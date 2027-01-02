@@ -1,0 +1,51 @@
+{
+  "description": "A half circle whose end leaves its side.",
+  "scene": {
+    "arcs": {
+      "sheet": [6, 4],
+      "parts": [
+        {
+          "side": "left",
+          "at": 1,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 2,
+          "radius": 2,
+          "way": "out"
+        },
+        {
+          "side": "top",
+          "at": 3,
+          "radius": 1,
+          "way": "out"
+        },
+        {
+          "side": "bottom",
+          "at": 3,
+          "radius": 1,
+          "way": "in"
+        }
+      ]
+    },
+    "operations": {
+      "fit": {}
+    },
+    "goal": {
+      "fitted": [1]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/arcs/parts/0/at",
+        "message": "a half circle whose ends lie on its side of 4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "The riddle of the lesson on wheels: a line of 10 with one half circle below and two above, over 4 and 6. The ways are as long.",
+  "scene": {
+    "halves": {
+      "length": 10,
+      "above": [4],
+      "below": []
+    },
+    "goal": {
+      "compare": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["same"],
+    "asks": "parts",
+    "witness": {
+      "above": "2π + 3π = 5π",
+      "below": "5π"
+    }
+  }
+}

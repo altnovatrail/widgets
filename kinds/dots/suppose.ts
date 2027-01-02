@@ -20,6 +20,7 @@ import type { Drawing } from "./pieces.js";
 import { isLength, type Plane, sideParts, told } from "./plane.js";
 import type { Regions } from "./regions.js";
 import { type RegionsSupposed, supposedRegions } from "./regionsPlay.js";
+import { type Rounds, type RoundsSupposed, supposedRounds } from "./rounds.js";
 import { cutSupposed, type Sheet } from "./sheet.js";
 import { type HalvesAs, halvesAs, type Squares } from "./squares.js";
 import { maxStrokeLines, strokeThrough } from "./stroke.js";
@@ -44,7 +45,8 @@ export type Supposed =
   | { readonly area: "rectangle" }
   | { readonly links: readonly (readonly [string, string])[] }
   | AnglesSupposed
-  | RegionsSupposed;
+  | RegionsSupposed
+  | RoundsSupposed;
 
 type Ground = {
   readonly plane: Plane | null;
@@ -58,6 +60,7 @@ type Ground = {
   readonly ring: Ring | null;
   readonly angles: Angles | null;
   readonly regions: Regions | null;
+  readonly rounds: Rounds | null;
 };
 
 /** The two places of a stick moved, where a value names them and nothing else. */
@@ -111,12 +114,13 @@ export function outerEnds(
  * the code of its first tap refused; on angles marked, an angle the scene does not mark, no-corner,
  * and two sides of no triangle whose angles are settled, no-triangle; on a picture of areas, points
  * that bound no figure, no-figure, and areas of no whole number, or that take more away than they add,
- * no-whole.
+ * no-whole; on half circles, one the picture has not, no-bulge, no-hollow or no-arc.
  */
 export function supposition(ground: Ground, value: unknown): Supposed | string {
   if (!isObject(value) || Object.keys(value).length !== 1) return "not-a-move";
   if (ground.angles !== null) return supposedAngles(ground.angles, value);
   if (ground.regions !== null) return supposedRegions(ground.regions, value);
+  if (ground.rounds !== null) return supposedRounds(ground.rounds, value);
   const { sides, outer, halves, sticks, stroke, cut, area, links } = value;
   if (ground.sheet !== null && cutSupposed(ground.sheet, cut)) return { cut };
   if (ground.triangle !== null && area === "rectangle") return { area };

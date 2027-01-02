@@ -1,0 +1,27 @@
+{
+  "description": "A hollow as deep as the sheet.",
+  "scene": {
+    "arcs": {
+      "sheet": [8, 3],
+      "parts": [
+        {
+          "side": "top",
+          "at": 4,
+          "radius": 3,
+          "way": "in"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/arcs/parts/0/radius",
+        "message": "a hollow that leaves the side across whole"
+      }
+    ]
+  }
+}

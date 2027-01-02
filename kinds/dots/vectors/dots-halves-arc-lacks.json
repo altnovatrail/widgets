@@ -1,0 +1,30 @@
+{
+  "description": "Every length asked written, one of them not in the box.",
+  "scene": {
+    "halves": {
+      "length": 12,
+      "unit": "m",
+      "above": [2, 6],
+      "below": [],
+      "told": ["below-1"]
+    },
+    "box": [1, 2, 4],
+    "operations": {
+      "arc": {}
+    },
+    "goal": {
+      "written": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/arc",
+        "message": "a box that holds 3, of above-3"
+      }
+    ]
+  }
+}

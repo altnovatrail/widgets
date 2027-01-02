@@ -1,0 +1,99 @@
+{
+  "description": "One dividing point on an odd line: pieces of 4 and 5, either way round, with halves of π.",
+  "scene": {
+    "halves": {
+      "length": 9,
+      "above": [3],
+      "below": [],
+      "sum": true
+    },
+    "operations": {
+      "shift": {}
+    },
+    "goal": {
+      "pieces": [4, 5]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "dots": {
+        "above": [3],
+        "below": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 4
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [4],
+            "below": []
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "shift": {
+            "dot": "dot-above-1",
+            "to": 5
+          }
+        },
+        "state": {
+          "dots": {
+            "above": [5],
+            "below": []
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 4
+            }
+          }
+        ],
+        [
+          {
+            "shift": {
+              "dot": "dot-above-1",
+              "to": 5
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "dots": {
+          "above": [4],
+          "below": []
+        }
+      },
+      {
+        "dots": {
+          "above": [5],
+          "below": []
+        }
+      }
+    ]
+  }
+}

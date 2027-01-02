@@ -1,0 +1,51 @@
+{
+  "description": "Two hollows that run into one another.",
+  "scene": {
+    "arcs": {
+      "sheet": [6, 4],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 2,
+          "radius": 2,
+          "way": "out"
+        },
+        {
+          "side": "top",
+          "at": 3,
+          "radius": 1,
+          "way": "out"
+        },
+        {
+          "side": "top",
+          "at": 2,
+          "radius": 1,
+          "way": "in"
+        }
+      ]
+    },
+    "operations": {
+      "fit": {}
+    },
+    "goal": {
+      "fitted": [1]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/arcs/parts/3",
+        "message": "a half circle that lies over no other"
+      }
+    ]
+  }
+}

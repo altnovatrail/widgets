@@ -1,0 +1,53 @@
+{
+  "description": "A line of 18 cm in five pieces with a half circle over each: 9π, whatever the pieces.",
+  "scene": {
+    "halves": {
+      "length": 18,
+      "unit": "cm",
+      "above": [2, 5, 9, 14]
+    },
+    "box": [9, 18, 36],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "way": "above"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "chosen": 18
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "sum": "π + 3π/2 + 2π + 5π/2 + 2π = 9π"
+    }
+  }
+}

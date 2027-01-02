@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.16/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.17/dots.schema.json",
   "title": "A scene of the widget kind dots",
   "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides, or a figure on squared paper, or a sheet cut apart, or a triangle in its rectangle, or a ring of points to join; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1369,6 +1369,210 @@
       ],
       "unevaluatedProperties": false
     },
+    "arcs": {
+      "description": "A figure with half circles on its sides, in place of every other way to draw: a rectangle on squared paper, each half circle going into it, a hollow, or out of it, a bulge, none over another; or, in place of both, a triangle with a square corner and a half circle on each side, whose two moons are what the half circles of its legs leave past the one of its longest side. The figure is the part \"shape\", each bulge \"bulge-<n>\" and each hollow \"hollow-<n>\", in the order given; of a triangle the bulges are its legs' and the hollow its longest side's. π is its sign, never a decimal.",
+      "type": "object",
+      "properties": {
+        "sheet": {
+          "description": "The rectangle's squares across and down.",
+          "type": "array",
+          "items": {
+            "description": "A side.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": false
+        },
+        "parts": {
+          "description": "The half circles.",
+          "type": "array",
+          "items": {
+            "description": "A half circle, both its ends on its side of the rectangle.",
+            "type": "object",
+            "properties": {
+              "side": {
+                "description": "The side it stands on.",
+                "enum": [
+                  "left",
+                  "right",
+                  "top",
+                  "bottom"
+                ]
+              },
+              "at": {
+                "description": "How far its middle is from the side's left end, or from its upper one.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "radius": {
+                "description": "Its radius, in sides of a square.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "way": {
+                "description": "Whether it goes into the rectangle or out of it.",
+                "enum": [
+                  "in",
+                  "out"
+                ]
+              }
+            },
+            "required": [
+              "side",
+              "at",
+              "radius",
+              "way"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "triangle": {
+          "description": "The legs of a triangle, down and across, whose longest side is a whole number too.",
+          "type": "array",
+          "items": {
+            "description": "A leg.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": false
+        }
+      },
+      "dependentRequired": {
+        "sheet": [
+          "parts"
+        ],
+        "parts": [
+          "sheet"
+        ]
+      },
+      "oneOf": [
+        {
+          "description": "A rectangle and its half circles.",
+          "properties": {
+            "sheet": {
+              "description": "The member."
+            },
+            "parts": {
+              "description": "The member."
+            }
+          },
+          "required": [
+            "sheet",
+            "parts"
+          ]
+        },
+        {
+          "description": "A triangle, its half circles its own.",
+          "properties": {
+            "triangle": {
+              "description": "The member."
+            }
+          },
+          "required": [
+            "triangle"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "halves": {
+      "description": "A line with half circles on its pieces, above it, below it or on both sides, in place of every other way to draw: the dividing points of a side part it, and a half circle stands on every piece, half a π as long as the piece. The line is the part \"line\", a half circle \"above-<n>\" or \"below-<n>\" from the left, a dividing point \"dot-above-<n>\" and a side's sum \"sum-above\". π is its sign, never a decimal, and a number of the box is drawn and said with it, as 6π.",
+      "type": "object",
+      "properties": {
+        "length": {
+          "description": "The line's length.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 24
+        },
+        "unit": {
+          "description": "The unit after each length, one to four letters; none where left out.",
+          "type": "string",
+          "pattern": "^[^\\s0-9?]{1,4}$"
+        },
+        "above": {
+          "description": "The dividing points above the line, from the left; none for one half circle on the whole of it. No half circles above where left out.",
+          "type": "array",
+          "items": {
+            "description": "A dividing point, so far from the left.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 23
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "below": {
+          "description": "The dividing points below the line, likewise. No half circles below where left out.",
+          "type": "array",
+          "items": {
+            "description": "A dividing point, so far from the left.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 23
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "told": {
+          "description": "The half circles whose lengths stand written from the start, by their parts.",
+          "type": "array",
+          "items": {
+            "description": "A half circle.",
+            "type": "string",
+            "pattern": "^(above|below)-[1-5]$"
+          },
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "sum": {
+          "description": "Only true: each side's way is drawn straightened under the picture, its half circles end to end and as long as they are, with their lengths as a sum, which a dividing point moved rewrites. None where left out.",
+          "const": true
+        }
+      },
+      "required": [
+        "length"
+      ],
+      "anyOf": [
+        {
+          "description": "Half circles above.",
+          "properties": {
+            "above": {
+              "description": "The member."
+            }
+          },
+          "required": [
+            "above"
+          ]
+        },
+        {
+          "description": "Half circles below.",
+          "properties": {
+            "below": {
+              "description": "The member."
+            }
+          },
+          "required": [
+            "below"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "text": {
       "description": "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across, and its upright too where a stick goes across the text; an equals's upper and lower.",
       "$ref": "#/$defs/text"
@@ -1538,8 +1742,23 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "fit": {
+          "description": "A tap on a bulge of a figure and then on a hollow, or on the hollow first, moves the bulge into it, turned as it must be, where the two have one radius, and a tap on it there takes it back to its side; the scene has a rectangle with a bulge and a hollow of one radius; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "shift": {
+          "description": "A tap on a dividing point of a line with half circles chooses it, the only one being chosen by itself, and a tap on a button moves it by one; a move puts it on any whole place between its neighbours; the scene has a dividing point with another place to go to, none of whose side's lengths is told or asked alone, and plays no arc and no suppose; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "arc": {
+          "description": "A tap on a half circle of a line and then on a number of the box writes there so many π as its length, in place of the one written there, and the very same again lets it go; a half circle on an odd piece has half a π, which no number of the box is; the scene has a half circle on an even piece, its length not told, and a box of numbers, and plays no shift and no choose; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "suppose": {
-          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away; no parameters.",
+          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; or the length it takes each cut of a sheet for, with how much more the parts then make; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring, in place of the learner's while they lie; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away; or the half circles of a figure it counts, or the lengths it takes those of a line for; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -1712,6 +1931,51 @@
           "maxItems": 4,
           "uniqueItems": true
         },
+        "compare": {
+          "description": "Which is more: the area of a figure with half circles than its rectangle's, or of its moons than its triangle's; or the way above a line than the one below. The key is \"more\", \"less\", \"same\", and no state shows it. No members.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "unevaluatedProperties": false
+        },
+        "fitted": {
+          "description": "The hollows filled, by their numbers, each by any bulge of its radius: a state meets it once each of them is, whatever another holds. The key is how many ways there are. The scene plays fit, and no choose.",
+          "type": "array",
+          "items": {
+            "description": "A hollow.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "way": {
+          "description": "How many π long the way along the half circles is, a whole number: above the line, below it, there by the one and back by the other, or along one half circle. A state meets it where the number chosen is it.",
+          "type": "string",
+          "pattern": "^(above|below|both|(above|below)-[1-5])$"
+        },
+        "pieces": {
+          "description": "The pieces the dividing points of the one side that has some are to make, in any order, other than they make at the start: of at most 60 orders. The key is how many orders there are. The scene plays shift, and no choose.",
+          "type": "array",
+          "items": {
+            "description": "A piece.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": false
+        },
+        "written": {
+          "description": "Every half circle's length written, but for those told, each on an even piece. The scene plays arc. No members.",
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "unevaluatedProperties": false
+        },
         "count": {
           "description": "What to count.",
           "type": "object",
@@ -1850,7 +2114,7 @@
           "type": "object",
           "properties": {
             "of": {
-              "description": "The figure on squared paper whose area is asked, by its number; or, on a plane figure, what lies inside it or between; or, on a triangle, the rectangle, or what its height makes of it; or, on a picture of areas, a figure or a list of them.",
+              "description": "The figure on squared paper whose area is asked, by its number; or, on a plane figure, what lies inside it or between; or, on a triangle, the rectangle, or what its height makes of it; or, on a picture of areas, a figure or a list of them. A figure with half circles is asked with no member.",
               "anyOf": [
                 {
                   "description": "A figure.",
@@ -2121,6 +2385,28 @@
       "required": [
         "shares"
       ]
+    },
+    {
+      "description": "A figure with half circles.",
+      "properties": {
+        "arcs": {
+          "description": "The member arcs."
+        }
+      },
+      "required": [
+        "arcs"
+      ]
+    },
+    {
+      "description": "A line with half circles.",
+      "properties": {
+        "halves": {
+          "description": "The member halves."
+        }
+      },
+      "required": [
+        "halves"
+      ]
     }
   ],
   "allOf": [
@@ -2331,6 +2617,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2417,6 +2712,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2518,6 +2822,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2604,6 +2917,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2702,6 +3024,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2798,6 +3129,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -2896,6 +3236,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -2982,6 +3331,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3130,6 +3488,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3229,6 +3596,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3327,6 +3703,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3447,6 +3832,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -3558,6 +3952,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -3659,6 +4062,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3758,6 +4170,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -3847,6 +4268,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -3962,6 +4392,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4026,7 +4465,7 @@
       }
     },
     {
-      "description": "An area is of a figure on squared paper, of a plane figure, of a triangle or of a picture of areas.",
+      "description": "An area is of a figure on squared paper, of a plane figure, of a triangle, of a picture of areas or of a figure with half circles.",
       "not": {
         "description": "An area on a scene with none of them.",
         "properties": {
@@ -4114,6 +4553,20 @@
               },
               "required": [
                 "shares"
+              ]
+            }
+          },
+          {
+            "description": "No figure with half circles.",
+            "not": {
+              "description": "The member arcs.",
+              "properties": {
+                "arcs": {
+                  "description": "The member arcs."
+                }
+              },
+              "required": [
+                "arcs"
               ]
             }
           }
@@ -4376,6 +4829,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4472,6 +4934,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4570,6 +5041,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4657,6 +5137,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4743,6 +5232,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -4848,6 +5346,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -4943,6 +5450,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -5040,6 +5556,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -5543,6 +6068,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -5692,6 +6226,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -5801,6 +6344,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -5823,7 +6375,7 @@
       }
     },
     {
-      "description": "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points, or a picture of angles or of areas.",
+      "description": "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text, a figure to draw in one stroke, a sheet cut apart, a triangle, a ring of points, or a picture of angles, of areas or of half circles.",
       "not": {
         "description": "The operation suppose without it.",
         "properties": {
@@ -5889,6 +6441,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -6046,6 +6607,34 @@
                 "shares"
               ]
             }
+          },
+          {
+            "description": "No figure with half circles.",
+            "not": {
+              "description": "The member arcs.",
+              "properties": {
+                "arcs": {
+                  "description": "The member arcs."
+                }
+              },
+              "required": [
+                "arcs"
+              ]
+            }
+          },
+          {
+            "description": "No line with them.",
+            "not": {
+              "description": "The member halves.",
+              "properties": {
+                "halves": {
+                  "description": "The member halves."
+                }
+              },
+              "required": [
+                "halves"
+              ]
+            }
           }
         ]
       }
@@ -6117,6 +6706,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -6373,6 +6971,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -6461,6 +7068,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -6566,6 +7182,15 @@
                   "pass": {
                     "description": "The operation pass."
                   },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -6648,6 +7273,15 @@
                   },
                   "pass": {
                     "description": "The operation pass."
+                  },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -6834,6 +7468,15 @@
                   "pass": {
                     "description": "The operation pass."
                   },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -6916,6 +7559,15 @@
                   },
                   "pass": {
                     "description": "The operation pass."
+                  },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -7008,6 +7660,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7092,6 +7753,15 @@
                   "pass": {
                     "description": "The operation pass."
                   },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -7174,6 +7844,15 @@
                   },
                   "pass": {
                     "description": "The operation pass."
+                  },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -7367,6 +8046,15 @@
                   "pass": {
                     "description": "The operation pass."
                   },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
+                  },
                   "suppose": {
                     "description": "The operation suppose."
                   },
@@ -7449,6 +8137,15 @@
                   },
                   "pass": {
                     "description": "The operation pass."
+                  },
+                  "fit": {
+                    "description": "The operation fit."
+                  },
+                  "shift": {
+                    "description": "The operation shift."
+                  },
+                  "arc": {
+                    "description": "The operation arc."
                   },
                   "suppose": {
                     "description": "The operation suppose."
@@ -7621,6 +8318,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7737,6 +8443,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -7855,6 +8570,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -7971,6 +8695,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8089,6 +8822,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8206,6 +8948,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8248,6 +8999,258 @@
         },
         "required": [
           "shares",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no pieces of a drawing.",
+      "not": {
+        "description": "The operation pick beside arcs.",
+        "properties": {
+          "arcs": {
+            "description": "The member arcs."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "arcs",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no figures to count.",
+      "not": {
+        "description": "A count beside arcs.",
+        "properties": {
+          "arcs": {
+            "description": "The member arcs."
+          },
+          "goal": {
+            "description": "The goal, count.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "arcs",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no pieces of a drawing.",
+      "not": {
+        "description": "The operation pick beside halves.",
+        "properties": {
+          "halves": {
+            "description": "The member halves."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "halves",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The picture has no figures to count.",
+      "not": {
+        "description": "A count beside halves.",
+        "properties": {
+          "halves": {
+            "description": "The member halves."
+          },
+          "goal": {
+            "description": "The goal, count.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "halves",
           "goal"
         ]
       }
@@ -8319,6 +9322,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8417,6 +9429,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8513,6 +9534,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8611,6 +9641,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8707,6 +9746,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -8805,6 +9853,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8902,6 +9959,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -8927,6 +9993,324 @@
           },
           "required": [
             "shares"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation fit needs the member arcs.",
+      "not": {
+        "description": "The operation fit without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, fit among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "fit"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member arcs.",
+          "properties": {
+            "arcs": {
+              "description": "The member arcs."
+            }
+          },
+          "required": [
+            "arcs"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation shift needs the member halves.",
+      "not": {
+        "description": "The operation shift without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, shift among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "shift"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member halves.",
+          "properties": {
+            "halves": {
+              "description": "The member halves."
+            }
+          },
+          "required": [
+            "halves"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation arc needs the member halves.",
+      "not": {
+        "description": "The operation arc without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, arc among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "arc"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member halves.",
+          "properties": {
+            "halves": {
+              "description": "The member halves."
+            }
+          },
+          "required": [
+            "halves"
           ]
         }
       }
@@ -8998,6 +10382,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9114,6 +10507,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9245,6 +10647,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -9331,6 +10742,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -9934,6 +11354,195 @@
       }
     },
     {
+      "description": "The goal fitted is of the member arcs.",
+      "not": {
+        "description": "The goal fitted without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, fitted.",
+            "properties": {
+              "fitted": {
+                "description": "The member fitted."
+              }
+            },
+            "required": [
+              "fitted"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member arcs.",
+          "properties": {
+            "arcs": {
+              "description": "The member arcs."
+            }
+          },
+          "required": [
+            "arcs"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal way is of the member halves.",
+      "not": {
+        "description": "The goal way without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, way.",
+            "properties": {
+              "way": {
+                "description": "The member way."
+              }
+            },
+            "required": [
+              "way"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member halves.",
+          "properties": {
+            "halves": {
+              "description": "The member halves."
+            }
+          },
+          "required": [
+            "halves"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal pieces is of the member halves.",
+      "not": {
+        "description": "The goal pieces without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, pieces.",
+            "properties": {
+              "pieces": {
+                "description": "The member pieces."
+              }
+            },
+            "required": [
+              "pieces"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member halves.",
+          "properties": {
+            "halves": {
+              "description": "The member halves."
+            }
+          },
+          "required": [
+            "halves"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal written is of the member halves.",
+      "not": {
+        "description": "The goal written without it.",
+        "properties": {
+          "goal": {
+            "description": "The goal, written.",
+            "properties": {
+              "written": {
+                "description": "The member written."
+              }
+            },
+            "required": [
+              "written"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member halves.",
+          "properties": {
+            "halves": {
+              "description": "The member halves."
+            }
+          },
+          "required": [
+            "halves"
+          ]
+        }
+      }
+    },
+    {
+      "description": "Half circles are on a figure or on a line.",
+      "not": {
+        "description": "The goal compare on a scene with neither.",
+        "properties": {
+          "goal": {
+            "description": "The goal, compare.",
+            "properties": {
+              "compare": {
+                "description": "The member compare."
+              }
+            },
+            "required": [
+              "compare"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No arcs.",
+            "not": {
+              "description": "The member arcs.",
+              "properties": {
+                "arcs": {
+                  "description": "The member arcs."
+                }
+              },
+              "required": [
+                "arcs"
+              ]
+            }
+          },
+          {
+            "description": "No halves.",
+            "not": {
+              "description": "The member halves.",
+              "properties": {
+                "halves": {
+                  "description": "The member halves."
+                }
+              },
+              "required": [
+                "halves"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "description": "The lines of a ring of at most 9 points are drawn.",
       "not": {
         "description": "The operation link on a ring of more.",
@@ -10000,6 +11609,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -10092,6 +11710,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -10207,6 +11834,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -10317,6 +11953,15 @@
                     },
                     "pass": {
                       "description": "The operation pass."
+                    },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
                     },
                     "suppose": {
                       "description": "The operation suppose."
@@ -10429,6 +12074,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -10539,6 +12193,15 @@
                     },
                     "pass": {
                       "description": "The operation pass."
+                    },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
                     },
                     "suppose": {
                       "description": "The operation suppose."
@@ -10651,6 +12314,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -10761,6 +12433,15 @@
                     },
                     "pass": {
                       "description": "The operation pass."
+                    },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
                     },
                     "suppose": {
                       "description": "The operation suppose."
@@ -10873,6 +12554,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -10882,6 +12572,366 @@
                   },
                   "required": [
                     "link"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal fitted is met by the operation fit.",
+      "not": {
+        "description": "The goal fitted on a scene that plays no fit.",
+        "properties": {
+          "goal": {
+            "description": "The goal, fitted.",
+            "properties": {
+              "fitted": {
+                "description": "The member fitted."
+              }
+            },
+            "required": [
+              "fitted"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation fit.",
+            "not": {
+              "description": "The operation fit.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, fit among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "fit"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal pieces is met by the operation shift.",
+      "not": {
+        "description": "The goal pieces on a scene that plays no shift.",
+        "properties": {
+          "goal": {
+            "description": "The goal, pieces.",
+            "properties": {
+              "pieces": {
+                "description": "The member pieces."
+              }
+            },
+            "required": [
+              "pieces"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation shift.",
+            "not": {
+              "description": "The operation shift.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, shift among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "shift"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal written is met by the operation arc.",
+      "not": {
+        "description": "The goal written on a scene that plays no arc.",
+        "properties": {
+          "goal": {
+            "description": "The goal, written.",
+            "properties": {
+              "written": {
+                "description": "The member written."
+              }
+            },
+            "required": [
+              "written"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation arc.",
+            "not": {
+              "description": "The operation arc.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, arc among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "draw": {
+                      "description": "The operation draw."
+                    },
+                    "apart": {
+                      "description": "The operation apart."
+                    },
+                    "height": {
+                      "description": "The operation height."
+                    },
+                    "slide": {
+                      "description": "The operation slide."
+                    },
+                    "link": {
+                      "description": "The operation link."
+                    },
+                    "prolong": {
+                      "description": "The operation prolong."
+                    },
+                    "carry": {
+                      "description": "The operation carry."
+                    },
+                    "tick": {
+                      "description": "The operation tick."
+                    },
+                    "fill": {
+                      "description": "The operation fill."
+                    },
+                    "pass": {
+                      "description": "The operation pass."
+                    },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "arc"
                   ],
                   "unevaluatedProperties": false
                 }
@@ -10962,6 +13012,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -10971,6 +13030,112 @@
             },
             "required": [
               "fill"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation arc needs the box, whose numbers it writes.",
+      "not": {
+        "description": "The operation arc without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, arc among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "arc"
             ],
             "unevaluatedProperties": false
           }
@@ -11059,6 +13224,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -11069,6 +13243,294 @@
             "required": [
               "fill",
               "choose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A tap on the box writes a number on the half circle tapped.",
+      "not": {
+        "description": "The operation arc beside choose.",
+        "properties": {
+          "operations": {
+            "description": "The operations, arc among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "arc",
+              "choose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A length written is of a piece that stays.",
+      "not": {
+        "description": "The operation arc beside shift.",
+        "properties": {
+          "operations": {
+            "description": "The operations, arc among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "arc",
+              "shift"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The lengths an option takes are of pieces that stay.",
+      "not": {
+        "description": "The operation suppose beside shift.",
+        "properties": {
+          "operations": {
+            "description": "The operations, suppose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "prolong": {
+                "description": "The operation prolong."
+              },
+              "carry": {
+                "description": "The operation carry."
+              },
+              "tick": {
+                "description": "The operation tick."
+              },
+              "fill": {
+                "description": "The operation fill."
+              },
+              "pass": {
+                "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "suppose",
+              "shift"
             ],
             "unevaluatedProperties": false
           }
@@ -11145,6 +13607,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -11235,6 +13706,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -11377,6 +13857,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -11463,6 +13952,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -11559,6 +14057,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -11692,6 +14199,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -12000,6 +14516,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -12100,6 +14625,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -12186,6 +14720,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -12303,6 +14846,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -12399,6 +14951,15 @@
               },
               "pass": {
                 "description": "The operation pass."
+              },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
               },
               "suppose": {
                 "description": "The operation suppose."
@@ -13100,6 +15661,15 @@
                     "pass": {
                       "description": "The operation pass."
                     },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
+                    },
                     "suppose": {
                       "description": "The operation suppose."
                     },
@@ -13185,6 +15755,15 @@
                     },
                     "pass": {
                       "description": "The operation pass."
+                    },
+                    "fit": {
+                      "description": "The operation fit."
+                    },
+                    "shift": {
+                      "description": "The operation shift."
+                    },
+                    "arc": {
+                      "description": "The operation arc."
                     },
                     "suppose": {
                       "description": "The operation suppose."
@@ -13559,6 +16138,15 @@
               "pass": {
                 "description": "The operation pass."
               },
+              "fit": {
+                "description": "The operation fit."
+              },
+              "shift": {
+                "description": "The operation shift."
+              },
+              "arc": {
+                "description": "The operation arc."
+              },
               "suppose": {
                 "description": "The operation suppose."
               },
@@ -13749,7 +16337,7 @@
       ]
     },
     "supposed": {
-      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away.",
+      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines; the length it takes each cut of a sheet for; or the rectangle whose area it takes for a triangle's; or the lines it draws between the points of a ring; or the angles it lays into an angle marked, or the two sides of a triangle it takes for equal; or the areas of a picture of areas it adds, and those it takes away; or the half circles it counts on a figure, or the lengths it takes those of a line for.",
       "type": "object",
       "properties": {
         "laid": {
@@ -13825,6 +16413,76 @@
             "add"
           ],
           "unevaluatedProperties": false
+        },
+        "counted": {
+          "description": "The half circles an option counts on a figure, each tinted: its bulges are added to the figure's own area, its hollows taken away, and the sum is written.",
+          "type": "object",
+          "properties": {
+            "bulges": {
+              "description": "The bulges.",
+              "type": "array",
+              "items": {
+                "description": "A bulge.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "minItems": 0,
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "hollows": {
+              "description": "The hollows.",
+              "type": "array",
+              "items": {
+                "description": "A hollow.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "minItems": 0,
+              "maxItems": 4,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "bulges",
+            "hollows"
+          ],
+          "unevaluatedProperties": false
+        },
+        "taken": {
+          "description": "The length an option takes each half circle of a side for, from the left: each is written there, and their sum.",
+          "type": "object",
+          "properties": {
+            "above": {
+              "description": "The half circles above.",
+              "type": "array",
+              "items": {
+                "description": "A length in π, whole or of halves, at most 48: \"4\", \"3/2\".",
+                "type": "string",
+                "pattern": "^([1-9][0-9]?|[1-9]?[13579]/2)$"
+              },
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": false
+            },
+            "below": {
+              "description": "Those below.",
+              "type": "array",
+              "items": {
+                "description": "A length in π, whole or of halves, at most 48: \"4\", \"3/2\".",
+                "type": "string",
+                "pattern": "^([1-9][0-9]?|[1-9]?[13579]/2)$"
+              },
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": false
+            }
+          },
+          "required": [],
+          "unevaluatedProperties": false,
+          "minProperties": 1
         },
         "links": {
           "description": "The lines drawn, each by its two points, once, in the ring's order.",
@@ -14102,6 +16760,115 @@
           },
           "required": [
             "pass"
+          ]
+        },
+        {
+          "description": "A tap on a bulge and on a hollow: the bulge fills the hollow.",
+          "type": "object",
+          "properties": {
+            "fit": {
+              "description": "The two, by their numbers.",
+              "type": "object",
+              "properties": {
+                "bulge": {
+                  "description": "The bulge.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "hollow": {
+                  "description": "The hollow.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                }
+              },
+              "required": [
+                "bulge",
+                "hollow"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "fit"
+          ]
+        },
+        {
+          "description": "A tap on a bulge moved: it goes back to its side.",
+          "type": "object",
+          "properties": {
+            "back": {
+              "description": "The bulge, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "back"
+          ]
+        },
+        {
+          "description": "A dividing point moved to another whole place between its neighbours.",
+          "type": "object",
+          "properties": {
+            "shift": {
+              "description": "The point and its place.",
+              "type": "object",
+              "properties": {
+                "dot": {
+                  "description": "The point, by its part.",
+                  "type": "string",
+                  "pattern": "^dot-(above|below)-[1-4]$"
+                },
+                "to": {
+                  "description": "The place, from the left.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 23
+                }
+              },
+              "required": [
+                "dot",
+                "to"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "shift"
+          ]
+        },
+        {
+          "description": "A half circle's length written, or let go where the same is written there.",
+          "type": "object",
+          "properties": {
+            "arc": {
+              "description": "The half circle and its length.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The half circle, by its part.",
+                  "type": "string",
+                  "pattern": "^(above|below)-[1-5]$"
+                },
+                "pi": {
+                  "description": "Its length, in π: a number of the box.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "at",
+                "pi"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "arc"
           ]
         },
         {
@@ -14650,6 +17417,91 @@
           "maxItems": 8,
           "uniqueItems": true
         },
+        "fitted": {
+          "description": "On a scene that plays fit, for each hollow in order the number of the bulge that fills it, or null.",
+          "type": "array",
+          "items": {
+            "description": "What fills the hollow.",
+            "anyOf": [
+              {
+                "description": "A bulge.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              {
+                "description": "None.",
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": false
+        },
+        "dots": {
+          "description": "On a scene that plays shift, where the dividing points stand, of each side that has half circles.",
+          "type": "object",
+          "properties": {
+            "above": {
+              "description": "The points above.",
+              "type": "array",
+              "items": {
+                "description": "A dividing point, so far from the left.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 23
+              },
+              "minItems": 0,
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "below": {
+              "description": "The points below.",
+              "type": "array",
+              "items": {
+                "description": "A dividing point, so far from the left.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 23
+              },
+              "minItems": 0,
+              "maxItems": 4,
+              "uniqueItems": true
+            }
+          },
+          "required": [],
+          "unevaluatedProperties": false
+        },
+        "arcs": {
+          "description": "On a scene that plays arc, the lengths written, in the picture's order; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A half circle and its length.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The half circle, by its part.",
+                "type": "string",
+                "pattern": "^(above|below)-[1-5]$"
+              },
+              "pi": {
+                "description": "Its length, in π.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "at",
+              "pi"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
         "supposed": {
           "description": "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",
           "anyOf": [
@@ -14684,7 +17536,7 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points; where it asks two equal sides, their parts.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points; where it asks two equal sides, their parts; where it asks which of two is more, one word.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -14730,6 +17582,20 @@
           "minItems": 2,
           "maxItems": 2,
           "uniqueItems": true
+        },
+        {
+          "description": "Which is more, the one word of the key.",
+          "type": "array",
+          "items": {
+            "description": "The word.",
+            "enum": [
+              "more",
+              "less",
+              "same"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 1
         }
       ]
     }

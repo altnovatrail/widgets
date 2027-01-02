@@ -1,0 +1,203 @@
+{
+  "description": "The fork of the lesson: a line of 8 m, one half circle above and two below, over 3 and 5, and the way all round them, 8π. One option takes the piece for the radius, 16π.",
+  "scene": {
+    "halves": {
+      "length": 8,
+      "unit": "m",
+      "above": [],
+      "below": [3]
+    },
+    "box": [8, 12, 16],
+    "operations": {
+      "choose": {},
+      "suppose": {}
+    },
+    "goal": {
+      "way": "both"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": ["8"],
+              "below": ["3", "5"]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "taken": {
+              "above": ["8"],
+              "below": ["3", "5"]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": ["4"],
+              "below": ["3/2", "5/2"]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "taken": {
+              "above": ["4"],
+              "below": ["3/2", "5/2"]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": ["4"],
+              "below": ["3", "5"]
+            }
+          }
+        },
+        "state": {
+          "supposed": {
+            "taken": {
+              "above": ["4"],
+              "below": ["3", "5"]
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": ["4"],
+              "below": ["3", "5"]
+            }
+          }
+        },
+        "state": {
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "supposed": null,
+          "chosen": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "supposed": null,
+          "chosen": 8
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "taken": {}
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": ["4", "4"]
+            }
+          }
+        },
+        "refused": "no-arc"
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "below": ["4"]
+            }
+          }
+        },
+        "refused": "no-arc"
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": [4]
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": ["1/3"]
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "above": ["99"]
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "taken": {
+              "side": ["4"]
+            }
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "sum": "4π + 3π/2 + 5π/2 = 8π"
+    }
+  }
+}

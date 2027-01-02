@@ -1,0 +1,119 @@
+{
+  "description": "The sheet's area, 24, with the pieces moved or not.",
+  "scene": {
+    "arcs": {
+      "sheet": [6, 4],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "right",
+          "at": 2,
+          "radius": 2,
+          "way": "out"
+        },
+        {
+          "side": "top",
+          "at": 3,
+          "radius": 1,
+          "way": "out"
+        },
+        {
+          "side": "bottom",
+          "at": 3,
+          "radius": 1,
+          "way": "in"
+        }
+      ]
+    },
+    "box": [20, 24, 28],
+    "operations": {
+      "fit": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "fitted": [null, null],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 28
+        },
+        "state": {
+          "fitted": [null, null],
+          "chosen": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "fitted": [null, null],
+          "chosen": 24
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fit": {
+            "bulge": 1,
+            "hollow": 1
+          }
+        },
+        "state": {
+          "fitted": [1, null],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fit": {
+            "bulge": 2,
+            "hollow": 2
+          }
+        },
+        "state": {
+          "fitted": [1, 2],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "fitted": [1, 2],
+          "chosen": 24
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "sum": "24 − 2π − π/2 + 2π + π/2 = 24"
+    }
+  }
+}

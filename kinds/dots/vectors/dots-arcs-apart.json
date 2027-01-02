@@ -1,0 +1,36 @@
+{
+  "description": "A bulge moved on a figure whose hollow has another radius.",
+  "scene": {
+    "arcs": {
+      "sheet": [6, 4],
+      "parts": [
+        {
+          "side": "left",
+          "at": 2,
+          "radius": 2,
+          "way": "in"
+        },
+        {
+          "side": "top",
+          "at": 3,
+          "radius": 1,
+          "way": "out"
+        }
+      ]
+    },
+    "operations": {
+      "fit": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fit",
+        "message": "a sheet with a bulge and a hollow of one radius"
+      }
+    ]
+  }
+}
