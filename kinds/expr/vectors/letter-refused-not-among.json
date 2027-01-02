@@ -1,0 +1,23 @@
+{
+  "description": "The letter's number is not among those to put in its place.",
+  "scene": {
+    "letter": {
+      "row": [5, null, null, null, null, 50]
+    },
+    "box": [6, 8],
+    "goal": {
+      "letter": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/letter",
+        "message": "the letter's number among those to put in its place"
+      }
+    ]
+  }
+}

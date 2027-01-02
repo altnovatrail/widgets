@@ -216,7 +216,7 @@ const r = (value: number): number => Math.round(value * 10) / 10;
  * An arrow across a gap, its tip at the side it points to, a pixel in from the gap's ends: a shaft
  * and a head of half the gap at most.
  */
-function arrow(
+export function arrow(
   from: number,
   to: number,
   y: number,

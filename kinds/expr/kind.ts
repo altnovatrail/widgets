@@ -10,8 +10,8 @@
 // fewest moves. The state graph is every way of filling the places, with the card chosen and the
 // number supposed, which the search core lays and holds within the kind's limits, so that a hint
 // leads to the answer from wherever the learner is. A scene of rule cards, whose rows a learner
-// writes with put, and one of a walk, whose walker hops along its arrows, are the kind's too, by
-// rules.ts and walk.ts.
+// writes with put, one of a walk, whose walker hops along its arrows, and one with a letter in place
+// of a number are the kind's too, by rules.ts, walk.ts and letterKind.ts.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import {
@@ -25,6 +25,15 @@ import {
   runOf,
   turnedPart,
 } from "./chain.js";
+import {
+  type LetterMove,
+  type LetterState,
+  letterAsks,
+  letterMeets,
+  letterMoves,
+  letterStart,
+  playLetter,
+} from "./letterKind.js";
 import { put, type RulesState, rightPut, rowsOf, rulesAsks, rulesMeets } from "./rules.js";
 import { answerOf, type ChainScene, type Place, readScene, type Scene } from "./scene.js";
 import { type HopState, hopsOf, maxHops, walkAsks, walkMeets } from "./walk.js";
@@ -42,20 +51,24 @@ export type ChainState = {
   readonly supposed?: number | null;
 };
 
-/** A state of a chain, of rule cards — the rows written — or of a walk — the hops made. */
-export type State = ChainState | RulesState | HopState;
+/**
+ * A state of a chain, of rule cards — the rows written —, of a walk — the hops made — or with a
+ * letter — what the boxes made hold.
+ */
+export type State = ChainState | RulesState | HopState | LetterState;
 
 /**
  * A card put on a place, a tap on the place and then on the card; a tap on a card with no place
  * chosen; a number supposed in the tile in, which no tap of a learner makes; a thing put at the end
- * of the row being written; or a hop along the arrow.
+ * of the row being written; a hop along the arrow; or a move with a letter.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly card: Card } }
   | { readonly choose: Card }
   | { readonly suppose: { readonly number: number } }
   | { readonly put: { readonly thing: string } }
-  | { readonly hop: { readonly [member: string]: never } };
+  | { readonly hop: { readonly [member: string]: never } }
+  | LetterMove;
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -81,7 +94,7 @@ export function filledOf(scene: Scene, state: State): ReadonlyMap<string, Card> 
 
 /** The card a state holds chosen; one the box lacks counts as none. */
 export function chosenOf(scene: Scene, state: State): Card | null {
-  const chosen: unknown = isObject(state) ? state.chosen : null;
+  const chosen: unknown = isObject(state) && "chosen" in state ? state.chosen : null;
   return (scene.choices as readonly Card[]).includes(chosen as Card) ? (chosen as Card) : null;
 }
 
@@ -248,7 +261,7 @@ function chainAsks(scene: ChainScene): Ask<State> {
  * and lets the card chosen go when chosen again. A supposition refuses a number that is none of the
  * fork's, not-a-number; the same number again leaves the state, and any other move clears it. A put
  * refuses a thing the box lacks, not-in-box, and any thing once every row is written whole,
- * written; a hop past the most hops, too-far.
+ * written; a hop past the most hops, too-far. With a letter, playLetter names what it refuses.
  */
 export function exprKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -259,6 +272,7 @@ export function exprKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     start(scene: Scene): State {
       if (scene.mode === "chain") return stateOf(scene, new Map(), null, null);
+      if (scene.mode === "letter") return letterStart(scene);
       return scene.mode === "rules" ? { rows: [], chosen: null } : { hops: 0, chosen: null };
     },
 
@@ -266,6 +280,8 @@ export function exprKind(limit: number, workLimit: number): Kind<Scene, State, M
     play(scene: Scene, state: State, move: Move): Played<State> {
       const m: unknown = move;
       if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
+      if (scene.mode === "letter") return playLetter(scene, state as LetterState, m);
+      if (["name", "add", "build"].some((name) => name in m)) return refuse("op-not-in-scene");
       if ("fill" in m) return fill(scene, state, m.fill);
       if ("choose" in m) {
         if (!isCard(m.choose)) return refuse("not-a-move");
@@ -295,10 +311,11 @@ export function exprKind(limit: number, workLimit: number): Kind<Scene, State, M
       return refuse("not-a-move");
     },
 
-    // Of a chain, each place in order with each card of the box it takes, the one there taking it
-    // off, and each number supposed but the one there; of rule cards, the thing the cards put next; of a
-    // walk, a hop; then each card or thing of the box chosen.
+    // With a letter, its own. Of a chain, each place in order with each card of the box it takes, the
+    // one there taking it off, and each number supposed but the one there; of rule cards, the thing
+    // the cards put next; of a walk, a hop; then each card or thing of the box chosen.
     moves(scene: Scene, state: State): readonly Move[] {
+      if (scene.mode === "letter") return letterMoves(scene, state as LetterState);
       const chosen: Move[] = scene.choices.map((card) => ({ choose: card }));
       if (scene.mode === "chain") {
         const { fills, supposes } = chainMoves(scene, state);
@@ -314,6 +331,7 @@ export function exprKind(limit: number, workLimit: number): Kind<Scene, State, M
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets(scene: Scene, state: State): boolean {
+      if (scene.mode === "letter") return letterMeets(scene, state as LetterState);
       const chosen = chosenOf(scene, state) as string | null;
       if (scene.mode === "chain") return chainMeets(scene, state);
       if (scene.mode === "rules") return rulesMeets(scene, state as RulesState, chosen);
@@ -322,6 +340,7 @@ export function exprKind(limit: number, workLimit: number): Kind<Scene, State, M
 
     asks(scene: Scene): Ask<State> {
       if (scene.mode === "chain") return chainAsks(scene);
+      if (scene.mode === "letter") return letterAsks(scene) as Ask<State>;
       return (scene.mode === "rules" ? rulesAsks(scene) : walkAsks(scene)) as Ask<State>;
     },
   };

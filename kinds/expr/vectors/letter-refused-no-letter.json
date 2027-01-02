@@ -1,0 +1,19 @@
+{
+  "description": "A wall of numbers alone, with nothing to name.",
+  "scene": {
+    "letter": {
+      "wall": [[12], [null, null], [2, 3, 4]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/letter/wall",
+        "message": "one box to name, null, or the letter on one box or more, among the first"
+      }
+    ]
+  }
+}

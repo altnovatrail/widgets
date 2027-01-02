@@ -1,0 +1,19 @@
+{
+  "description": "A machine that takes 5 from a letter alone.",
+  "scene": {
+    "letter": {
+      "machines": [["-5", "×2"], ["+1"]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/letter/machines",
+        "message": "boxes of 0 to 100 ones and at most 100 letters"
+      }
+    ]
+  }
+}

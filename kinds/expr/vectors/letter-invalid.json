@@ -1,0 +1,24 @@
+{
+  "description": "Against the schema: a made box that is given, a last box that is empty, a number twice among the cards and a number past the most.",
+  "scene": {
+    "letter": {
+      "row": [5, null, 12, null, null]
+    },
+    "box": [4, 4, 2000]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/letter/row/2",
+        "message": "null, a box made of two others"
+      },
+      {
+        "path": "/letter/row/4",
+        "message": "a whole number from 0 to 1000"
+      }
+    ]
+  }
+}

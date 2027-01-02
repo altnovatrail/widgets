@@ -8,6 +8,9 @@ import { isObject } from "../../cores/json.js";
 import { isFactor } from "../../kinds/expr/chain.js";
 import { expr } from "../../kinds/expr/index.js";
 import { type State, supposition } from "../../kinds/expr/kind.js";
+import { worth } from "../../kinds/expr/letter.js";
+import { type LetterState, writingOf } from "../../kinds/expr/letterKind.js";
+import { type LetterScene, saidTwice } from "../../kinds/expr/letterScene.js";
 import { goalNames } from "../../kinds/expr/scene.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -26,6 +29,9 @@ export const SAMPLE: readonly string[] = [
   "expr-lesson-3-riddle.json",
   "expr-turned-given.json",
   "rules-machine-hidden-box.json",
+  "name-the-unknown-6-own-wall.json",
+  "name-the-unknown-6-riddle.json",
+  "name-the-unknown-6-fork.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -47,20 +53,47 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 /**
+ * What a vector with a letter draws and plays: its picture, each of its moves played to a state, and
+ * what a number makes of the amount said two ways.
+ */
+function letterThings(scene: LetterScene, sequences: Sampled["sequences"]): ReadonlySet<string> {
+  const found = new Set([`a letter in ${scene.form}`]);
+  const ends = saidTwice(scene);
+  for (const step of sequences.flat()) {
+    if (!isObject(step.state) || !isObject(step.move)) continue;
+    const [name] = Object.keys(step.move);
+    // Two boxes are added by the same two taps in a row and in a wall.
+    found.add(name === "put" ? "a number in place of the letter" : `the move ${name}`);
+    const { held, put } = writingOf(scene, step.state as LetterState);
+    if (put === null) continue;
+    const [one, other] = ends.map(({ id, told }) => {
+      const expr = held.get(id);
+      return expr === undefined ? [undefined, told] : [worth(expr, put), told];
+    });
+    const [a, b] = [one?.[0], other === undefined ? one?.[1] : other[0]];
+    if (typeof a !== "number" || typeof b !== "number") continue;
+    found.add(a === b ? "an amount the same two ways" : "an amount not the same two ways");
+  }
+  return found;
+}
+
+/**
  * What a vector draws and plays, each thing a few words: the chain by its count of boxes, a box that
  * multiplies or divides, a number of three digits on a tile and on a card, a tile
  * asked, a box asked and an empty tile; the turned row and a turned box given; the row of options of numbers,
  * operations or both; the goal; and each tap it plays to a state — a card put on a tile, on a box
  * asked or on a turned box, a card in place of another, a choice, a choice in place of another and
  * one let go; and a fork's supposition, which the tutor's handle plays — one that fits, one a box
- * breaks and one a given tile breaks. A vector the kind does not take, with no start, or whose
+ * breaks and one a given tile breaks; with a letter, what letterThings names. A vector the kind does not take, with no start, or whose
  * scene the panel does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
   if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = expr.read(vector.scene);
-  if (!read.ok || read.scene.mode !== "chain") return found;
+  if (!read.ok) return found;
+  if (read.scene.mode === "letter") return letterThings(read.scene, vector.sequences);
+  if (read.scene.mode !== "chain") return found;
   const scene = read.scene;
   found.add(`a chain of ${plural(scene.ops.length, "box", "boxes")}`);
   if (scene.ops.some(isFactor)) found.add("a box that multiplies or divides");

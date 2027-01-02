@@ -9,6 +9,7 @@
    the light theme and the dark one, which init and settings
    choose by data-theme on the root. No font is fetched: the system's own faces serve. */
 @import "../hint.css";
+@import "../undo.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -127,6 +128,54 @@ body {
 }
 .hair {
   fill: var(--hair);
+}
+/* A scene with a letter: the line over its picture; over each box the number it comes to, its frame
+   fainter until there is one; what the box holds, its letters in the marks' violet on a tint; the
+   plus between its ones and its letters; the number that came out as told in green and another in
+   red; and the sign between the ends of two machines. */
+.line {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.number {
+  fill: var(--op);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+.number.none {
+  fill: none;
+  stroke: var(--hair);
+}
+.tint {
+  fill: var(--violet-band);
+}
+.held {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.held.letters {
+  fill: var(--violet);
+}
+.seam,
+.sign {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.same,
+.filled.same,
+.sign.same {
+  fill: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.unlike,
+.filled.unlike,
+.sign.unlike {
+  fill: var(--red);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 /* The marks round a part, each kind at its own distance: the card that answers on the solver's
    green tint, under the ring of the card chosen; the part a supposition breaks at in red, the card

@@ -1,0 +1,186 @@
+{
+  "description": "The fourth box of the key, x and 5 + x together: 5 + 2x, its ones and its letters, however they are written down. Two boxes that are not its own make a wrong one, which stands, and the box is asked again once it is taken back.",
+  "scene": {
+    "letter": {
+      "row": [5, null, null, null, null, 50]
+    },
+    "goal": {
+      "expr": "tile-4"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "named": null,
+      "built": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-2", "tile-3"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-3"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 10,
+              "letters": 1
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [5, 2],
+    "asks": "values",
+    "witness": {
+      "holds": {
+        "tile-1": [5, 0],
+        "tile-2": [0, 1],
+        "tile-3": [5, 1],
+        "tile-4": [5, 2],
+        "tile-5": [10, 3],
+        "tile-6": [15, 5]
+      },
+      "same": [
+        {
+          "tile-6": 50
+        }
+      ],
+      "ways": 3,
+      "right": [
+        {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            }
+          }
+        },
+        {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            },
+            "tile-5": {
+              "ones": 10,
+              "letters": 3
+            }
+          }
+        },
+        {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            },
+            "tile-5": {
+              "ones": 10,
+              "letters": 3
+            },
+            "tile-6": {
+              "ones": 15,
+              "letters": 5
+            }
+          }
+        }
+      ]
+    }
+  }
+}

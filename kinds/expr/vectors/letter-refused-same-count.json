@@ -1,0 +1,19 @@
+{
+  "description": "Two machines with as many letters each: no number tells them apart.",
+  "scene": {
+    "letter": {
+      "machines": [["+5"], ["+17"]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/letter/machines",
+        "message": "one amount said two ways, for one whole letter from 0 to 1000"
+      }
+    ]
+  }
+}

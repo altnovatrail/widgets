@@ -1,0 +1,25 @@
+{
+  "description": "Against the schema: no picture, or two; a letter of another name; a wall whose rows do not grow by one; an operation of no machine with a letter.",
+  "scene": {
+    "letter": {
+      "row": [5, null, 9],
+      "machines": [["÷2"], ["+1"]],
+      "as": "y"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/letter/as",
+        "message": "one of x, n, b"
+      },
+      {
+        "path": "/letter",
+        "message": "one picture, row, wall, machines"
+      }
+    ]
+  }
+}

@@ -79,7 +79,7 @@
     },
     {
       "name": "fill",
-      "description": "Put a card among the options on a place the scene leaves to fill, as the learner would by a tap on the place and then on the card: a number card on a tile left empty or asked, an operation card on a box asked or on an empty box of the machine turned round, in place of a card put there before, right or wrong, the card there put again taking it off; the card chosen, if any, is let go. No part moves. Refused on a part of no tile or box, on a tile or a box the scene gives, on a card the box lacks, on a number for a box or an operation for a tile, on a turned box or a card the lesson's step hides, and on a scene of rule cards or of a walk. The learner can undo it.",
+      "description": "Put a card among the options on a place the scene leaves to fill, as the learner would by a tap on the place and then on the card: a number card on a tile left empty or asked, an operation card on a box asked or on an empty box of the machine turned round, in place of a card put there before, right or wrong, the card there put again taking it off; the card chosen, if any, is let go. No part moves. Refused on a part of no tile or box, on a tile or a box the scene gives, on a card the box lacks, on a number for a box or an operation for a tile, on a turned box or a card the lesson's step hides, and on a scene of rule cards, of a walk or with a letter. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the card.",
         "type": "object",
@@ -122,7 +122,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a card among the options, as the learner would by a tap on it with no place chosen: the card chosen before is let go, and the same card again lets it go. While nothing is put on the tile or the box asked, the card chosen is the answer the learner gives. Refused on a card the box lacks, and on one the lesson's step hides. The learner can undo it.",
+      "description": "Choose a card among the options, as the learner would by a tap on it with no place chosen: the card chosen before is let go, and the same card again lets it go. While nothing is put on the tile or the box asked, the card chosen is the answer the learner gives. Refused on a card the box lacks, on one the lesson's step hides, and on a scene with a letter, whose cards put takes. The learner can undo it.",
       "inputSchema": {
         "description": "The card to choose.",
         "type": "object",
@@ -178,8 +178,88 @@
       "class": "solve"
     },
     {
+      "name": "name",
+      "description": "With a letter: call an empty box by it, as the learner would by a tap on the box, so that every other box is written by that letter; right or wrong, and before any box is made over it another box takes the letter, or the same box again lets it go. Refused where the scene gives the letter itself, on a box the scene gives or tells, once a box is made, and on a scene with no letter. The learner can undo it.",
+      "inputSchema": {
+        "description": "The box.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The box, by its part's ID: a box of a row, \"tile-<n>\", from the left; a brick of a wall, \"brick-<row>-<n>\", its row from the bottom.",
+            "type": "string",
+            "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "add",
+      "description": "With a letter: add two boxes of a row or two bricks of a wall that hold something, as the learner would by a tap on each, ones with ones and letters with letters: 5 + x and x make 5 + 2x. In a row the sum lands on the first empty box after both, right or wrong; in a wall on the empty brick that rests on both. Refused on a box that holds nothing, on one box with itself, where no empty box takes the sum, on a sum past 100 ones or letters, beside machines and on a scene with no letter. The learner can undo it.",
+      "inputSchema": {
+        "description": "The two boxes.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The two boxes, by their parts' IDs, in either order.",
+            "type": "array",
+            "items": {
+              "description": "A box that holds something.",
+              "type": "string",
+              "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "build",
+      "description": "With a letter: make the next box of one of two machines, as the learner would by a tap on it: what the box before it holds goes through the machine's box between them, so that x through ×2 is 2x. Refused where the box before it is empty, on a box that is made, beside a row or a wall and on a scene with no letter. The learner can undo it.",
+      "inputSchema": {
+        "description": "The box.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The box, by its part's ID, \"tile-<machine>-<n>\", from the left.",
+            "type": "string",
+            "pattern": "^tile-[1-2]-[1-4]$"
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "put",
+      "description": "With a letter: put a number in its place, in every box at once, as the learner would by a tap on a card or a fork's option does: each box that holds something shows the number it then comes to, and where one amount is told two ways it is seen whether the two are the same. Another number takes its place, and the same again takes it out. Only a card of the row of options or a number a fork names. Refused before the letter is on a box, on any other number, on a card the lesson's step hides and on a scene with no letter. The learner can undo it.",
+      "inputSchema": {
+        "description": "The number.",
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "The number in place of the letter.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": ["number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_run",
-      "description": "Show the machine's run, read off the chain: the number of every tile the scene leaves empty, written faded in the solver's colour — forward from the tile in, or back from the tile out where the tile in is asked. The tile asked keeps its \"?\", which show_answer writes; a tile that holds its number already is left as it is, and a wrong number put there is covered. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene leaves no tile empty, and on a scene of rule cards or of a walk.",
+      "description": "Show the machine's run, read off the chain: the number of every tile the scene leaves empty, written faded in the solver's colour — forward from the tile in, or back from the tile out where the tile in is asked. The tile asked keeps its \"?\", which show_answer writes; a tile that holds its number already is left as it is, and a wrong number put there is covered. With a letter it writes in that colour what every box holds, its ones and its letters, where the learner has not made it so. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene leaves no tile empty, and on a scene of rule cards or of a walk.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -189,7 +269,7 @@
     },
     {
       "name": "show_turned",
-      "description": "Show the machine turned round, read off the chain: under each box its opposite, \"−3\" under \"+3\", \"÷3\" under \"×3\" and halve under double, with arrows pointing left, so that the machine reads back from the tile out to the tile in. Where the scene lays the turned row, the opposite is written in the solver's colour in each box it leaves empty, a box that holds it already left as it is; where it lays none, or the lesson's step hides a turned box, the turned box is laid whole in its room under the chain in the solver's colour, no part moving. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where a box of the chain is asked, where the scene gives every turned box, and on a scene of rule cards or of a walk.",
+      "description": "Show the machine turned round, read off the chain: under each box its opposite, \"−3\" under \"+3\", \"÷3\" under \"×3\" and halve under double, with arrows pointing left, so that the machine reads back from the tile out to the tile in. Where the scene lays the turned row, the opposite is written in the solver's colour in each box it leaves empty, a box that holds it already left as it is; where it lays none, or the lesson's step hides a turned box, the turned box is laid whole in its room under the chain in the solver's colour, no part moving. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where a box of the chain is asked, where the scene gives every turned box, and on a scene of rule cards, of a walk or with a letter.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -199,7 +279,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, read off the chain: the number of the tile asked, or the operation of the box asked, written at its \"?\" in the solver's colour — on a goal of a tile left empty, its number at that tile —, and its card marked in the row of options while a tap on that card answers the scene's question: not while a wrong card lies on the place asked and no place is chosen, nor while another place is chosen, nor while the place chosen holds it already. It fills and chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the chain asks no tile and no box, and on a scene of rule cards or of a walk.",
+      "description": "Show the answer, read off the chain: the number of the tile asked, or the operation of the box asked, written at its \"?\" in the solver's colour — on a goal of a tile left empty, its number at that tile —, and its card marked in the row of options while a tap on that card answers the scene's question: not while a wrong card lies on the place asked and no place is chosen, nor while another place is chosen, nor while the place chosen holds it already. With a letter it writes the number the letter stands for on the box it names and marks its card, or, where the goal asks a box, what that box holds or the number it comes to. It fills and chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the chain asks no tile and no box, and on a scene of rule cards or of a walk.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

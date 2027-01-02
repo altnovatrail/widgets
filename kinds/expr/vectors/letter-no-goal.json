@@ -1,0 +1,112 @@
+{
+  "description": "A row with a letter and no goal, to play with: 3, x, 3 + x and 25.",
+  "scene": {
+    "letter": {
+      "row": [3, null, null, 25]
+    },
+    "box": [9, 11, 14]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "named": null,
+      "built": {},
+      "put": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 3,
+              "letters": 1
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "number": 14
+          }
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 3,
+              "letters": 1
+            }
+          },
+          "put": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-2", "tile-3"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 3,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 3,
+              "letters": 2
+            }
+          },
+          "put": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "number": 11
+          }
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 3,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 3,
+              "letters": 2
+            }
+          },
+          "put": 11
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

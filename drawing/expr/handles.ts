@@ -1,7 +1,8 @@
 // The handles of expr beside the shell's, all of the class solve: the taps of the panel on a chain
 // — a card among the options put on a place to fill, a card chosen — as the learner makes them; a number
-// supposed in the tile in, which a lesson's fork plays by its option and no tap makes; and the
-// solver's showings read off the chain: its run, the machine turned round and the answer. The kind
+// supposed in the tile in, which a lesson's fork plays by its option and no tap makes; the taps
+// beside a letter — a box named, two added, a machine's next made, a number put in its place —; and
+// the solver's showings read off the scene: its run, the machine turned round and the answer. The kind
 // has no handle of the class show of its own: the shell's highlight shows a part. The moves of rule
 // cards and of a walk get their handles once the panel draws them.
 import { type Card, cardPart } from "../../kinds/expr/chain.js";
@@ -22,9 +23,9 @@ const showing = (name: string, of: (scene: Scene) => Showing | string): ExprHand
   sceneHandle(spec(name), of);
 
 /**
- * Whether a place or a card of the chain is one the lesson's step hides, which is none of the
- * widget's parts while it stands: a turned box the scene lays, or a card of its box, that the panel
- * laid no part of. Before the panel lays its parts, and for anything else, the rules alone judge
+ * Whether a place or a card of a chain, or a card beside a letter, is one the lesson's step hides,
+ * which is none of the widget's parts while it stands: a turned box the scene lays, or a card of its
+ * box, that the panel laid no part of. Before the panel lays its parts, and for anything else, the rules alone judge
  * the call.
  */
 function hidden(
@@ -33,9 +34,10 @@ function hidden(
   card: Card,
 ): boolean {
   const scene = hand.scene;
-  if (scene.mode !== "chain" || hand.parts.length === 0) return false;
-  const placed = place !== null && scene.places.some((p) => p.part === place);
-  const carded = scene.box.includes(card);
+  if (hand.parts.length === 0 || (scene.mode !== "chain" && scene.mode !== "letter")) return false;
+  const placed =
+    scene.mode === "chain" && place !== null && scene.places.some((p) => p.part === place);
+  const carded = (scene.box as readonly Card[]).includes(card);
   return (
     (placed && !hand.parts.includes(place)) || (carded && !hand.parts.includes(cardPart(card)))
   );
@@ -70,6 +72,13 @@ export const exprHandles: readonly ExprHandle[] = [
     return { place: null, card, move: { choose: card } };
   }),
   moveHandle(spec("suppose"), (args) => ({ suppose: { number: args.number as number } })),
+  moveHandle(spec("name"), (args) => ({ name: args.at as string })),
+  moveHandle(spec("add"), (args) => ({ add: args.parts as readonly [string, string] })),
+  moveHandle(spec("build"), (args) => ({ build: args.at as string })),
+  tapHandle("put", (args) => {
+    const card = args.number as number;
+    return { place: null, card, move: { put: { number: card } } };
+  }),
   showing("show_run", runShown),
   showing("show_turned", turnedShown),
   showing("show_answer", answerShown),

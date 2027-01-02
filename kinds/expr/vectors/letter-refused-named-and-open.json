@@ -1,0 +1,19 @@
+{
+  "description": "A box to name beside one that holds the letter already.",
+  "scene": {
+    "letter": {
+      "row": ["x", null, null, 20]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/letter/row",
+        "message": "one box to name, null, or the letter on one box or more, among the first"
+      }
+    ]
+  }
+}

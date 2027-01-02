@@ -1,0 +1,22 @@
+{
+  "description": "A goal of a box the scene gives.",
+  "scene": {
+    "letter": {
+      "row": [5, null, null, null, null, 50]
+    },
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/tile",
+        "message": "a box whose number the scene does not tell"
+      }
+    ]
+  }
+}

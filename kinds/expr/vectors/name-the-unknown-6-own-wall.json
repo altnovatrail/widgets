@@ -1,0 +1,227 @@
+{
+  "description": "A wall of bricks, each the two it rests on together, 3, x and 5 at the bottom and 30 at the top: 3 + x, 5 + x and 8 + 2x, so x is 11.",
+  "scene": {
+    "letter": {
+      "wall": [[30], [null, null], [3, null, 5]]
+    },
+    "box": [8, 11, 15, 22],
+    "goal": {
+      "letter": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "named": null,
+      "built": {},
+      "put": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "name": "brick-1-2"
+        },
+        "state": {
+          "named": "brick-1-2",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["brick-1-1", "brick-1-2"]
+        },
+        "state": {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["brick-1-2", "brick-1-3"]
+        },
+        "state": {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 5,
+              "letters": 1
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["brick-2-1", "brick-2-2"]
+        },
+        "state": {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 5,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 8,
+              "letters": 2
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "number": 22
+          }
+        },
+        "state": {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 5,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 8,
+              "letters": 2
+            }
+          },
+          "put": 22
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "number": 11
+          }
+        },
+        "state": {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 5,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 8,
+              "letters": 2
+            }
+          },
+          "put": 11
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "holds": {
+        "brick-1-1": [3, 0],
+        "brick-1-2": [0, 1],
+        "brick-1-3": [5, 0],
+        "brick-2-1": [3, 1],
+        "brick-2-2": [5, 1],
+        "brick-3-1": [8, 2]
+      },
+      "same": [
+        {
+          "brick-3-1": 30
+        }
+      ],
+      "ways": 5,
+      "right": [
+        {
+          "named": "brick-1-2",
+          "built": {},
+          "put": 11
+        },
+        {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            }
+          },
+          "put": 11
+        },
+        {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-2": {
+              "ones": 5,
+              "letters": 1
+            }
+          },
+          "put": 11
+        },
+        {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 5,
+              "letters": 1
+            }
+          },
+          "put": 11
+        },
+        {
+          "named": "brick-1-2",
+          "built": {
+            "brick-2-1": {
+              "ones": 3,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 5,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 8,
+              "letters": 2
+            }
+          },
+          "put": 11
+        }
+      ]
+    }
+  }
+}

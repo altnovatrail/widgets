@@ -6,7 +6,8 @@
 // machine filled, or every empty tile filled. The reading tells every tile's number and every
 // box's operation from what the scene gives, so that a goal's answer is read off the scene with no
 // search. A scene of rule cards or of a walk along arrows gives its own member in place of the
-// chain, read by rules.ts and walk.ts beside the things they draw.
+// chain, read by rules.ts and walk.ts beside the things they draw, and one with a letter its own,
+// read by letterScene.ts.
 import { array, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import {
@@ -34,6 +35,7 @@ import {
   tilePart,
   turnedPart,
 } from "./chain.js";
+import { type LetterScene, readLetterScene } from "./letterScene.js";
 import { type RulesScene, readRules } from "./rules.js";
 import { maxBox, readThings, readBox as readThingsBox } from "./things.js";
 import { readWalk, type WalkScene } from "./walk.js";
@@ -88,8 +90,8 @@ export interface ChainScene {
   readonly places: readonly Place[];
 }
 
-/** A scene of the kind: a number machine, rule cards or a walk along arrows. */
-export type Scene = ChainScene | RulesScene | WalkScene;
+/** A scene of the kind: a number machine, rule cards, a walk along arrows or a letter's picture. */
+export type Scene = ChainScene | RulesScene | WalkScene | LetterScene;
 
 /** The places a scene leaves to fill, in the order a state lists them. */
 function placesOf(ops: readonly Box[], tiles: readonly Tile[], turned: readonly Box[] | null) {
@@ -346,10 +348,10 @@ export function answerOf(scene: { readonly goal: Goal | null; readonly told: Tol
   return null;
 }
 
-const members = ["chain", "turned", "box", "suppose", "goal", "things", "rules", "walk"];
+const members = ["chain", "turned", "box", "suppose", "goal", "things", "rules", "walk", "letter"];
 
 /** The members that say what a scene is, one of which it gives. */
-const modes = ["chain", "rules", "walk"] as const;
+const modes = ["chain", "rules", "walk", "letter"] as const;
 
 /**
  * A scene read by the kind's schema, and refused where the schema cannot say it: of a chain, given
@@ -359,7 +361,8 @@ const modes = ["chain", "rules", "walk"] as const;
  * its word and as "×2" or "÷2", a turned box given that is not the opposite of its box, more places
  * to fill than a chain fills, a card given twice, a fork whose tile in is given or whose box is
  * asked, one of a number that stops at a box or, past numbers to 100, of numbers not named, a goal of a given tile or of a box not asked, and a goal
- * of a tile or a box whose answer the box lacks; of rule cards and of a walk, what their readings refuse.
+ * of a tile or a box whose answer the box lacks; of rule cards, of a walk and with a letter, what their
+ * readings refuse.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -372,6 +375,7 @@ export function readScene(input: unknown): Read<Scene> {
   }
   const [mode] = given as [(typeof modes)[number]];
   if (mode === "chain") return readChainScene(root, errors);
+  if (mode === "letter") return readLetterScene(root);
   for (const name of ["turned", "suppose"]) {
     if (root[name] !== undefined) {
       errors.push({ path: pointer("", name), message: "a member of a chain alone" });

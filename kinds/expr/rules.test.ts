@@ -339,7 +339,7 @@ describe("a walk", () => {
 describe("a scene of things", () => {
   test("gives one member of a chain, rule cards or a walk, and things beside rule cards and a walk", () => {
     expect(errorsOf({ ...beads, walk: ring.walk })).toEqual([
-      { path: "", message: "one member of chain, rules, walk" },
+      { path: "", message: "one member of chain, rules, walk, letter" },
     ]);
     expect(errorsOf({ ...beads, things: undefined })).toEqual([
       { path: "", message: 'the member "things" is missing' },

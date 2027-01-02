@@ -139,6 +139,46 @@ bundleInEngines("expr", (on) => {
     },
   );
 
+  test(
+    "says on the line over a letter's picture why a sum is refused, until the next tap",
+    slow,
+    async () => {
+      await open(named("letter-too-large.json").scene);
+      const line = (await widgetFrame(tab)).locator("text.line");
+      for (const id of ["tile-2", "tile-1", "tile-2", "tile-1", "tile-3"]) await tapOn(id);
+      await settled(tab);
+      expect(await line.textContent()).toBe("Too large a sum for a box here.");
+      expect(await status()).toBe("Too large a sum for a box here.");
+      expect(await states()).toHaveLength(2);
+      await tapOn("tile-1");
+      expect(await line.textContent()).toBe("Tap two boxes to add them.");
+    },
+  );
+
+  test(
+    "keeps the keys on the box named, the targets before it changed, and marks the answer's card then",
+    slow,
+    async () => {
+      await open(named("name-the-unknown-6-own-row.json").scene);
+      const frame = await widgetFrame(tab);
+      expect(await call("show_answer", {}, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+      await settled(tab);
+      expect(await frame.locator("rect.mark.answer").count()).toBe(0);
+      await frame.locator("main.expr > svg").focus();
+      for (let i = 0; i < 2; i++) await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("Box 4, empty");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(1)).toMatchObject({ named: "tile-4" });
+      expect(await call("show_answer", {}, 1, 2)).toMatchObject({ result: { outcome: "done" } });
+      await frame.locator("rect.mark.answer").waitFor();
+      // Before the letter had its box the cards stood nearer the first target: the key now chooses.
+      await tab.keyboard.press("Enter");
+      await frame.locator("rect.mark.picked").waitFor();
+      expect(await status()).toBe("Box 4, x, chosen");
+      expect(await states()).toHaveLength(1);
+    },
+  );
+
   test("takes no tap on a given tile or box", slow, async () => {
     await open(named("expr-lesson-key.json").scene);
     for (const id of ["tile-3", "op-1", "op-2"]) await tapOn(id);

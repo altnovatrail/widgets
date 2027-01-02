@@ -1,0 +1,431 @@
+{
+  "description": "The moves of a row with a letter: a box named and let go, the letter moved to another box, a name once a box is made, a given and a told box, a box of no row; two boxes added where one is empty, a box with itself, a wrong two whose sum stands on the next empty box, and no empty box left; a number before the letter is named, one the scene lacks, one put twice; and the moves of other scenes.",
+  "scene": {
+    "letter": {
+      "row": [6, null, null, null, 42],
+      "as": "n"
+    },
+    "box": [8, 10],
+    "suppose": [10, 12],
+    "goal": {
+      "tile": "tile-4"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "named": null,
+      "built": {},
+      "put": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "number": 10
+          }
+        },
+        "refused": "no-letter"
+      },
+      {
+        "move": {
+          "name": "tile-3"
+        },
+        "state": {
+          "named": "tile-3",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": null,
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "name": "tile-1"
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "name": "tile-5"
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "name": "tile-7"
+        },
+        "refused": "no-tile"
+      },
+      {
+        "move": {
+          "name": "op-1"
+        },
+        "refused": "no-tile"
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": null,
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-1"]
+        },
+        "refused": "same-tile"
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-3"]
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-9"]
+        },
+        "refused": "no-tile"
+      },
+      {
+        "move": {
+          "put": {
+            "number": 11
+          }
+        },
+        "refused": "not-a-number"
+      },
+      {
+        "move": {
+          "put": {
+            "number": 12
+          }
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "number": 12
+          }
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "number": 10
+          }
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            }
+          },
+          "put": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "refused": "built"
+      },
+      {
+        "move": {
+          "add": ["tile-2", "tile-3"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 6,
+              "letters": 2
+            }
+          },
+          "put": 10
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "build": "tile-5"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-3",
+            "card": 8
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "sun"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "peek": 1
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {},
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 6,
+              "letters": 1
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-5": {
+              "ones": 6,
+              "letters": 1
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "put": {
+            "number": 10
+          }
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-5": {
+              "ones": 6,
+              "letters": 1
+            }
+          },
+          "put": 10
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 26,
+    "asks": "value",
+    "witness": {
+      "holds": {
+        "tile-1": [6, 0],
+        "tile-2": [0, 1],
+        "tile-3": [6, 1],
+        "tile-4": [6, 2],
+        "tile-5": [12, 3]
+      },
+      "same": [
+        {
+          "tile-5": 42
+        }
+      ],
+      "ways": 2,
+      "right": [
+        {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 6,
+              "letters": 2
+            }
+          },
+          "put": 10
+        },
+        {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 6,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 6,
+              "letters": 2
+            },
+            "tile-5": {
+              "ones": 12,
+              "letters": 3
+            }
+          },
+          "put": 10
+        }
+      ]
+    }
+  }
+}

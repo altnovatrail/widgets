@@ -1,0 +1,19 @@
+{
+  "description": "Two boxes left open: the scene gives one unknown, one box to name.",
+  "scene": {
+    "letter": {
+      "row": [null, null, null, 20]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/letter/row",
+        "message": "one box to name, null, or the letter on one box or more, among the first"
+      }
+    ]
+  }
+}

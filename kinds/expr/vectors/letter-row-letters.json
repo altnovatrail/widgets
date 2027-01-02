@@ -1,0 +1,111 @@
+{
+  "description": "A row that starts with the letter twice: b, b, 2b, 3b and 5b, told as 45, so b is 9. Nothing is left to name, and no number is there to put in its place.",
+  "scene": {
+    "letter": {
+      "row": ["b", "b", null, null, 45],
+      "as": "b"
+    },
+    "goal": {
+      "letter": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "built": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "built": {
+            "tile-3": {
+              "ones": 0,
+              "letters": 2
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-2", "tile-3"]
+        },
+        "state": {
+          "built": {
+            "tile-3": {
+              "ones": 0,
+              "letters": 2
+            },
+            "tile-4": {
+              "ones": 0,
+              "letters": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-3", "tile-4"]
+        },
+        "state": {
+          "built": {
+            "tile-3": {
+              "ones": 0,
+              "letters": 2
+            },
+            "tile-4": {
+              "ones": 0,
+              "letters": 3
+            },
+            "tile-5": {
+              "ones": 0,
+              "letters": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "name": "tile-3"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "put": {
+            "number": 9
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "holds": {
+        "tile-1": [0, 1],
+        "tile-2": [0, 1],
+        "tile-3": [0, 2],
+        "tile-4": [0, 3],
+        "tile-5": [0, 5]
+      },
+      "same": [
+        {
+          "tile-5": 45
+        }
+      ],
+      "ways": 0,
+      "right": []
+    }
+  }
+}

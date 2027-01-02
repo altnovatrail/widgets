@@ -6,9 +6,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
 import type { Scene } from "../../kinds/expr/kind.ts";
-import { parts } from "../../kinds/expr/parts.ts";
+import { offered, parts } from "../../kinds/expr/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { layout, panelParts } from "./layout.ts";
+import { letterLayout } from "./letterLayout.ts";
+import { letterPartsOf } from "./letterShown.ts";
 
 const folder = new URL("../../kinds/expr/vectors/", import.meta.url);
 const vectors = readdirSync(folder)
@@ -23,7 +25,16 @@ const named = (file: string) => vectors.find(([f]) => f === `${file}.json`)?.[1]
 const widths = [306, PAGE_WIDTH, 1024];
 
 const panel = (scene: Scene, width: number, hidden: readonly string[] = []) =>
-  panelParts(scene, layout(scene, width, hidden), "en").map((p) => p.id);
+  (scene.mode === "letter"
+    ? letterPartsOf({ scene, state: expr.start(scene) }, letterLayout(scene, width, hidden), {
+        lang: "en",
+        chosen: undefined,
+        showing: null,
+        moves: true,
+        refusal: "",
+      })
+    : panelParts(scene, layout(scene, width, hidden), "en")
+  ).map((p) => p.id);
 
 describe("the parts of the kind", () => {
   test.each(vectors)("are those the panel reports on %s", (_file, scene) => {
@@ -41,5 +52,21 @@ describe("the parts of the kind", () => {
       const ids = parts(key, hidden).map((p) => p.id);
       for (const width of widths) expect(ids, hidden.join(" ")).toEqual(panel(key, width, hidden));
     }
+  });
+
+  test("are those the panel reports with the cards of a letter hidden", () => {
+    const riddle = named("name-the-unknown-6-riddle");
+    for (const hidden of [["box"], ["box-4", "box-10"], ["tile-1", "box-4"]]) {
+      const ids = parts(riddle, hidden).map((p) => p.id);
+      for (const width of widths) expect(ids).toEqual(panel(riddle, width, hidden));
+    }
+    expect(parts(riddle, ["box"]).some(({ id }) => id.startsWith("box"))).toBe(false);
+  });
+
+  test("leave the row of options out of a task's buttons, but where a box's number is asked", () => {
+    expect(offered(named("expr-lesson-key"))).toEqual(["box"]);
+    expect(offered(named("name-the-unknown-6-riddle"))).toEqual(["box"]);
+    expect(offered(named("letter-wall-cases"))).toEqual([]);
+    expect(offered(named("name-the-unknown-6-fork"))).toEqual([]);
   });
 });

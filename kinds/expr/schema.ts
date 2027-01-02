@@ -11,7 +11,7 @@
 // that is not the one asked or whose answer the box lacks; of rule cards and of a walk, a thing the
 // scene does not name, two cards of one thing, a row past 20 things after the steps, a strip the
 // box lacks, a state named twice, an arrow to itself or to no state, a state the walk never
-// reaches, a stop the box lacks — may still match it.
+// reaches, a stop the box lacks; with a letter, what readLetterScene names — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { idPattern } from "../line/things.js";
 import {
@@ -24,13 +24,23 @@ import {
   opPattern,
   opWords,
 } from "./chain.js";
+import {
+  exprDef,
+  letterGoalMembers,
+  letterKey,
+  letterMember,
+  letterMoves,
+  letterPart,
+  letterPut,
+  letterState,
+} from "./letterSchema.js";
 import { maxCards, maxSteps, minCards } from "./rules.js";
 import { maxOps, maxToFill, maxUnnamed, minOps } from "./scene.js";
 import { maxBox, maxPut, maxStart, maxTo, thingsSchema } from "./things.js";
 import { maxHops, maxStates, minStates } from "./walk.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.13";
+export const version = "1.14";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -110,7 +120,7 @@ const boxHolds = (member: string, description: string, item: Schema): Schema => 
   },
 });
 
-// The member that says what a scene is: a chain, rule cards or a walk.
+// The member that says what a scene is: a chain, rule cards, a walk or a letter.
 const one = (member: string, description: string): Schema => ({
   description,
   properties: { [member]: { description: `The member ${member}.` } },
@@ -163,7 +173,7 @@ export function exprSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind expr",
     description:
-      'A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, multiplying or dividing by one, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; the numbers a fork\'s option lays in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part "tile-<n>", a box "op-<n>", a turned box "turn-op-<n>", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A number machine, rule cards, a walk along arrows or a letter in place of a number, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, multiplying or dividing by one, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; the numbers a fork\'s option lays in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part "tile-<n>", a box "op-<n>", a turned box "turn-op-<n>", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. With a letter: a row, a wall or two machines whose boxes hold ones and letters, the numbers that may stand in the letter\'s place, and at most one goal: the letter\'s number, what a box holds, or the number it comes to. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       chain: {
@@ -203,6 +213,7 @@ export function exprSchema(): Schema {
         required: ["ops", "tiles"],
         unevaluatedProperties: false,
       },
+      letter: letterMember,
       turned: {
         description:
           "The machine turned round, read from the tile out back to the tile in: a box under each box, in order from the left, empty, null, or given, the opposite of the box above it.",
@@ -218,7 +229,7 @@ export function exprSchema(): Schema {
         maxItems: maxOps,
       },
       box: {
-        description: `The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3", "box-times-3" and "box-divide-3" for "×3" and "÷3", "box-double" and "box-halve" for the boxes' words. Beside rule cards or a walk, things by their IDs, each its part "box-<id>", at most ${maxPut} a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part "box-a" for the first strip, "box-b" for the second.`,
+        description: `The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3", "box-times-3" and "box-divide-3" for "×3" and "÷3", "box-double" and "box-halve" for the boxes' words. Beside rule cards or a walk, things by their IDs, each its part "box-<id>", at most ${maxPut} a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part "box-a" for the first strip, "box-b" for the second. With a letter, number cards alone, each a number that may stand in its place.`,
         type: "array",
         items: {
           description: "A card, a thing or a strip.",
@@ -229,7 +240,7 @@ export function exprSchema(): Schema {
         uniqueItems: true,
       },
       suppose: {
-        description: `The numbers a fork's option may lay in the tile in and run through the boxes, the move suppose, which no tap makes, each one the boxes keep whole and from ${minNumber} to ${maxNumber}; or true, on a chain of numbers to ${maxUnnamed}, any from 0 to the ten at or above the greatest number it tells, 20 at least. The tile in is asked or empty, and every box known.`,
+        description: `The numbers a fork's option may lay in the tile in and run through the boxes, the move suppose, which no tap makes, each one the boxes keep whole and from ${minNumber} to ${maxNumber}; or true, on a chain of numbers to ${maxUnnamed}, any from 0 to the ten at or above the greatest number it tells, 20 at least. The tile in is asked or empty, and every box known. With a letter, the numbers a fork's option puts in its place, named.`,
         anyOf: [
           { description: "Whether the fork supposes the numbers of its range.", type: "boolean" },
           {
@@ -248,15 +259,17 @@ export function exprSchema(): Schema {
         type: "object",
         properties: {
           tile: {
-            description: "A tile left to fill, asked or empty, by its part.",
+            description:
+              "A tile left to fill, asked or empty, by its part; with a letter, a box the scene neither gives nor tells, whose number the key is.",
             type: "string",
-            pattern: `^tile-[1-${places}]$`,
+            pattern: letterPart,
           },
           op: {
             description: "The box asked, by its part.",
             type: "string",
             pattern: `^op-[1-${maxOps}]$`,
           },
+          ...letterGoalMembers,
           turned: { description: "Every turned box filled with its opposite.", const: true },
           run: { description: "Every empty tile filled with its number.", const: true },
           after: {
@@ -350,10 +363,17 @@ export function exprSchema(): Schema {
       one("chain", "A number machine."),
       one("rules", "Rule cards."),
       one("walk", "A walk along arrows."),
+      one("letter", "A letter in place of a number."),
     ],
     dependentRequired: { rules: ["things"], walk: ["things"] },
     allOf: [
-      goalNeeds("tile", "box", "A goal of a tile needs the box, which holds its answer."),
+      {
+        description: "A goal of a tile of a chain needs the box, which holds its answer.",
+        anyOf: [
+          one("letter", "A letter, whose boxes' numbers no card need hold."),
+          goalNeeds("tile", "box", "A goal of a tile needs the box."),
+        ],
+      },
       goalNeeds("op", "box", "A goal of a box needs the box, which holds its answer."),
       goalNeeds("turned", "turned", "A goal of the turned machine needs it."),
       goalNeeds("length", "rules", "A goal of a row's length needs rule cards."),
@@ -398,9 +418,55 @@ export function exprSchema(): Schema {
           { description: "A strip.", type: "array" },
         ],
       }),
-      ...["tile", "op", "turned", "run"].map((goal) =>
+      ...["op", "turned", "run"].map((goal) =>
         goalNeeds(goal, "chain", `The goal ${goal} needs a chain.`),
       ),
+      ...["rules", "walk"].map((mode) => goalApart("tile", mode)),
+      {
+        description: "A chain's goal of a tile names one of its tiles.",
+        not: {
+          description: "A chain with a goal of a box it does not have.",
+          properties: {
+            chain: { description: "The member chain." },
+            goal: {
+              description: "The goal.",
+              properties: {
+                tile: {
+                  description: "No tile of a chain.",
+                  not: {
+                    description: "A tile of a chain.",
+                    type: "string",
+                    pattern: `^tile-[1-${places}]$`,
+                  },
+                },
+              },
+              required: ["tile"],
+              unevaluatedProperties: false,
+            },
+          },
+          required: ["chain", "goal"],
+        },
+      },
+      ...["letter", "expr"].map((goal) =>
+        goalNeeds(goal, "letter", `The goal ${goal} needs a letter.`),
+      ),
+      ...["things", "turned"].map((member) => apart("letter", member)),
+      goalApart("after", "letter"),
+      boxHolds("letter", "With a letter the box holds numbers alone.", {
+        description: "No number.",
+        not: { description: "A number.", type: "integer" },
+      }),
+      {
+        description: "With a letter a fork names its numbers.",
+        not: {
+          description: "A letter with a fork of its range.",
+          properties: {
+            letter: { description: "The member letter." },
+            suppose: { description: "The range, or none.", type: "boolean" },
+          },
+          required: ["letter", "suppose"],
+        },
+      },
       apart("chain", "things"),
       ...["rules", "walk"].flatMap((mode) => [apart(mode, "turned"), apart(mode, "suppose")]),
       goalApart("after", "chain"),
@@ -419,6 +485,7 @@ export function exprSchema(): Schema {
     unevaluatedProperties: false,
     $defs: {
       ...things.defs,
+      expr: exprDef,
       number: {
         description: `A number a tile holds, from ${minNumber} to ${maxNumber}.`,
         type: "integer",
@@ -458,8 +525,9 @@ export function exprSchema(): Schema {
       },
       move: {
         description:
-          "A card put on a place, a tap on the place and then on the card; a tap on an item of the box with no place chosen; a number supposed in the tile in, which no tap makes; a thing put at the end of the row being written; or a hop along the arrow.",
+          "A card put on a place, a tap on the place and then on the card; a tap on an item of the box with no place chosen; a number supposed in the tile in, which no tap makes; a thing put at the end of the row being written; a hop along the arrow; or, with a letter, a box named, two boxes added, a machine's next box made, or a number put in the letter's place.",
         oneOf: [
+          ...letterMoves,
           {
             description:
               "A card of the box put on a place, in place of the one there: a number on a tile, an operation on a box.",
@@ -502,14 +570,20 @@ export function exprSchema(): Schema {
           },
           {
             description:
-              "A thing of the box put at the end of the row being written, or at the start of a new row once the one above is written whole.",
+              "A thing of the box put at the end of the row being written, or at the start of a new row once the one above is written whole; or a number put in place of the letter.",
             type: "object",
             properties: {
               put: {
-                description: "The thing.",
-                type: "object",
-                properties: { thing: ref("The thing put.", "thing-id") },
-                required: ["thing"],
+                description: "The thing or the number.",
+                oneOf: [
+                  {
+                    description: "The thing.",
+                    type: "object",
+                    properties: { thing: ref("The thing put.", "thing-id") },
+                    required: ["thing"],
+                  },
+                  letterPut,
+                ],
                 unevaluatedProperties: false,
               },
             },
@@ -531,7 +605,7 @@ export function exprSchema(): Schema {
       },
       state: {
         description:
-          "Of a chain, the cards put on places, and on a scene that names the supposition the number supposed; of rule cards, the rows written; of a walk, the hops made; and the item of the box chosen.",
+          "Of a chain, the cards put on places, and on a scene that names the supposition the number supposed; of rule cards, the rows written; of a walk, the hops made; and the item of the box chosen; with a letter, the box named, what the boxes made hold and the number put.",
         type: "object",
         properties: {
           filled: {
@@ -564,18 +638,26 @@ export function exprSchema(): Schema {
             minimum: 0,
             maximum: maxHops,
           },
+          ...letterState,
         },
-        required: ["chosen"],
         oneOf: [
           one("filled", "A state of a chain."),
           one("rows", "A state of rule cards."),
           one("hops", "A state of a walk."),
+          one("built", "A state with a letter."),
         ],
-        dependentRequired: { supposed: ["filled"] },
+        dependentRequired: {
+          filled: ["chosen"],
+          rows: ["chosen"],
+          hops: ["chosen"],
+          supposed: ["filled"],
+          named: ["built"],
+          put: ["built"],
+        },
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene, or the part of its card where it multiplies, divides, doubles or halves; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene, or the part of its card where it multiplies, divides, doubles or halves; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; with a letter, its number or a box's, or a box's ones and letters; or unreachable, where no moves reach it.",
         oneOf: [
           {
             description:
@@ -596,6 +678,7 @@ export function exprSchema(): Schema {
             minItems: 1,
             maxItems: 1,
           },
+          letterKey,
           {
             description: "No state of the scene's state graph meets the goal.",
             const: "unreachable",

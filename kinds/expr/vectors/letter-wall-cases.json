@@ -1,0 +1,277 @@
+{
+  "description": "A wall of four rows with the letter on two bricks of the bottom row, x, 2, x and 4, and 46 at the top: the brick over the first two comes to 11. Two bricks that do not touch make none, and a brick made is not made again.",
+  "scene": {
+    "letter": {
+      "wall": [[46], [null, null], [null, null, null], ["x", 2, "x", 4]]
+    },
+    "box": [9, 12],
+    "goal": {
+      "tile": "brick-2-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "built": {},
+      "put": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": ["brick-1-1", "brick-1-3"]
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "add": ["brick-1-1", "brick-1-2"]
+        },
+        "state": {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            }
+          },
+          "put": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["brick-1-1", "brick-1-2"]
+        },
+        "refused": "no-room"
+      },
+      {
+        "move": {
+          "add": ["brick-2-1", "brick-2-2"]
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "put": {
+            "number": 9
+          }
+        },
+        "state": {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            }
+          },
+          "put": 9
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "build": "brick-2-2"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "name": "brick-2-2"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "holds": {
+        "brick-1-1": [0, 1],
+        "brick-1-2": [2, 0],
+        "brick-1-3": [0, 1],
+        "brick-1-4": [4, 0],
+        "brick-2-1": [2, 1],
+        "brick-2-2": [2, 1],
+        "brick-2-3": [4, 1],
+        "brick-3-1": [4, 2],
+        "brick-3-2": [6, 2],
+        "brick-4-1": [10, 4]
+      },
+      "same": [
+        {
+          "brick-4-1": 46
+        }
+      ],
+      "ways": 9,
+      "right": [
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 2,
+              "letters": 1
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-3": {
+              "ones": 4,
+              "letters": 1
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-3": {
+              "ones": 4,
+              "letters": 1
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 4,
+              "letters": 2
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-3": {
+              "ones": 4,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 4,
+              "letters": 2
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-3": {
+              "ones": 4,
+              "letters": 1
+            },
+            "brick-3-2": {
+              "ones": 6,
+              "letters": 2
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-3": {
+              "ones": 4,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 4,
+              "letters": 2
+            },
+            "brick-3-2": {
+              "ones": 6,
+              "letters": 2
+            }
+          },
+          "put": 9
+        },
+        {
+          "built": {
+            "brick-2-1": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-2": {
+              "ones": 2,
+              "letters": 1
+            },
+            "brick-2-3": {
+              "ones": 4,
+              "letters": 1
+            },
+            "brick-3-1": {
+              "ones": 4,
+              "letters": 2
+            },
+            "brick-3-2": {
+              "ones": 6,
+              "letters": 2
+            },
+            "brick-4-1": {
+              "ones": 10,
+              "letters": 4
+            }
+          },
+          "put": 9
+        }
+      ]
+    }
+  }
+}

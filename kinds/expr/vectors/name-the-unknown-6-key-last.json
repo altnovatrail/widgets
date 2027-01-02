@@ -1,0 +1,160 @@
+{
+  "description": "The last two boxes of the key, 10 + 3x and 15 + 5x, and the last one told: 50 is fifteen and five times x. Four times x would leave one letter out.",
+  "scene": {
+    "letter": {
+      "row": [5, null, null, null, null, 50]
+    },
+    "goal": {
+      "expr": "tile-6"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "named": null,
+      "built": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "name": "tile-2"
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-1", "tile-2"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-2", "tile-3"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-3", "tile-4"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            },
+            "tile-5": {
+              "ones": 10,
+              "letters": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": ["tile-4", "tile-5"]
+        },
+        "state": {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            },
+            "tile-5": {
+              "ones": 10,
+              "letters": 3
+            },
+            "tile-6": {
+              "ones": 15,
+              "letters": 5
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [15, 5],
+    "asks": "values",
+    "witness": {
+      "holds": {
+        "tile-1": [5, 0],
+        "tile-2": [0, 1],
+        "tile-3": [5, 1],
+        "tile-4": [5, 2],
+        "tile-5": [10, 3],
+        "tile-6": [15, 5]
+      },
+      "same": [
+        {
+          "tile-6": 50
+        }
+      ],
+      "ways": 1,
+      "right": [
+        {
+          "named": "tile-2",
+          "built": {
+            "tile-3": {
+              "ones": 5,
+              "letters": 1
+            },
+            "tile-4": {
+              "ones": 5,
+              "letters": 2
+            },
+            "tile-5": {
+              "ones": 10,
+              "letters": 3
+            },
+            "tile-6": {
+              "ones": 15,
+              "letters": 5
+            }
+          }
+        }
+      ]
+    }
+  }
+}

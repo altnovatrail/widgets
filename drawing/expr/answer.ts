@@ -22,18 +22,20 @@ import type { SceneShowings } from "../handles.js";
 import { type Drawn, words } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
 import { type Layout, turnedBox, writtenSize } from "./layout.js";
+import { bothShown, type LetterShowing, letterAnswer, letterRun } from "./letterShowings.js";
 import type { Laid } from "./showing.js";
 import { opWritten } from "./text.js";
 
 /**
  * What a showing lays: the run's numbers, by their tiles' parts; what each box of the machine
  * turned round does, from the left, or null where it is not shown; and the place asked, by its
- * part, with the card that answers it, or null.
+ * part, with the card that answers it, or null; with a letter, what it lays there.
  */
 export interface Showing {
   readonly run: ReadonlyMap<string, number>;
   readonly turned: readonly Op[] | null;
   readonly answer: { readonly part: string; readonly card: Card } | null;
+  readonly letter?: LetterShowing;
 }
 
 /** A panel that lays the solver's showings. */
@@ -44,9 +46,11 @@ const NOTHING: Showing = { run: new Map(), turned: null, answer: null };
 /**
  * The machine's run: the number of every tile the scene leaves empty, as the chain tells it —
  * forward from the tile in, or back from the tile out where the tile in is asked. The tile asked
- * is the answer's. Refused on a scene of rule cards or of a walk, and where no tile is empty.
+ * is the answer's. With a letter, what every box holds. Refused on a scene of rule cards or of a
+ * walk, and where no tile is empty.
  */
 export function runShown(scene: Scene): Showing | "no-chain" | "no-run" {
+  if (scene.mode === "letter") return { ...NOTHING, letter: letterRun(scene) };
   if (scene.mode !== "chain") return "no-chain";
   const run = new Map(
     scene.tiles.flatMap((tile, i) =>
@@ -72,9 +76,11 @@ export function turnedShown(scene: Scene): Showing | "no-chain" | "no-turned" {
  * The answer: the number of the tile the goal names, asked or left empty, or the operation of the
  * box asked; with no goal of a tile or a box, the number of the tile asked or the operation of the
  * box asked, so it shows on a fork, whose scene has none. Refused on a scene of rule cards or of a
- * walk, and where the chain asks no tile and no box and the goal names none.
+ * walk, and where the chain asks no tile and no box and the goal names none. With a letter, its
+ * number, or what the goal asks of a box.
  */
 export function answerShown(scene: Scene): Showing | "no-chain" | "no-asked" {
+  if (scene.mode === "letter") return { ...NOTHING, letter: letterAnswer(scene) };
   if (scene.mode !== "chain") return "no-chain";
   const goal = scene.goal;
   const answer = answerOf(scene);
@@ -98,10 +104,12 @@ export function answerShown(scene: Scene): Showing | "no-chain" | "no-asked" {
 
 /** Two showings of one version as one: the runs of both, the turned machine and the answer of either. */
 export function joined(a: Showing, b: Showing): Showing {
+  const letter = bothShown(a.letter, b.letter);
   return {
     run: new Map([...a.run, ...b.run]),
     turned: b.turned ?? a.turned,
     answer: b.answer ?? a.answer,
+    ...(letter === undefined ? {} : { letter }),
   };
 }
 

@@ -285,7 +285,9 @@ describe("the reading", () => {
 
   test("refuses what the schema says, at its place", () => {
     expect(errorsOf([])).toEqual([{ path: "", message: "an object" }]);
-    expect(errorsOf({})).toEqual([{ path: "", message: "one member of chain, rules, walk" }]);
+    expect(errorsOf({})).toEqual([
+      { path: "", message: "one member of chain, rules, walk, letter" },
+    ]);
     expect(errorsOf({ ...key, more: 1 })).toEqual([
       { path: "/more", message: "no member of this name is allowed here" },
     ]);

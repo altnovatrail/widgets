@@ -11,6 +11,7 @@ import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/expr/expr.handles.json" with { type: "json" };
 import schema from "../../kinds/expr/expr.schema.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/expr/kind.ts";
+import { letterPart } from "../../kinds/expr/letterSchema.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
 import {
@@ -24,6 +25,8 @@ import { hiddenOf } from "../panel.ts";
 import type { Showing } from "./answer.ts";
 import { exprHandles, spec } from "./handles.ts";
 import { layout, panelParts } from "./layout.ts";
+import { letterLayout } from "./letterLayout.ts";
+import { letterPartsOf } from "./letterShown.ts";
 import { isDrawn } from "./sample.ts";
 import { exprWidget } from "./widget.ts";
 
@@ -34,7 +37,13 @@ const folder = new URL("../../kinds/expr/vectors/", import.meta.url);
 // lesson's step hides left out.
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) =>
-    panelParts(view.scene, layout(view.scene, 640, hiddenOf(view)), "en"),
+    view.scene.mode === "letter"
+      ? letterPartsOf(
+          { scene: view.scene, state: view.state },
+          letterLayout(view.scene, 640, hiddenOf(view)),
+          { lang: "en", chosen: undefined, showing: null, moves: true, refusal: "" },
+        )
+      : panelParts(view.scene, layout(view.scene, 640, hiddenOf(view)), "en"),
   );
 
 const widget = () => exprWidget(stand);
@@ -44,12 +53,18 @@ const opened = (params: Record<string, unknown>) => openStand(exprWidget, stand,
 const scene = (name: string): Json =>
   (JSON.parse(readFileSync(new URL(`${name}.json`, folder), "utf8")) as { scene: Json }).scene;
 
+const isNumbers = (put: Json | undefined): put is { number: number } =>
+  typeof put === "object" && put !== null && "number" in put;
+
 // The handle that plays a move of a chain, its arguments the move's; a move of rule cards or of a
 // walk no handle makes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as { readonly [op: string]: Json };
   const [op] = Object.keys(m);
   if (op === "fill" || op === "suppose") return { name: op, args: m[op] as Json };
+  if (op === "name" || op === "build") return { name: op, args: { at: m[op] as Json } };
+  if (op === "add") return { name: op, args: { parts: m.add as Json } };
+  if (op === "put" && isNumbers(m.put)) return { name: op, args: m.put };
   if (op === "choose") return { name: op, args: { card: m.choose as Json } };
   return { name: "", args: {} };
 }
@@ -88,11 +103,32 @@ describe("the arguments of the handles of expr", () => {
     expect(props("suppose").number).toMatchObject(card[0] as Node);
   });
 
-  test("are three moves and three showings, all of the class solve", () => {
+  test("name a box and a number beside a letter as the kind's schema does", () => {
+    expect(props("name").at?.pattern).toBe(letterPart);
+    expect(props("add").parts).toMatchObject({
+      items: { pattern: letterPart },
+      minItems: 2,
+      maxItems: 2,
+    });
+    const moves = defs.move.oneOf as unknown as readonly { properties: { [name: string]: Node } }[];
+    const build = moves.find((move) => "build" in move.properties)?.properties.build;
+    expect(props("build").at?.pattern).toBe(build?.pattern);
+    const put = moves.find((move) => "put" in move.properties)?.properties.put as unknown as {
+      oneOf: readonly { properties: { number?: Node } }[];
+    };
+    const { minimum, maximum } = put.oneOf[1]?.properties.number ?? {};
+    expect(props("put").number).toMatchObject({ type: "integer", minimum, maximum });
+  });
+
+  test("are three moves of a chain, four beside a letter and three showings, all of the class solve", () => {
     expect(exprHandles.map((h) => [h.name, h.class])).toEqual([
       ["fill", "solve"],
       ["choose", "solve"],
       ["suppose", "solve"],
+      ["name", "solve"],
+      ["add", "solve"],
+      ["build", "solve"],
+      ["put", "solve"],
       ["show_run", "solve"],
       ["show_turned", "solve"],
       ["show_answer", "solve"],
@@ -119,6 +155,10 @@ describe("the handles of expr through the shell", () => {
       fill: { at: "tile-1", card: 15 },
       choose: { card: 15 },
       suppose: { number: 15 },
+      name: { at: "tile-2" },
+      add: { parts: ["tile-1", "tile-2"] },
+      build: { at: "tile-1-2" },
+      put: { number: 15 },
     };
     for (const handle of exprHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({
@@ -185,6 +225,39 @@ describe("the handles of expr through the shell", () => {
     await refused("expr-lesson-3-key", "fill", "not-in-box", { at: "turn-op-1", card: "÷4" });
     await refused("expr-lesson-key", "choose", "bad-arguments", { card: "triple" });
     await refused("expr-double-key", "fill", "wrong-card", { at: "turn-op-1", card: 14 });
+  });
+
+  test("show what every box holds and the answer beside a letter, and refuse what is a chain's", async () => {
+    const key = await opened({ scene: scene("name-the-unknown-6-own-row") });
+    for (const handle of ["show_run", "show_answer"]) {
+      expect(await key.call(handle, {}, 0), handle).toMatchObject({ outcome: "done", version: 0 });
+    }
+    const [run, answer] = key.stand().shown.map(({ showing }) => showing.letter);
+    expect(run?.exprs.get("tile-6")).toEqual({ ones: 12, letters: 5 });
+    expect(answer).toEqual({ exprs: new Map(), numbers: new Map([["tile-2", 7]]), card: "box-7" });
+    expect(await key.call("show_turned", {}, 0)).toMatchObject({ reason: "no-chain" });
+    expect(await key.call("put", { number: 7 }, 0)).toMatchObject({ reason: "no-letter" });
+    expect(await key.call("choose", { card: 7 }, 0)).toMatchObject({ reason: "op-not-in-scene" });
+    const chain = await opened({ scene: scene("expr-lesson-key") });
+    expect(await chain.call("name", { at: "tile-1" }, 0)).toMatchObject({
+      reason: "op-not-in-scene",
+    });
+  });
+
+  test("put no number beside a letter whose card the lesson's step hides", async () => {
+    const row = scene("name-the-unknown-6-own-row");
+    const widget = await opened({
+      mode: "child",
+      segment: {
+        scenes: { row },
+        steps: [{ scene: "row", moves: [{ name: "tile-2" }], hidden: ["box-9"] }],
+      },
+    });
+    expect(await widget.call("put", { number: 9 }, 0)).toMatchObject({ reason: "bad-arguments" });
+    expect(await widget.call("put", { number: 7 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { named: "tile-2", built: {}, put: 7 },
+    });
   });
 
   test("lay a hint as a highlight of a part the step lays, and refuse one it does not lay", async () => {

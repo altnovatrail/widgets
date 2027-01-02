@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.13/expr.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.14/expr.schema.json",
   "title": "A scene of the widget kind expr",
-  "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, multiplying or dividing by one, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; the numbers a fork's option lays in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A number machine, rule cards, a walk along arrows or a letter in place of a number, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, multiplying or dividing by one, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; the numbers a fork's option lays in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. With a letter: a row, a wall or two machines whose boxes hold ones and letters, the numbers that may stand in the letter's place, and at most one goal: the letter's number, what a box holds, or the number it comes to. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "chain": {
@@ -58,6 +58,147 @@
       ],
       "unevaluatedProperties": false
     },
+    "letter": {
+      "description": "A letter in place of a number that is not known, by one picture whose boxes hold so many ones and so many letters, 5 + 2x: one amount is said two ways, and one whole number from 0 to 1000 makes the two the same. No box holds more than 100 ones or 100 letters, or less than nothing.",
+      "type": "object",
+      "properties": {
+        "row": {
+          "description": "A row of boxes from the left, each from the third on the two before it together: of the first two one is the letter's, empty or given, and the other a number or the letter too; the last is told, a number; those between are null.",
+          "type": "array",
+          "items": {
+            "description": "A box.",
+            "anyOf": [
+              {
+                "description": "A number.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              {
+                "description": "The letter.",
+                "enum": [
+                  "x",
+                  "n",
+                  "b"
+                ]
+              },
+              {
+                "description": "An empty box.",
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 8
+        },
+        "wall": {
+          "description": "A wall of bricks, its rows from the top, each brick the two it rests on together: the top told, a number; the bottom row numbers and the letter's brick, empty or the letter; the rows between null.",
+          "type": "array",
+          "items": {
+            "description": "A row of the wall.",
+            "type": "array",
+            "items": {
+              "description": "A brick.",
+              "anyOf": [
+                {
+                  "description": "A number.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                {
+                  "description": "The letter.",
+                  "enum": [
+                    "x",
+                    "n",
+                    "b"
+                  ]
+                },
+                {
+                  "description": "An empty brick.",
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "minItems": 3,
+          "maxItems": 4
+        },
+        "machines": {
+          "description": "Two machines, each taking one letter through boxes of its own, both to one amount.",
+          "type": "array",
+          "items": {
+            "description": "A machine: its boxes from the left.",
+            "type": "array",
+            "items": {
+              "description": "A box: it adds or takes away ones, or multiplies.",
+              "anyOf": [
+                {
+                  "description": "Ones added or taken away, 1 to 100.",
+                  "type": "string",
+                  "pattern": "^[+-]([1-9]\\d?|100)$"
+                },
+                {
+                  "description": "A factor.",
+                  "type": "string",
+                  "pattern": "^×([2-9]|1[0-2])$"
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "as": {
+          "description": "The letter's name; x where none is given.",
+          "enum": [
+            "x",
+            "n",
+            "b"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "description": "The picture row.",
+          "properties": {
+            "row": {
+              "description": "The member row."
+            }
+          },
+          "required": [
+            "row"
+          ]
+        },
+        {
+          "description": "The picture wall.",
+          "properties": {
+            "wall": {
+              "description": "The member wall."
+            }
+          },
+          "required": [
+            "wall"
+          ]
+        },
+        {
+          "description": "The picture machines.",
+          "properties": {
+            "machines": {
+              "description": "The member machines."
+            }
+          },
+          "required": [
+            "machines"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "turned": {
       "description": "The machine turned round, read from the tile out back to the tile in: a box under each box, in order from the left, empty, null, or given, the opposite of the box above it.",
       "type": "array",
@@ -78,7 +219,7 @@
       "maxItems": 3
     },
     "box": {
-      "description": "The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\", \"box-times-3\" and \"box-divide-3\" for \"×3\" and \"÷3\", \"box-double\" and \"box-halve\" for the boxes' words. Beside rule cards or a walk, things by their IDs, each its part \"box-<id>\", at most 6 a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part \"box-a\" for the first strip, \"box-b\" for the second.",
+      "description": "The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\", \"box-times-3\" and \"box-divide-3\" for \"×3\" and \"÷3\", \"box-double\" and \"box-halve\" for the boxes' words. Beside rule cards or a walk, things by their IDs, each its part \"box-<id>\", at most 6 a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part \"box-a\" for the first strip, \"box-b\" for the second. With a letter, number cards alone, each a number that may stand in its place.",
       "type": "array",
       "items": {
         "description": "A card, a thing or a strip.",
@@ -102,7 +243,7 @@
       "uniqueItems": true
     },
     "suppose": {
-      "description": "The numbers a fork's option may lay in the tile in and run through the boxes, the move suppose, which no tap makes, each one the boxes keep whole and from 0 to 10000; or true, on a chain of numbers to 100, any from 0 to the ten at or above the greatest number it tells, 20 at least. The tile in is asked or empty, and every box known.",
+      "description": "The numbers a fork's option may lay in the tile in and run through the boxes, the move suppose, which no tap makes, each one the boxes keep whole and from 0 to 10000; or true, on a chain of numbers to 100, any from 0 to the ten at or above the greatest number it tells, 20 at least. The tile in is asked or empty, and every box known. With a letter, the numbers a fork's option puts in its place, named.",
       "anyOf": [
         {
           "description": "Whether the fork supposes the numbers of its range.",
@@ -126,14 +267,23 @@
       "type": "object",
       "properties": {
         "tile": {
-          "description": "A tile left to fill, asked or empty, by its part.",
+          "description": "A tile left to fill, asked or empty, by its part; with a letter, a box the scene neither gives nor tells, whose number the key is.",
           "type": "string",
-          "pattern": "^tile-[1-4]$"
+          "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
         },
         "op": {
           "description": "The box asked, by its part.",
           "type": "string",
           "pattern": "^op-[1-3]$"
+        },
+        "letter": {
+          "description": "With a letter: the number it stands for, put in its place.",
+          "const": true
+        },
+        "expr": {
+          "description": "With a letter: what a box made of others holds, by its part, its key the ones and the letters.",
+          "type": "string",
+          "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
         },
         "turned": {
           "description": "Every turned box filled with its opposite.",
@@ -322,6 +472,17 @@
       "required": [
         "walk"
       ]
+    },
+    {
+      "description": "A letter in place of a number.",
+      "properties": {
+        "letter": {
+          "description": "The member letter."
+        }
+      },
+      "required": [
+        "letter"
+      ]
     }
   ],
   "dependentRequired": {
@@ -334,38 +495,54 @@
   },
   "allOf": [
     {
-      "description": "A goal of a tile needs the box, which holds its answer.",
-      "not": {
-        "description": "The goal tile with no box.",
-        "properties": {
-          "goal": {
-            "description": "The goal.",
-            "properties": {
-              "tile": {
-                "description": "The member tile."
-              }
-            },
-            "required": [
-              "tile"
-            ],
-            "unevaluatedProperties": false
-          }
-        },
-        "required": [
-          "goal"
-        ],
-        "not": {
-          "description": "The member box.",
+      "description": "A goal of a tile of a chain needs the box, which holds its answer.",
+      "anyOf": [
+        {
+          "description": "A letter, whose boxes' numbers no card need hold.",
           "properties": {
-            "box": {
-              "description": "The member box."
+            "letter": {
+              "description": "The member letter."
             }
           },
           "required": [
-            "box"
+            "letter"
           ]
+        },
+        {
+          "description": "A goal of a tile needs the box.",
+          "not": {
+            "description": "The goal tile with no box.",
+            "properties": {
+              "goal": {
+                "description": "The goal.",
+                "properties": {
+                  "tile": {
+                    "description": "The member tile."
+                  }
+                },
+                "required": [
+                  "tile"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ],
+            "not": {
+              "description": "The member box.",
+              "properties": {
+                "box": {
+                  "description": "The member box."
+                }
+              },
+              "required": [
+                "box"
+              ]
+            }
+          }
         }
-      }
+      ]
     },
     {
       "description": "A goal of a box needs the box, which holds its answer.",
@@ -692,40 +869,6 @@
       }
     },
     {
-      "description": "The goal tile needs a chain.",
-      "not": {
-        "description": "The goal tile with no chain.",
-        "properties": {
-          "goal": {
-            "description": "The goal.",
-            "properties": {
-              "tile": {
-                "description": "The member tile."
-              }
-            },
-            "required": [
-              "tile"
-            ],
-            "unevaluatedProperties": false
-          }
-        },
-        "required": [
-          "goal"
-        ],
-        "not": {
-          "description": "The member chain.",
-          "properties": {
-            "chain": {
-              "description": "The member chain."
-            }
-          },
-          "required": [
-            "chain"
-          ]
-        }
-      }
-    },
-    {
       "description": "The goal op needs a chain.",
       "not": {
         "description": "The goal op with no chain.",
@@ -825,6 +968,267 @@
             "chain"
           ]
         }
+      }
+    },
+    {
+      "description": "No goal tile beside the member rules.",
+      "not": {
+        "description": "The goal tile beside the member rules.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "tile": {
+                "description": "The member tile."
+              }
+            },
+            "required": [
+              "tile"
+            ],
+            "unevaluatedProperties": false
+          },
+          "rules": {
+            "description": "The member rules."
+          }
+        },
+        "required": [
+          "goal",
+          "rules"
+        ]
+      }
+    },
+    {
+      "description": "No goal tile beside the member walk.",
+      "not": {
+        "description": "The goal tile beside the member walk.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "tile": {
+                "description": "The member tile."
+              }
+            },
+            "required": [
+              "tile"
+            ],
+            "unevaluatedProperties": false
+          },
+          "walk": {
+            "description": "The member walk."
+          }
+        },
+        "required": [
+          "goal",
+          "walk"
+        ]
+      }
+    },
+    {
+      "description": "A chain's goal of a tile names one of its tiles.",
+      "not": {
+        "description": "A chain with a goal of a box it does not have.",
+        "properties": {
+          "chain": {
+            "description": "The member chain."
+          },
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "tile": {
+                "description": "No tile of a chain.",
+                "not": {
+                  "description": "A tile of a chain.",
+                  "type": "string",
+                  "pattern": "^tile-[1-4]$"
+                }
+              }
+            },
+            "required": [
+              "tile"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "chain",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The goal letter needs a letter.",
+      "not": {
+        "description": "The goal letter with no letter.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "letter": {
+                "description": "The member letter."
+              }
+            },
+            "required": [
+              "letter"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member letter.",
+          "properties": {
+            "letter": {
+              "description": "The member letter."
+            }
+          },
+          "required": [
+            "letter"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal expr needs a letter.",
+      "not": {
+        "description": "The goal expr with no letter.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "expr": {
+                "description": "The member expr."
+              }
+            },
+            "required": [
+              "expr"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member letter.",
+          "properties": {
+            "letter": {
+              "description": "The member letter."
+            }
+          },
+          "required": [
+            "letter"
+          ]
+        }
+      }
+    },
+    {
+      "description": "No member things beside the member letter.",
+      "not": {
+        "description": "The members letter and things together.",
+        "properties": {
+          "letter": {
+            "description": "The member letter."
+          },
+          "things": {
+            "description": "The member things."
+          }
+        },
+        "required": [
+          "letter",
+          "things"
+        ]
+      }
+    },
+    {
+      "description": "No member turned beside the member letter.",
+      "not": {
+        "description": "The members letter and turned together.",
+        "properties": {
+          "letter": {
+            "description": "The member letter."
+          },
+          "turned": {
+            "description": "The member turned."
+          }
+        },
+        "required": [
+          "letter",
+          "turned"
+        ]
+      }
+    },
+    {
+      "description": "No goal after beside the member letter.",
+      "not": {
+        "description": "The goal after beside the member letter.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "after": {
+                "description": "The member after."
+              }
+            },
+            "required": [
+              "after"
+            ],
+            "unevaluatedProperties": false
+          },
+          "letter": {
+            "description": "The member letter."
+          }
+        },
+        "required": [
+          "goal",
+          "letter"
+        ]
+      }
+    },
+    {
+      "description": "With a letter the box holds numbers alone.",
+      "not": {
+        "description": "The member letter with a box that holds such an item.",
+        "properties": {
+          "letter": {
+            "description": "The member letter."
+          },
+          "box": {
+            "description": "The box.",
+            "contains": {
+              "description": "No number.",
+              "not": {
+                "description": "A number.",
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "letter",
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "With a letter a fork names its numbers.",
+      "not": {
+        "description": "A letter with a fork of its range.",
+        "properties": {
+          "letter": {
+            "description": "The member letter."
+          },
+          "suppose": {
+            "description": "The range, or none.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "letter",
+          "suppose"
+        ]
       }
     },
     {
@@ -1419,6 +1823,28 @@
       "minItems": 1,
       "maxItems": 20
     },
+    "expr": {
+      "description": "What a box holds: so many ones and so many letters, 5 + 2x.",
+      "type": "object",
+      "properties": {
+        "ones": {
+          "description": "The ones.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "letters": {
+          "description": "The letters.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "ones",
+        "letters"
+      ]
+    },
     "number": {
       "description": "A number a tile holds, from 0 to 10000.",
       "type": "integer",
@@ -1479,8 +1905,57 @@
       "pattern": "^(tile-[1-4]|op-[1-3]|turn-op-[1-3])$"
     },
     "move": {
-      "description": "A card put on a place, a tap on the place and then on the card; a tap on an item of the box with no place chosen; a number supposed in the tile in, which no tap makes; a thing put at the end of the row being written; or a hop along the arrow.",
+      "description": "A card put on a place, a tap on the place and then on the card; a tap on an item of the box with no place chosen; a number supposed in the tile in, which no tap makes; a thing put at the end of the row being written; a hop along the arrow; or, with a letter, a box named, two boxes added, a machine's next box made, or a number put in the letter's place.",
       "oneOf": [
+        {
+          "description": "With a letter: an empty box called by it, before any is made; the same box again lets the letter go.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The box.",
+              "type": "string",
+              "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "description": "With a letter: two boxes of a row or a wall added, ones with ones and letters with letters; the sum lands on the first empty box after both, or on the brick over them.",
+          "type": "object",
+          "properties": {
+            "add": {
+              "description": "The two boxes.",
+              "type": "array",
+              "items": {
+                "description": "A box that holds something.",
+                "type": "string",
+                "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "add"
+          ]
+        },
+        {
+          "description": "With a letter: the next box of a machine, what the box before it gives.",
+          "type": "object",
+          "properties": {
+            "build": {
+              "description": "The box.",
+              "type": "string",
+              "pattern": "^tile-[1-2]-[1-4]$"
+            }
+          },
+          "required": [
+            "build"
+          ]
+        },
         {
           "description": "A card of the box put on a place, in place of the one there: a number on a tile, an operation on a box.",
           "type": "object",
@@ -1546,20 +2021,40 @@
           ]
         },
         {
-          "description": "A thing of the box put at the end of the row being written, or at the start of a new row once the one above is written whole.",
+          "description": "A thing of the box put at the end of the row being written, or at the start of a new row once the one above is written whole; or a number put in place of the letter.",
           "type": "object",
           "properties": {
             "put": {
-              "description": "The thing.",
-              "type": "object",
-              "properties": {
-                "thing": {
-                  "description": "The thing put.",
-                  "$ref": "#/$defs/thing-id"
+              "description": "The thing or the number.",
+              "oneOf": [
+                {
+                  "description": "The thing.",
+                  "type": "object",
+                  "properties": {
+                    "thing": {
+                      "description": "The thing put.",
+                      "$ref": "#/$defs/thing-id"
+                    }
+                  },
+                  "required": [
+                    "thing"
+                  ]
+                },
+                {
+                  "description": "With a letter: a number in its place, in every box at once; the same number again takes it out.",
+                  "type": "object",
+                  "properties": {
+                    "number": {
+                      "description": "The number.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "required": [
+                    "number"
+                  ]
                 }
-              },
-              "required": [
-                "thing"
               ],
               "unevaluatedProperties": false
             }
@@ -1585,7 +2080,7 @@
       ]
     },
     "state": {
-      "description": "Of a chain, the cards put on places, and on a scene that names the supposition the number supposed; of rule cards, the rows written; of a walk, the hops made; and the item of the box chosen.",
+      "description": "Of a chain, the cards put on places, and on a scene that names the supposition the number supposed; of rule cards, the rows written; of a walk, the hops made; and the item of the box chosen; with a letter, the box named, what the boxes made hold and the number put.",
       "type": "object",
       "properties": {
         "filled": {
@@ -1641,11 +2136,51 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 20
+        },
+        "named": {
+          "description": "With a letter, where the scene leaves a box to name: the box called by it, or null.",
+          "anyOf": [
+            {
+              "description": "The box.",
+              "type": "string",
+              "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        },
+        "built": {
+          "description": "With a letter: what each box made holds, by its part, right or wrong.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A box.",
+            "type": "string",
+            "pattern": "^(tile-[1-8]|brick-[1-4]-[1-4]|tile-[1-2]-[1-4])$"
+          },
+          "additionalProperties": {
+            "description": "What it holds.",
+            "$ref": "#/$defs/expr",
+            "unevaluatedProperties": false
+          }
+        },
+        "put": {
+          "description": "With a letter, where the scene has numbers to put in its place: the one put, or null.",
+          "anyOf": [
+            {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
         }
       },
-      "required": [
-        "chosen"
-      ],
       "oneOf": [
         {
           "description": "A state of a chain.",
@@ -1679,16 +2214,42 @@
           "required": [
             "hops"
           ]
+        },
+        {
+          "description": "A state with a letter.",
+          "properties": {
+            "built": {
+              "description": "The member built."
+            }
+          },
+          "required": [
+            "built"
+          ]
         }
       ],
       "dependentRequired": {
+        "filled": [
+          "chosen"
+        ],
+        "rows": [
+          "chosen"
+        ],
+        "hops": [
+          "chosen"
+        ],
         "supposed": [
           "filled"
+        ],
+        "named": [
+          "built"
+        ],
+        "put": [
+          "built"
         ]
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene, or the part of its card where it multiplies, divides, doubles or halves; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene, or the part of its card where it multiplies, divides, doubles or halves; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; with a letter, its number or a box's, or a box's ones and letters; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "A whole number: a tile's number, an operation's signed number, a row's length, a count, or the fewest moves.",
@@ -1706,6 +2267,18 @@
           },
           "minItems": 1,
           "maxItems": 1
+        },
+        {
+          "description": "With a letter: what a box holds, its ones and then its letters.",
+          "type": "array",
+          "items": {
+            "description": "So many.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "minItems": 2,
+          "maxItems": 2
         },
         {
           "description": "No state of the scene's state graph meets the goal.",
