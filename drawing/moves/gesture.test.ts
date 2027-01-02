@@ -10,6 +10,7 @@ import type {
 } from "../../kinds/moves/scene.ts";
 import { act, barWords, movedParts, movedSaid, refused, states, undoes } from "./gesture.ts";
 import { layout } from "./layout.ts";
+import { isOwn } from "./ownPanel.ts";
 import { partsOf } from "./shown.ts";
 import { moverName, paceSaid } from "./text.ts";
 import { plain as named, PLAIN, plainOf as sceneOf, seenOf, vectors } from "./vectors.fixture.ts";
@@ -172,6 +173,13 @@ describe("what the panel says", () => {
     timeout: 60_000,
   }, () => {
     for (const { file, scene } of vectors) {
+      if (isOwn(scene)) {
+        // A rest written and a view changed are never refused a tap.
+        const moved = scene.mode === "days" ? scene.meet : scene.moves.length > 0;
+        expect(undoes(scene), file).toBe(moved);
+        if (barWords(scene, "ru").length > 0) expect(moved, file).toBe(true);
+        continue;
+      }
       const some = barWords(scene, "ru").length > 0;
       const plays = {
         jugs: () => (scene as JugScene).moves.length > 0,

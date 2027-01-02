@@ -26,6 +26,8 @@ import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
 import { boardRows } from "./board.js";
 import { boardSaid } from "./boardText.js";
 import type { LaidLog } from "./logLayout.js";
+import { panelOf } from "./own.js";
+import { isOwn } from "./ownPanel.js";
 import { followed, repeated, type Seen, written } from "./rows.js";
 import { waterParts } from "./showings.js";
 import { onSides } from "./sides.js";
@@ -100,11 +102,16 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("choose" in move) return [optionPart(move.choose)];
   if ("lay" in move) return [wayPart(move.lay)];
   if ("cross" in move) return [CROSS];
+  // A mode whose drawing has files of its own says it with the scene.
+  if ("change" in move || "rest" in move || "meet" in move || "view" in move) return [];
   if ("wipe" in move) return [];
   return "turn" in move ? [TURN] : waterParts(move);
 }
 
-/** How many states a move is made by: a minute or a second each, every other move one. */
+/**
+ * How many states a move is made by: a minute or a second each, every other move one. On a stream,
+ * whose button runs as many at once as its step, a move is one state too.
+ */
 export function states(move: Move): number {
   if ("minute" in move) return move.minute;
   return "second" in move ? move.second : 1;
@@ -114,7 +121,8 @@ export function states(move: Move): number {
 function linesOf(seen: Seen, log: LaidLog): number {
   const { scene } = seen;
   if (scene.mode === "board") return boardRows(scene, seen, log).length;
-  return onSides(scene) ? sideRows(scene, seen, log, {}).length : written({ ...seen, scene });
+  if (onSides(scene)) return sideRows(scene, seen, log, {}).length;
+  return isOwn(scene) ? 0 : written({ ...seen, scene });
 }
 
 /**
@@ -152,6 +160,7 @@ export function movedSaid(
  * their own. A way of the scene's, laid whole, is no such move, and its log is there to be compared.
  */
 export function undoes(scene: Scene): boolean {
+  if (isOwn(scene)) return panelOf(scene).plays(scene);
   if (scene.mode === "boat") return scene.cross;
   if (scene.mode === "things") return scene.turn;
   if (scene.mode === "train") return scene.second;
@@ -161,6 +170,7 @@ export function undoes(scene: Scene): boolean {
 
 /** The words a tap on a scene may bring to the line under the panel; none on two ways. */
 export function barWords(scene: Scene, lang: Language): readonly string[] {
+  if (isOwn(scene)) return panelOf(scene).words(scene, lang);
   if (scene.mode === "road") return scene.minute ? roadWords(scene.unit, lang) : [];
   if (scene.mode === "train") return scene.second ? [trainSaid(scene.train, lang).off] : [];
   if (scene.mode === "board") return scene.wipe ? [boardSaid(scene, lang).second] : [];
@@ -182,6 +192,7 @@ export function refused(
   move?: Move,
   state: State = {},
 ): string {
+  if (isOwn(scene)) return panelOf(scene).refused(scene, reason, lang);
   if (scene.mode === "train") return reason === "off" ? trainSaid(scene.train, lang).off : "";
   // A tap on a board takes two numbers that stand there.
   if (scene.mode === "board") return "";

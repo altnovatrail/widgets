@@ -1,8 +1,16 @@
 // What the schema of moves says of a boat on a river: the boat with its riders, its goals, its move
 // and its state, and what holds between their members.
 import { pictures } from "../line/things.js";
-import { banks, vessels } from "./boat.js";
-import { maxApart, maxLoad, maxRiders, maxSeats, maxSorts } from "./boatScene.js";
+import { banks, maxGone, vessels } from "./boat.js";
+import {
+  maxApart,
+  maxCrossing,
+  maxLoad,
+  maxRiders,
+  maxSeats,
+  maxSorts,
+  maxTimedRiders,
+} from "./boatScene.js";
 import { maxTold } from "./reading.js";
 import { closed, having, partly, ref, type Schema, whole } from "./schemaParts.js";
 
@@ -38,7 +46,7 @@ export const boatSchema: Schema = closed(
       maxItems: maxApart,
     },
     riders: {
-      description: `Those who cross, by their sorts, at most ${maxRiders} in all, each sort with an ID of its own and somebody among them who rows. Riders of one sort are alike: a state counts them.`,
+      description: `Those who cross, by their sorts, at most ${maxRiders} in all and of ${maxSorts} sorts where no minutes are told, each sort with an ID of its own and somebody among them who rows. Riders of one sort are alike: a state counts them.`,
       type: "array",
       items: closed(
         "A sort of riders.",
@@ -64,6 +72,11 @@ export const boatSchema: Schema = closed(
             1,
             maxLoad,
           ),
+          minutes: whole(
+            `How many minutes each needs to cross, written under it: a crossing takes as many as the slowest aboard, and the log adds them up. Every sort has them or none, ${maxTimedRiders} riders in all at most then.`,
+            1,
+            maxCrossing,
+          ),
           rows: {
             description:
               "Whether each of them can row; they can where left out. Where some cannot, an oar is drawn by those who can.",
@@ -73,7 +86,7 @@ export const boatSchema: Schema = closed(
         ["id", "picture"],
       ),
       minItems: 1,
-      maxItems: maxSorts,
+      maxItems: maxTimedRiders,
       contains: {
         description: "A sort that rows.",
         not: {
@@ -93,18 +106,41 @@ const counts = (description: string, minimum: number): Schema => ({
   type: "object",
   propertyNames: ref("A sort of riders.", "id"),
   additionalProperties: whole("How many of them.", minimum, maxRiders),
-  maxProperties: maxSorts,
+  maxProperties: maxTimedRiders,
 });
 
 const bank = (description: string): Schema => ({ description, enum: [...banks] });
 
+const gone = (description: string): Schema => whole(description, 1, maxGone);
+
 export const boatGoalSchemas: { readonly [goal: string]: Schema } = {
-  across: { description: "All on the far bank.", const: true },
+  across: {
+    description: "All on the far bank, in the fewest crossings.",
+    oneOf: [
+      { description: "However long it takes.", const: true },
+      {
+        description:
+          "After just so many minutes, where the riders' are told, as a plan that is not the quickest takes.",
+        type: "object",
+        properties: { minutes: gone("The minutes of all the crossings.") },
+        required: ["minutes"],
+      },
+    ],
+    unevaluatedProperties: false,
+  },
+  quickest: {
+    description:
+      "All on the far bank in the fewest minutes, where the riders' are told; the key is the minutes.",
+    const: true,
+  },
   stands: closed(
     "All standing as told, a place on the way.",
     {
       far: counts("How many of each sort are on the far bank; none of a sort left out.", 0),
       boat: bank("The bank the boat is at."),
+      minutes: gone(
+        "How many minutes have gone by, where the riders' are told; any number where left out.",
+      ),
     },
     ["far", "boat"],
   ),
@@ -136,6 +172,11 @@ export const boatStateSchemas: { readonly [member: string]: Schema } = {
     minProperties: 1,
   },
   boat: bank("On a river, the bank the boat is at."),
+  minutes: whole(
+    "On a river whose riders are told by their minutes, how many have gone by.",
+    0,
+    maxGone,
+  ),
 };
 
 /** A scene of a boat whose every sort of riders, or none, has a weight. */
@@ -153,7 +194,40 @@ const weighed = (all: boolean): Schema => {
   });
 };
 
+/** A river of more sorts than one with no minutes takes. */
+const manySorts: Schema = {
+  description: "More sorts.",
+  properties: {
+    boat: partly({
+      description: "The boat.",
+      type: "object",
+      properties: { riders: { description: "The riders.", minItems: maxSorts + 1 } },
+    }),
+  },
+  required: ["boat"],
+};
+
 export const boatRules: readonly Schema[] = [
+  {
+    description: `More than ${maxSorts} sorts only where their minutes are told.`,
+    if: manySorts,
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: {
+      description: "Minutes.",
+      properties: {
+        boat: partly({
+          description: "The boat.",
+          type: "object",
+          properties: {
+            riders: {
+              description: "The riders.",
+              items: partly(having("A sort with its minutes.", ["minutes"])),
+            },
+          },
+        }),
+      },
+    },
+  },
   {
     description: "The riders have weights where the boat carries so much, and only there.",
     if: {

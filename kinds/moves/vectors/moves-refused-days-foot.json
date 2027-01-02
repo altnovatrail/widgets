@@ -1,0 +1,24 @@
+{
+  "description": "The minutes on foot are asked only where it is told when the walk began.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "14:00",
+      "sooner": 12
+    },
+    "goal": {
+      "foot": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/foot",
+        "message": "foot only where it is told when the walk began"
+      }
+    ]
+  }
+}

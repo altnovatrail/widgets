@@ -9,48 +9,25 @@ import type { Line } from "../../kinds/moves/jugs.js";
 import { laidOf, lineOf, type State } from "../../kinds/moves/kind.js";
 import type { BoardScene, JugScene, Scene } from "../../kinds/moves/scene.js";
 import { eased } from "../panel.js";
+import { type Moment, type Motion, motionOf } from "./moment.js";
+import { panelOf } from "./own.js";
+import { isOwn } from "./ownPanel.js";
 import { isTimed, type Seen, timeOf, waterOf } from "./rows.js";
 import { onSides, type SidesScene, sideMoves } from "./sides.js";
 
 /**
- * How long one move of water, one line of a way and one minute or second take, and the most, in ms.
+ * How long one move of water, one line of a way and one minute or second take, in ms.
  */
 export const MOVE_MS = 450;
 export const LINE_MS = 350;
 export const MINUTE_MS = 600;
-export const MOST_MS = 3000;
 /** How long one crossing and one turning take. */
 export const CROSS_MS = 900;
 export const TURN_MS = 450;
 /** How long one number of a board goes to the other. */
 export const WIPE_MS = 600;
 
-export interface Motion {
-  /**
-   * What the picture goes through, one after another: the lines of the jugs, the minutes, or the
-   * places of the lines of a river's log, a row's or a board's among those the picture stands at
-   * the end of.
-   */
-  readonly path: readonly Line[];
-  /** The way laid, whose log fills; none for the scene's own log. */
-  readonly way: string | null;
-  readonly ms: number;
-}
-
-/** What the picture shows at a moment of a motion. */
-export interface Moment {
-  /** What each jug holds, or the minute or the line's place alone; parts of a whole while it goes. */
-  readonly at: Line;
-  readonly way: string | null;
-  /** How many of the last lines are not written yet. */
-  readonly back: number;
-}
-
-const motionOf = (path: readonly Line[], way: string | null, each: number): Motion => ({
-  path,
-  way,
-  ms: Math.min(MOST_MS, (path.length - 1) * each),
-});
+export { MOST_MS, type Moment, type Motion } from "./moment.js";
 
 /** The way a state has laid and the one before it had not. */
 function newlyLaid(
@@ -90,6 +67,7 @@ export function motion(
   before: Pick<Seen, "state" | "trail">,
   after: Pick<Seen, "state" | "trail">,
 ): Motion | undefined {
+  if (isOwn(scene)) return panelOf(scene).motion(scene, before, after);
   const [from, to]: readonly [State, State] = [before.state, after.state];
   if (isTimed(scene)) {
     const [m, n] = [timeOf(scene, from), timeOf(scene, to)];

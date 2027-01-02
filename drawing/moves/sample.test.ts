@@ -71,6 +71,7 @@ test("each move a tap plays has its handle, so none waits for one", () => {
   expect(UNHANDLED).toEqual([]);
   const moved = [
     ...["fill", "empty", "pour", "lay", "minute", "choose", "cross", "turn", "second", "wipe"],
+    ...["change", "rest", "meet", "view"],
   ];
   for (const move of moved) expect(names, move).toContain(move);
 });

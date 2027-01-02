@@ -1,0 +1,103 @@
+{
+  "description": "The same river seen from the water at the minute the boat turns: the hat stands still.",
+  "scene": {
+    "stream": {
+      "pace": 30,
+      "floats": "hat",
+      "boats": [
+        {
+          "id": "boat",
+          "speed": 90,
+          "goes": "up"
+        }
+      ],
+      "turns": 15,
+      "step": 5,
+      "told": ["metres"]
+    },
+    "moves": ["minute", "view"],
+    "goal": {
+      "seen": {
+        "view": "water",
+        "minute": 15
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0,
+      "view": "bank"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 5,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 10,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 15,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "view": "water"
+        },
+        "state": {
+          "minute": 15,
+          "view": "water"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "minute": 5
+        },
+        {
+          "minute": 5
+        },
+        {
+          "minute": 5
+        },
+        {
+          "view": "water"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 15,
+        "view": "water"
+      }
+    ]
+  }
+}

@@ -3,8 +3,11 @@
 // and a number for each jug, or for each mover and the gap; on a river those on each bank and those
 // aboard between them, of things the row and how many stand up, of a train how far its front has
 // gone and how much of it is not off yet, or beside another how far each has and how much of the two
-// is past the other, of a board the two wiped, the numbers left and their sum. Its room is the
+// is past the other, of a board the two wiped, the numbers left and their sum, of beads those changed
+// and how many of each colour are left, and of riders told by their minutes who was aboard, for how
+// long, and the minutes of all so far. Its room is the
 // scene's alone, whatever is written in it, so that nothing under a finger moves as the log fills.
+import { inMinutes } from "../../kinds/moves/boat.js";
 import { columns, ridersOf } from "../../kinds/moves/parts.js";
 import type { Told } from "../../kinds/moves/reading.js";
 import type { Scene } from "../../kinds/moves/scene.js";
@@ -85,8 +88,8 @@ function shared(shares: readonly number[], width: number): number[] {
 /**
  * How wide each column is within a width: as wide as any other, but on a river by the riders it may
  * have to hold, the arrow beside those aboard, of things all but the number to the row, of a board
- * the most to the numbers left, or to two and their sum where so many more are added to it, and on a
- * road that draws the gap more to it.
+ * the most to the numbers left, or to two and their sum where so many more are added to it, on a
+ * road that draws the gap more to it, and of beads to those changed.
  */
 function columnWidths(scene: Scene, ids: readonly string[], width: number, s: LogSizes): number[] {
   if (scene.mode === "things") {
@@ -97,6 +100,13 @@ function columnWidths(scene: Scene, ids: readonly string[], width: number, s: Lo
   if (scene.mode === "board") {
     if (scene.sum !== null) return shared(ids.length === 2 ? [2.7, 1] : [3, 2.8, 1], width);
     return shared(ids.length === 2 ? [2, 1] : [2, 3.2, 1.2], width);
+  }
+  // The two that went and those that came, over two small ones alone where two ways stand together.
+  if (scene.mode === "counters") {
+    return shared([scene.ways === null ? 2.4 : 1.5, 1, 1, 1], width);
+  }
+  if (scene.mode === "boat" && inMinutes(scene.boat)) {
+    return shared([1.3 + 0.5 * scene.boat.seats, 1, 1.2], width);
   }
   if (scene.mode !== "boat" || ids.length === 1) return ids.map(() => width / ids.length);
   const riders = Math.max(2, ridersOf(scene).length);

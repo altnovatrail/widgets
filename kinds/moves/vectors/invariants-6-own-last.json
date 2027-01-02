@@ -1,0 +1,66 @@
+{
+  "description": "Beads of 4, 5 and 6, and one comes for the two that go: whatever is done, the last one is of the middle colour.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "yellow",
+          "count": 5
+        },
+        {
+          "color": "blue",
+          "count": 6
+        }
+      ],
+      "gives": 1
+    },
+    "goal": {
+      "alone": "which"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 4,
+        "yellow": 5,
+        "blue": 6
+      }
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["color-yellow"],
+    "asks": "parts",
+    "witness": {
+      "gaps": [1, 1, 2],
+      "ways": {
+        "yellow": [
+          {
+            "change": ["yellow", "blue"]
+          },
+          {
+            "change": ["red", "blue"]
+          },
+          {
+            "change": ["red", "blue"]
+          },
+          {
+            "change": ["red", "blue"]
+          },
+          {
+            "change": ["red", "blue"]
+          },
+          {
+            "change": ["red", "blue"]
+          }
+        ]
+      }
+    }
+  }
+}

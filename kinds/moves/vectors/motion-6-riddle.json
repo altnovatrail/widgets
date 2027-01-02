@@ -1,0 +1,64 @@
+{
+  "description": "The car turned 5 minutes before the school: how much sooner it is home is a guess among 5, 10 and 15.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "meet": 5,
+      "walker": "girl"
+    },
+    "box": [5, 10, 15]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "meet": 3
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

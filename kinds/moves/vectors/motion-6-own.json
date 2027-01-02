@@ -1,0 +1,47 @@
+{
+  "description": "The walker sets out a whole hour before the car and they are home 16 minutes sooner: 52 minutes on foot.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "15:00",
+      "walks": "14:00",
+      "sooner": 16,
+      "walker": "girl",
+      "car": "bus",
+      "ends": ["home", "club"]
+    },
+    "moves": ["meet"],
+    "goal": {
+      "foot": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "meet": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "meet": 8
+        },
+        "state": {
+          "meet": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 52,
+    "asks": "value",
+    "witness": {
+      "meet": 8,
+      "sooner": 16,
+      "clock": "14:52"
+    }
+  }
+}

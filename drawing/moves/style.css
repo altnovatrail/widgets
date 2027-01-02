@@ -438,6 +438,82 @@ body {
   stroke-width: 6px;
   stroke-linecap: round;
 }
+/* What the words of beads, of two days and of a stream say, a number asked in them, and one the
+   answer writes. */
+.caption,
+.boat-name,
+.view-on {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.end-name {
+  fill: var(--soft);
+  font-weight: 600;
+}
+.caption.asked {
+  fill: var(--asked);
+}
+.caption.answer {
+  fill: var(--green);
+}
+/* A day's road, there and back, with the piece not driven today, and the school's clock. */
+.road-way {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.undriven {
+  fill: none;
+  stroke: var(--gap-bar);
+  stroke-width: 2.5px;
+  stroke-dasharray: 5 4;
+}
+.school-hands {
+  fill: none;
+  stroke: var(--thing-dark);
+  stroke-width: 3px;
+}
+/* A river with its stream: the tufts of its banks, the ripples of its water, the bridge across it,
+   a raft; and the view it is seen from, on its ground within the switch. */
+.tuft {
+  fill: none;
+  stroke: var(--turf);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+.ripple {
+  fill: none;
+  stroke: var(--water-top);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+.step.afloat {
+  fill: var(--ink);
+}
+.sign-arrow.afloat {
+  stroke: var(--ink);
+}
+.crossing {
+  fill: var(--bridge);
+}
+.crossing-rail {
+  fill: var(--ink);
+}
+.flag.afloat {
+  stroke: var(--ink);
+  stroke-width: 1px;
+}
+.raft-log {
+  fill: var(--hull-log);
+  stroke: var(--hull);
+  stroke-width: 3px;
+}
+.button-on {
+  fill: var(--line);
+  stroke: none;
+}
 /* The part chosen for the next tap, and the answer ringed. */
 .option-chosen {
   fill: none;

@@ -5,7 +5,7 @@
 // in a line under the river. The things stand in a row, in two where a phone is
 // too narrow for one. Under either is the button that makes the move of those chosen, the undo and
 // reset beside it.
-import type { Bank } from "../../kinds/moves/boat.js";
+import { type Bank, inMinutes } from "../../kinds/moves/boat.js";
 import { ridersOf } from "../../kinds/moves/parts.js";
 import type { BoatScene, ThingsScene } from "../../kinds/moves/scene.js";
 import type { Box, Point } from "../frame.js";
@@ -72,9 +72,14 @@ export const SIGN = 0.7;
 /** The least hull a load is written on. */
 const LOADED = 78;
 
-/** How many lines a rider has under its picture: its weight, and its seats where some take more than one. */
+/**
+ * How many lines a rider has under its picture: its weight, its minutes, and its seats where some
+ * take more than one.
+ */
 export const tagsOf = ({ boat }: BoatScene): number =>
-  (boat.carries === null ? 0 : 1) + (boat.riders.some(({ takes }) => takes > 1) ? 1 : 0);
+  [boat.carries !== null, inMinutes(boat), boat.riders.some(({ takes }) => takes > 1)].filter(
+    Boolean,
+  ).length;
 
 /**
  * The pairs who may not be left together in one line in the middle, from a top, each picture as
@@ -116,7 +121,9 @@ function layRiver(
   const columns = Math.min(2, riders.length);
   const lines = Math.ceil(riders.length / columns);
   const under = tagsOf(scene) * s.tag;
-  const most = lines > 2 ? s.face * 0.9 : s.face;
+  // Two ways told by the minutes are to be seen whole with the river, every crossing in its line.
+  const high = scene.ways !== null && inMinutes(scene.boat);
+  const most = lines > 2 || high ? s.face * (high ? 0.78 : 0.9) : s.face;
   const face = Math.min(most, bank / 2 - 6);
   const cell = { width: bank / columns, height: face + under + 8 };
   const height = Math.max(s.least, lines * cell.height + 4);

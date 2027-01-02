@@ -1,0 +1,240 @@
+{
+  "description": "Four cross in a boat for two that somebody rows back, each with its minutes, and a crossing takes as many as the slower of the two: all are over in 26, the two slowest together.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "mia",
+          "picture": "girl",
+          "minutes": 2
+        },
+        {
+          "id": "leo",
+          "picture": "boy",
+          "minutes": 4
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "minutes": 9
+        },
+        {
+          "id": "dog",
+          "picture": "dog",
+          "minutes": 12
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 6,
+    "goal": {
+      "quickest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "mia": 0,
+        "leo": 0,
+        "cat": 0,
+        "dog": 0
+      },
+      "boat": "near",
+      "minutes": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "mia": 1,
+            "leo": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 1,
+            "leo": 1,
+            "cat": 0,
+            "dog": 0
+          },
+          "boat": "far",
+          "minutes": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "mia": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 0,
+            "leo": 1,
+            "cat": 0,
+            "dog": 0
+          },
+          "boat": "near",
+          "minutes": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "cat": 1,
+            "dog": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 0,
+            "leo": 1,
+            "cat": 1,
+            "dog": 1
+          },
+          "boat": "far",
+          "minutes": 18
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "leo": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 0,
+            "leo": 0,
+            "cat": 1,
+            "dog": 1
+          },
+          "boat": "near",
+          "minutes": 22
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "mia": 1,
+            "leo": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 1,
+            "leo": 1,
+            "cat": 1,
+            "dog": 1
+          },
+          "boat": "far",
+          "minutes": 26
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "mia": 1,
+            "leo": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 1,
+            "leo": 1,
+            "cat": 0,
+            "dog": 0
+          },
+          "boat": "far",
+          "minutes": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "leo": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 1,
+            "leo": 0,
+            "cat": 0,
+            "dog": 0
+          },
+          "boat": "near",
+          "minutes": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "leo": 1,
+            "cat": 1
+          }
+        },
+        "state": {
+          "far": {
+            "mia": 1,
+            "leo": 1,
+            "cat": 1,
+            "dog": 0
+          },
+          "boat": "far",
+          "minutes": 17
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 26,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "mia": 1,
+            "leo": 1
+          }
+        },
+        {
+          "cross": {
+            "mia": 1
+          }
+        },
+        {
+          "cross": {
+            "cat": 1,
+            "dog": 1
+          }
+        },
+        {
+          "cross": {
+            "leo": 1
+          }
+        },
+        {
+          "cross": {
+            "mia": 1,
+            "leo": 1
+          }
+        }
+      ]
+    }
+  }
+}

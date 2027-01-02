@@ -5,19 +5,24 @@
 // on it, each one's name and pace beyond its lane, a line for the tutor's words on a minute, and
 // the button that runs one, the undo and reset beside it; or, for a riddle's guess, a row of
 // numbers and no log. A river and a row of things turned over are sidesLayout.ts's, a train
-// trainLayout.ts's, a board of numbers boardLayout.ts's. Then the log, or the logs of two ways side
+// trainLayout.ts's, a board of numbers boardLayout.ts's, and beads of three colours, two days and a
+// stream those of the like names. Then the log, or the logs of two ways side
 // by side. The room is the scene's alone, so nothing moves as the log fills but the two on their
 // road. What a state lays on it is shown.ts's.
-import { wayLines } from "../../kinds/moves/parts.js";
+import { logs as keepsLog, logLines, wayLines } from "../../kinds/moves/parts.js";
 import { placeAt, type Road } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
 import { type BoardSizes, type LaidBoard, layBoard } from "./boardLayout.js";
+import { type CountersSizes, type LaidCounters, layCounters } from "./countersLayout.js";
+import { type DaysSizes, type LaidDays, layDays } from "./daysLayout.js";
+import type { Foot } from "./foot.js";
 import { type LaidLog, type LogSizes, layLog } from "./logLayout.js";
 import { onSides } from "./sides.js";
 import { type LaidButton, type LaidSides, laySides, type SidesSizes } from "./sidesLayout.js";
+import { type LaidStream, layStream, type StreamSizes } from "./streamLayout.js";
 import { type LaidTrain, layTrain, type TrainSizes } from "./trainLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
@@ -66,6 +71,9 @@ export interface Sizes {
   readonly sides: SidesSizes;
   readonly train: TrainSizes;
   readonly board: BoardSizes;
+  readonly counters: CountersSizes;
+  readonly days: DaysSizes;
+  readonly stream: StreamSizes;
   readonly log: LogSizes;
 }
 
@@ -92,6 +100,18 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       ...{ train: 32, bridge: 26, roof: 12, flag: 24, note: 32 },
     },
     board: { tile: 46, gap: 6, pad: 8, size: 20 },
+    counters: {
+      ...{ pitch: 16, pad: 6, gap: 8, number: 22, numberSize: 18, words: 16, wordsSize: 12 },
+      ...{ above: 4, between: 26, mini: 12, rest: 44, restRead: 24, restWidth: 40, size: 16 },
+    },
+    days: {
+      ...{ widest: 420, line: 18, size: 12.5, numberSize: 15, end: 34, mover: 30, lanes: 8 },
+      ...{ between: 8, above: 6 },
+    },
+    stream: {
+      ...{ widest: 420, views: 30, viewsWidth: 260, line: 20, size: 13, numberSize: 15 },
+      ...{ lane: 34, mover: 30, name: 14, bank: 14, arrow: 14, gap: 4, above: 6 },
+    },
     log: {
       ...{
         head: 26,
@@ -130,6 +150,18 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       ...{ train: 50, bridge: 40, roof: 16, flag: 32, note: 42 },
     },
     board: { tile: 66, gap: 12, pad: 12, size: 28 },
+    counters: {
+      ...{ pitch: 27, pad: 10, gap: 24, number: 30, numberSize: 24, words: 22, wordsSize: 15 },
+      ...{ above: 6, between: 36, mini: 18, rest: 52, restRead: 34, restWidth: 60, size: 22 },
+    },
+    days: {
+      ...{ widest: 640, line: 26, size: 16, numberSize: 20, end: 56, mover: 48, lanes: 12 },
+      ...{ between: 16, above: 12 },
+    },
+    stream: {
+      ...{ widest: 720, views: 40, viewsWidth: 360, line: 28, size: 17, numberSize: 20 },
+      ...{ lane: 52, mover: 48, name: 20, bank: 20, arrow: 22, gap: 8, above: 12 },
+    },
     log: {
       ...{
         head: 34,
@@ -213,6 +245,8 @@ export interface Layout {
   readonly sides: LaidSides | null;
   readonly train: LaidTrain | null;
   readonly board: LaidBoard | null;
+  /** The picture of a mode whose drawing has files of its own. */
+  readonly own: LaidCounters | LaidDays | LaidStream | null;
   readonly logs: readonly LaidLog[];
 }
 
@@ -346,11 +380,11 @@ export function middleAt(l: LaidRoad, road: Road, lane: 0 | 1, minute: number): 
 
 /**
  * The logs under a top: the scene's own, centred, or the two ways' side by side; none under a
- * riddle's row.
+ * riddle's row, and of two days and of a stream, which keep none.
  */
 function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] {
   const room = width - 2 * s.edge;
-  if (scene.mode !== "road" && scene.mode !== "train" && scene.ways !== null) {
+  if ("ways" in scene && scene.ways !== null) {
     const own = (room - s.log.between) / 2;
     const lines = wayLines(scene);
     return scene.ways.map((way, i) =>
@@ -363,9 +397,37 @@ function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] 
       ),
     );
   }
-  if ((scene.mode === "road" || scene.mode === "train") && scene.box !== null) return [];
+  if (!keepsLog(scene)) return [];
   const own = Math.min(room, s.log.widest);
-  return [layLog(scene, null, { x: (width - own) / 2, y: top, width: own }, scene.log + 1, s.log)];
+  const at = { x: (width - own) / 2, y: top, width: own };
+  return [layLog(scene, null, at, logLines(scene), s.log)];
+}
+
+/** Whether a tap on a button makes the moves of a scene, but for a road's. */
+function buttoned(scene: Scene): boolean {
+  if (scene.mode === "boat") return scene.cross;
+  if (scene.mode === "things") return scene.turn;
+  if (scene.mode === "train") return scene.second;
+  if (scene.mode === "days") return scene.meet;
+  return scene.mode === "stream" && scene.moves.includes("minute");
+}
+
+/** The picture of a mode whose drawing has files of its own, from the top. */
+function layOwn(scene: Scene, width: number, s: Sizes, hosted: boolean) {
+  const button = buttoned(scene) && !hosted;
+  const foot =
+    (box: readonly number[] | null) =>
+    (y: number): Foot =>
+      button
+        ? { ...layButton(width, y, s), options: [] }
+        : { button: null, undo: null, ...layGuesses(box, width, y, s) };
+  if (scene.mode === "counters") return layCounters(scene, width, s.top, s.edge, s.counters);
+  if (scene.mode === "days") {
+    return layDays(scene, width, s.top, s.edge, s.days, foot(scene.box));
+  }
+  return scene.mode === "stream"
+    ? layStream(scene, width, s.top, s.edge, s.stream, hosted, foot(scene.box))
+    : null;
 }
 
 /**
@@ -377,11 +439,7 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
   const s = SIZES[on];
   const jugs = scene.mode === "jugs" ? layJugs(scene, width, s) : null;
   const road = scene.mode === "road" ? layRoad(scene, width, s, hosted) : null;
-  const plays =
-    (scene.mode === "boat" && scene.cross) ||
-    (scene.mode === "things" && scene.turn) ||
-    (scene.mode === "train" && scene.second);
-  const button = plays && !hosted ? (y: number) => layButton(width, y, s) : null;
+  const button = buttoned(scene) && !hosted ? (y: number) => layButton(width, y, s) : null;
   const sides = onSides(scene) ? laySides(scene, width, s.top, s.edge, s.sides, button) : null;
   const train =
     scene.mode === "train"
@@ -394,7 +452,8 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
         )
       : null;
   const board = scene.mode === "board" ? layBoard(scene, width, s.top, s.edge, s.board) : null;
-  const picture = (jugs ?? road ?? sides ?? train ?? board)?.bottom ?? 0;
+  const own = layOwn(scene, width, s, hosted);
+  const picture = (jugs ?? road ?? sides ?? train ?? board ?? own)?.bottom ?? 0;
   const logs = layLogs(scene, width, picture + s.above, s);
   const bottom = Math.max(picture, ...logs.map(({ box }) => box.y + box.height));
   return {
@@ -406,6 +465,7 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
     sides: sides?.laid ?? null,
     train: train?.laid ?? null,
     board: board?.laid ?? null,
+    own: own?.laid ?? null,
     logs,
   };
 }

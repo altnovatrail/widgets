@@ -1,0 +1,233 @@
+{
+  "description": "What is left over by three of each gap of 2, 4 and 9: of 2 two, of 5 two and of 7 one.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 2
+        },
+        {
+          "color": "yellow",
+          "count": 4
+        },
+        {
+          "color": "blue",
+          "count": 9
+        }
+      ],
+      "gaps": true,
+      "rests": true
+    },
+    "moves": ["rest"],
+    "goal": {
+      "rests": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 2,
+        "yellow": 4,
+        "blue": 9
+      },
+      "rests": [null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 2
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [2, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 2,
+            "is": 2
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [2, 2, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 3,
+            "is": 1
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [2, 2, 1]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 0
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [0, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 1
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [1, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 2
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [2, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 3,
+            "is": 0
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [2, null, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 2,
+            "is": 2
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [2, 2, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 3,
+            "is": 1
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 4,
+            "blue": 9
+          },
+          "rests": [2, 2, 1]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "rest": {
+            "gap": 1,
+            "is": 2
+          }
+        },
+        {
+          "rest": {
+            "gap": 2,
+            "is": 2
+          }
+        },
+        {
+          "rest": {
+            "gap": 3,
+            "is": 1
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "beads": {
+          "red": 2,
+          "yellow": 4,
+          "blue": 9
+        },
+        "rests": [2, 2, 1]
+      }
+    ]
+  }
+}

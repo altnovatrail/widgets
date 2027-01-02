@@ -1,0 +1,45 @@
+{
+  "description": "Four of 20 minutes each need 100, past the 60 that a scene counts.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "mia",
+          "picture": "girl",
+          "minutes": 20
+        },
+        {
+          "id": "leo",
+          "picture": "boy",
+          "minutes": 20
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "minutes": 20
+        },
+        {
+          "id": "dog",
+          "picture": "dog",
+          "minutes": 20
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/across",
+        "message": "the fewest crossings in 60 minutes at most"
+      }
+    ]
+  }
+}

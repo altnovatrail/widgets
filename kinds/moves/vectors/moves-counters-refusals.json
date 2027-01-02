@@ -1,0 +1,165 @@
+{
+  "description": "What beads refuse: a colour the scene has not, one twice, one with no bead left, a rest that stands so already, a gap that is none and a rest past what is left over by three, and moves of no form.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 1
+        },
+        {
+          "color": "yellow",
+          "count": 1
+        },
+        {
+          "color": "blue",
+          "count": 4
+        }
+      ],
+      "gaps": true,
+      "rests": true
+    },
+    "moves": ["change", "rest"],
+    "goal": {
+      "alone": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 1,
+        "yellow": 1,
+        "blue": 4
+      },
+      "rests": [null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": ["green", "red"]
+        },
+        "refused": "no-color"
+      },
+      {
+        "move": {
+          "change": ["red", "red"]
+        },
+        "refused": "same-color"
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 0
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 1,
+            "yellow": 1,
+            "blue": 4
+          },
+          "rests": [0, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 0
+          }
+        },
+        "refused": "same"
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 4,
+            "is": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 3
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "change": ["red"]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "change": ["pink", "red"]
+        },
+        "refused": "no-color"
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 0,
+            "yellow": 0,
+            "blue": 6
+          },
+          "rests": [null, null, null]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "change": ["yellow", "blue"]
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "lay": "one"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "change": ["red", "yellow"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "beads": {
+          "red": 0,
+          "yellow": 0,
+          "blue": 6
+        },
+        "rests": [null, null, null]
+      }
+    ]
+  }
+}

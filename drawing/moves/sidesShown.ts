@@ -12,10 +12,12 @@ import {
   columns,
   LOG,
   linePart,
+  MINUTES,
   numberHidden,
   numberPart,
   ROW,
   ridersOf,
+  SUM,
   TURN,
   thingPart,
   UP,
@@ -60,6 +62,7 @@ import {
   kilograms,
   liesSaid,
   loadSaid,
+  minutesSaid,
   pictureOf,
   riderNames,
   sidesSaid,
@@ -184,7 +187,7 @@ function afloat(
   return { hull, faces };
 }
 
-/** What stands under a rider's place: its weight and the seats it takes, where the scene has them. */
+/** What stands under a rider's place: its weight, its minutes and the seats it takes, where told. */
 function tagItems(scene: BoatScene, place: Box, rider: Rider, l: Layout, over: Over): Item[] {
   const s = SIZES[l.device].sides;
   const river = l.sides as LaidRiver;
@@ -193,6 +196,11 @@ function tagItems(scene: BoatScene, place: Box, rider: Rider, l: Layout, over: O
   if (rider.weighs !== null) {
     const line = { ...place, y, height: s.tag };
     items.push(roomed("tag", line, s.tagSize, kilograms(rider.weighs, over.lang)));
+    y += s.tag;
+  }
+  if (rider.minutes !== null) {
+    const line = { ...place, y, height: s.tag };
+    items.push(roomed("tag", line, s.tagSize, minutesSaid(rider.minutes, over.lang)));
     y += s.tag;
   }
   if (scene.boat.riders.some(({ takes }) => takes > 1)) {
@@ -295,7 +303,13 @@ function buttonItems(scene: SidesScene, l: Layout, over: Over): Item[] {
 function headItems(scene: SidesScene, log: LaidLog, s: Sizes["log"], over: Over): Item[] {
   const w = sidesSaid(over.lang);
   const boat = scene.mode === "boat" ? vesselSaid(scene.boat, over.lang).boat : "";
-  const heads: Record<string, string> = { ...w.banks, [BOAT]: boat };
+  const { minutes, sum } = scene.ways === null ? w.minutes : w.minutesOnWays;
+  const heads: Record<string, string> = {
+    ...w.banks,
+    [BOAT]: boat,
+    [MINUTES]: minutes,
+    [SUM]: sum,
+  };
   const items: Item[] = [
     roomed(
       "log-head",
@@ -328,13 +342,14 @@ const inLine = (x: number, y: number, side: number, count: number): readonly Box
 /** The side of a small picture of a rider in a log, one for all its lines whoever stands there. */
 function miniSide(scene: BoatScene, log: LaidLog, s: Sizes["log"]): number {
   const all = ridersOf(scene).length;
-  const rooms = log.columns.map(({ id, width }) =>
+  const pictured = log.columns.filter(({ id }) => id !== MINUTES && id !== SUM);
+  const rooms = pictured.map(({ id, width }) =>
     id === BOAT ? (width - s.arrow - 6) / scene.boat.seats : (width - 4) / all,
   );
   return Math.min(s.row - 3, ...rooms);
 }
 
-/** Who stood on a bank after a crossing, or who was aboard with the way the boat went. */
+/** Who stood on a bank after a crossing, who was aboard with the way the boat went, or how long. */
 function crossedItems(
   scene: BoatScene,
   row: SideRow,
@@ -344,6 +359,7 @@ function crossedItems(
   s: Sizes["log"],
   over: Over,
 ): Item[] {
+  if (column.id === MINUTES || column.id === SUM) return minuteItems(row, column, box, s);
   const riding = ridingOf(scene);
   const middle = box.y + box.height / 2;
   const { stage } = row;
@@ -364,13 +380,23 @@ function crossedItems(
   }
   const back = row.from === "far";
   // Room for a full boat, so that the arrows of one way stand one under another.
-  const free = Math.max(side * scene.boat.seats, 2 * s.row);
+  const full = side * scene.boat.seats;
+  const free = row.minutes === null ? Math.max(full, 2 * s.row) : full;
   const ahead = back ? -1 : 1;
   const x = column.x - (ahead * s.arrow) / 2;
   const crossing = arrow(column.x + (ahead * free) / 2, middle, s.arrow, back);
   if (stage.took.length > 0) return [...pictures(stage.took, x), crossing];
-  const room = { ...box, x: x - free / 2, width: free };
+  const wide = Math.max(free, column.width - s.arrow - 8);
+  const room = { ...box, x: x - wide / 2, width: wide };
   return [roomed("alone", room, s.small, sidesSaid(over.lang).nobody), crossing];
+}
+
+/** The minutes a crossing took, none at the start, or those of all so far. */
+function minuteItems(row: SideRow, column: LaidColumn, box: Box, s: Sizes["log"]): Item[] {
+  const { took, sum } = row.minutes ?? { took: 0, sum: 0 };
+  if (column.id === MINUTES && row.from === null) return [];
+  const number = String(column.id === SUM ? sum : took);
+  return [roomed(row.answer ? "num answer" : "num", cellBox(box, column), s.size, number)];
 }
 
 /** The row as it lay after a move, those turned tinted, or how many stand up. */
@@ -513,6 +539,9 @@ function columnSaid(scene: SidesScene, row: SideRow, column: string, over: Over)
     const up = sides.flatMap((side, i) => (side ? [i + 1] : []));
     return column === UP ? String(up.length) : up.join(", ");
   }
+  const { minutes } = row;
+  if (column === SUM) return minutes === null ? "" : String(minutes.sum);
+  if (column === MINUTES) return minutes === null || row.from === null ? "" : String(minutes.took);
   const names = riderNames(scene, lang);
   if (column !== BOAT) return names.filter((_, i) => sides[i] === (column === "far")).join(", ");
   if (row.from === null) return "";
@@ -526,6 +555,8 @@ function columnName(scene: SidesScene, column: string, over: Over): string {
     const up = liesSaid(scene, true, over.lang);
     return column === UP ? `${up}, ${said(over.lang).number}` : up;
   }
+  if (column === MINUTES) return sidesSaid(over.lang).minutes.minutes;
+  if (column === SUM) return sidesSaid(over.lang).minutes.sum;
   if (column !== BOAT) return bankSaid(column as Bank, over.lang);
   return vesselSaid(scene.boat, over.lang).boat;
 }
@@ -636,5 +667,6 @@ export function sidesAnswered(
   if (showing.answer === null || scene.goal === null || log === undefined) return [];
   if (scene.goal.asks === "breaks") return [linePart(scene.goal.first)];
   const slot = sideRows(scene, seen, log, { showing }).length - 1;
-  return [scene.mode === "boat" ? linePart(slot) : numberPart(slot, UP)];
+  if (scene.mode === "things") return [numberPart(slot, UP)];
+  return [scene.goal.asks === "quickest" ? numberPart(slot, SUM) : linePart(slot)];
 }

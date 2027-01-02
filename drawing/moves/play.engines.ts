@@ -1,18 +1,30 @@
 // What the engines' tests of moves share: the scene vectors with a start, a move made by touch on
 // the parts the widget reports — water by two taps, where it comes from and where it goes, a way by
 // a tap on its log, minutes by a tap on the button each, riders and things by a tap each and then
-// the button, two numbers of a board by a tap each —, and the plays of the vectors, split into shares, as every kind's are in
+// the button, two numbers of a board or two colours of beads by a tap each, and by a call what no one
+// gesture makes, as a fork's option plays it —, and the plays of the vectors, split into shares, as every kind's are in
 // `drawing/play.engines.ts`: each vector played at once with reduced motion, and the sample again
 // with its motion.
+import { isObject } from "../../cores/json.ts";
 import { moves } from "../../kinds/moves/index.ts";
-import type { Move } from "../../kinds/moves/kind.ts";
+import type { Move, State } from "../../kinds/moves/kind.ts";
 import { tilePart } from "../../kinds/moves/parts.ts";
 import type { BoardScene } from "../../kinds/moves/scene.ts";
-import { messages, parts as partsOf } from "../../template/harness.ts";
-import { click, namedIn, type Played, playable, stillPlays, type Tab } from "../play.engines.ts";
+import { messages, parts as partsOf, statesSent } from "../../template/harness.ts";
+import {
+  byHandle,
+  click,
+  namedIn,
+  type Played,
+  playable,
+  stillPlays,
+  type Tab,
+} from "../play.engines.ts";
 import { placesOf, type Tiles, wipeAlong } from "./board.ts";
 import { movedParts, states } from "./gesture.ts";
 import { MOST_MS } from "./motion.ts";
+import { panelOf } from "./own.ts";
+import { isOwn, type OwnScene } from "./ownPanel.ts";
 import { SAMPLE } from "./sample.ts";
 import { onSides, type Stage, sidesAt, takenBy, walk } from "./sides.ts";
 import { placeParts } from "./sidesShown.ts";
@@ -54,11 +66,46 @@ async function takenIn(page: Tab, input: unknown, move: Move): Promise<readonly 
   return takenBy(scene, stage, move).map((place) => placeParts(scene)[place] as string);
 }
 
+/** How many states a move is made by: a stream's minutes one, on whatever scene they are given. */
+const taps = (move: Move, scene?: unknown): number =>
+  isObject(scene) && "stream" in scene ? 1 : states(move);
+
+/** The call of the handle that makes a move no one gesture does, on a scene of its own files. */
+function callOf(move: Move): readonly [string, unknown] {
+  if ("rest" in move) return ["rest", move.rest];
+  if ("meet" in move) return ["meet", { minutes: move.meet }];
+  return ["minute", { minutes: (move as { minute: number }).minute }];
+}
+
+/**
+ * A move on beads, on two days or on a river with its stream: by taps on the parts it lands on
+ * where a tap makes it from the state the widget last told, else, as a fork's option or the tutor
+ * makes it, by its handle.
+ */
+async function touchOwn(page: Tab, scene: OwnScene, move: Move): Promise<void> {
+  const last = (await statesSent(page)).at(-1)?.params?.state as State | undefined;
+  const seen = { scene, state: last ?? moves.start(scene) };
+  const panel = panelOf(scene);
+  const ids = panel.moved(seen, move);
+  const does = panel.act(seen, ids.at(-1) as string, ids.length > 1 ? ids[0] : undefined, "en");
+  if (!("move" in does) || JSON.stringify(does.move) !== JSON.stringify(move)) {
+    await byHandle(page, ...callOf(move));
+    return;
+  }
+  const at = await partsOf(page);
+  for (const id of ids) await click(page, at.get(id));
+}
+
 /**
  * A move as the learner makes it. Nothing a tap lands on moves with the state but the riders, each
  * tapped once, so the boxes of the parts are read once for all the taps of a move.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
+  const read = moves.read(vector.scene);
+  if (read.ok && isOwn(read.scene)) {
+    await touchOwn(page, read.scene, move);
+    return;
+  }
   const at = await partsOf(page);
   for (const id of await takenIn(page, vector.scene, move)) await click(page, at.get(id));
   for (let i = 0; i < states(move); i++) {
@@ -82,6 +129,6 @@ export const { weight, shares, playShare } = stillPlays(import.meta.url, {
   vectors,
   sample: SAMPLE,
   touch,
-  taps: states,
+  taps,
   run: MOST_MS + 200,
 });

@@ -1,0 +1,143 @@
+{
+  "description": "Beads of 1, 4 and 7: the gap of 3 between the first two goes into threes evenly, and after four changes all twelve are of one colour, the third.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 1
+        },
+        {
+          "color": "yellow",
+          "count": 4
+        },
+        {
+          "color": "blue",
+          "count": 7
+        }
+      ],
+      "gaps": true,
+      "rests": true
+    },
+    "moves": ["change"],
+    "goal": {
+      "alone": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 1,
+        "yellow": 4,
+        "blue": 7
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 0,
+            "yellow": 3,
+            "blue": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["yellow", "blue"]
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 2,
+            "blue": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 1,
+            "yellow": 1,
+            "blue": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 0,
+            "yellow": 0,
+            "blue": 12
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": ["red", "blue"]
+        },
+        "state": {
+          "beads": {
+            "red": 0,
+            "yellow": 6,
+            "blue": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "refused": "none-left"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "change": ["red", "yellow"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["red", "yellow"]
+        },
+        {
+          "change": ["red", "yellow"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "beads": {
+          "red": 0,
+          "yellow": 0,
+          "blue": 12
+        }
+      }
+    ]
+  }
+}

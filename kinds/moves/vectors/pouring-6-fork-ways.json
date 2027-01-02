@@ -1,0 +1,143 @@
+{
+  "description": "The fork's two plans: the quickest takes each over, 28; nobody comes back and the boat swims by itself, 16.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "mia",
+          "picture": "girl",
+          "minutes": 2
+        },
+        {
+          "id": "leo",
+          "picture": "boy",
+          "minutes": 7
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "minutes": 8
+        },
+        {
+          "id": "dog",
+          "picture": "dog",
+          "minutes": 9
+        }
+      ]
+    },
+    "ways": [
+      {
+        "id": "each",
+        "label": "Mia takes each one over",
+        "moves": [
+          {
+            "cross": {
+              "mia": 1,
+              "leo": 1
+            }
+          },
+          {
+            "cross": {
+              "mia": 1
+            }
+          },
+          {
+            "cross": {
+              "mia": 1,
+              "cat": 1
+            }
+          },
+          {
+            "cross": {
+              "mia": 1
+            }
+          },
+          {
+            "cross": {
+              "mia": 1,
+              "dog": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "alone",
+        "label": "Two and then two",
+        "moves": [
+          {
+            "cross": {
+              "mia": 1,
+              "leo": 1
+            }
+          },
+          {
+            "cross": {}
+          },
+          {
+            "cross": {
+              "cat": 1,
+              "dog": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "mia": 0,
+        "leo": 0,
+        "cat": 0,
+        "dog": 0
+      },
+      "boat": "near",
+      "minutes": 0,
+      "laid": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": "each"
+        },
+        "state": {
+          "far": {
+            "mia": 1,
+            "leo": 1,
+            "cat": 1,
+            "dog": 1
+          },
+          "boat": "far",
+          "minutes": 28,
+          "laid": ["each"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "alone"
+        },
+        "state": {
+          "far": {
+            "mia": 1,
+            "leo": 1,
+            "cat": 1,
+            "dog": 1
+          },
+          "boat": "far",
+          "minutes": 16,
+          "laid": ["each", "alone"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

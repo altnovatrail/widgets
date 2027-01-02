@@ -1,0 +1,36 @@
+{
+  "description": "Two boats that never meet again at a whole minute are refused.",
+  "scene": {
+    "stream": {
+      "pace": 30,
+      "boats": [
+        {
+          "id": "up",
+          "speed": 70,
+          "goes": "up",
+          "at": 1000
+        },
+        {
+          "id": "down",
+          "speed": 80,
+          "goes": "down"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/stream/boats",
+        "message": "boats all together again at a whole minute, 60 at most"
+      }
+    ]
+  }
+}

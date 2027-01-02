@@ -1,22 +1,35 @@
 // A scene of the kind moves, a puzzle where every move is written down as a line of a log. It
-// stands in one of six modes: jugs with no marks and the moves of water between them; two movers
+// stands in one of nine modes: jugs with no marks and the moves of water between them; two movers
 // on a road and the minutes they go; riders and a boat that takes them over a river, boatScene.ts;
 // things turned over so many at a move, thingsScene.ts; a train that passes a bridge, a post or
-// another train, trainScene.ts; or numbers on a board, boardScene.ts. The reading plays every way a
+// another train, trainScene.ts; numbers on a board, boardScene.ts; beads of three colours,
+// countersScene.ts; a usual day and today, daysScene.ts; or a river with its stream, streamScene.ts. The reading plays every way a
 // scene tells by the mode's rules, and refuses one with a move that moves no water, or a minute the
 // road does not reach; which way is the shortest it leaves to the solver. A road or a train a
 // riddle asks a guess of lays a row of numbers to choose among, in place of its button, of a log
 // and of a goal.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
-import type { Picture } from "../line/things.js";
 import { type BoardScene, readBoardScene } from "./boardScene.js";
 import { type BoatScene, readBoatScene } from "./boatScene.js";
-import { type Jug, type Line, linesOf, signOf, type Water } from "./jugs.js";
+import { type CountersScene, readCountersScene } from "./countersScene.js";
+import { type DaysScene, readDaysScene } from "./daysScene.js";
+import {
+  type Jug,
+  type Line,
+  linesOf,
+  litresFrom,
+  type Plays,
+  signOf,
+  type Water,
+} from "./jugs.js";
+import { type MoverPicture, maxLabel, movers } from "./movers.js";
 import {
   maxTold,
   optional,
+  readAmong,
   readBox,
+  readFlag,
   readGoal,
   readId,
   readLetters,
@@ -36,11 +49,16 @@ import {
   units,
   type Way,
 } from "./road.js";
+import { readStreamScene, type StreamScene } from "./streamScene.js";
 import { readThingsScene, type ThingsScene } from "./thingsScene.js";
 import { readTrainScene, type TrainScene } from "./trainScene.js";
 
 export type { BoardGoal, BoardScene } from "./boardScene.js";
 export type { BoatGoal, BoatScene } from "./boatScene.js";
+export type { CountersGoal, CountersScene } from "./countersScene.js";
+export type { DaysGoal, DaysScene } from "./daysScene.js";
+export { type MoverPicture, maxLabel, movers } from "./movers.js";
+export type { StreamGoal, StreamScene } from "./streamScene.js";
 export type { ThingsGoal, ThingsScene } from "./thingsScene.js";
 export type { TrainGoal, TrainScene } from "./trainScene.js";
 
@@ -48,9 +66,6 @@ export type { TrainGoal, TrainScene } from "./trainScene.js";
 export const minJugs = 2;
 export const maxJugs = 3;
 export const maxCapacity = 20;
-
-/** The longest name of a jug or a mover, in characters. */
-export const maxLabel = 8;
 
 /**
  * The longest road, in its metres or kilometres, and the most of them a mover goes each minute or
@@ -62,14 +77,6 @@ export const maxSpeed = 1000;
 /** The last hour of a day a road may be told from. */
 export const lastHour = 23;
 
-/** The pictures of the line's set a mover may be: those that go along a road. */
-export const movers = [
-  ...["turtle", "snail", "hedgehog", "mouse", "horse", "elephant", "camel", "dog", "cat"],
-  ...["rabbit", "fox", "girl", "boy", "bicycle", "scooter", "car", "bus", "lorry", "tractor"],
-  ...["bear", "frog"],
-] as const satisfies readonly Picture[];
-export type MoverPicture = (typeof movers)[number];
-
 /** What a tap may play on jugs, and on a road. */
 export const waterMoves = ["fill", "empty", "pour"] as const;
 export type WaterMove = (typeof waterMoves)[number];
@@ -79,10 +86,13 @@ export const roadMoves = ["minute"] as const;
 export const GAP = "gap";
 
 /** The goals of jugs and of a road. */
-export const jugGoals = ["amount", "after"] as const;
+export const jugGoals = ["amount", "after", "comes", "never"] as const;
 export const roadGoals = ["meet", "apart"] as const;
 
-/** So many litres in a jug, in the one named or in any; or what a jug holds after the moves told. */
+/**
+ * So many litres in a jug, in the one named or in any; what a jug holds after the moves told; or
+ * which of some numbers of litres can stand in a jug, or never can.
+ */
 export type JugGoal =
   | { readonly asks: "amount"; readonly litres: number; readonly in: string | null }
   | {
@@ -90,6 +100,12 @@ export type JugGoal =
       readonly of: string;
       readonly moves: readonly Water[];
       readonly lines: readonly Line[];
+    }
+  | {
+      readonly asks: "comes" | "never";
+      readonly among: readonly number[];
+      /** The one of them that answers. */
+      readonly number: number;
     };
 
 /** The minute the two stand at one place; or how far apart they are at a minute. */
@@ -128,7 +144,16 @@ export interface RoadScene {
   readonly goal: RoadGoal | null;
 }
 
-export type Scene = JugScene | RoadScene | BoatScene | ThingsScene | TrainScene | BoardScene;
+export type Scene =
+  | JugScene
+  | RoadScene
+  | BoatScene
+  | ThingsScene
+  | TrainScene
+  | BoardScene
+  | CountersScene
+  | DaysScene
+  | StreamScene;
 
 function readJugs(value: unknown, errors: SceneError[]): readonly Jug[] | undefined {
   const items = array(value, "/jugs", errors, minJugs, maxJugs);
@@ -227,7 +252,7 @@ function readJugGoal(
   value: unknown,
   errors: SceneError[],
   jugs: readonly Jug[] | undefined,
-  tap: boolean,
+  played: Plays,
 ): JugGoal | undefined {
   const goal = readGoal(value, errors, jugGoals);
   if (goal === undefined) return undefined;
@@ -241,19 +266,20 @@ function readJugGoal(
       ? undefined
       : { asks: "amount", litres, in: within };
   }
+  if (goal.name !== "after") {
+    const members = object(given, path, errors, ["among"]);
+    if (members === undefined) return undefined;
+    const can = jugs && litresFrom(jugs, played);
+    const range = [1, maxCapacity] as const;
+    const does = "be in a jug";
+    const found = readAmong(goal.name, members.among, path, errors, range, can, does);
+    return found && { asks: goal.name, ...found };
+  }
   const members = object(given, path, errors, ["moves", "of"]);
   if (members === undefined) return undefined;
-  const told = readTold(members.moves, pointer(path, "moves"), errors, jugs, tap);
+  const told = readTold(members.moves, pointer(path, "moves"), errors, jugs, played.tap);
   const of = readJug(members.of, pointer(path, "of"), errors, jugs);
   return told === undefined || of === undefined ? undefined : { asks: "after", of, ...told };
-}
-
-/** A member that is true or false, false where left out. */
-function readFlag(value: unknown, path: string, errors: SceneError[]): boolean {
-  if (value !== undefined && typeof value !== "boolean") {
-    errors.push({ path, message: "true or false" });
-  }
-  return value === true;
 }
 
 /** What a scene of jugs may not give together. */
@@ -283,7 +309,9 @@ function readJugScene(
   const ways = optional(input.ways, () =>
     readWays(input, errors, (value, path) => readTold(value, path, errors, jugs, tap)),
   );
-  const goal = optional(input.goal, (v) => readJugGoal(v, errors, jugs, tap));
+  const goal = optional(input.goal, (v) =>
+    readJugGoal(v, errors, jugs, { tap, moves: moves ?? [] }),
+  );
   const log = readLog(input.log, errors, goal?.asks === "after" ? goal.moves.length : 0);
   if (moves !== undefined) {
     jugsApart(input, moves, tap, errors);
@@ -428,7 +456,10 @@ function readRoadScene(
 }
 
 /** The modes, each by the member of the scene that says it. */
-export const modes = ["jugs", "road", "boat", "things", "train", "board"] as const;
+export const modes = [
+  ...["jugs", "road", "boat", "things", "train", "board"],
+  ...["counters", "days", "stream"],
+] as const satisfies readonly Scene["mode"][];
 
 const readers: Readonly<
   Record<
@@ -442,6 +473,9 @@ const readers: Readonly<
   things: readThingsScene,
   train: readTrainScene,
   board: readBoardScene,
+  counters: readCountersScene,
+  days: readDaysScene,
+  stream: readStreamScene,
 };
 
 /**
@@ -449,8 +483,8 @@ const readers: Readonly<
  * jugs, two ways or two movers of one ID, two jugs the log could not tell apart, a jug that holds
  * more than it takes, a move or a goal on a jug the scene has not, a told move that moves no water,
  * a log too short for the moves told, a mover off the road, a goal at a minute the road does not
- * run to and a number twice in a riddle's row. What it refuses of a boat, of things turned over,
- * of a train and of a board is said where they are read.
+ * run to, a number twice in a riddle's row, and numbers of litres among which none or more than one
+ * answers. What it refuses of every other mode is said where that mode is read.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];

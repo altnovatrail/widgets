@@ -1,0 +1,243 @@
+{
+  "description": "Five with 1, 3, 6, 8 and 12 minutes: 29 is the least.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "a",
+          "picture": "girl",
+          "minutes": 1
+        },
+        {
+          "id": "b",
+          "picture": "boy",
+          "minutes": 3
+        },
+        {
+          "id": "c",
+          "picture": "cat",
+          "minutes": 6
+        },
+        {
+          "id": "d",
+          "picture": "dog",
+          "minutes": 8
+        },
+        {
+          "id": "e",
+          "picture": "fox",
+          "minutes": 12
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 8,
+    "goal": {
+      "quickest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 0,
+        "e": 0
+      },
+      "boat": "near",
+      "minutes": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "a": 1,
+            "b": 1
+          }
+        },
+        "state": {
+          "far": {
+            "a": 1,
+            "b": 1,
+            "c": 0,
+            "d": 0,
+            "e": 0
+          },
+          "boat": "far",
+          "minutes": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "a": 1
+          }
+        },
+        "state": {
+          "far": {
+            "a": 0,
+            "b": 1,
+            "c": 0,
+            "d": 0,
+            "e": 0
+          },
+          "boat": "near",
+          "minutes": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "d": 1,
+            "e": 1
+          }
+        },
+        "state": {
+          "far": {
+            "a": 0,
+            "b": 1,
+            "c": 0,
+            "d": 1,
+            "e": 1
+          },
+          "boat": "far",
+          "minutes": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "b": 1
+          }
+        },
+        "state": {
+          "far": {
+            "a": 0,
+            "b": 0,
+            "c": 0,
+            "d": 1,
+            "e": 1
+          },
+          "boat": "near",
+          "minutes": 19
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "a": 1,
+            "b": 1
+          }
+        },
+        "state": {
+          "far": {
+            "a": 1,
+            "b": 1,
+            "c": 0,
+            "d": 1,
+            "e": 1
+          },
+          "boat": "far",
+          "minutes": 22
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "a": 1
+          }
+        },
+        "state": {
+          "far": {
+            "a": 0,
+            "b": 1,
+            "c": 0,
+            "d": 1,
+            "e": 1
+          },
+          "boat": "near",
+          "minutes": 23
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "a": 1,
+            "c": 1
+          }
+        },
+        "state": {
+          "far": {
+            "a": 1,
+            "b": 1,
+            "c": 1,
+            "d": 1,
+            "e": 1
+          },
+          "boat": "far",
+          "minutes": 29
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 29,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "a": 1,
+            "b": 1
+          }
+        },
+        {
+          "cross": {
+            "a": 1
+          }
+        },
+        {
+          "cross": {
+            "d": 1,
+            "e": 1
+          }
+        },
+        {
+          "cross": {
+            "b": 1
+          }
+        },
+        {
+          "cross": {
+            "a": 1,
+            "b": 1
+          }
+        },
+        {
+          "cross": {
+            "a": 1
+          }
+        },
+        {
+          "cross": {
+            "a": 1,
+            "c": 1
+          }
+        }
+      ]
+    }
+  }
+}

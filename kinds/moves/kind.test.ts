@@ -152,8 +152,16 @@ describe("the scene", () => {
     const one = (input: unknown, path: string, message: string) =>
       expect(errorsOf(input), `${path}: ${message}`).toEqual([{ path, message }]);
     one(null, "", "an object");
-    one({}, "", "one mode, jugs or road or boat or things or train or board");
-    one({ ...key, ...key84 }, "", "one mode, jugs or road or boat or things or train or board");
+    one(
+      {},
+      "",
+      "one mode, jugs or road or boat or things or train or board or counters or days or stream",
+    );
+    one(
+      { ...key, ...key84 },
+      "",
+      "one mode, jugs or road or boat or things or train or board or counters or days or stream",
+    );
     one({ ...key, shown: 1 }, "/shown", "no member of this name is allowed here");
     one({ ...key, tap: 1, moves: ["pour"] }, "/tap", "true or false");
     one({ ...key, jugs: [jug("a", 1)] }, "/jugs", "an array of 2 to 3 items");
@@ -192,7 +200,7 @@ describe("the scene", () => {
     one({ ...key, moves: ["fly"] }, "/moves/0", "one of fill, empty, pour");
     one({ ...key, tap: false }, "/moves", "fill and empty only beside a tap");
     one({ ...without(key, "moves") }, "/goal/amount", "amount only where the scene plays moves");
-    one({ ...key, goal: {} }, "/goal", "one goal, amount or after");
+    one({ ...key, goal: {} }, "/goal", "one goal, amount or after or comes or never");
     one(
       { ...key, goal: { amount: { litres: 0 } } },
       "/goal/amount/litres",

@@ -6,12 +6,24 @@
 // own length. On a river and of things turned over the next move is shown on those who go, which
 // hang on where each one stands, as on a board of numbers. What a showing lays is laid by shown.ts.
 import { type Left, lastOnes, wipe } from "../../kinds/moves/board.js";
-import type { Water } from "../../kinds/moves/jugs.js";
-import { leftOf, type Move, minuteOf, type State, secondOf, upOf } from "../../kinds/moves/kind.js";
+import { allOver, over, quickestTo } from "../../kinds/moves/boat.js";
+import { flow, type Line, litresFrom, startLine, type Water } from "../../kinds/moves/jugs.js";
+import {
+  crossedOf,
+  leftOf,
+  type Move,
+  minuteOf,
+  type State,
+  secondOf,
+  standingOf,
+  upOf,
+} from "../../kinds/moves/kind.js";
 import { GAP, jugPart, MINUTE, SECOND, SINK, TAP } from "../../kinds/moves/parts.js";
 import { placeAt, type Road, run } from "../../kinds/moves/road.js";
 import type {
   BoardScene,
+  BoatScene,
+  JugScene,
   RoadScene,
   Scene,
   ThingsScene,
@@ -20,6 +32,7 @@ import type {
 import { reached } from "../../kinds/moves/things.js";
 import { lasts } from "../../kinds/moves/train.js";
 import type { Lesson, Solved, Stage } from "../../shell/widget.js";
+import { isOwn } from "./ownPanel.js";
 import { followed, type Seen } from "./rows.js";
 import { sideMoves } from "./sides.js";
 import type { Minute } from "./text.js";
@@ -38,6 +51,9 @@ export interface Showing {
 }
 
 export const NOTHING: Showing = { next: null, answer: null, minute: false, way: false };
+
+/** The goals of the modes of their own files whose answer no move need lead to. */
+const VALUES: ReadonlySet<string> = new Set(["which", "clock", "foot", "won", "finds"]);
 
 type Solver = () => Solved<State, Move>;
 
@@ -99,6 +115,33 @@ function lastPath(scene: BoardScene, state: State, number: number): Answer | und
   return { path };
 }
 
+/**
+ * The crossings left of the quickest plan; undefined where those made have cost a minute more than
+ * it, for no way from there comes to the fewest.
+ */
+function quickestPath(scene: BoatScene, state: State): Answer | undefined {
+  if (scene.goal?.asks !== "quickest") return undefined;
+  let at = standingOf(scene, state);
+  const plan = quickestTo(scene.boat, (there) => allOver(scene.boat, there), { from: at });
+  if (plan === undefined || (at.minutes ?? 0) + plan.minutes > scene.goal.minutes) return undefined;
+  const path = plan.path.map((aboard) => {
+    at = over(scene.boat, at, aboard);
+    return { move: { cross: aboard }, state: crossedOf(scene, at, []) };
+  });
+  return { path };
+}
+
+/** The moves that bring so many litres into a jug, where the scene only asks and none is played. */
+function litresPath({ jugs, tap, moves }: JugScene, litres: number): Answer {
+  let line: Line = startLine(jugs);
+  const path = (litresFrom(jugs, { tap, moves }).get(litres) ?? []).map((move) => {
+    line = flow(jugs, line, move) as Line;
+    const holds = Object.fromEntries(jugs.map(({ id }, i) => [id, line[i] as number]));
+    return { move, state: { holds } };
+  });
+  return { path };
+}
+
 /** The seconds a train still goes until it is off, from which its length and the bridge's follow. */
 function secondsLeft(scene: TrainScene, state: State): Answer["path"] {
   const from = secondOf(scene, state);
@@ -123,6 +166,9 @@ export function toldLesson(
     solver: { ...solver, best: path?.path ?? [] },
   });
   if (scene.goal?.asks === "after") return led(toldPath(view));
+  if (scene.goal?.asks === "quickest") {
+    return led(quickestPath(scene as BoatScene, view.state));
+  }
   if (scene.mode !== "things" || scene.goal?.asks !== "comes") return lesson;
   return scene.goal.after === null ? lesson : led(comingPath(scene, view));
 }
@@ -131,9 +177,11 @@ export function toldLesson(
  * The moves from a state to the goal: the solver's on an amount and a meeting, the moves told from
  * where the state stands among them, the minutes left to the one asked, the seconds left till a
  * train whose length or whose bridge's is asked is off, and on a number that can come the moves
- * that bring it; none where the goal asks which crossing told breaks a rule. Refused with no goal,
+ * that bring it, and on a river whose riders are told by their minutes what is left of the quickest
+ * plan; none where the goal asks which crossing told breaks a rule. Refused with no goal,
  * `no-goal`; where nothing reaches it, `no-answer`, as a number that never comes or, on a board,
- * comes no more; at a state off the moves told, `other-way`; past the minute asked, `past`.
+ * comes no more; at a state off the moves told or past the quickest plan, `other-way`; past the
+ * minute asked, `past`.
  */
 function pathTo(seen: Seen, solver: Solver): Answer | string {
   const { scene, state } = seen;
@@ -144,8 +192,14 @@ function pathTo(seen: Seen, solver: Solver): Answer | string {
   if (scene.mode === "board" && scene.goal.asks === "comes") {
     return lastPath(scene, state, scene.goal.number) ?? "no-answer";
   }
-  if (scene.goal.asks === "comes") {
-    return comingPath(scene as ThingsScene, seen) ?? "other-way";
+  if (scene.goal.asks === "quickest") {
+    return quickestPath(scene as BoatScene, state) ?? "other-way";
+  }
+  if (scene.mode === "jugs" && scene.goal.asks === "comes" && scene.moves.length === 0) {
+    return litresPath(scene, scene.goal.number);
+  }
+  if (scene.mode === "things" && scene.goal.asks === "comes") {
+    return comingPath(scene, seen) ?? "other-way";
   }
   if (scene.goal.asks === "apart") {
     const [from, to] = [minuteOf(scene as RoadScene, state), scene.goal.at];
@@ -158,8 +212,11 @@ function pathTo(seen: Seen, solver: Solver): Answer | string {
   }
   if (scene.goal.asks === "length") return { path: secondsLeft(scene as TrainScene, state) };
   const solved = solver();
-  if (!solved.ok) return solved.reason;
-  return solved.answers.distance === null ? "no-answer" : { path: solved.answers.best };
+  if (solved.ok && solved.answers.distance !== null) return { path: solved.answers.best };
+  const reason = solved.ok ? "no-answer" : solved.reason;
+  // A number that follows from what is told is shown where no move leads to it, or none the taps make.
+  const follows = isOwn(scene) && VALUES.has(scene.goal.asks) && reason !== "call-over";
+  return follows ? { path: [] } : reason;
 }
 
 /** The next move to the goal from a state; refused as `pathTo`, and at the goal. */

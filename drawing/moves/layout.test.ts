@@ -2,6 +2,7 @@
 // part within the panel, what a tap acts on a finger's size and apart, the jugs to one scale, the
 // two of a road each on a lane, the room of the log the scene's alone.
 import { describe, expect, test } from "vitest";
+import { inMinutes } from "../../kinds/moves/boat.ts";
 import { type JugScene, movers, type RoadScene } from "../../kinds/moves/scene.ts";
 import type { Box } from "../frame.ts";
 import { layout, middleAt, SIZES, TARGET } from "./layout.ts";
@@ -56,12 +57,15 @@ describe.each(WIDTHS)("at a width of %i", (width) => {
     for (const { file, scene } of vectors) {
       const l = layout(scene, width);
       const drawn = l.sides?.mode === "boat" ? Object.values(l.sides.banks) : l.sides?.cells;
-      const note = (l.train ?? l.road)?.note ?? (l.board?.box as Box);
+      const trays = l.own?.mode === "counters" ? l.own.trays : [];
+      const note = (l.train ?? l.road)?.note ?? l.board?.box ?? (trays[0]?.box as Box);
+      const timed = scene.mode === "boat" && inMinutes(scene.boat);
       const picture = l.jugs?.jugs.map(({ box }) => box) ?? drawn ?? [note];
       for (const log of l.logs) {
         for (const box of picture) expect(box.y + box.height, file).toBeLessThan(log.box.y);
         for (const [i, column] of log.columns.entries()) {
-          expect(column.width, file).toBeGreaterThan(28);
+          // Two logs side by side on a phone have room for two figures and a sign at least.
+          expect(column.width, file).toBeGreaterThan(l.own === null && !timed ? 28 : 24);
           const next = log.columns[i + 1];
           if (next !== undefined) {
             expect(column.x + column.width / 2).toBeLessThanOrEqual(next.x - next.width / 2 + 0.01);

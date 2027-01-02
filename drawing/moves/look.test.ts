@@ -23,16 +23,20 @@ test.each([
   ["--alone", "--surface"],
   ["--ink", "--bank"],
   ["--hull-ink", "--hull"],
+  ["--ink", "--water"],
+  ["--ink", "--line"],
 ])("writes %s on %s with a contrast of 4.5 at least, in both themes", (ink, paper) => {
   for (const token of themes(css)) {
     expect(contrast(token(ink), token(paper))).toBeGreaterThanOrEqual(4.5);
   }
 });
 
-// The bar of the gap and the carriages of the other train are read with no words on them.
+// The bar of the gap, the carriages of the other train and the road not driven are read with no
+// words on them.
 test.each([
   ["--gap-bar", "--surface"],
   ["--train-other", "--stage"],
+  ["--gap-bar", "--stage"],
 ])("draws %s on %s with a contrast of 3 at least, in both themes", (shape, paper) => {
   for (const token of themes(css)) {
     expect(contrast(token(shape), token(paper))).toBeGreaterThanOrEqual(3);

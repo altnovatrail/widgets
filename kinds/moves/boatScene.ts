@@ -10,13 +10,18 @@ import type { SceneError } from "../../cores/kind.js";
 import { type Picture, pictures } from "../line/things.js";
 import {
   type Aboard,
+  allOver,
   atStart,
   type Bank,
   type Boat,
   banks,
   cross,
+  inMinutes,
+  maxGone,
   over,
   type Pair,
+  type Plan,
+  quickestTo,
   type Rider,
   type Standing,
   type Vessel,
@@ -34,25 +39,34 @@ import {
   type Told,
 } from "./reading.js";
 
-/** The most seats of a boat, sorts of riders and riders in all; the most kilograms of a load. */
+/**
+ * The most seats of a boat, sorts of riders, where no minutes are told, and riders in all; the most
+ * kilograms of a load.
+ */
 export const maxSeats = 3;
 export const maxSorts = 4;
 export const maxRiders = 7;
 export const maxLoad = 1000;
+
+/** The most minutes one takes to cross, and the most riders told by their minutes. */
+export const maxCrossing = 20;
+export const maxTimedRiders = 5;
 
 /** The most pairs who may not be left together: every two of the sorts beside one that rows. */
 export const maxApart = ((maxSorts - 1) * (maxSorts - 2)) / 2;
 
 /** What a tap plays on a river, and its goals. */
 export const boatMoves = ["cross"] as const;
-export const boatGoals = ["across", "stands", "breaks"] as const;
+export const boatGoals = ["across", "stands", "breaks", "quickest"] as const;
 
 /**
- * All on the far bank; all standing as told; or the number of the first of the crossings told that
+ * All on the far bank, after just so many minutes where they are named; all there in the fewest
+ * minutes; all standing as told; or the number of the first of the crossings told that
  * the rules refuse.
  */
 export type BoatGoal =
-  | { readonly asks: "across" }
+  | { readonly asks: "across"; readonly minutes: number | null }
+  | ({ readonly asks: "quickest" } & Plan)
   | { readonly asks: "stands"; readonly at: Standing }
   | { readonly asks: "breaks"; readonly moves: readonly Aboard[]; readonly first: number };
 
@@ -106,7 +120,7 @@ function readRider(
     path,
     errors,
     ["id", "picture"],
-    ["count", "takes", "weighs", "rows"],
+    ["count", "takes", "weighs", "rows", "minutes"],
   );
   if (members === undefined) return undefined;
   const id = readId(members.id, at("id"), errors, taken);
@@ -116,6 +130,9 @@ function readRider(
   const takes = integer(members.takes ?? 1, at("takes"), errors, 1, maxSeats);
   const rows = readFlag(members.rows ?? true, at("rows"), errors);
   const weighs = optional(members.weighs, (v) => integer(v, at("weighs"), errors, 1, maxLoad));
+  const minutes = optional(members.minutes, (v) =>
+    integer(v, at("minutes"), errors, 1, maxCrossing),
+  );
   if (weighs !== undefined && (weighs === null) === loaded) {
     errors.push({
       path: weighs === null ? path : at("weighs"),
@@ -128,9 +145,10 @@ function readRider(
     count === undefined ||
     takes === undefined ||
     rows === undefined ||
-    weighs === undefined
+    weighs === undefined ||
+    minutes === undefined
     ? undefined
-    : { id, pictures: looks, count, takes, weighs, rows };
+    : { id, pictures: looks, count, takes, weighs, rows, minutes };
 }
 
 /** The pairs who may not be left together, each two sorts of the scene that do not row, once. */
@@ -174,7 +192,7 @@ function readBoat(value: unknown, errors: SceneError[]): Boat | undefined {
   const before = errors.length;
   const seats = integer(members.seats, "/boat/seats", errors, 1, maxSeats);
   const carries = optional(members.carries, (v) => integer(v, "/boat/carries", errors, 1, maxLoad));
-  const items = array(members.riders, "/boat/riders", errors, 1, maxSorts) ?? [];
+  const items = array(members.riders, "/boat/riders", errors, 1, maxTimedRiders) ?? [];
   const taken = new Set<string>();
   const riders = items.map((item, i) =>
     readRider(item, pointer("/boat/riders", i), errors, taken, members.carries !== undefined),
@@ -183,6 +201,19 @@ function readBoat(value: unknown, errors: SceneError[]): Boat | undefined {
   if (errors.length > before || seats === undefined || carries === undefined) return undefined;
   if (read.reduce((sum, { count }) => sum + count, 0) > maxRiders) {
     errors.push({ path: "/boat/riders", message: `at most ${maxRiders} riders in all` });
+  }
+  const timed = read.filter(({ minutes }) => minutes !== null);
+  if (timed.length === 0 && read.length > maxSorts) {
+    errors.push({ path: "/boat/riders", message: `an array of 1 to ${maxSorts} items` });
+  }
+  if (timed.length > 0) {
+    if (timed.length < read.length) {
+      errors.push({ path: "/boat/riders", message: "the minutes of every sort, or of none" });
+    }
+    if (read.reduce((sum, { count }) => sum + count, 0) > maxTimedRiders) {
+      const message = `at most ${maxTimedRiders} riders told by their minutes`;
+      errors.push({ path: "/boat/riders", message });
+    }
   }
   if (!read.some(({ rows }) => rows)) {
     errors.push({ path: "/boat/riders", message: "somebody who rows" });
@@ -219,6 +250,7 @@ const stuck: Readonly<Record<string, string>> = {
   "too-many": "no more riders than the boat has seats for",
   "too-heavy": "no more than the boat carries",
   "left-together": "a crossing that leaves no two together who may not be",
+  "too-long": `crossings that take ${maxGone} minutes in all at most`,
 };
 
 /** The crossings told, each a move in form. */
@@ -287,14 +319,89 @@ function readBreaks(
   return { asks: "breaks", moves, first };
 }
 
+/** A count of minutes gone by, only where the riders are told by theirs. */
+function readGone(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  boat: Boat | undefined,
+): number | undefined {
+  if (boat !== undefined && !inMinutes(boat)) {
+    errors.push({ path, message: "minutes only where the riders' are told" });
+    return undefined;
+  }
+  return integer(value, path, errors, 1, maxGone);
+}
+
+/** Whether all stand as a place on the way tells it, at its minute where it has one. */
+export const standsAt = (at: Standing, { far, boat, minutes }: Standing): boolean =>
+  at.boat === boat &&
+  at.far.every((n, i) => n === far[i]) &&
+  (minutes === undefined || at.minutes === minutes);
+
+/**
+ * Whether the fewest crossings to a goal take no more minutes than a scene counts, an error where
+ * they do: the solver would else tell a longer way, or none.
+ */
+function inTime(
+  boat: Boat,
+  meets: (at: Standing) => boolean,
+  path: string,
+  errors: SceneError[],
+): boolean {
+  if (!inMinutes(boat) || (quickestTo(boat, meets, { short: true })?.minutes ?? 0) <= maxGone)
+    return true;
+  errors.push({ path, message: `the fewest crossings in ${maxGone} minutes at most` });
+  return false;
+}
+
+/** All on the far bank: `true`, or after just so many minutes. */
+function readAcross(
+  given: unknown,
+  path: string,
+  errors: SceneError[],
+  boat: Boat | undefined,
+): BoatGoal | undefined {
+  if (given !== true) {
+    const members = object(given, path, errors, ["minutes"]);
+    const minutes = members && readGone(members.minutes, pointer(path, "minutes"), errors, boat);
+    return minutes === undefined ? undefined : { asks: "across", minutes };
+  }
+  if (boat === undefined) return undefined;
+  const fits = inTime(boat, (at) => allOver(boat, at), path, errors);
+  return fits ? { asks: "across", minutes: null } : undefined;
+}
+
+/** All on the far bank in the fewest minutes, with the plan that takes them. */
+function readQuickest(
+  given: unknown,
+  path: string,
+  errors: SceneError[],
+  boat: Boat | undefined,
+): BoatGoal | undefined {
+  if (given !== true) {
+    errors.push({ path, message: "true" });
+    return undefined;
+  }
+  if (boat === undefined) return undefined;
+  const plan = inMinutes(boat) ? quickestTo(boat, (at) => allOver(boat, at)) : undefined;
+  if (plan !== undefined && plan.minutes <= maxGone) return { asks: "quickest", ...plan };
+  const message = `quickest only where the riders' minutes are told and ${maxGone} take all over`;
+  errors.push({ path, message });
+  return undefined;
+}
+
 function readStands(
   value: unknown,
   path: string,
   errors: SceneError[],
   boat: Boat | undefined,
 ): BoatGoal | undefined {
-  const members = object(value, path, errors, ["far", "boat"]);
+  const members = object(value, path, errors, ["far", "boat"], ["minutes"]);
   if (members === undefined) return undefined;
+  const minutes = optional(members.minutes, (v) =>
+    readGone(v, pointer(path, "minutes"), errors, boat),
+  );
   const bank = string(
     members.boat,
     pointer(path, "boat"),
@@ -303,10 +410,10 @@ function readStands(
     `one of ${banks.join(", ")}`,
   ) as Bank | undefined;
   if (boat === undefined) return undefined;
-  const at = pointer(path, "far");
+  const place = pointer(path, "far");
   const far = object(
     members.far,
-    at,
+    place,
     errors,
     [],
     boat.riders.map(({ id }) => id),
@@ -314,16 +421,19 @@ function readStands(
   const counts = boat.riders.map(({ id, count }) =>
     integer(
       far !== undefined && Object.hasOwn(far, id) ? far[id] : 0,
-      pointer(at, id),
+      pointer(place, id),
       errors,
       0,
       count,
     ),
   );
   const read = counts.filter((n) => n !== undefined);
-  return bank === undefined || far === undefined || read.length < counts.length
-    ? undefined
-    : { asks: "stands", at: { far: read, boat: bank } };
+  if (bank === undefined || far === undefined || minutes === undefined) return undefined;
+  if (read.length < counts.length) return undefined;
+  const at = { far: read, boat: bank, ...(minutes === null ? {} : { minutes }) };
+  return inTime(boat, (standing) => standsAt(standing, { far: read, boat: bank }), path, errors)
+    ? { asks: "stands", at }
+    : undefined;
 }
 
 function readBoatGoal(
@@ -342,17 +452,22 @@ function readBoatGoal(
     errors.push({ path, message });
     return undefined;
   }
-  if (name === "breaks") return readBreaks(given, path, errors, boat);
+  if (name === "breaks") {
+    if (boat === undefined || !inMinutes(boat)) return readBreaks(given, path, errors, boat);
+    errors.push({ path, message: "breaks only where no minutes are told" });
+    return undefined;
+  }
   if (name === "stands") return readStands(given, path, errors, boat);
-  if (given === true) return { asks: "across" };
-  errors.push({ path, message: "true" });
-  return undefined;
+  const read = name === "quickest" ? readQuickest : readAcross;
+  return read(given, path, errors, boat);
 }
 
 /**
  * A scene of a boat. Beyond the schema it refuses two sorts of one ID, more than seven riders in all,
  * two who may not be left together of whom one rows, a crossing told that the rules refuse but one of a way with nobody aboard, a goal `breaks` whose
- * crossings all pass or name riders who are elsewhere, and a place no count of the riders fits.
+ * crossings all pass or name riders who are elsewhere, and a place no count of the riders fits. Of
+ * riders told by their minutes it refuses some with none, more than five, and a goal whose fewest
+ * crossings take longer than the scene counts.
  */
 export function readBoatScene(input: Input, errors: SceneError[]): BoatScene | undefined {
   object(input, "", errors, ["boat"], ["moves", "ways", "log", "goal"]);

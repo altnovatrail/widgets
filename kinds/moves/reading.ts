@@ -159,6 +159,14 @@ export function readAmong(
   return undefined;
 }
 
+/** A member that is true or false, false where left out. */
+export function readFlag(value: unknown, path: string, errors: SceneError[]): boolean {
+  if (value !== undefined && typeof value !== "boolean") {
+    errors.push({ path, message: "true or false" });
+  }
+  return value === true;
+}
+
 /** The one goal of a scene by its name, with what it is given. */
 export function readGoal<Name extends string>(
   value: unknown,

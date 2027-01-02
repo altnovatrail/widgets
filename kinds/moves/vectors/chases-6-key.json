@@ -1,0 +1,144 @@
+{
+  "description": "A hat falls off a bridge as a boat rows up from under it, 15 minutes later the boat turns, and it has the hat 900 m below the bridge: the stream goes 30 m a minute, for the boat is back after as long as it was away.",
+  "scene": {
+    "stream": {
+      "pace": 30,
+      "floats": "hat",
+      "boats": [
+        {
+          "id": "boat",
+          "speed": 90,
+          "goes": "up"
+        }
+      ],
+      "turns": 15,
+      "step": 5,
+      "told": ["metres"]
+    },
+    "moves": ["minute", "view"],
+    "goal": {
+      "finds": "pace"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0,
+      "view": "bank"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 5,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 10,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 15,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 20,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 25,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 30,
+          "view": "bank"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "view": "water"
+        },
+        "state": {
+          "minute": 0,
+          "view": "water"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 15
+        },
+        "state": {
+          "minute": 15,
+          "view": "water"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 15
+        },
+        "state": {
+          "minute": 30,
+          "view": "water"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "view": "bank"
+        },
+        "state": {
+          "minute": 30,
+          "view": "bank"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "minute": 30
+    }
+  }
+}

@@ -31,6 +31,8 @@ const words = {
     cross: "Cross",
     start: "start",
     nobody: "nobody",
+    minutes: { minutes: "minutes", sum: "in all" },
+    minutesOnWays: { minutes: "min", sum: "all" },
   },
   ru: {
     riverWays: "Два способа переправиться, рядом.",
@@ -40,6 +42,8 @@ const words = {
     cross: "Переправить",
     start: "начало",
     nobody: "никого",
+    minutes: { minutes: "минут", sum: "всего" },
+    minutesOnWays: { minutes: "мин", sum: "итог" },
   },
 } as const;
 
@@ -181,6 +185,10 @@ export const liesSaid = ({ things }: ThingsScene, up: boolean, lang: Language): 
 export const kilograms = (n: number, lang: Language): string =>
   lang === "ru" ? `${n} кг` : `${n} kg`;
 
+/** How many minutes a rider takes to cross: "4 min", «4 мин». */
+export const minutesSaid = (n: number, lang: Language): string =>
+  lang === "ru" ? `${n} мин` : `${n} min`;
+
 /** What the hull says of the load: "up to 60 kg", «до 60 кг». */
 export const loadSaid = (n: number, lang: Language): string =>
   `${lang === "ru" ? "до" : "up to"} ${kilograms(n, lang)}`;
@@ -212,6 +220,7 @@ export function riderNames(scene: BoatScene, lang: Language): readonly string[] 
 export function traitsSaid({ riders }: Boat, rider: Rider, lang: Language): readonly string[] {
   return [
     ...(rider.weighs === null ? [] : [kilograms(rider.weighs, lang)]),
+    ...(rider.minutes === null ? [] : [minutesSaid(rider.minutes, lang)]),
     ...(rider.takes > 1 ? [seatsSaid(rider.takes, lang)] : []),
     ...(rider.rows && riders.some(({ rows }) => !rows) ? [words[lang].rows] : []),
   ];

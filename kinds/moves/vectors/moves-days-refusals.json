@@ -1,0 +1,89 @@
+{
+  "description": "What the place they meet refuses: the home's door and past it, a place reached before the walk began, where it is already, and moves of no form.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "14:00",
+      "walks": "13:50",
+      "sooner": 8
+    },
+    "moves": ["meet"],
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "meet": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "meet": 20
+        },
+        "refused": "road-ends"
+      },
+      {
+        "move": {
+          "meet": 10
+        },
+        "refused": "not-out"
+      },
+      {
+        "move": {
+          "meet": 0
+        },
+        "refused": "same"
+      },
+      {
+        "move": {
+          "meet": -1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "meet": 1.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "meet": 9
+        },
+        "state": {
+          "meet": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "meet": 4
+        },
+        "state": {
+          "meet": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "meet": 4,
+      "sooner": 8,
+      "clock": "13:56"
+    }
+  }
+}

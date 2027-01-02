@@ -47,6 +47,10 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("turn" in move) return { name: "turn", args: move.turn };
   if ("wipe" in move) return { name: "wipe", args: { numbers: move.wipe } };
   if ("minute" in move) return { name: "minute", args: { minutes: move.minute } };
+  if ("change" in move) return { name: "change", args: { colors: move.change } };
+  if ("rest" in move) return { name: "rest", args: { ...move.rest } };
+  if ("meet" in move) return { name: "meet", args: { minutes: move.meet } };
+  if ("view" in move) return { name: "view", args: { from: move.view } };
   return { name: "second", args: { seconds: move.second } };
 }
 
@@ -65,6 +69,10 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["cross", { riders: { rabbit: 2, "big-bear": 1 } }],
     ["turn", { up: 0, down: 12 }],
     ["wipe", { numbers: [0, 20] }],
+    ["change", { colors: ["red", "blue"] }],
+    ["rest", { gap: 3, is: 0 }],
+    ["meet", { minutes: 0 }],
+    ["view", { from: "water" }],
   ];
   for (const [handle, args] of taken) expect(handles.fits(handle, args), handle).toBe(true);
   const past: [string, Json][] = [
@@ -85,6 +93,11 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["cross", { riders: { Rabbit: 1 } }],
     ["turn", { up: 1 }],
     ["turn", { up: 13, down: 0 }],
+    ["change", { colors: ["red"] }],
+    ["rest", { gap: 4, is: 0 }],
+    ["rest", { gap: 1 }],
+    ["meet", { minutes: 61 }],
+    ["view", { from: "bridge" }],
   ];
   for (const [handle, args] of past) {
     expect(handles.fits(handle, args), `${handle} ${JSON.stringify(args)}`).toBe(false);
@@ -200,6 +213,10 @@ describe("the handles of moves through the shell", () => {
       cross: { riders: { rabbit: 1 } },
       turn: { up: 1, down: 0 },
       wipe: { numbers: [9, 6] },
+      change: { colors: ["red", "blue"] },
+      rest: { gap: 1, is: 0 },
+      meet: { minutes: 1 },
+      view: { from: "water" },
     };
     for (const handle of movesHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

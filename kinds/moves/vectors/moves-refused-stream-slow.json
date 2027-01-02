@@ -1,0 +1,30 @@
+{
+  "description": "A boat that rows no faster than the stream goes is refused.",
+  "scene": {
+    "stream": {
+      "pace": 90,
+      "floats": "hat",
+      "boats": [
+        {
+          "id": "boat",
+          "speed": 90,
+          "goes": "up"
+        }
+      ],
+      "turns": 15,
+      "step": 5
+    },
+    "moves": ["minute"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/stream/boats/0/speed",
+        "message": "a boat that rows faster than the stream goes"
+      }
+    ]
+  }
+}

@@ -6,9 +6,12 @@ import type { Move, State } from "../../kinds/moves/kind.ts";
 import type {
   BoardScene,
   BoatScene,
+  CountersScene,
+  DaysScene,
   JugScene,
   RoadScene,
   Scene,
+  StreamScene,
   ThingsScene,
   TrainScene,
 } from "../../kinds/moves/scene.ts";
@@ -47,6 +50,11 @@ export const rail = (file: string): TrainScene => inMode(named(file), "train");
 
 /** The scene of a vector of a board of numbers. */
 export const numbers = (file: string): BoardScene => inMode(named(file), "board");
+
+/** The scene of a vector of beads, of two days, and of a river with its stream. */
+export const beads = (file: string): CountersScene => inMode(named(file), "counters");
+export const days = (file: string): DaysScene => inMode(named(file), "days");
+export const stream = (file: string): StreamScene => inMode(named(file), "stream");
 
 /** A scene of the tests' own, read by the kind. */
 export const sceneOf = (input: unknown): Scene => readBy(moves, input);

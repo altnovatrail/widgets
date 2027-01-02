@@ -1,0 +1,81 @@
+{
+  "description": "A full tank of 20 litres and jugs of 9 and 6 with no tap: of 4, 5, 8 and 9 litres 4 can never be measured off.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "tank",
+        "capacity": 20,
+        "holds": 20,
+        "label": "Tank"
+      },
+      {
+        "id": "nine",
+        "capacity": 9
+      },
+      {
+        "id": "six",
+        "capacity": 6
+      }
+    ],
+    "moves": ["pour"],
+    "goal": {
+      "never": {
+        "among": [4, 5, 8, 9]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "tank": 20,
+        "nine": 0,
+        "six": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pour": {
+            "from": "tank",
+            "to": "six"
+          }
+        },
+        "state": {
+          "holds": {
+            "tank": 14,
+            "nine": 0,
+            "six": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "six",
+            "to": "nine"
+          }
+        },
+        "state": {
+          "holds": {
+            "tank": 14,
+            "nine": 6,
+            "six": 0
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "litres": [3, 5, 6, 8, 9, 11, 14, 17, 20]
+    }
+  }
+}

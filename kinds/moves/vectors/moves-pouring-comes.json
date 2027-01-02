@@ -1,0 +1,116 @@
+{
+  "description": "Jugs of 8 and 6 litres at a tap: of 3, 4 and 5 litres only 4 can be measured off.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "big",
+        "capacity": 8
+      },
+      {
+        "id": "small",
+        "capacity": 6
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "goal": {
+      "comes": {
+        "among": [3, 4, 5]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "big": 0,
+        "small": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "big": 0,
+            "small": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "big": 6,
+            "small": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "big": 6,
+            "small": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "big": 8,
+            "small": 4
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "fill": "small"
+        },
+        {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        {
+          "fill": "small"
+        },
+        {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "description": "Beads of 1, 2 and 8: only the gap of 6 between the last two goes into threes evenly, so the first colour alone can be left.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 1
+        },
+        {
+          "color": "yellow",
+          "count": 2
+        },
+        {
+          "color": "blue",
+          "count": 8
+        }
+      ],
+      "gaps": true
+    },
+    "goal": {
+      "alone": "which"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 1,
+        "yellow": 2,
+        "blue": 8
+      }
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["color-red"],
+    "asks": "parts",
+    "witness": {
+      "gaps": [1, 6, 7],
+      "ways": {
+        "red": [
+          {
+            "change": ["yellow", "blue"]
+          },
+          {
+            "change": ["yellow", "blue"]
+          },
+          {
+            "change": ["red", "blue"]
+          },
+          {
+            "change": ["yellow", "blue"]
+          },
+          {
+            "change": ["yellow", "blue"]
+          },
+          {
+            "change": ["red", "blue"]
+          },
+          {
+            "change": ["yellow", "blue"]
+          },
+          {
+            "change": ["yellow", "blue"]
+          }
+        ]
+      }
+    }
+  }
+}

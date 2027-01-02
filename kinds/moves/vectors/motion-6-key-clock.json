@@ -1,0 +1,32 @@
+{
+  "description": "The same day asked by the clock: they met at 13:54.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "14:00",
+      "walks": "13:20",
+      "sooner": 12,
+      "walker": "boy"
+    },
+    "goal": {
+      "clock": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "meet": 6
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": [13, 54],
+    "asks": "values",
+    "witness": {
+      "meet": 6,
+      "sooner": 12,
+      "clock": "13:54"
+    }
+  }
+}

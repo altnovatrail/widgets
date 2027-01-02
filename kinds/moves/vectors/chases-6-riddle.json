@@ -1,0 +1,50 @@
+{
+  "description": "A ball falls from a boat on a river, the boat rows on for 5 minutes and turns: how many minutes it rows back is a guess among 3, 5 and 10.",
+  "scene": {
+    "stream": {
+      "pace": 30,
+      "floats": "football",
+      "boats": [
+        {
+          "id": "boat",
+          "speed": 90,
+          "goes": "up"
+        }
+      ],
+      "turns": 5,
+      "step": 5,
+      "told": [],
+      "minute": 5
+    },
+    "box": [3, 5, 10]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

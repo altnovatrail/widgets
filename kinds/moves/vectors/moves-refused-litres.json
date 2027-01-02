@@ -1,0 +1,37 @@
+{
+  "description": "Of 3, 5 and 6 litres each can be measured off, so none never can.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "tank",
+        "capacity": 20,
+        "holds": 20
+      },
+      {
+        "id": "nine",
+        "capacity": 9
+      },
+      {
+        "id": "six",
+        "capacity": 6
+      }
+    ],
+    "moves": ["pour"],
+    "goal": {
+      "never": {
+        "among": [3, 5, 6]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/never/among",
+        "message": "exactly one number that never can be in a jug"
+      }
+    ]
+  }
+}

@@ -41,7 +41,7 @@ const among = (description: string): Schema =>
         uniqueItems: true,
       },
       after: whole(
-        "Of things, after exactly how many moves; after any number of them, none too, where left out. A board is played to its last number.",
+        "Of things, after exactly how many moves; after any number of them, none too, where left out. A board is played to its last number, and jugs are asked of any number of moves.",
         1,
         maxTold,
       ),
@@ -51,9 +51,11 @@ const among = (description: string): Schema =>
 
 export const thingsGoalSchemas: { readonly [goal: string]: Schema } = {
   up: whole("How many are to stand up.", 0, maxThings),
-  comes: among("Which of some numbers of things can stand up, or of a board can be the last one."),
+  comes: among(
+    "Which of some numbers of things can stand up, or of a board can be the last one, or of litres can be in a jug.",
+  ),
   never: among(
-    "Which of some numbers of things never can stand up, or of a board never can be the last one.",
+    "Which of some numbers of things never can stand up, or of a board never can be the last one, or of litres never can be in a jug.",
   ),
 };
 

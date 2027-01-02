@@ -1,0 +1,33 @@
+{
+  "description": "How much the same car won on the way, there and back: 14 minutes.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "8:00",
+      "walks": "8:00",
+      "late": 24,
+      "sooner": -10,
+      "walker": "girl"
+    },
+    "goal": {
+      "won": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "meet": 7
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "meet": 7,
+      "sooner": -10,
+      "clock": "8:17"
+    }
+  }
+}

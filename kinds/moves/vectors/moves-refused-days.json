@@ -1,0 +1,26 @@
+{
+  "description": "Eleven minutes sooner are refused: the car wins as many there as back.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "14:00",
+      "walks": "13:20",
+      "sooner": 11,
+      "walker": "boy"
+    },
+    "goal": {
+      "clock": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/days/sooner",
+        "message": "an even number of minutes won over the time the car set out"
+      }
+    ]
+  }
+}

@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д186.
+Numbers are not reused: next — Д187.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -106,3 +106,4 @@ Numbers are not reused: next — Д186.
 | Д183 | No picture of `logic` takes "both my neighbours are liars" in a ring: the ties hold a sentence of one neighbour, and the tellers' `neighbours` stands in a row alone (`kinds/logic/truth.ts`) | T1369 of spec's E67 | small: such a task is laid in a row or stays words | when a lesson or a task asks a round table of them: the term `neighbours` round a ring, or a sentence of two ties whose "no" says nothing of each |
 | Д184 | No mode of `tree` writes shares on branches (a wheel whose colours are as 4 to 2 to 1, 4/7; three coins, just two heads, 3/8), joins the numbers of a list (1 to 40 that neither 2 nor 5 goes into, 16) or adds all the orders of digits (2, 3 and 5, 2220), nor counts figures on dots (right triangles on 2 by 4, 24; rectangles of eight posts round a ring, 6) (spec's `draft/course/lessons-grade-6.md`, the lessons `count-in-groups`, `figure-counting` and `chance`, On your own) | T1370 of spec's E67 | small: the six tasks of Сам stay words with an answer beside the sheet | when a step asks one: shares as a level of ways with unequal parts; a list beside `set` of `cards`; a figure on dots as one of `dots` |
 | Д185 | `games` on places has one rule, a square a turn and none beside it (`kinds/games/places.ts`): no cover of one or two side by side, no tile, no king or queen that bars a whole line, no three in a row, and no row past 11 squares (the pool of olympiad-tasks-6, the topic `games`) | T1372 of spec's E67 | small: the lesson asks none of them, and such a task stays words with an answer beside the sheet | when a lesson or a task's sheet asks one: a member of the scene that names what a cover takes and bars, the graph checked against the core's limits |
+| Д186 | No mode of `moves` draws a third mover who marks the middle of two others, nor a round track (spec's `draft/course/lessons-grade-6.md`, the lessons `motion` and `chases`, On your own): a `road` has two movers and ends (`kinds/moves/road.ts`), a `stream` one or two boats (`kinds/moves/streamScene.ts`) | T1371 of spec's E67 | small: those tasks of Сам stay words with an answer beside the sheet; no step of a Key, a Fork or a Box asks them | when a step asks one: a mover of a road whose pace follows from the two others', or a track of `road` closed to a ring, where a catching up is a whole round |

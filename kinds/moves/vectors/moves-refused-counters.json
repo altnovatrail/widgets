@@ -1,0 +1,33 @@
+{
+  "description": "Beads of one colour alone are refused: there is nothing to change.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 5
+        },
+        {
+          "color": "yellow",
+          "count": 0
+        },
+        {
+          "color": "blue",
+          "count": 0
+        }
+      ]
+    },
+    "moves": ["change"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/counters/colors",
+        "message": "beads of two colours or of three"
+      }
+    ]
+  }
+}

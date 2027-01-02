@@ -81,6 +81,52 @@ export function flow(jugs: readonly Jug[], line: Line, move: Water): Line | stri
   return held(i) === 0 ? "empty" : changed(new Map([[i, 0]]));
 }
 
+/** What is played on some jugs: the moves a scene names, or every one its vessels allow. */
+export interface Plays {
+  readonly tap: boolean;
+  readonly moves: readonly string[];
+}
+
+/** Every move of water among some jugs by the moves played. */
+function everyMove(jugs: readonly Jug[], { tap, moves }: Plays): readonly Water[] {
+  const all: readonly Water[] = [
+    ...(tap ? jugs.flatMap(({ id }): Water[] => [{ fill: id }, { empty: id }]) : []),
+    ...jugs.flatMap(({ id: from }) =>
+      jugs.filter(({ id }) => id !== from).map(({ id: to }): Water => ({ pour: { from, to } })),
+    ),
+  ];
+  return moves.length === 0 ? all : all.filter((move) => moves.some((name) => name in move));
+}
+
+/**
+ * The litres some jug can hold, more than none, each with the shortest way of moves to them: of the
+ * moves a scene lets its learner make, so that a number told can come is one they can come to.
+ */
+export function litresFrom(
+  jugs: readonly Jug[],
+  played: Plays,
+): ReadonlyMap<number, readonly Water[]> {
+  type Way = { readonly line: Line; readonly before: Way | null; readonly move: Water | null };
+  const first: Way = { line: startLine(jugs), before: null, move: null };
+  const found = new Map<number, Way>();
+  const seen = new Set([first.line.join(" ")]);
+  const moves = everyMove(jugs, played);
+  const now: Way[] = [first];
+  // Each line met for the first time joins the end of the list, so they come by the moves they take.
+  for (const way of now) {
+    for (const n of way.line) if (n > 0 && !found.has(n)) found.set(n, way);
+    for (const move of moves) {
+      const line = flow(jugs, way.line, move);
+      if (typeof line === "string" || seen.has(line.join(" "))) continue;
+      seen.add(line.join(" "));
+      now.push({ line, before: way, move });
+    }
+  }
+  const back = (way: Way | null): readonly Water[] =>
+    way === null || way.move === null ? [] : [...back(way.before), way.move];
+  return new Map([...found].map(([n, way]) => [n, back(way)]));
+}
+
 /**
  * The lines a way leaves, the scene's own first and one after each of its moves; or the place of
  * the first move that moves no water, from 0, and why.

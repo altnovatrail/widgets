@@ -1,0 +1,96 @@
+{
+  "description": "Crossings of 20 minutes each: a fourth would pass the 60 that a scene counts.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "snail",
+          "picture": "snail",
+          "minutes": 20
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "minutes": 1
+        }
+      ]
+    },
+    "moves": ["cross"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "snail": 0,
+        "cat": 0
+      },
+      "boat": "near",
+      "minutes": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "snail": 1
+          }
+        },
+        "state": {
+          "far": {
+            "snail": 1,
+            "cat": 0
+          },
+          "boat": "far",
+          "minutes": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "snail": 1
+          }
+        },
+        "state": {
+          "far": {
+            "snail": 0,
+            "cat": 0
+          },
+          "boat": "near",
+          "minutes": 40
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "snail": 1
+          }
+        },
+        "state": {
+          "far": {
+            "snail": 1,
+            "cat": 0
+          },
+          "boat": "far",
+          "minutes": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "snail": 1
+          }
+        },
+        "refused": "too-long"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

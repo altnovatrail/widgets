@@ -1,0 +1,87 @@
+{
+  "description": "What a stream refuses: a minute past the meeting, a view it is seen by already, one of no name, and moves of no form.",
+  "scene": {
+    "stream": {
+      "pace": 30,
+      "floats": "hat",
+      "boats": [
+        {
+          "id": "boat",
+          "speed": 90,
+          "goes": "up"
+        }
+      ],
+      "turns": 15,
+      "step": 10
+    },
+    "moves": ["minute", "view"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0,
+      "view": "bank"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "view": "bank"
+        },
+        "refused": "same"
+      },
+      {
+        "move": {
+          "view": "sky"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "minute": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "minute": 31
+        },
+        "refused": "met"
+      },
+      {
+        "move": {
+          "minute": 30
+        },
+        "state": {
+          "minute": 30,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "minute": 1,
+          "view": "water"
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

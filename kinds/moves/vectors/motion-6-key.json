@@ -1,0 +1,77 @@
+{
+  "description": "A usual day's car is at the school at 14:00. The walker set out at 13:20, met it on the road, and both were home 12 minutes sooner: the car did not drive 6 minutes there and 6 back, and the learner puts the meeting there.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "14:00",
+      "walks": "13:20",
+      "sooner": 12,
+      "walker": "boy"
+    },
+    "moves": ["meet"],
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "meet": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "meet": 5
+        },
+        "state": {
+          "meet": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "meet": 6
+        },
+        "state": {
+          "meet": 6
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "meet": 20
+        },
+        "refused": "road-ends"
+      },
+      {
+        "move": {
+          "meet": 0
+        },
+        "refused": "same"
+      },
+      {
+        "move": {
+          "meet": 6
+        },
+        "state": {
+          "meet": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "meet": 6,
+      "sooner": 12,
+      "clock": "13:54"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "description": "Two boats row off from a raft, one up and one down, and turn after 10 minutes: both are back at the raft at the twentieth.",
+  "scene": {
+    "stream": {
+      "pace": 30,
+      "floats": "raft",
+      "boats": [
+        {
+          "id": "up",
+          "speed": 90,
+          "goes": "up"
+        },
+        {
+          "id": "down",
+          "speed": 90,
+          "goes": "down"
+        }
+      ],
+      "turns": 10,
+      "told": ["pace"],
+      "step": 5
+    },
+    "moves": ["minute", "view"],
+    "goal": {
+      "finds": "all"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0,
+      "view": "bank"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 10
+        },
+        "state": {
+          "minute": 10,
+          "view": "bank"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 10
+        },
+        "state": {
+          "minute": 20,
+          "view": "bank"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ],
+    [
+      {
+        "move": {
+          "view": "water"
+        },
+        "state": {
+          "minute": 0,
+          "view": "water"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 5,
+          "view": "water"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 20
+        },
+        "refused": "met"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "minute": 20
+    }
+  }
+}

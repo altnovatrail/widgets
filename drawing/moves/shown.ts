@@ -4,7 +4,7 @@
 // tap acts on. A number a lesson's step hides is written as "?". At a moment of a motion the picture
 // stands between two states, and the lines not reached yet are not written. A river and a row of
 // things turned over are sidesShown.ts's, the picture of a train trainShown.ts's, a board of numbers
-// boardShown.ts's.
+// boardShown.ts's, and a mode whose drawing has files of its own is own.ts's.
 import type { Water } from "../../kinds/moves/jugs.js";
 import { signOf } from "../../kinds/moves/jugs.js";
 import {
@@ -48,6 +48,7 @@ import { boardAnswered, boardItems, boardParts, boardTargets } from "./boardShow
 import {
   ASKED,
   arrow,
+  buttonItems,
   gapArrow,
   type Item,
   indexBox,
@@ -68,6 +69,8 @@ import {
   TARGET,
 } from "./layout.js";
 import { cellBox, type LaidLog, signBoxes } from "./logLayout.js";
+import { panelOf } from "./own.js";
+import { isOwn } from "./ownPanel.js";
 import { jugFigures, jugSign, moverAt, sinkAt, tapAt, waterFigures } from "./pictures.js";
 import {
   followed,
@@ -338,12 +341,6 @@ function jugItems(scene: JugScene, state: State, l: Layout, over: Over): Item[] 
   return items;
 }
 
-/** The button that makes a move, with its words. */
-const buttonItems = (box: Box, size: number, face: string): Item[] => [
-  rect("button", box.x, box.y, box.width, box.height, box.height / 2),
-  roomed("button-face", box, size, face),
-];
-
 /** The room between the letter of a road's end and the end. */
 const LETTER_GAP = 4;
 
@@ -446,6 +443,7 @@ function pictureItems(scene: Plain["scene"], state: State, l: Layout, over: Over
 /** Everything a view lays under the marks, back to front. */
 export function shownItems(seen: Seen, l: Layout, over: Over): Item[] {
   const { scene, state } = seen;
+  if (isOwn(scene)) return panelOf(scene).items({ ...seen, scene }, l, over);
   if (onSides(scene)) return sidesItems(scene, seen, l, over);
   if (scene.mode === "board") return boardItems(scene, seen, l, over);
   return [
@@ -462,6 +460,7 @@ export function shownItems(seen: Seen, l: Layout, over: Over): Item[] {
  */
 export function answered(seen: Seen, l: Layout, showing: Showing): readonly string[] {
   const { scene } = seen;
+  if (isOwn(scene)) return panelOf(scene).answered({ ...seen, scene }, l, { showing });
   if (onSides(scene)) return sidesAnswered(scene, seen, l, showing);
   if (scene.mode === "board") return boardAnswered(scene, seen, l, showing);
   const [log] = l.logs;
@@ -475,14 +474,18 @@ export function answered(seen: Seen, l: Layout, showing: Showing): readonly stri
   if (goal.asks === "meet" || goal.asks === "off") return [linePart(slot)];
   if (goal.asks === "apart") return [numberPart(slot, GAP)];
   if (goal.asks === "after") return [numberPart(slot, goal.of)];
+  const { number, jug } =
+    goal.asks === "amount"
+      ? { number: goal.litres, jug: goal.in }
+      : { number: goal.number, jug: null };
   return log.columns
-    .filter(({ id }, i) => cells[i] === goal.litres && (goal.in === null || goal.in === id))
+    .filter(({ id }, i) => cells[i] === number && (jug === null || jug === id))
     .map(({ id }) => numberPart(slot, id));
 }
 
 /**
  * The parts a move's taps land on where they hang on what stands where: on a river, in a row of
- * things and on a board; undefined on any other scene.
+ * things, on a board and in a mode of its own files; undefined on any other scene.
  */
 export function standingParts(
   seen: Seen,
@@ -490,6 +493,7 @@ export function standingParts(
   over: Pick<Over, "picks" | "chosen">,
 ): readonly string[] | undefined {
   const { scene } = seen;
+  if (isOwn(scene)) return panelOf(scene).moved({ ...seen, scene }, move);
   if (scene.mode === "board") return boardMoved(scene, seen, move, over);
   return onSides(scene) ? sidesMoved(scene, seen, move, over) : undefined;
 }
@@ -497,7 +501,9 @@ export function standingParts(
 /** The parts of the next move a showing rings. */
 function nextOf(seen: Seen, over: Over): readonly string[] {
   const move = over.showing?.next ?? null;
-  return move === null ? [] : (standingParts(seen, move, over) ?? nextParts(move));
+  if (move === null) return [];
+  const beside = isOwn(seen.scene) ? (panelOf(seen.scene).rung?.(move) ?? []) : [];
+  return [...(standingParts(seen, move, over) ?? nextParts(move)), ...beside];
 }
 
 /** The marks of a showing: the next move's parts and the answer's ringed. */
@@ -627,6 +633,7 @@ function pictured(seen: Plain, l: Layout, over: Over): Map<string, Told> {
 /** Every part of a view by its ID, those hidden among them. */
 function laidParts(seen: Seen, l: Layout, over: Over): ReadonlyMap<string, Told> {
   const { scene } = seen;
+  if (isOwn(scene)) return panelOf(scene).parts({ ...seen, scene }, l, over);
   if (onSides(scene)) return sidesParts(scene, seen, l, over);
   if (scene.mode === "board") return boardParts(scene, seen, l, over);
   const plain = { ...seen, scene };
@@ -675,6 +682,10 @@ export function targetsOf(
   over: Pick<Over, "picks" | "chosen"> = {},
 ): Aimed[] {
   const { scene, state } = seen;
+  if (isOwn(scene)) {
+    const taps = panelOf(scene).targets({ ...seen, scene }, l);
+    return taps.map(({ id, box }) => ({ id, box: widened(box) }));
+  }
   if (onSides(scene)) {
     return sidesTargets(scene, seen, l, { lang: "en", hidden: new Set(), ...over });
   }

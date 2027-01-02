@@ -3,7 +3,9 @@
 // or can carry, and never with nobody aboard who rows, as a boat does not come back by itself. Where
 // they stand is a count of each sort on the far bank and the boat's own bank, so that who of two
 // alike went over makes no other state. Riders of two sorts may not be left together: nobody who
-// rows stays with them on the bank the boat leaves, a rule of the bank and not of the boat.
+// rows stays with them on the bank the boat leaves, a rule of the bank and not of the boat. Where it
+// is told how many minutes each needs to cross, a crossing takes as many as the slowest aboard does,
+// and the minutes gone by are a part of where all stand.
 import type { Picture } from "../line/things.js";
 
 /** How the vessel looks and what it is called; a boat where a scene does not say. */
@@ -25,6 +27,8 @@ export interface Rider {
   /** What each weighs, in kilograms; null where the boat's load is not told. */
   readonly weighs: number | null;
   readonly rows: boolean;
+  /** How many minutes each takes to cross; null where no time is told. */
+  readonly minutes: number | null;
 }
 
 export interface Boat {
@@ -44,15 +48,29 @@ export type Pair = readonly [number, number];
 export interface Standing {
   readonly far: readonly number[];
   readonly boat: Bank;
+  /** The minutes gone by; only where the riders' are told. */
+  readonly minutes?: number;
 }
 
 /** Who is aboard: how many of each sort by its ID, a sort that stays left out. */
 export type Aboard = { readonly [rider: string]: number };
 
-export const atStart = ({ riders }: Boat): Standing => ({
-  far: riders.map(() => 0),
+/** The most minutes a scene's crossings take in all. */
+export const maxGone = 60;
+
+/** Whether it is told how many minutes each rider needs. */
+export const inMinutes = ({ riders }: Pick<Boat, "riders">): boolean =>
+  riders.some(({ minutes }) => minutes !== null);
+
+export const atStart = (boat: Boat): Standing => ({
+  far: boat.riders.map(() => 0),
   boat: "near",
+  ...(inMinutes(boat) ? { minutes: 0 } : {}),
 });
+
+/** Whether all are on the far bank. */
+export const allOver = ({ riders }: Boat, { far }: Standing): boolean =>
+  riders.every(({ count }, i) => far[i] === count);
 
 export const across = (bank: Bank): Bank => (bank === "near" ? "far" : "near");
 
@@ -73,11 +91,19 @@ export const seatsTaken = (boat: Boat, aboard: Aboard): number =>
 export const loadOf = (boat: Boat, aboard: Aboard): number =>
   total(boat, seatedOf(boat, aboard), ({ weighs }) => weighs ?? 0);
 
+/** How many minutes a crossing takes: the slowest's of those aboard; none with nobody aboard. */
+export const crossingTakes = (boat: Boat, aboard: Aboard): number =>
+  Math.max(
+    0,
+    ...seatedOf(boat, aboard).map((n, i) => (n > 0 ? (boat.riders[i]?.minutes ?? 0) : 0)),
+  );
+
 /**
  * Where all stand once the boat has crossed, or why it does not: no-rider, a sort the scene has
  * not; not-there, more of a sort than stand on the boat's bank; nobody, an empty boat; no-rower,
  * nobody aboard rows; too-many, more than the seats; too-heavy, more than it carries;
- * left-together, two on the bank it leaves who may not stay there with nobody who rows.
+ * left-together, two on the bank it leaves who may not stay there with nobody who rows; too-long,
+ * past the most minutes a scene counts.
  */
 export function cross(boat: Boat, at: Standing, aboard: Aboard): Standing | string {
   if (Object.keys(aboard).some((id) => !boat.riders.some((rider) => rider.id === id))) {
@@ -90,7 +116,9 @@ export function cross(boat: Boat, at: Standing, aboard: Aboard): Standing | stri
   if (!boat.riders.some(({ rows }, i) => rows && (seated[i] as number) > 0)) return "no-rower";
   if (seatsTaken(boat, aboard) > boat.seats) return "too-many";
   if (boat.carries !== null && loadOf(boat, aboard) > boat.carries) return "too-heavy";
-  return leftTogether(boat, at, aboard) === undefined ? over(boat, at, aboard) : "left-together";
+  if (leftTogether(boat, at, aboard) !== undefined) return "left-together";
+  const next = over(boat, at, aboard);
+  return (next.minutes ?? 0) > maxGone ? "too-long" : next;
 }
 
 /**
@@ -108,7 +136,11 @@ export function leftTogether(boat: Boat, at: Standing, aboard: Aboard): Pair | u
 export function over(boat: Boat, at: Standing, aboard: Aboard): Standing {
   const way = at.boat === "near" ? 1 : -1;
   const seated = seatedOf(boat, aboard);
-  return { far: at.far.map((n, i) => n + way * (seated[i] as number)), boat: across(at.boat) };
+  return {
+    far: at.far.map((n, i) => n + way * (seated[i] as number)),
+    boat: across(at.boat),
+    ...(at.minutes === undefined ? {} : { minutes: at.minutes + crossingTakes(boat, aboard) }),
+  };
 }
 
 /** Every crossing the rules take from where all stand, the fewest of the first sort first. */
@@ -120,4 +152,53 @@ export function crossings(boat: Boat, at: Standing): readonly Aboard[] {
     all = all.flatMap((aboard) => [aboard, ...some.map((n) => ({ ...aboard, [id]: n }))]);
   });
   return all.filter((aboard) => typeof cross(boat, at, aboard) !== "string");
+}
+
+/** A way over the river: the crossings, and the minutes they take in all. */
+export interface Plan {
+  readonly minutes: number;
+  readonly path: readonly Aboard[];
+}
+
+/** Who stands where, whatever the time is. */
+const placed = ({ far, boat }: Standing): string => `${far.join(" ")} ${boat}`;
+
+/**
+ * The quickest plan to a place all may stand at, however long it takes, from where all stand at
+ * first or from another place; of all plans or, `short`, of those of the fewest crossings; undefined
+ * where the rules lead to none.
+ */
+export function quickestTo(
+  boat: Boat,
+  meets: (at: Standing) => boolean,
+  { short = false, from: start = atStart(boat) }: { short?: boolean; from?: Standing } = {},
+): Plan | undefined {
+  type Found = Plan & { readonly at: Standing; readonly place: string };
+  const less = (a: Found, b: Found): boolean =>
+    short && a.path.length !== b.path.length
+      ? a.path.length < b.path.length
+      : a.minutes < b.minutes;
+  const open = new Map<string, Found>([
+    [placed(start), { at: start, place: placed(start), minutes: 0, path: [] }],
+  ]);
+  const closed = new Set<string>();
+  while (open.size > 0) {
+    let now: Found | undefined;
+    for (const found of open.values()) if (now === undefined || less(found, now)) now = found;
+    const from = now as Found;
+    if (meets(from.at)) return { minutes: from.minutes, path: from.path };
+    open.delete(from.place);
+    closed.add(from.place);
+    // The time of a place is kept apart from it, so the scene's bound on the minutes cuts no plan.
+    for (const aboard of crossings(boat, { ...from.at, minutes: 0 })) {
+      const at = over(boat, { ...from.at, minutes: 0 }, aboard);
+      const place = placed(at);
+      if (closed.has(place)) continue;
+      const minutes = from.minutes + (at.minutes as number);
+      const found = { at, place, minutes, path: [...from.path, aboard] };
+      const held = open.get(place);
+      if (held === undefined || less(found, held)) open.set(place, found);
+    }
+  }
+  return undefined;
 }

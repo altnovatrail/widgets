@@ -1,0 +1,196 @@
+{
+  "description": "Beads of 3, 6 and 10: the gap of 3 tells that the third colour alone can be left, all nineteen.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 3
+        },
+        {
+          "color": "yellow",
+          "count": 6
+        },
+        {
+          "color": "blue",
+          "count": 10
+        }
+      ],
+      "gaps": true,
+      "rests": true
+    },
+    "moves": ["change", "rest"],
+    "goal": {
+      "alone": "blue"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 3,
+        "yellow": 6,
+        "blue": 10
+      },
+      "rests": [null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 0
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 3,
+            "yellow": 6,
+            "blue": 10
+          },
+          "rests": [0, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 2,
+            "is": 1
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 3,
+            "yellow": 6,
+            "blue": 10
+          },
+          "rests": [0, 1, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 5,
+            "blue": 12
+          },
+          "rests": [null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 1,
+            "yellow": 4,
+            "blue": 14
+          },
+          "rests": [null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 0,
+            "yellow": 3,
+            "blue": 16
+          },
+          "rests": [null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["yellow", "blue"]
+        },
+        "state": {
+          "beads": {
+            "red": 2,
+            "yellow": 2,
+            "blue": 15
+          },
+          "rests": [null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 1,
+            "yellow": 1,
+            "blue": 17
+          },
+          "rests": [null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 0,
+            "yellow": 0,
+            "blue": 19
+          },
+          "rests": [null, null, null]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "change": ["red", "yellow"]
+        },
+        {
+          "change": ["red", "yellow"]
+        },
+        {
+          "change": ["red", "yellow"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["red", "yellow"]
+        },
+        {
+          "change": ["red", "yellow"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "beads": {
+          "red": 0,
+          "yellow": 0,
+          "blue": 19
+        },
+        "rests": [null, null, null]
+      }
+    ]
+  }
+}

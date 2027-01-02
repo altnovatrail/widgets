@@ -11,7 +11,8 @@
 // that led to the state, which the shell keeps. A move flows and the two go over the time of a
 // motion. What lies where, what a state and a showing lay, what a touch means and how a motion goes
 // are worked out in layout.ts, logLayout.ts, rows.ts, shown.ts, showings.ts, gesture.ts and
-// motion.ts, and in their like whose names begin with sides, train and board; the document, its
+// motion.ts, and in their like whose names begin with sides, train and board; those of beads, of two
+// days and of a stream in files of their own, which own.ts gathers by the mode; the document, its
 // touch, keys, camera, frames, the part chosen and the showings kept by their version are the
 // panel's every kind shares, panelDrawing.ts.
 import type { Move, State } from "../../kinds/moves/kind.js";
@@ -29,6 +30,8 @@ import { act, barWords, movedParts, movedSaid, refused, type Target, undoes } fr
 import type { Item, Over } from "./items.js";
 import { type Layout, layout } from "./layout.js";
 import { type Motion, momentAt, motion } from "./motion.js";
+import { panelOf } from "./own.js";
+import { isOwn } from "./ownPanel.js";
 import { isTimed } from "./rows.js";
 import { joined, type Showing, toldLesson } from "./showings.js";
 import { partsOf, showingMarks, shownItems, standingParts, targetsOf } from "./shown.js";
@@ -80,6 +83,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
   }
 
   protected override buttons(scene: Scene): readonly string[] {
+    if (isOwn(scene)) return panelOf(scene).buttons(scene);
     if (scene.mode === "boat") return scene.cross ? [CROSS] : [];
     if (scene.mode === "things") return scene.turn ? [TURN] : [];
     if (scene.mode === "train") return scene.second ? [SECOND] : [];
@@ -92,7 +96,8 @@ export class MovesDrawing extends ShowingPanelDrawing<
 
   // Beside the button that makes the move they take back.
   protected override undoAt(l: Layout): Point | null {
-    return l.road?.undo ?? l.sides?.undo ?? l.train?.undo ?? null;
+    const own = l.own === null || l.own.mode === "counters" ? null : l.own.undo;
+    return l.road?.undo ?? l.sides?.undo ?? l.train?.undo ?? own;
   }
 
   protected override refuses(scene: Scene): boolean {
@@ -158,7 +163,9 @@ export class MovesDrawing extends ShowingPanelDrawing<
       this.#chosenOn(view, target);
       return;
     }
-    const does = act(scene, target.id, this.chosen?.[0], this.lang);
+    const does = isOwn(scene)
+      ? panelOf(scene).act({ ...view, scene }, target.id, this.chosen?.[0], this.lang)
+      : act(scene, target.id, this.chosen?.[0], this.lang);
     if ("choose" in does) {
       this.owed = this.owed || this.chosen?.[0] !== does.choose;
       this.chosen = does.choose === undefined ? undefined : [does.choose];
@@ -169,7 +176,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     const taken = this.surface.play(does.move);
     if (this.chosen !== undefined) this.owed = true;
     this.chosen = undefined;
-    if (taken.ok) this.#told(target);
+    if (taken.ok) this.#told(target, does.move);
     else this.refuse(refused(view.scene, taken.reason, this.lang));
     this.lay();
   }
@@ -195,7 +202,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     const made = view.trail?.moves.length ?? 0;
     this.#picks = Array.from({ length: made + 1 }, (_, i) => (i < made ? before[i] : does.took));
     const taken = this.surface.play(does.move);
-    if (taken.ok) this.#told(target);
+    if (taken.ok) this.#told(target, does.move);
     else {
       this.#picks = before;
       this.refuse(refused(scene, taken.reason, this.lang, does.move, view.state));
@@ -204,10 +211,16 @@ export class MovesDrawing extends ShowingPanelDrawing<
   }
 
   // What the panel says of the move just made, on the line under it too where the eye needs it.
-  #told(target: Target): void {
+  #told(target: Target, move: Move): void {
     const [now, l] = [this.view, this.layout];
     if (now === undefined || l === undefined) return;
     const parts = this.shown(now, l);
+    const { scene } = now;
+    if (isOwn(scene)) {
+      const own = panelOf(scene).told({ ...now, scene }, l, move, parts, this.lang);
+      this.tell(own.words, own.seen);
+      return;
+    }
     const log = l.logs.find(({ box }) => box === target.box) ?? l.logs[0];
     // A riddle keeps no log: the number chosen or let go is said.
     if (log === undefined) {
@@ -225,7 +238,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     const moment =
       share === undefined || this.#motion === undefined
         ? undefined
-        : momentAt(this.#motion, share, isTimed(scene));
+        : momentAt(this.#motion, share, isTimed(scene) || scene.mode === "stream");
     const over = { ...this.#over(view), moment };
     const boxes = new Map(this.shown(view, l).map((part) => [part.id, part.box] as const));
     const marks = [
@@ -242,7 +255,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     const chosen = scene.mode === "boat" ? [] : (this.chosen ?? []);
     return {
       ...this.#named(scene),
-      keys: isTimed(scene) && scene.box !== null ? words.numberKeys : words.keys,
+      keys: "box" in scene && scene.box !== null ? words.numberKeys : words.keys,
       figures: [
         ...shownItems(view, l, over).map((item) => this.#laid(item)),
         ...chosen.flatMap((id) => {
@@ -263,6 +276,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
 
   /** What the panel is, for a screen reader. */
   #named(scene: Scene): { readonly label: string } {
+    if (isOwn(scene)) return { label: panelOf(scene).label(scene, this.lang) };
     const words = said(this.lang);
     if (onSides(scene)) {
       const w = sidesSaid(this.lang);

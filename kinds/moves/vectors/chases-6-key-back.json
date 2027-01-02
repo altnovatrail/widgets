@@ -1,0 +1,74 @@
+{
+  "description": "The minutes the boat rows back to the hat: 15, as many as it rowed away.",
+  "scene": {
+    "stream": {
+      "pace": 30,
+      "floats": "hat",
+      "boats": [
+        {
+          "id": "boat",
+          "speed": 90,
+          "goes": "up"
+        }
+      ],
+      "turns": 15,
+      "step": 5,
+      "told": ["metres"],
+      "view": "water",
+      "minute": 15
+    },
+    "moves": ["minute", "view"],
+    "goal": {
+      "finds": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 15,
+      "view": "water"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 20,
+          "view": "water"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 25,
+          "view": "water"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 30,
+          "view": "water"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "minute": 30
+    }
+  }
+}

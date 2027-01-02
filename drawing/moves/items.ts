@@ -52,6 +52,12 @@ export const optionItems = (
     ...(option.number === chosen ? [chosenRing(box, box.height / 2)] : []),
   ]);
 
+/** The button that makes a move, with its words. */
+export const buttonItems = (box: Box, size: number, face: string): Item[] => [
+  rect("button", box.x, box.y, box.width, box.height, box.height / 2),
+  roomed("button-face", box, size, face),
+];
+
 /** The sign of a number not known yet, or hidden by a lesson's step. */
 export const ASKED = "?";
 

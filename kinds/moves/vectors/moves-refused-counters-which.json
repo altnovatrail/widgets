@@ -1,0 +1,35 @@
+{
+  "description": "No colour of 2, 4 and 9 can be left alone, so which one it is is not asked.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 2
+        },
+        {
+          "color": "yellow",
+          "count": 4
+        },
+        {
+          "color": "blue",
+          "count": 9
+        }
+      ]
+    },
+    "goal": {
+      "alone": "which"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/alone",
+        "message": "which only where some colour can be alone"
+      }
+    ]
+  }
+}

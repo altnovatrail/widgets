@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R332.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R333.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6268,7 +6268,7 @@
 
 — *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `shell/lesson.test.ts`; `drawing/handles.ts`; `drawing/moves/rows.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
-**R275. The kind `moves` is one kind of six modes, `jugs`, `road`, `boat`, `things`, `train` and `board`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
+**R275. The kind `moves` is one kind of nine modes, `jugs`, `road`, `boat`, `things`, `train`, `board`, `counters`, `days` and `stream`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
 - **The parts of the log are places**, `log.0` at the top, not the numbers of the lines, so a lesson's hint names one before anything is written.
 - **The goal `after`** plays the moves told and no others towards its answer; the learner may leave the way, and the panel says so.
 - **Who goes on a road** is the set of `line` less what goes on no road, a duck among them, as it is drawn on water. A picture is turned over where it faces against its way.
@@ -7682,3 +7682,29 @@
 - the goal of an answer as one member, `answer`, as the map has it — the word is the opponent's move already, and one square and any of several are two questions.
 
 — *Consequence:* `kinds/games/` — `places.ts`, `placesScene.ts`, `placesKind.ts`, `placesParts.ts`, `placesSchema.ts`, `modes.ts`, `index.ts`, `parts.ts`, `schema.ts`, `games.schema.json`, `games.handles.json`, the vectors `games-6-*` and `games-places-*`; `drawing/games/` — `placesLayout.ts`, `placesShown.ts`, `placesShowings.ts`, `placesText.ts`, `gamesDrawing.ts`, `handles.ts`, `showings.ts`, `text.ts`, `widget.ts`, `sample.ts`, `play.engines.ts`, `style.css`; their tests; `drawing/hosted.test.ts`; `template/games-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Beads, a river against the clock, two days and a stream, of `moves`
+
+**R332. Three lessons of grade 6 are three modes of `moves` of their own, and a fourth is a member of the boat: `counters`, beads of three colours that turn into one another with the gaps between them; `minutes` of a boat's riders, and the goal `quickest`; `days`, a usual day over today; `stream`, a river seen from the bank or from the water. The schema is 1.9.**
+
+- **The rests are written by a tap, right or wrong**: a tap on the box writes the next number, and the goal alone judges.
+- **The quickest plan is found by minutes**, by a search of the kind's own: the search core counts moves, and the fewest crossings are here the first thought, the mistake the lesson is about. The showings and a lesson's next tap go by it; once a crossing has cost a minute more they say that the way is another, and no larger sum is ringed for the answer.
+- **The minutes gone by are in the state of a river told in minutes**, so that a step can ask for a plan played to its end, 29, beside the better one, 26; at most five riders keep the graph within the kind's limits.
+- **Two days have no speed.** The one thing the learner moves is the place of the meeting, in minutes of the car's; all else — the clock, the time home, the piece not driven twice — follows and is read off the picture.
+- **The look is a move**, `view`, and so a part of the state: a step asks for it, and a hint and a tutor's call turn it.
+- **The boats' pace on still water is drawn and never written**, for the answer does not need it and the child is to see that.
+- **The learner's minutes go by `step`**, and stop at the turn and at the meeting, so that no tap jumps over either.
+- **The logs of beads and of a river told in minutes show five lines**, the last ones, each with its number, and two ways of beads six: the picture over them is tall, and a phone's sheet holds both.
+
+— *Why:* spec's map of the lessons of grade 6 builds each on one thing to see: a rest that no change touches; the two slowest in one boat, with the sum beside each plan; the piece of road not driven, there and back; a boat as long away from a hat as on its way back to it. Each is a state of a few whole numbers changed by a named move, so they share the log, the trail, the search and the showings of the kind. The drawing of each mode has files of its own behind one interface, so the former pictures stay as they were.
+
+— *Rejected:*
+- beads as a mode of `bars` or a bag of `boxes` — a thing is moved there, or drawn, and none turns into another;
+- the key of a quickest plan from the search core, by a graph with an edge for every minute — twenty times the states for the same number;
+- a speed of the one on foot, checked against the days told — it comes out as no number a child would believe, and the lesson says it is not needed;
+- a road of `road` in two lines for the two days — its movers go by a minute, and here nobody is run: a place is tried;
+- the look as a button that is no move — a step could not ask for it, and the child's choice would be lost with the picture;
+- the boat's pace on the panel — the child would count with it, and the one thing to see is that it goes away;
+- a third walker who marks the middle of two, and a round track — only tasks of On your own ask them.
+
+— *Consequence:* `kinds/moves/` — `state.ts`, `counters.ts`, `countersScene.ts`, `countersKind.ts`, `countersSchema.ts`, `clock.ts`, `days.ts`, `daysScene.ts`, `daysKind.ts`, `daysSchema.ts`, `movers.ts`, `stream.ts`, `streamScene.ts`, `streamKind.ts`, `streamSchema.ts`, `boat.ts`, `boatScene.ts`, `boatSchema.ts`, `jugs.ts`, `kind.ts`, `parts.ts`, `reading.ts`, `scene.ts`, `schema.ts`, `moves.schema.json`, `moves.handles.json`, the vectors `invariants-6-*`, `pouring-6-*`, `motion-6-*`, `chases-6-*`, `moves-counters-*`, `moves-days-*`, `moves-stream-*` and `moves-boat-timed-*`; `drawing/moves/` — `own.ts`, `ownPanel.ts`, `foot.ts`, `moment.ts`, `beads.ts`, `counters*.ts`, `days*.ts`, `stream*.ts`, the files of a river, `layout.ts`, `showings.ts`, `style.css`; their tests; `template/moves-6.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

@@ -1,0 +1,34 @@
+{
+  "description": "Minutes of one rider alone are refused, and so are the fewest minutes where none are told.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "cat",
+          "picture": "cat",
+          "minutes": 2
+        },
+        {
+          "id": "dog",
+          "picture": "dog"
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "goal": {
+      "quickest": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/boat/riders",
+        "message": "the minutes of every sort, or of none"
+      }
+    ]
+  }
+}

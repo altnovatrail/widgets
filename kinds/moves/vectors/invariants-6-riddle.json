@@ -1,0 +1,93 @@
+{
+  "description": "One red, one yellow and four blue: one change leaves six blue.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 1
+        },
+        {
+          "color": "yellow",
+          "count": 1
+        },
+        {
+          "color": "blue",
+          "count": 4
+        }
+      ]
+    },
+    "moves": ["change"],
+    "goal": {
+      "alone": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 1,
+        "yellow": 1,
+        "blue": 4
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "state": {
+          "beads": {
+            "red": 0,
+            "yellow": 0,
+            "blue": 6
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": ["yellow", "blue"]
+        },
+        "state": {
+          "beads": {
+            "red": 3,
+            "yellow": 0,
+            "blue": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["red", "yellow"]
+        },
+        "refused": "none-left"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "change": ["red", "yellow"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "beads": {
+          "red": 0,
+          "yellow": 0,
+          "blue": 6
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "description": "Twenty beads with changes and rests both played, the most states a scene of beads has.",
+  "scene": {
+    "counters": {
+      "colors": [
+        {
+          "color": "red",
+          "count": 6
+        },
+        {
+          "color": "yellow",
+          "count": 7
+        },
+        {
+          "color": "blue",
+          "count": 7
+        }
+      ],
+      "gaps": true,
+      "rests": true
+    },
+    "moves": ["change", "rest"],
+    "goal": {
+      "alone": "red"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "beads": {
+        "red": 6,
+        "yellow": 7,
+        "blue": 7
+      },
+      "rests": [null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "rest": {
+            "gap": 1,
+            "is": 1
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 6,
+            "yellow": 7,
+            "blue": 7
+          },
+          "rests": [1, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 2,
+            "is": 0
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 6,
+            "yellow": 7,
+            "blue": 7
+          },
+          "rests": [1, 0, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 3,
+            "is": 1
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 6,
+            "yellow": 7,
+            "blue": 7
+          },
+          "rests": [1, 0, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["yellow", "blue"]
+        },
+        "state": {
+          "beads": {
+            "red": 8,
+            "yellow": 6,
+            "blue": 6
+          },
+          "rests": [null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rest": {
+            "gap": 3,
+            "is": 0
+          }
+        },
+        "state": {
+          "beads": {
+            "red": 8,
+            "yellow": 6,
+            "blue": 6
+          },
+          "rests": [null, null, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": ["yellow", "blue"]
+        },
+        "state": {
+          "beads": {
+            "red": 10,
+            "yellow": 5,
+            "blue": 5
+          },
+          "rests": [null, null, null]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        },
+        {
+          "change": ["yellow", "blue"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "beads": {
+          "red": 20,
+          "yellow": 0,
+          "blue": 0
+        },
+        "rests": [null, null, null]
+      }
+    ]
+  }
+}

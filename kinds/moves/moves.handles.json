@@ -142,7 +142,7 @@
     },
     {
       "name": "lay",
-      "description": "Lay one of the two ways the scene tells, whole, into its own log beside the other's, so that their moves are counted against each other; the jugs, the riders and the boat, the things of a row, or the numbers of a board are left as the way leaves them. Refused for a way laid already, for one the scene does not tell, and on a scene without ways. The learner can undo it.",
+      "description": "Lay one of the two ways the scene tells, whole, into its own log beside the other's, so that their moves are counted against each other; the jugs, the riders and the boat, the things of a row, the numbers of a board or the beads are left as the way leaves them. Refused for a way laid already, for one the scene does not tell, and on a scene without ways. The learner can undo it.",
       "inputSchema": {
         "description": "The way to lay.",
         "type": "object",
@@ -161,7 +161,7 @@
     },
     {
       "name": "minute",
-      "description": "Run minutes on the road, as the learner does by a tap on the button, one a tap: both movers go, and the log gains a line a minute; on a road told in kilometres each is an hour; several at once as a fork's option plays them, taken back whole by one undo. Refused past the meeting, past the road's end and past an hour, and on a scene that does not play minute. The learner can undo it.",
+      "description": "Run minutes on the road, as the learner does by a tap on the button, one a tap: both movers go, and the log gains a line a minute; on a road told in kilometres each is an hour; several at once as a fork's option plays them, taken back whole by one undo; on a river with its stream all on it go on, and its button runs several a tap. Refused past the meeting, past the road's end and past an hour, and on a scene that does not play minute. The learner can undo it.",
       "inputSchema": {
         "description": "How many minutes to run.",
         "type": "object",
@@ -179,7 +179,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a number of a riddle's row under the road or the train, as the learner does by a tap on it: a guess, which nothing judges. The one chosen before is let go, and the same again lets it go. Refused for a number the row has not, and on a scene without a row. The learner can undo it.",
+      "description": "Choose a number of a riddle's row under the road, the train or the river with its stream, as the learner does by a tap on it: a guess, which nothing judges. The one chosen before is let go, and the same again lets it go. Refused for a number the row has not, and on a scene without a row. The learner can undo it.",
       "inputSchema": {
         "description": "The number to choose.",
         "type": "object",
@@ -198,7 +198,7 @@
     },
     {
       "name": "cross",
-      "description": "Take riders over the river, as the learner does by a tap on each and then on the button: those named go aboard, the boat goes to the other bank, and the log gains a line. Refused with nobody aboard or nobody who rows, for more than the boat has seats for or carries, for riders who stand on the other bank, for two left together who may not be, for a sort the scene has not, and on a scene that does not play cross. The learner can undo it.",
+      "description": "Take riders over the river, as the learner does by a tap on each and then on the button: those named go aboard, the boat goes to the other bank, and the log gains a line; where the riders are told by their minutes it takes as long as the slowest aboard. Refused with nobody aboard or nobody who rows, for more than the boat has seats for or carries, for riders who stand on the other bank, for two left together who may not be, for a sort the scene has not, past an hour in all, and on a scene that does not play cross. The learner can undo it.",
       "inputSchema": {
         "description": "Who goes aboard.",
         "type": "object",
@@ -295,8 +295,95 @@
       "class": "solve"
     },
     {
+      "name": "change",
+      "description": "Change two beads of two colours for those of the third, one or two as the scene says, as the learner does by a tap on the one colour and then on the other: the log gains a line, and the rests written under the gaps are wiped. Refused for a colour with no bead left, for one colour twice, for one the scene has not, and on a scene that does not play change. The learner can undo it.",
+      "inputSchema": {
+        "description": "Which two go.",
+        "type": "object",
+        "properties": {
+          "colors": {
+            "description": "The two colours, as [\"red\", \"blue\"].",
+            "type": "array",
+            "items": {
+              "description": "A colour, as \"red\"; its part is \"color-red\".",
+              "type": "string",
+              "pattern": "^[a-z]+$",
+              "maxLength": 12
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": ["colors"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "rest",
+      "description": "Write what is left over of a gap between two colours of beads in the box under it, as the learner does by taps on the box, each the next number. Nothing judges it but the goal that asks every rest. Refused for a number written there already or as large as what the gap is shared by, and on a scene that does not play rest. The learner can undo it.",
+      "inputSchema": {
+        "description": "Under which gap, and what.",
+        "type": "object",
+        "properties": {
+          "gap": {
+            "description": "The gap, counted from the left: its part is \"gap-1\", the rest's \"rest-1\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "is": {
+            "description": "What is left over.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": ["gap", "is"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "meet",
+      "description": "Move the place the two meet today to so many of the car's minutes short of the school, as the learner does by taps on the two buttons, a minute each; several at once as a fork's option plays them, taken back whole by one undo. What the panel writes of the meeting goes with it: the clock, how much sooner they are home and the piece of road not driven. Refused at the home's door or past it, before the one on foot has set out, where they meet there already, and on a scene that does not play meet. The learner can undo it.",
+      "inputSchema": {
+        "description": "Where they meet.",
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "description": "How many minutes of the car's short of the school; 0 at the school.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          }
+        },
+        "required": ["minutes"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "view",
+      "description": "Look at the river from the bank or from the water, as the learner does by a tap on the switch: from the bank the stream carries all along, from the water what floats stands still and the bank goes by. The minute stays. Refused for the view it is seen from already, and on a scene that does not play view. The learner can undo it.",
+      "inputSchema": {
+        "description": "From where to look.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The bank, or the water.",
+            "type": "string",
+            "enum": ["bank", "water"]
+          }
+        },
+        "required": ["from"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_next",
-      "description": "Show the next move of the shortest way from the state as it stands, in green, without making it: on jugs the two it goes between ringed, on the goal of moves told the next of them; on a road the button of a minute, of a train that of a second; on a river those who go aboard and the button, of things those to turn over and the button, and of a board the two numbers to wipe. It stays until clear, your next reply or the next change of the state. Refused with no goal of moves, where the goal is met already, where nothing reaches it, and once the learner has left the moves told or turned things over toward a number that can come.",
+      "description": "Show the next move of the shortest way from the state as it stands, in green, without making it: on jugs the two it goes between ringed, on the goal of moves told the next of them; on a road the button of a minute, of a train that of a second; on a river those who go aboard and the button, of things those to turn over and the button, of a board the two numbers to wipe, and of beads the two colours to change or the rest to write; of two days the button that moves the place they meet, and of a river with its stream that of the minutes or of the view. It stays until clear, your next reply or the next change of the state. Refused with no goal of moves, where the goal is met already, where nothing reaches it, and once the learner has left the moves told, turned things over toward a number that can come, or crossed slower than the quickest plan.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -306,7 +393,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, in green, without making a move: the lines the log still lacks to the goal laid under its own, and the number asked ringed — the litres measured, the litres the jug asked holds after the moves told, the minute and how far apart the two are then, how many things stand up, the length of the bridge or of a train, the numbers left on the board —, or the line at which all are across, the train is off or the two trains part, or the first of the crossings told that breaks a rule. It stays until clear, your next reply or the next change of the state. Refused with no goal, where nothing reaches it, for a number that never comes, and once the learner has left the moves told or turned things over toward a number that can come.",
+      "description": "Show the answer, in green, without making a move: the lines the log still lacks to the goal laid under its own, and the number asked ringed — the litres measured, the litres the jug asked holds after the moves told, the minute and how far apart the two are then, how many things stand up, the length of the bridge or of a train, the numbers left on the board, the fewest minutes of a crossing, the rests of the gaps of beads or the colours that can be alone, of two days the place, time or minutes asked, of a stream the number asked where all are together —, or the line at which all are across, the train is off or the two trains part, or the first of the crossings told that breaks a rule. It stays until clear, your next reply or the next change of the state. Refused with no goal, where nothing reaches it, for a number that never comes, and once the learner has left the moves told, turned things over toward a number that can come, or crossed slower than the quickest plan.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

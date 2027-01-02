@@ -1,0 +1,63 @@
+{
+  "description": "The car sets out 24 minutes late and they are home 10 minutes later than usual, so it won 14 on the way, 7 there and 7 back: they met at 8:17, 17 minutes from the school on foot.",
+  "scene": {
+    "days": {
+      "way": 20,
+      "usual": "8:00",
+      "walks": "8:00",
+      "late": 24,
+      "sooner": -10,
+      "walker": "girl"
+    },
+    "moves": ["meet"],
+    "goal": {
+      "foot": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "meet": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "meet": 7
+        },
+        "state": {
+          "meet": 7
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "meet": 23
+        },
+        "refused": "road-ends"
+      },
+      {
+        "move": {
+          "meet": 5
+        },
+        "state": {
+          "meet": 5
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "meet": 7,
+      "sooner": -10,
+      "clock": "8:17"
+    }
+  }
+}
